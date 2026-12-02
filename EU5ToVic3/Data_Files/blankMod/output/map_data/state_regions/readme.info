@@ -1,3 +1,6 @@
-﻿We're generally blanking or reshaping impassables in SOME states in these regions due to mapping and colonization issues.
-
-For updating purposes: Use these files as diff *source* and use vanilla files as diff target! Just move over impassable mismatches.
+﻿# These files are GENERATED - do not edit by hand.
+# Regenerate after every Vic3 patch with: python C:/projects/EU5ToVic3-docs/blankmod_tools/gen_state_regions.py
+# They are verbatim copies of the installed Vic3 state_regions files with only one change:
+# the impassable list is emptied in the states listed in gen_state_regions.py (OPEN_IMPASSABLES),
+# because source-game land there is ownable and gets mapped onto those provinces.
+# Vic3 cannot patch state regions per object, so whole files are unavoidable here.
