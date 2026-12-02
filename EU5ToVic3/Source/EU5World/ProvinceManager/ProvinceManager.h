@@ -5,6 +5,7 @@
 
 namespace EU5
 {
+class DefaultMapParser;
 class ProvinceManager: commonItems::parser
 {
   public:
@@ -12,6 +13,7 @@ class ProvinceManager: commonItems::parser
 
 	void loadProvinces(std::istream& theStream);
 	void registerLocation(int theLocationID, const std::string& locationName);
+	void classifyLocations(const DefaultMapParser& defaultMapParser) const;
 
 	[[nodiscard]] const auto& getSeenLocations() const { return seenLocations; }
 	[[nodiscard]] const auto& getAllLocations() const { return locations; }

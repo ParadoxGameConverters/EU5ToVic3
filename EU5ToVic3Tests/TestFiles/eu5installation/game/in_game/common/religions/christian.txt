@@ -1,0 +1,26 @@
+catholic = {
+	color = religion_catholic
+	group = christian
+
+	religious_aspects = 3
+	has_religious_influence = yes
+
+	definition_modifier = {
+		global_max_literacy = 5
+	}
+
+	opinions = {
+		orthodox = negative
+	}
+
+	tags = { catholic_gfx western_christian_gfx christian_gfx abrahamic_gfx }
+	custom_tags = { church_aspects }
+}
+
+bogomilism = {
+	group = christian
+	language = church_slavonic_language
+	tags = { eastern_christian_gfx christian_gfx abrahamic_gfx }
+}
+
+broken_religion = none

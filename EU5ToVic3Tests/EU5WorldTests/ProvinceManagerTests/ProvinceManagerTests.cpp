@@ -1,3 +1,4 @@
+#include "DefaultMapParser/DefaultMapParser.h"
 #include "ProvinceManager/ProvinceManager.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
@@ -107,4 +108,44 @@ TEST(EU5World_ProvinceManagerTests, insaneLocationIDsAreIgnored)
 
 	ASSERT_EQ(1, theProvinceManager.getAllLocations().size());
 	EXPECT_EQ(4, theProvinceManager.getAllLocations().at("a")->getOwnerID());
+}
+
+TEST(EU5World_ProvinceManagerTests, locationsCanBeClassifiedByDefaultMap)
+{
+	EU5::ProvinceManager theProvinceManager;
+	theProvinceManager.registerLocation(1, "stockholm");
+	theProvinceManager.registerLocation(2, "stockholms_skargard");
+	theProvinceManager.registerLocation(3, "malaren");
+	theProvinceManager.registerLocation(4, "s_jamtland_wasteland");
+	theProvinceManager.registerLocation(5, "timimoun_qulaia_corridor");
+	theProvinceManager.registerLocation(6, "uppsala");
+
+	std::stringstream mapInput;
+	mapInput << "sea_zones = { stockholms_skargard nonexistent_sea }\n"; // seas we haven't seen are of no concern.
+	mapInput << "lakes = { malaren }\n";
+	mapInput << "impassable_mountains = { s_jamtland_wasteland }\n";
+	mapInput << "non_ownable = { timimoun_qulaia_corridor }\n";
+	std::stringstream portsInput;
+	portsInput << "LandProvince;SeaZone;x;y;\n";
+	portsInput << "stockholm;stockholms_skargard;8532;6945;x\n";
+	EU5::DefaultMapParser defaultMapParser;
+	defaultMapParser.loadDefaultMap(mapInput);
+	defaultMapParser.loadPorts(portsInput);
+
+	theProvinceManager.classifyLocations(defaultMapParser);
+
+	const auto& stockholm = theProvinceManager.getSeenLocationByID(1);
+	EXPECT_TRUE(stockholm->isCoastal());
+	EXPECT_FALSE(stockholm->isSea());
+	EXPECT_TRUE(theProvinceManager.getSeenLocationByID(2)->isSea());
+	EXPECT_TRUE(theProvinceManager.getSeenLocationByID(3)->isLake());
+	EXPECT_TRUE(theProvinceManager.getSeenLocationByID(4)->isImpassable());
+	EXPECT_TRUE(theProvinceManager.getSeenLocationByID(5)->isNonOwnable());
+
+	const auto& uppsala = theProvinceManager.getSeenLocationByID(6);
+	EXPECT_FALSE(uppsala->isSea());
+	EXPECT_FALSE(uppsala->isLake());
+	EXPECT_FALSE(uppsala->isImpassable());
+	EXPECT_FALSE(uppsala->isNonOwnable());
+	EXPECT_FALSE(uppsala->isCoastal());
 }

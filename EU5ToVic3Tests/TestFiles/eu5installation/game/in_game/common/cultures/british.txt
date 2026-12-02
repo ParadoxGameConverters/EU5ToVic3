@@ -1,0 +1,9 @@
+english = {
+	language = english_language
+	color = map_english
+	culture_groups = { british_group }
+}
+
+mute = {
+	culture_groups = { british_group }
+}

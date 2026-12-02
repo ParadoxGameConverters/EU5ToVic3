@@ -1,0 +1,8 @@
+TAG = {
+	color = hsv360 { 360 100 100 }
+	color2 = hsv360 { 0 0 0 }
+	male_regnal_names = {}
+	female_regnal_names = {}
+	description_category = administrative # cf. common/country_description_category DB
+	difficulty = 2	# int between 1 and 5
+}

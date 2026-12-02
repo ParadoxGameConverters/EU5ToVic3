@@ -1,4 +1,5 @@
 #include "ProvinceManager.h"
+#include "DefaultMapParser/DefaultMapParser.h"
 #include "Log.h"
 
 void EU5::ProvinceManager::loadProvinces(std::istream& theStream)
@@ -56,6 +57,49 @@ void EU5::ProvinceManager::registerLocation(int theLocationID, const std::string
 	auto newLocation = std::make_shared<Location>(theLocationID, locationName);
 	seenLocations.emplace(locationName, newLocation);
 	seenLocationsByID.emplace(theLocationID, newLocation);
+}
+
+void EU5::ProvinceManager::classifyLocations(const DefaultMapParser& defaultMapParser) const
+{
+	// Every location we've seen in the save gets its map flags. default.map knows them by name, the save knows them by ID, and the
+	// two meet here.
+	auto seas = 0;
+	auto lakes = 0;
+	auto impassables = 0;
+	auto nonOwnables = 0;
+	auto coastals = 0;
+
+	for (const auto& [locationName, location]: seenLocations)
+	{
+		if (defaultMapParser.isSea(locationName))
+		{
+			location->setSea();
+			++seas;
+		}
+		if (defaultMapParser.isLake(locationName))
+		{
+			location->setLake();
+			++lakes;
+		}
+		if (defaultMapParser.isImpassable(locationName))
+		{
+			location->setImpassable();
+			++impassables;
+		}
+		if (defaultMapParser.isNonOwnable(locationName))
+		{
+			location->setNonOwnable();
+			++nonOwnables;
+		}
+		if (defaultMapParser.isCoastal(locationName))
+		{
+			location->setCoastal();
+			++coastals;
+		}
+	}
+
+	Log(LogLevel::Info) << "<> Classified " << seas << " seas, " << lakes << " lakes, " << impassables << " impassables, " << nonOwnables << " non-ownables and "
+							  << coastals << " coastal locations.";
 }
 
 std::shared_ptr<EU5::Location> EU5::ProvinceManager::getSeenLocationByID(int theID) const

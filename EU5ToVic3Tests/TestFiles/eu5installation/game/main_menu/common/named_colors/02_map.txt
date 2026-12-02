@@ -1,0 +1,14 @@
+colors = {
+	# Base colors
+	map_FRA = hsv360 { 240 80 68 }
+	map_ENG = rgb { 193 26 14 }
+	map_french = rgb { 20 50 210 }
+	map_norman = rgb { 50 80 180 }
+	map_english = rgb { 190 30 30 }
+	map_romance_language_family = rgb { 100 100 200 }
+	religion_catholic = rgb { 204 204 0 }
+	religion_group_christian = rgb { 200 200 10 }
+	broken_color = rgb { 1 2 }
+	another_broken_color = none
+	color_french_language = rgb { 10 20 30 }
+}

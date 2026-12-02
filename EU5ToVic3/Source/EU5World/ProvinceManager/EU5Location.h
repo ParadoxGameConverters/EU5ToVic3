@@ -32,6 +32,10 @@ class Location: commonItems::parser
 	[[nodiscard]] const auto& getBuildings() const { return buildings; }
 	[[nodiscard]] const auto& getCapitals() const { return capitals; }
 	[[nodiscard]] auto isSea() const { return sea; }
+	[[nodiscard]] auto isLake() const { return lake; }
+	[[nodiscard]] auto isImpassable() const { return impassable; }
+	[[nodiscard]] auto isNonOwnable() const { return nonOwnable; }
+	[[nodiscard]] auto isCoastal() const { return coastal; }
 	[[nodiscard]] double getPopulation() const;
 	[[nodiscard]] double getLocationWeight() const;
 
@@ -43,6 +47,10 @@ class Location: commonItems::parser
 	void addBuilding(const std::string& theBuilding) { buildings.emplace(theBuilding); }
 	void addCapital(const std::string& theTag) { capitals.emplace(theTag); } // This location is capital of these tags.
 	void setSea() { sea = true; }
+	void setLake() { lake = true; }
+	void setImpassable() { impassable = true; }
+	void setNonOwnable() { nonOwnable = true; }
+	void setCoastal() { coastal = true; }
 	void setDevelopment(const double theDevelopment) { development = theDevelopment; }
 
   private:
@@ -68,6 +76,10 @@ class Location: commonItems::parser
 	std::set<std::string> buildings;
 	std::set<std::string> capitals;
 	bool sea = false;
+	bool lake = false;
+	bool impassable = false; // wastelands of all sorts
+	bool nonOwnable = false; // corridors and trails nobody can own
+	bool coastal = false;	 // has a port
 };
 } // namespace EU5
 

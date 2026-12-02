@@ -43,6 +43,24 @@
     <Filter Include="EU5World\Loaders">
       <UniqueIdentifier>{1d4c37a6-1e56-47ef-8f62-a329edccdb39}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5World\Loaders\NamedColorLoader">
+      <UniqueIdentifier>{38283739-9bce-4253-9949-81e3fa9c2755}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\CultureLoader">
+      <UniqueIdentifier>{c18e514a-87de-45a7-8ffd-a074637f2569}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\ReligionLoader">
+      <UniqueIdentifier>{21ef099e-85b0-4fa4-af16-a5c3b9097f21}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\LocalizationLoader">
+      <UniqueIdentifier>{eb132c74-d958-4ba2-a296-74167519b28d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\CountrySetupLoader">
+      <UniqueIdentifier>{00a6fffe-9811-4cc2-9f28-c4b7544697d8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\DefaultMapParser">
+      <UniqueIdentifier>{d0663820-0647-4617-9a46-e39ac5126a0b}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5World\Loaders\ModLoader">
       <UniqueIdentifier>{ca17ef5f-51c9-480f-be68-57812f4e6b99}</UniqueIdentifier>
     </Filter>
@@ -264,6 +282,36 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\ModLoader\ModNames.cpp">
       <Filter>EU5World\Loaders\ModLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\DefaultMapParser\DefaultMapParser.cpp">
+      <Filter>EU5World\Loaders\DefaultMapParser</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CountrySetupLoader\CountrySetupLoader.cpp">
+      <Filter>EU5World\Loaders\CountrySetupLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.cpp">
+      <Filter>EU5World\Loaders\CountrySetupLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\LocalizationLoader\EU5LocalizationLoader.cpp">
+      <Filter>EU5World\Loaders\LocalizationLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\ReligionLoader\ReligionLoader.cpp">
+      <Filter>EU5World\Loaders\ReligionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\ReligionLoader\ReligionEntry.cpp">
+      <Filter>EU5World\Loaders\ReligionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\LanguageParser.cpp">
+      <Filter>EU5World\Loaders\CultureLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\CultureParser.cpp">
+      <Filter>EU5World\Loaders\CultureLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\CultureLoader.cpp">
+      <Filter>EU5World\Loaders\CultureLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\NamedColorLoader\NamedColorLoader.cpp">
+      <Filter>EU5World\Loaders\NamedColorLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\ProvinceManager.cpp">
       <Filter>EU5World\ProvinceManager</Filter>
@@ -636,6 +684,39 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\ModLoader\ModNames.h">
       <Filter>EU5World\Loaders\ModLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\DefaultMapParser\DefaultMapParser.h">
+      <Filter>EU5World\Loaders\DefaultMapParser</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CountrySetupLoader\CountrySetupLoader.h">
+      <Filter>EU5World\Loaders\CountrySetupLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.h">
+      <Filter>EU5World\Loaders\CountrySetupLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\LocalizationLoader\EU5LocalizationLoader.h">
+      <Filter>EU5World\Loaders\LocalizationLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\ReligionLoader\ReligionLoader.h">
+      <Filter>EU5World\Loaders\ReligionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\ReligionLoader\ReligionEntry.h">
+      <Filter>EU5World\Loaders\ReligionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\ReligionLoader\Religion.h">
+      <Filter>EU5World\Loaders\ReligionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\LanguageParser.h">
+      <Filter>EU5World\Loaders\CultureLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\CultureParser.h">
+      <Filter>EU5World\Loaders\CultureLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\CultureLoader.h">
+      <Filter>EU5World\Loaders\CultureLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\NamedColorLoader\NamedColorLoader.h">
+      <Filter>EU5World\Loaders\NamedColorLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\ProvinceManager.h">
       <Filter>EU5World\ProvinceManager</Filter>

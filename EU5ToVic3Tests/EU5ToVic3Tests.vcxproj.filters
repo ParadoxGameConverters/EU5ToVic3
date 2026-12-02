@@ -55,6 +55,36 @@
     <ClCompile Include="EU5WorldTests\LoaderTests\ModLoaderTests\ModNamesTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\ModLoaderTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\DefaultMapParserTests\DefaultMapParserTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\DefaultMapParserTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests\CountrySetupTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\CountrySetupLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests\CountrySetupLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\CountrySetupLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\LocalizationLoaderTests\EU5LocalizationLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\LocalizationLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\ReligionLoaderTests\ReligionLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\ReligionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\ReligionLoaderTests\ReligionEntryTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\ReligionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\CultureLoaderTests\LanguageParserTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\CultureLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\CultureLoaderTests\CultureParserTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\CultureLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\CultureLoaderTests\CultureLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\CultureLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\NamedColorLoaderTests\NamedColorLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\NamedColorLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\SuperGroupMapperTests\SuperGroupMapperTests.cpp">
       <Filter>MapperTests\SuperGroupMapperTests</Filter>
     </ClCompile>
@@ -522,6 +552,81 @@
     <Filter Include="EU5WorldTests\LoaderTests">
       <UniqueIdentifier>{dcb39a2d-1c45-4f7c-8aa3-f5a71ddfe1bd}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests">
+      <UniqueIdentifier>{961250ac-b386-4d8d-a81f-fec85c3c4cc5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\CultureLoaderTests">
+      <UniqueIdentifier>{33f898d6-1046-4021-bcf9-16301700ebca}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\DefaultMapParserTests">
+      <UniqueIdentifier>{fcfd1e6a-f99c-4cc2-8b33-6d400560fcae}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\LocalizationLoaderTests">
+      <UniqueIdentifier>{9c85a801-10ce-4799-89ae-de7a1350fae6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\NamedColorLoaderTests">
+      <UniqueIdentifier>{6ebc406a-2d3f-4aea-b43c-913e2ac0b74b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\ReligionLoaderTests">
+      <UniqueIdentifier>{1aa1fcac-0938-4382-94aa-10add5c2cb84}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\in_game\common">
+      <UniqueIdentifier>{a8c45a95-8da7-47b9-93aa-0d4086abe460}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\in_game\common\culture_groups">
+      <UniqueIdentifier>{8567138b-2173-401d-877e-43f5b98493d3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\in_game\common\cultures">
+      <UniqueIdentifier>{389f4d2a-aa95-4cec-a165-3940be030317}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\in_game\common\language_families">
+      <UniqueIdentifier>{ed7fd0a2-cb17-4f8d-9305-e2eb929a9499}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\in_game\common\languages">
+      <UniqueIdentifier>{86f71966-ac4e-431a-9fac-5a0e54b7f878}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\in_game\common\religion_groups">
+      <UniqueIdentifier>{a080d8e6-f491-44c5-8c3d-bcb5644bfe89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\in_game\common\religions">
+      <UniqueIdentifier>{b55843de-b02d-437e-8eec-8bc87d460784}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\in_game\localization">
+      <UniqueIdentifier>{84eaa8d1-d657-4819-aaa3-386c1a67e3c4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\in_game\localization\jomini">
+      <UniqueIdentifier>{d7ce2987-28e9-4136-83ff-1ce95caf5721}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\in_game\setup">
+      <UniqueIdentifier>{f96c6d17-6175-4812-8c94-1d29aa8f94fb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\in_game\setup\countries">
+      <UniqueIdentifier>{cfffd9c0-e763-4e5f-ba32-98c3d8bfc2ee}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu">
+      <UniqueIdentifier>{52f35b21-75a2-44a5-9678-4d92b25ffacf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\common">
+      <UniqueIdentifier>{d21b4f4b-986f-4243-b607-f74c28b4fec1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\common\named_colors">
+      <UniqueIdentifier>{68fea0de-c5cb-4b16-9b0c-837120971872}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\localization">
+      <UniqueIdentifier>{f644965a-6dad-406e-a218-833eecbefcf6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\localization\english">
+      <UniqueIdentifier>{a7743dab-b4ec-47b5-871a-5771265ad1d4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\localization\english\events">
+      <UniqueIdentifier>{3a454d7f-96b6-485a-9400-47598fee4a0c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\localization\english\replace">
+      <UniqueIdentifier>{3ba67160-43df-474a-93e7-9bfd4a1a381a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\localization\french">
+      <UniqueIdentifier>{bcd9f53e-0c2e-44a5-8ea1-566f2892f116}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests\LoaderTests\ModLoaderTests">
       <UniqueIdentifier>{410554a5-ba4a-44f3-a3c1-268eae345bec}</UniqueIdentifier>
     </Filter>
@@ -958,6 +1063,63 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\map_data\definitions.txt">
       <Filter>TestFiles\eu5installation\game\in_game\map_data</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\localization\french\test_l_french.yml">
+      <Filter>TestFiles\eu5installation\game\main_menu\localization\french</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\localization\english\replace\test_replace_l_english.yml">
+      <Filter>TestFiles\eu5installation\game\main_menu\localization\english\replace</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\localization\english\events\test_events_l_english.yml">
+      <Filter>TestFiles\eu5installation\game\main_menu\localization\english\events</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\localization\english\test_l_english.yml">
+      <Filter>TestFiles\eu5installation\game\main_menu\localization\english</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\common\named_colors\02_map.txt">
+      <Filter>TestFiles\eu5installation\game\main_menu\common\named_colors</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\setup\countries\france.txt">
+      <Filter>TestFiles\eu5installation\game\in_game\setup\countries</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\setup\countries\british_isles.txt">
+      <Filter>TestFiles\eu5installation\game\in_game\setup\countries</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\setup\countries\00_readme.info">
+      <Filter>TestFiles\eu5installation\game\in_game\setup\countries</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\map_data\ports.csv">
+      <Filter>TestFiles\eu5installation\game\in_game\map_data</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\map_data\default.map">
+      <Filter>TestFiles\eu5installation\game\in_game\map_data</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\localization\jomini\test_jomini_l_english.yml">
+      <Filter>TestFiles\eu5installation\game\in_game\localization\jomini</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\common\religion_groups\00_default.txt">
+      <Filter>TestFiles\eu5installation\game\in_game\common\religion_groups</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\common\religions\muslim.txt">
+      <Filter>TestFiles\eu5installation\game\in_game\common\religions</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\common\religions\christian.txt">
+      <Filter>TestFiles\eu5installation\game\in_game\common\religions</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\common\language_families\00_language_families.txt">
+      <Filter>TestFiles\eu5installation\game\in_game\common\language_families</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\common\languages\00_france.txt">
+      <Filter>TestFiles\eu5installation\game\in_game\common\languages</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\common\culture_groups\00_culture_groups.txt">
+      <Filter>TestFiles\eu5installation\game\in_game\common\culture_groups</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\common\cultures\france.txt">
+      <Filter>TestFiles\eu5installation\game\in_game\common\cultures</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\common\cultures\british.txt">
+      <Filter>TestFiles\eu5installation\game\in_game\common\cultures</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\world_supergroups.txt">
       <Filter>TestFiles\configurables</Filter>

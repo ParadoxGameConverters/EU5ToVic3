@@ -1,0 +1,133 @@
+#include "DefaultMapParser/DefaultMapParser.h"
+#include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
+using testing::UnorderedElementsAre;
+
+namespace
+{
+const auto modFS = commonItems::ModFilesystem("TestFiles/eu5installation/game", {});
+}
+
+TEST(EU5World_DefaultMapParserTests, parserDefaultsToEmpty)
+{
+	const EU5::DefaultMapParser parser;
+
+	EXPECT_TRUE(parser.getSeas().empty());
+	EXPECT_TRUE(parser.getLakes().empty());
+	EXPECT_TRUE(parser.getImpassables().empty());
+	EXPECT_TRUE(parser.getNonOwnables().empty());
+	EXPECT_TRUE(parser.getPorts().empty());
+	EXPECT_EQ("ports.csv", parser.getPortsFileName());
+}
+
+TEST(EU5World_DefaultMapParserTests, defaultMapCanBeLoadedFromStream)
+{
+	std::stringstream input;
+	input << "provinces = \"locations.png\"\n";
+	input << "ports = \"my_ports.csv\"\n";
+	input << "equator_y = 3340\n";
+	input << "sound_toll = { oresund = helsingor }\n";
+	input << "volcanoes = { klikitat #Mount St. Helens\n";
+	input << "}\n";
+	input << "sea_zones = {\n";
+	input << "\t# Baltic Sea\n";
+	input << "\tstockholms_skargard tralhavet\n";
+	input << "}\n";
+	input << "sea_zones = { alands_hav }\n"; // repeated lists add up.
+	input << "lakes = { malaren hjalmaren_lake }\n";
+	input << "impassable_mountains = { s_jamtland_wasteland }\n";
+	input << "non_ownable = { timimoun_qulaia_corridor sahel_corridor01 }\n";
+	EU5::DefaultMapParser parser;
+	parser.loadDefaultMap(input);
+
+	EXPECT_THAT(parser.getSeas(), UnorderedElementsAre("stockholms_skargard", "tralhavet", "alands_hav"));
+	EXPECT_THAT(parser.getLakes(), UnorderedElementsAre("malaren", "hjalmaren_lake"));
+	EXPECT_THAT(parser.getImpassables(), UnorderedElementsAre("s_jamtland_wasteland"));
+	EXPECT_THAT(parser.getNonOwnables(), UnorderedElementsAre("timimoun_qulaia_corridor", "sahel_corridor01"));
+	EXPECT_EQ("my_ports.csv", parser.getPortsFileName());
+
+	EXPECT_TRUE(parser.isSea("tralhavet"));
+	EXPECT_FALSE(parser.isSea("malaren"));
+	EXPECT_TRUE(parser.isLake("malaren"));
+	EXPECT_TRUE(parser.isImpassable("s_jamtland_wasteland"));
+	EXPECT_TRUE(parser.isNonOwnable("sahel_corridor01"));
+	EXPECT_FALSE(parser.isNonOwnable("stockholm"));
+}
+
+TEST(EU5World_DefaultMapParserTests, weirdPortsFileNamesAreIgnored)
+{
+	std::stringstream input;
+	input << "ports = \"../../../somewhere/else.csv\"\n";
+	EU5::DefaultMapParser parser;
+
+	std::stringstream log;
+	auto* coutBuffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	parser.loadDefaultMap(input);
+	std::cout.rdbuf(coutBuffer);
+
+	EXPECT_EQ("ports.csv", parser.getPortsFileName());
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] default.map points to a weird ports file (../../../somewhere/else.csv). Sticking with ports.csv."));
+}
+
+TEST(EU5World_DefaultMapParserTests, portsCanBeLoaded)
+{
+	std::stringstream input;
+	input << "LandProvince;SeaZone;x;y;\n";
+	input << "stockholm;stockholms_skargard;8532;6945;x\r\n"; // windows line endings are fine.
+	input << "norrtalje;tralhavet;8554;6980;x\n";
+	input << "stockholm;alands_hav;8540;6950;x\n";
+	EU5::DefaultMapParser parser;
+	parser.loadPorts(input);
+
+	EXPECT_EQ(2, parser.getPorts().size());
+	EXPECT_THAT(parser.getPorts().at("stockholm"), UnorderedElementsAre("stockholms_skargard", "alands_hav"));
+	EXPECT_TRUE(parser.isCoastal("norrtalje"));
+	EXPECT_FALSE(parser.isCoastal("uppsala"));
+}
+
+TEST(EU5World_DefaultMapParserTests, brokenPortLinesAreSkippedWithWarnings)
+{
+	std::stringstream input;
+	input << ";broken;1;2;x\n";
+	input << "this is garbage\n";
+	input << "lonely_location\n";
+	input << "\n";
+	input << "# norrtalje;tralhavet;8554;6980;x\n";
+	input << "stockholm;stockholms_skargard;8532;6945;x\n";
+	EU5::DefaultMapParser parser;
+
+	std::stringstream log;
+	auto* coutBuffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	parser.loadPorts(input);
+	std::cout.rdbuf(coutBuffer);
+
+	EXPECT_EQ(1, parser.getPorts().size());
+	EXPECT_TRUE(parser.isCoastal("stockholm"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Broken line in ports file: ;broken;1;2;x"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Broken line in ports file: this is garbage"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Broken line in ports file: lonely_location"));
+}
+
+TEST(EU5World_DefaultMapParserTests, defaultMapAndPortsCanBeLoadedFromInstallation)
+{
+	EU5::DefaultMapParser parser;
+	parser.loadDefaultMap(modFS);
+
+	EXPECT_THAT(parser.getSeas(), UnorderedElementsAre("stockholms_skargard", "tralhavet", "alands_hav"));
+	EXPECT_THAT(parser.getLakes(), UnorderedElementsAre("malaren", "hjalmaren_lake"));
+	EXPECT_THAT(parser.getImpassables(), UnorderedElementsAre("s_jamtland_wasteland"));
+	EXPECT_THAT(parser.getNonOwnables(), UnorderedElementsAre("timimoun_qulaia_corridor"));
+	EXPECT_EQ(2, parser.getPorts().size());
+	EXPECT_TRUE(parser.isCoastal("stockholm"));
+	EXPECT_TRUE(parser.isCoastal("norrtalje"));
+}
+
+TEST(EU5World_DefaultMapParserTests, missingDefaultMapThrowsException)
+{
+	const auto emptyFS = commonItems::ModFilesystem("TestFiles/nonexistent_installation", {});
+	EU5::DefaultMapParser parser;
+
+	EXPECT_THROW(parser.loadDefaultMap(emptyFS), std::runtime_error);
+}

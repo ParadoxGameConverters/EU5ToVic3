@@ -1,0 +1,40 @@
+french_language = {
+	color = color_french_language
+
+	family = romance_language_family
+
+	male_names = {
+		name_charles name_louis "Jean-Baptiste"
+	}
+	male_names = {
+		weight = {
+			value = 8
+		}
+		name_philip
+	}
+	female_names = {
+		name_jeanne name_marie
+	}
+	dynasty_names = {
+		dyn_valois dyn_capet
+	}
+
+	dialects = {
+		francien_dialect = {}
+		norman_dialect = {
+			male_names = { name_rollo }
+		}
+		broken_dialect = yes
+	}
+}
+
+english_language = {
+	color = map_english
+	family = germanic_language_family
+}
+
+martian_language = {
+	family = martian_language_family
+}
+
+broken_language = none

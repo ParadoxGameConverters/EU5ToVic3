@@ -1,0 +1,63 @@
+#ifndef EU5_CULTURE_LOADER_H
+#define EU5_CULTURE_LOADER_H
+#include "CultureParser.h"
+#include "LanguageParser.h"
+#include "ModLoader/ModFilesystem.h"
+#include "Parser.h"
+
+/* EU5 cultures are flat. A culture belongs to any number of culture groups (and groups are little more than names with modifiers),
+ * and speaks a language or a dialect of one. Languages belong to language families. These are four separate databases in
+ * in_game/common/{cultures, culture_groups, languages, language_families}, and we load them all here.
+ */
+
+namespace EU5
+{
+class CultureLoader: commonItems::parser
+{
+  public:
+	CultureLoader() = default;
+
+	void loadCultures(const commonItems::ModFilesystem& modFS, const commonItems::Color::Factory& colorFactory);
+
+	// These are for testing, or for piecemeal loading. They don't cross-verify anything.
+	void loadCultures(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
+	void loadCultureGroups(std::istream& theStream);
+	void loadLanguages(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
+	void loadLanguageFamilies(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
+
+	[[nodiscard]] const auto& getCultures() const { return cultures; }
+	[[nodiscard]] const auto& getCultureGroupNames() const { return cultureGroupNames; }
+	[[nodiscard]] const auto& getLanguages() const { return languages; }
+	[[nodiscard]] const auto& getLanguageFamilies() const { return languageFamilies; }
+
+	[[nodiscard]] bool containsCulture(const std::string& culture) const { return cultures.contains(culture); }
+	[[nodiscard]] bool containsCultureGroup(const std::string& cultureGroup) const { return cultureGroupNames.contains(cultureGroup); }
+	[[nodiscard]] bool containsLanguage(const std::string& language) const { return languages.contains(language); }
+	[[nodiscard]] bool containsDialect(const std::string& dialect) const { return dialectLanguages.contains(dialect); }
+
+	[[nodiscard]] std::optional<std::vector<std::string>> getCultureGroups(const std::string& culture) const;
+	[[nodiscard]] std::set<std::string> getCulturesInGroup(const std::string& cultureGroup) const;
+	[[nodiscard]] std::optional<std::string> getLanguage(const std::string& culture) const; // Always a language, never a dialect.
+	[[nodiscard]] std::optional<std::string> getDialect(const std::string& culture) const;	 // Only if the culture speaks a dialect.
+	[[nodiscard]] std::optional<std::string> getLanguageForDialect(const std::string& dialect) const;
+	[[nodiscard]] std::optional<std::string> getLanguageFamily(const std::string& language) const;
+	[[nodiscard]] std::optional<commonItems::Color> getColor(const std::string& culture) const;
+
+  private:
+	void registerKeys(const commonItems::Color::Factory& colorFactory);
+	void clearAllRegisteredKeywords();
+	void verifyCultures();
+
+	parser cultureGroupsParser;
+	parser languagesParser;
+	parser languageFamiliesParser;
+
+	std::map<std::string, CultureParser> cultures;
+	std::set<std::string> cultureGroupNames;
+	std::map<std::string, LanguageParser> languages;
+	std::map<std::string, std::string> dialectLanguages;								// dialect -> language
+	std::map<std::string, std::optional<commonItems::Color>> languageFamilies; // family -> color, if any
+};
+} // namespace EU5
+
+#endif // EU5_CULTURE_LOADER_H

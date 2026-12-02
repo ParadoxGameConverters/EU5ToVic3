@@ -45,18 +45,25 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	Log(LogLevel::Info) << "-> Booting Loaders:";
 	Log(LogLevel::Info) << "\t\tRegions";
 	regionManager.loadRegions(modFS);
-	Log(LogLevel::Info) << "\t\tColonial Regions";
-	Log(LogLevel::Info) << "\t\tTrade Companies";
+	Log(LogLevel::Info) << "\t\tLand and Water";
+	defaultMapParser.loadDefaultMap(modFS);
+	Log(LogLevel::Info) << "\t\tPaint Buckets";
+	namedColorLoader.loadNamedColors(modFS); // Everything else is colored by name, so colors go first.
 	Log(LogLevel::Info) << "\t\tReligions";
-	Log(LogLevel::Info) << "\t\tCultures";
-	Log(LogLevel::Info) << "\t\tUnit Types";
-	Log(LogLevel::Info) << "\t\tCommon Countries";
+	religionLoader.loadReligions(modFS, namedColorLoader.getColorFactory());
+	Log(LogLevel::Info) << "\t\tCultures and Tongues";
+	cultureLoader.loadCultures(modFS, namedColorLoader.getColorFactory());
+	Log(LogLevel::Info) << "\t\tCountry Setups";
+	countrySetupLoader.loadCountrySetups(modFS, namedColorLoader.getColorFactory());
 	Log(LogLevel::Info) << "\t\tLocalizations";
+	localizationLoader.loadLocalizations(modFS);
+	// TODO: EU5 - unit types, once we know what armies look like in the save.
 	Log(LogLevel::Progress) << "16 %";
 
 	Log(LogLevel::Info) << "*** Building world ***";
 
 	Log(LogLevel::Info) << "-> Classifying Provinces According to Aesthetic Principles";
+	provinceManager.classifyLocations(defaultMapParser);
 	Log(LogLevel::Progress) << "17 %";
 
 	Log(LogLevel::Info) << "-> Calculating Province Weights";
