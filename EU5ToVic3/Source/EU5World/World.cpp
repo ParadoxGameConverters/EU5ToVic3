@@ -44,6 +44,7 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 
 	Log(LogLevel::Info) << "-> Booting Loaders:";
 	Log(LogLevel::Info) << "\t\tRegions";
+	regionManager.loadRegions(modFS);
 	Log(LogLevel::Info) << "\t\tColonial Regions";
 	Log(LogLevel::Info) << "\t\tTrade Companies";
 	Log(LogLevel::Info) << "\t\tReligions";
@@ -98,7 +99,7 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	Log(LogLevel::Info) << "-> Splitting Trade Companies into nations";
 	Log(LogLevel::Progress) << "39 %";
 
-	Log(LogLevel::Info) << "*** Good-bye EU4, you served us well. ***";
+	Log(LogLevel::Info) << "*** Good-bye EU5, you served us well. ***";
 	Log(LogLevel::Progress) << "40 %";
 }
 
@@ -125,7 +126,7 @@ void EU5::World::registerKeys(const std::shared_ptr<Configuration>& theConfigura
 	metaParser.registerKeyword("version", [this, converterVersion, theConfiguration](std::istream& theStream) {
 		const commonItems::singleString versionString(theStream);
 		version = GameVersion(versionString.getString());
-		Log(LogLevel::Info) << "\t-> Savegave version: " << version.toString();
+		Log(LogLevel::Info) << "\t-> Savegame version: " << version.toString();
 
 		if (converterVersion.getMinSource() > version)
 		{

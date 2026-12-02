@@ -1,7 +1,7 @@
-#ifndef EU4TOVIC3_CONVERTER_H
-#define EU4TOVIC3_CONVERTER_H
+#ifndef EU5TOVIC3_CONVERTER_H
+#define EU5TOVIC3_CONVERTER_H
 #include "ConverterVersion.h"
 
-void convertEU4ToVic3(const commonItems::ConverterVersion& converterVersion);
+void convertEU5ToVic3(const commonItems::ConverterVersion& converterVersion);
 
-#endif // EU4TOVIC3_CONVERTER_H
+#endif // EU5TOVIC3_CONVERTER_H

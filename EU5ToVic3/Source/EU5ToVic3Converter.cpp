@@ -7,7 +7,7 @@
 #include "outWorld.h"
 #include <memory>
 
-void convertEU4ToVic3(const commonItems::ConverterVersion& converterVersion)
+void convertEU5ToVic3(const commonItems::ConverterVersion& converterVersion)
 {
 	Log(LogLevel::Progress) << "0 %";
 	auto configuration = std::make_shared<Configuration>(converterVersion);

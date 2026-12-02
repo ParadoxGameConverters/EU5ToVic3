@@ -46,7 +46,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	// generating decentralized countries
 
 	Log(LogLevel::Progress) << "52 %";
-	// converting all 3 types of countries - generated decentralized, extinct/extant-VN vanilla-only, and EU4 imports.
+	// converting all 3 types of countries - generated decentralized, extinct/extant-VN vanilla-only, and EU5 imports.
 
 	Log(LogLevel::Progress) << "53 %";
 

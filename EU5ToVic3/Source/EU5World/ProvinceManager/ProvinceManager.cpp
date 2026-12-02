@@ -1,6 +1,5 @@
 #include "ProvinceManager.h"
 #include "Log.h"
-#include <ranges>
 
 void EU5::ProvinceManager::loadProvinces(std::istream& theStream)
 {
@@ -39,15 +38,13 @@ void EU5::ProvinceManager::registerLocation(int theLocationID, const std::string
 
 	auto newLocation = std::make_shared<Location>(theLocationID, locationName);
 	seenLocations.emplace(locationName, newLocation);
+	seenLocationsByID.emplace(theLocationID, newLocation);
 }
 
 std::shared_ptr<EU5::Location> EU5::ProvinceManager::getSeenLocationByID(int theID) const
 {
-	for (const auto& Location: seenLocations | std::views::values)
-	{
-		if (Location->getID() == theID)
-			return Location;
-	}
+	if (const auto& locationItr = seenLocationsByID.find(theID); locationItr != seenLocationsByID.end())
+		return locationItr->second;
 
 	Log(LogLevel::Error) << "Trying to access seenLocations by ID " << std::to_string(theID) << " which does not exists! Fire! Bad!";
 	return nullptr;

@@ -8,6 +8,7 @@
 #include "ModLoader/ModLoader.h"
 #include "Parser.h"
 #include "ProvinceManager/ProvinceManager.h"
+#include "RegionManager/RegionManager.h"
 
 namespace EU5
 {
@@ -20,6 +21,8 @@ class World: commonItems::parser
 
 	[[nodiscard]] const auto& getDatingData() const { return datingData; }
 	[[nodiscard]] const auto& getEU5ModFS() const { return modFS; }
+	[[nodiscard]] const auto& getProvinceManager() const { return provinceManager; }
+	[[nodiscard]] const auto& getRegionManager() const { return regionManager; }
 
   private:
 	void registerKeys(const std::shared_ptr<Configuration>& theConfiguration, const commonItems::ConverterVersion& converterVersion);
@@ -45,6 +48,7 @@ class World: commonItems::parser
 	GameVersion version;
 
 	ProvinceManager provinceManager;
+	RegionManager regionManager;
 };
 } // namespace EU5
 

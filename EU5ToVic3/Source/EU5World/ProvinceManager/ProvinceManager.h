@@ -1,5 +1,5 @@
-#ifndef PROVINCE_MANAGER
-#define PROVINCE_MANAGER
+#ifndef EU5_PROVINCE_MANAGER_H
+#define EU5_PROVINCE_MANAGER_H
 #include "EU5Location.h"
 #include <map>
 
@@ -21,6 +21,7 @@ class ProvinceManager: commonItems::parser
 	void registerKeys();
 
 	std::map<std::string, std::shared_ptr<Location>> seenLocations;
+	std::map<int, std::shared_ptr<Location>> seenLocationsByID; // Same as above, keyed by ID. Save refers to locations by ID only.
 
 	std::map<std::string, std::shared_ptr<Location>> locations;				// Important ones.
 	std::map<std::string, std::shared_ptr<Location>> wastelands;			// Wastelands we DO care for but can't use as we'd use regular Locations.
@@ -28,4 +29,4 @@ class ProvinceManager: commonItems::parser
 };
 } // namespace EU5
 
-#endif // PROVINCE_MANAGER
+#endif // EU5_PROVINCE_MANAGER_H

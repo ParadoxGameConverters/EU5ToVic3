@@ -15,7 +15,7 @@ void outMetadataFile(std::ostream& output, const std::filesystem::path& outName)
 	output << "\t\"version\" : \"\",\n";
 	output << "\t\"picture\" : \"thumbnail.png\",\n";
 	output << "\t\"supported_game_version\" : \"\",\n";
-	output << "\t\"short_description\" : \"Conversion from EU4: " << outName << "\",\n";
+	output << "\t\"short_description\" : \"Conversion from EU5: " << outName << "\",\n";
 	output << "\t\"tags\" : [\"Alternative History\", \"Conversion\"],\n";
 	output << "\t\"relationships\" : [],\n";
 	output << "\t\"game_custom_data\" : {\n";

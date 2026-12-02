@@ -52,7 +52,7 @@ TEST(EU5World_ProvinceManagerTests, LocationsCanBeRetrieved)
 	EXPECT_EQ(2, theProvinceManager.getSeenLocationByID(2)->getID());
 }
 
-TEST(EU4World_ProvinceManagerTests, LocationsCanBeParsed)
+TEST(EU5World_ProvinceManagerTests, LocationsCanBeParsed)
 {
 	EU5::ProvinceManager theProvinceManager;
 	theProvinceManager.registerLocation(1, "a");
@@ -69,7 +69,7 @@ TEST(EU4World_ProvinceManagerTests, LocationsCanBeParsed)
 	EXPECT_EQ(5, theProvinceManager.getAllLocations().at("b")->getControllerID());
 }
 
-TEST(EU4World_ProvinceManagerTests, UnregisteredLocationsCannotBeParsed)
+TEST(EU5World_ProvinceManagerTests, UnregisteredLocationsCannotBeParsed)
 {
 	EU5::ProvinceManager theProvinceManager;
 	std::stringstream input;
