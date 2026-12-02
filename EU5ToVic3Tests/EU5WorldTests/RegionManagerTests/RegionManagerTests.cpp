@@ -155,6 +155,11 @@ TEST(Mappers_RegionMapperTests, superGroupsCanBeAssignedAndPinged)
 				"} } } } }\n";
 	theMapper.loadRegions(input);
 
+	mappers::SuperGroupMapper superGroupMapper;
+	superGroupMapper.loadSuperGroups("TestFiles/configurables/world_supergroups.txt");
+	theMapper.loadSuperGroups(superGroupMapper);
+	theMapper.applySuperGroups();
+
 	EXPECT_EQ("old_world", *theMapper.getParentSuperGroupName("stockholm"));
 	EXPECT_EQ("new_world", *theMapper.getParentSuperGroupName("nannup"));
 }

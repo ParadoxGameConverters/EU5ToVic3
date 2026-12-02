@@ -583,3 +583,23 @@ TEST(V3World_SubStateTests, NegativeAndNaNPopsAreDropped)
 	ASSERT_EQ(1, subState.getSourcePops().size());
 	EXPECT_EQ("swedish", subState.getSourcePops()[0].getCulture());
 }
+
+TEST(V3World_SubStateTests, AbsurdlyLargePopsAreDroppedInsteadOfOverflowing)
+{
+	auto location = prepLocation("stockholm",
+		 {EU5::Pop("peasants", "swedish", "catholic", 3),
+			  EU5::Pop("peasants", "danish", "catholic", 1e12)}); // A trillion thousand danes. Finite, positive, and garbage.
+	auto subState = prepSubState({std::pair(location, 1)});
+	subState.convertDemographics("default_culture", "default_religion");
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	subState.generatePopsFromSource(1.0);
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Substate in STATE_TEST has a danish/catholic pop of)"));
+	const auto& pops = subState.getSubStatePops().getPops();
+	ASSERT_EQ(1, pops.size());
+	EXPECT_EQ(V3::Pop("swedish", "catholic", "", 3000), pops[0]);
+}

@@ -167,8 +167,13 @@ void EU5::World::registerKeys(const std::shared_ptr<Configuration>& theConfigura
 			locationID++;
 			provinceManager.registerLocation(locationID, location);
 		}
-		Log(LogLevel::Info) << "\t<> Registered " << locationID << " locations, from " << provinceManager.getSeenLocationByID(1)->getName() << "(1) to "
-								  << provinceManager.getSeenLocationByID(locationID)->getName() << "(" << locationID << ").";
+		const auto& firstLocation = provinceManager.getSeenLocationByID(1);
+		const auto& lastLocation = provinceManager.getSeenLocationByID(locationID);
+		if (firstLocation && lastLocation)
+			Log(LogLevel::Info) << "\t<> Registered " << locationID << " locations, from " << firstLocation->getName() << "(1) to " << lastLocation->getName()
+									  << "(" << locationID << ").";
+		else
+			Log(LogLevel::Info) << "\t<> Registered " << provinceManager.getSeenLocations().size() << " locations.";
 	});
 	compatibilityParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 

@@ -3,6 +3,7 @@
 #include "ClayManager/ClayMapTypedefs.h"
 #include "PopManager/Pops/StatePops.h"
 #include <Parser.h>
+#include <set>
 
 namespace V3
 {

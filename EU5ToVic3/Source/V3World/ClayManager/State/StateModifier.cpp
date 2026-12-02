@@ -44,12 +44,14 @@ void V3::StateModifier::registerKeys()
 		const auto& id = modifierName.substr(0, modifierName.size() - 5); // name before _mult
 		goodsModifiers.emplace(id, commonItems::getDouble(theStream));
 	});
-	registerRegex(R"(building_group_\w+_mult)", [this](const std::string& modifierName, std::istream& theStream) {
+	// Only _throughput_mult is ours. Employment and other building multipliers would otherwise be cut up as if they were throughput,
+	// and the substr arithmetic below assumes the suffix is there.
+	registerRegex(R"(building_group_\w+_throughput_mult)", [this](const std::string& modifierName, std::istream& theStream) {
 		// Building Group based throughput modifiers
 		const auto& id = modifierName.substr(15, modifierName.size() - 31); // name between building_group_ and _throughput_mult
 		buildingGroupModifiers.emplace(id, commonItems::getDouble(theStream));
 	});
-	registerRegex(R"(building_\w+_mult)", [this](const std::string& modifierName, std::istream& theStream) {
+	registerRegex(R"(building_\w+_throughput_mult)", [this](const std::string& modifierName, std::istream& theStream) {
 		// Building based throughput modifiers
 		const auto& id = modifierName.substr(0, modifierName.size() - 16); // name before _throughput_mult
 		buildingModifiers.emplace(id, commonItems::getDouble(theStream));

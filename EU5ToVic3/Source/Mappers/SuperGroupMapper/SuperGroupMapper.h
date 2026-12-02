@@ -11,7 +11,7 @@ class SuperGroupMapper: commonItems::parser
   public:
 	SuperGroupMapper() = default;
 
-	void loadSuperGroups();
+	void loadSuperGroups(const std::filesystem::path& filePath);
 	void loadSuperGroups(std::istream& theStream);
 
 	[[nodiscard]] std::optional<std::string> getGroupForContinent(const std::string& continentName) const;

@@ -18,7 +18,7 @@ void EU5::RegionManager::loadRegions(const commonItems::ModFilesystem& modsFS)
 	clearRegisteredKeywords();
 	defStream.close();
 
-	superGroupMapper.loadSuperGroups();
+	superGroupMapper.loadSuperGroups("configurables/world_supergroups.txt");
 	applySuperGroups();
 }
 
@@ -27,8 +27,7 @@ void EU5::RegionManager::loadRegions(std::istream& theStream)
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
-	superGroupMapper.loadSuperGroups();
-	applySuperGroups();
+	// load supergroups manually with loadSuperGroups() and then applySuperGroups() when testing.
 }
 
 void EU5::RegionManager::registerKeys()

@@ -409,3 +409,75 @@ TEST(V3World_CountryTests, DecentralizedCountryWithoutCultureGetsNoName)
 
 	EXPECT_EQ("X01", country.getName("english"));
 }
+
+TEST(V3World_CountryTests, DecentralizedCountryWithUtf8TagAndCultureStaysSane)
+{
+	V3::Country country;
+	country.setTag("\xC3\x89T"); // A modded tag with an E-acute in it.
+	V3::ProcessedData data;
+	data.cultures.emplace("\xC3\xA9lan"); // and a culture starting with an e-acute.
+	data.type = "decentralized";
+	country.setProcessedData(data);
+
+	country.generateDecentralizedData(V3::LocalizationLoader());
+
+	ASSERT_TRUE(country.getProcessedData().color);
+	for (const auto component: country.getProcessedData().color->getRgbComponents())
+	{
+		EXPECT_GE(component, 0);
+		EXPECT_LE(component, 255);
+	}
+	EXPECT_THAT(country.getName("english"), testing::HasSubstr("lan ")); // we don't capitalize what we can't, but we don't blow up either.
+}
+
+TEST(V3World_CountryTests, LocalizationsAreAvailable)
+{
+	V3::Country country;
+	country.setTag("GAT");
+	V3::ProcessedData data;
+	data.namesByLanguage = {{"english", "Name1"}, {"albanian", "Name2"}};
+	data.adjectivesByLanguage = {{"english", "Adj1"}, {"albanian", "Adj2"}};
+	country.setProcessedData(data);
+
+	EXPECT_EQ("Name1", country.getName("english"));
+	EXPECT_EQ("Name2", country.getName("albanian"));
+	EXPECT_EQ("Adj1", country.getAdjective("english"));
+	EXPECT_EQ("Adj2", country.getAdjective("albanian"));
+}
+
+TEST(V3World_CountryTests, MissingLocalizationsDefaultToEnglish)
+{
+	V3::Country country;
+	country.setTag("GAT");
+	V3::ProcessedData data;
+	data.namesByLanguage = {{"english", "Name1"}};
+	data.adjectivesByLanguage = {{"english", "Adj1"}};
+	country.setProcessedData(data);
+
+	EXPECT_EQ("Name1", country.getName("alien"));
+	EXPECT_EQ("Adj1", country.getAdjective("alien"));
+}
+
+TEST(V3World_CountryTests, TopPercentileStatesByPopPicksLargestIncorporatedStates)
+{
+	V3::Country country;
+	const auto state = std::make_shared<V3::State>();
+	for (const auto& [popSize, incorporated]: std::vector<std::pair<int, bool>>{{100, true}, {300, true}, {200, true}, {1000, false}})
+	{
+		const auto subState = std::make_shared<V3::SubState>(state, V3::ProvinceMap{});
+		subState->setIncorporated(incorporated);
+		subState->addPop(V3::Pop("culture", "religion", "", popSize));
+		country.addSubState(subState);
+	}
+
+	const auto top = country.topPercentileStatesByPop(0.5); // half of 3 incorporated states, rounded down
+	ASSERT_EQ(1, top.size());
+	EXPECT_EQ(300, top[0]->getSubStatePops().getPopCount()); // the unincorporated thousand don't count.
+
+	const auto minimum = country.topPercentileStatesByPop(0.0); // the largest is always returned.
+	ASSERT_EQ(1, minimum.size());
+	EXPECT_EQ(300, minimum[0]->getSubStatePops().getPopCount());
+
+	const V3::Country emptyCountry;
+	EXPECT_TRUE(emptyCountry.topPercentileStatesByPop(0.5).empty());
+}

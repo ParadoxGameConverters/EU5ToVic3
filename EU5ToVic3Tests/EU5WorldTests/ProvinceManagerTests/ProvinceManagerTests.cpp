@@ -42,6 +42,17 @@ TEST(EU5World_ProvinceManagerTests, SameNamedLocationsCanNotBeRegistered)
 	EXPECT_EQ(nullptr, two);
 }
 
+TEST(EU5World_ProvinceManagerTests, duplicateIDIsIgnored)
+{
+	EU5::ProvinceManager theProvinceManager;
+	theProvinceManager.registerLocation(1, "a");
+	theProvinceManager.registerLocation(1, "b"); // Same ID, different name. Garbage.
+
+	EXPECT_TRUE(theProvinceManager.getSeenLocations().contains("a"));
+	EXPECT_FALSE(theProvinceManager.getSeenLocations().contains("b"));
+	EXPECT_EQ("a", theProvinceManager.getSeenLocationByID(1)->getName());
+}
+
 TEST(EU5World_ProvinceManagerTests, LocationsCanBeRetrieved)
 {
 	EU5::ProvinceManager theProvinceManager;
@@ -80,4 +91,20 @@ TEST(EU5World_ProvinceManagerTests, UnregisteredLocationsCannotBeParsed)
 	theProvinceManager.loadProvinces(input);
 
 	EXPECT_TRUE(theProvinceManager.getAllLocations().empty());
+}
+
+TEST(EU5World_ProvinceManagerTests, insaneLocationIDsAreIgnored)
+{
+	EU5::ProvinceManager theProvinceManager;
+	theProvinceManager.registerLocation(1, "a");
+
+	std::stringstream input;
+	input << "locations={\n";
+	input << "99999999999999999999 = { owner = 4 }\n"; // Doesn't fit in an int. Must not throw.
+	input << "1 = { owner = 4 }\n";
+	input << "}\n";
+	theProvinceManager.loadProvinces(input);
+
+	ASSERT_EQ(1, theProvinceManager.getAllLocations().size());
+	EXPECT_EQ(4, theProvinceManager.getAllLocations().at("a")->getOwnerID());
 }

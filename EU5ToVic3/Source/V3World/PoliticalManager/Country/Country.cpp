@@ -20,9 +20,10 @@ commonItems::Color generateDecentralizedColors(const std::string& tag)
 {
 	if (tag.size() < 3)
 		return commonItems::Color{std::array{15, 86, 112}}; // I just like these numbers.
-	int r = static_cast<int>(tag[0]) * 17 % 256;				 // should be random enough.
-	int g = static_cast<int>(tag[1]) * 43 % 256;
-	int b = static_cast<int>(tag[2]) * 11 % 256;
+	// unsigned, or a stray utf8 byte in a modded tag gets us negative colors.
+	int r = static_cast<unsigned char>(tag[0]) * 17 % 256; // should be random enough.
+	int g = static_cast<unsigned char>(tag[1]) * 43 % 256;
+	int b = static_cast<unsigned char>(tag[2]) * 11 % 256;
 	if (r < 50) // make them brighter.
 		r += 50;
 	if (g < 50)
@@ -270,7 +271,8 @@ void V3::Country::generateDecentralizedLocs(const LocalizationLoader& v3LocLoade
 		processedData.name = culture;
 
 	processedData.adjective = processedData.name;
-	processedData.name[0] = static_cast<char>(std::toupper(processedData.name[0])); // capitalize first letter. This is why this has to be english.
+	// capitalize first letter. This is why this has to be english. Unsigned, as utf8 lead bytes are negative chars and toupper hates those.
+	processedData.name[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(processedData.name[0])));
 
 	// Let's spruce it up.
 	const std::vector<std::string> suffixes = {"Territory",

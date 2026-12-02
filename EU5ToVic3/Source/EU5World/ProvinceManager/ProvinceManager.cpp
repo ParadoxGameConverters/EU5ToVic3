@@ -15,10 +15,22 @@ void EU5::ProvinceManager::registerKeys()
 	});
 	registerRegex(commonItems::integerRegex, [this](const std::string& numberString, std::istream& theStream) {
 		// Step 1. Find what location we're talking about.
-		const auto theLocation = getSeenLocationByID(std::stoi(numberString));
+		int locationID = 0;
+		try
+		{
+			locationID = std::stoi(numberString);
+		}
+		catch (const std::exception&)
+		{
+			Log(LogLevel::Warning) << "Location ID (" << numberString << ") is not a sane number. Ignoring.";
+			commonItems::ignoreItem(numberString, theStream);
+			return;
+		}
+		const auto theLocation = getSeenLocationByID(locationID);
 		if (!theLocation)
 		{
-			Log(LogLevel::Error) << "Attempting to load location data for (" << numberString << ") which is NOT registered. THIS IS CORRUPTION-LEVEL BAD.";
+			Log(LogLevel::Warning) << "Attempting to load location data for (" << numberString << ") which is NOT registered. THIS IS CORRUPTION-LEVEL BAD.";
+			commonItems::ignoreItem(numberString, theStream);
 			return;
 		}
 		theLocation->parseData(theStream);
@@ -30,9 +42,14 @@ void EU5::ProvinceManager::registerKeys()
 
 void EU5::ProvinceManager::registerLocation(int theLocationID, const std::string& locationName)
 {
+	if (seenLocationsByID.contains(theLocationID))
+	{
+		Log(LogLevel::Warning) << "Attempting to register location " << locationName << " (" << theLocationID << ") whose ID is already registered. Ignoring.";
+		return;
+	}
 	if (seenLocations.contains(locationName))
 	{
-		Log(LogLevel::Error) << "Attempting to register location " << locationName << " (" << theLocationID << ")  which is already registered. This is bad.";
+		Log(LogLevel::Warning) << "Attempting to register location " << locationName << " (" << theLocationID << ") which is already registered. Ignoring.";
 		return;
 	}
 
@@ -45,7 +62,5 @@ std::shared_ptr<EU5::Location> EU5::ProvinceManager::getSeenLocationByID(int the
 {
 	if (const auto& locationItr = seenLocationsByID.find(theID); locationItr != seenLocationsByID.end())
 		return locationItr->second;
-
-	Log(LogLevel::Error) << "Trying to access seenLocations by ID " << std::to_string(theID) << " which does not exists! Fire! Bad!";
 	return nullptr;
 }

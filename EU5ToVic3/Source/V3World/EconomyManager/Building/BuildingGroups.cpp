@@ -1,13 +1,21 @@
 #include "BuildingGroups.h"
 #include "BuildingGroup.h"
+#include "Log.h"
 #include <ranges>
+
+namespace
+{
+// Vanilla building group trees are 3-4 generations deep. Anything deeper is a modder's parent_group loop, and we're not climbing it forever.
+constexpr int maxGenerations = 50;
+} // namespace
 
 void V3::BuildingGroups::setInfrastructureCosts()
 {
 	for (const auto& buildingGroup: std::views::values(buildingGroups))
 	{
 		auto parentGroupName = buildingGroup->getParentName();
-		while (!buildingGroup->getInfrastructureCost() && parentGroupName)
+		auto generation = 0;
+		while (!buildingGroup->getInfrastructureCost() && parentGroupName && generation++ < maxGenerations)
 		{
 			buildingGroup->setInfrastructureCost(tryGetInfraCost(parentGroupName));
 			parentGroupName = tryGetParentName(parentGroupName);
@@ -20,7 +28,8 @@ void V3::BuildingGroups::setResourceCaps()
 	for (const auto& buildingGroup: std::views::values(buildingGroups))
 	{
 		auto parentGroupName = buildingGroup->getParentName();
-		while (!buildingGroup->possibleIsResourceCapped() && parentGroupName)
+		auto generation = 0;
+		while (!buildingGroup->possibleIsResourceCapped() && parentGroupName && generation++ < maxGenerations)
 		{
 			buildingGroup->setResourceCap(tryGetIsCapped(parentGroupName));
 			parentGroupName = tryGetParentName(parentGroupName);
@@ -40,7 +49,8 @@ std::optional<std::string> V3::BuildingGroups::getAncestralCategory(const std::o
 		return std::nullopt;
 	}
 	auto name = theGroupName.value();
-	while (!name.empty())
+	auto generation = 0;
+	while (!name.empty() && generation++ < maxGenerations)
 	{
 		const auto& possibleGroup = buildingGroups.find(name);
 		if (possibleGroup == buildingGroups.end())
@@ -66,7 +76,8 @@ std::optional<std::string> V3::BuildingGroups::getAncestralCategory(const std::o
 std::optional<std::string> V3::BuildingGroups::getAncestralGroup(const std::string& theGroupName) const
 {
 	auto name = theGroupName;
-	while (!name.empty())
+	auto generation = 0;
+	while (!name.empty() && generation++ < maxGenerations)
 	{
 		const auto& possibleGroup = buildingGroups.find(name);
 		if (possibleGroup == buildingGroups.end())
@@ -81,6 +92,7 @@ std::optional<std::string> V3::BuildingGroups::getAncestralGroup(const std::stri
 		name = parentName.value();
 	}
 
+	Log(LogLevel::Warning) << "Building group " << theGroupName << " has no discernible ancestor. Is there a parent_group loop?";
 	return std::nullopt;
 }
 
@@ -91,7 +103,8 @@ bool V3::BuildingGroups::usesArableLand(const std::optional<std::string>& theGro
 		return false;
 	}
 	auto name = theGroupName.value();
-	while (!name.empty())
+	auto generation = 0;
+	while (!name.empty() && generation++ < maxGenerations)
 	{
 		const auto& possibleGroup = buildingGroups.find(name);
 		if (possibleGroup == buildingGroups.end())
@@ -147,21 +160,17 @@ std::optional<bool> V3::BuildingGroups::tryGetIsCapped(const std::optional<std::
 		return std::nullopt;
 
 	auto possibleGroup = buildingGroups.find(theGroupName.value());
-	if (possibleGroup != buildingGroups.end())
+	auto generation = 0;
+	while (possibleGroup != buildingGroups.end() && generation++ < maxGenerations)
 	{
-		if (possibleGroup->second->possibleIsResourceCapped() && !*possibleGroup->second->possibleIsResourceCapped())
-			return false;
-		if (possibleGroup->second->possibleIsResourceCapped() && *possibleGroup->second->possibleIsResourceCapped())
-			return true;
-		while (possibleGroup->second->getParentName())
-			possibleGroup = buildingGroups.find(*possibleGroup->second->getParentName());
-		{
-			if (possibleGroup->second->possibleIsResourceCapped() && !*possibleGroup->second->possibleIsResourceCapped())
-				return false;
-			if (possibleGroup->second->possibleIsResourceCapped() && *possibleGroup->second->possibleIsResourceCapped())
-				return true;
-		}
-		return possibleGroup->second->possibleIsResourceCapped();
+		// First group in the line that knows whether it's capped decides.
+		if (const auto& isCapped = possibleGroup->second->possibleIsResourceCapped(); isCapped)
+			return *isCapped;
+
+		const auto& parentName = possibleGroup->second->getParentName();
+		if (!parentName)
+			break;
+		possibleGroup = buildingGroups.find(*parentName); // A missing parent ends the climb, not the conversion.
 	}
 
 	return std::nullopt;
@@ -170,7 +179,8 @@ std::optional<bool> V3::BuildingGroups::tryGetIsCapped(const std::optional<std::
 int V3::BuildingGroups::getUrbanization(const std::string& theGroupName) const
 {
 	auto name = theGroupName;
-	while (!name.empty())
+	auto generation = 0;
+	while (!name.empty() && generation++ < maxGenerations)
 	{
 		const auto& possibleGroup = buildingGroups.find(name);
 		if (possibleGroup == buildingGroups.end())

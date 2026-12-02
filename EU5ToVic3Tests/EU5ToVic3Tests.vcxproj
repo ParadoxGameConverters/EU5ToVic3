@@ -10,7 +10,7 @@
     <VCProjectVersion>15.0</VCProjectVersion>
     <ProjectGuid>{54DB009B-3320-4565-9489-9E713AE77900}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
-    <RootNamespace>EU4ToVic3Tests</RootNamespace>
+    <RootNamespace>EU5ToVic3Tests</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -99,6 +99,7 @@
     <ClCompile Include="MapperTests\BuildingMapperTests\ProductionMethodEntryTests.cpp" />
     <ClCompile Include="MapperTests\BuildingMapperTests\ProductionMethodMappingTests.cpp" />
     <ClCompile Include="MapperTests\CoastalMapperTests\CoastalMapperTests.cpp" />
+    <ClCompile Include="MapperTests\NamedColorsTests\NamedColorsTests.cpp" />
     <ClCompile Include="MapperTests\ColonialRegionMapperTests\ColonialRegionMappingTests.cpp" />
     <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMapperTests.cpp" />
     <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMappingTests.cpp" />
@@ -381,11 +382,6 @@
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\configurables\name_lists.txt">
-      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
-    </CopyFileToFolders>
-  </ItemGroup>
-  <ItemGroup>
-    <CopyFileToFolders Include="TestFiles\configurables\culture_trait_map.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
     </CopyFileToFolders>
   </ItemGroup>

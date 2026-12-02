@@ -31,9 +31,8 @@ void V3::LocalizationLoader::scrapeStream(std::istream& theStream, const std::st
 	std::string line;
 	std::getline(theStream, line); // Dropping first line and BOM with it.
 
-	while (!theStream.eof())
+	while (std::getline(theStream, line)) // A broken stream that never hits eof will not spin us forever.
 	{
-		std::getline(theStream, line);
 		const auto [key, value] = determineKeyLocalizationPair(line);
 		if (!key.empty() && !value.empty())
 		{
@@ -69,6 +68,9 @@ std::pair<std::string, std::string> V3::LocalizationLoader::determineKeyLocaliza
 
 	const auto localizationBeginPos = quotePos + 1;
 	const auto localizationEndPos = text.find_last_of('"', text.size());
+	if (localizationEndPos == quotePos)
+		return blankReturn; // Unterminated value, a single lonely quote. Whatever follows it is not to be trusted.
+
 	return std::make_pair(text.substr(keyBeginPos, keyEndPos - keyBeginPos), text.substr(localizationBeginPos, localizationEndPos - localizationBeginPos));
 }
 

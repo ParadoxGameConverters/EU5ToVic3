@@ -58,3 +58,19 @@ TEST(V3World_OwnershipLoaderTests, OwnershipLoaderCanLoadOwnerships)
 	EXPECT_EQ(extraction_ari, ownershipLoader.getOwnershipsFromBuilding("building_iron_mine").at("building_manor_house"));
 	EXPECT_EQ(extraction_ari, ownershipLoader.getOwnershipsFromBuilding("building_coal_mine").at("building_manor_house"));
 }
+
+TEST(V3World_OwnershipLoaderTests, UnmappedBuildingHasNoOwnershipsAndWarns)
+{
+	V3::OwnershipLoader ownershipLoader;
+	ownershipLoader.loadOwnership("TestFiles/configurables/economy/ownership.txt");
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const auto& ownerships = ownershipLoader.getOwnershipsFromBuilding("building_some_mod_removed"); // Used to .at() its way into a crash.
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr(R"([WARNING] Building: building_some_mod_removed has no specified ownership types in configurables/economy/ownership.txt.)"));
+	EXPECT_TRUE(ownerships.empty());
+}

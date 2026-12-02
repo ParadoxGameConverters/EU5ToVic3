@@ -286,6 +286,9 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\RegionManager\Continent.cpp">
       <Filter>EU5World\RegionManager</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\AssimilationParser.cpp">
+      <Filter>Mappers\SuperGroupMapper</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupMapper.cpp">
       <Filter>Mappers\SuperGroupMapper</Filter>
     </ClCompile>
@@ -648,6 +651,9 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\RegionManager\Continent.h">
       <Filter>EU5World\RegionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\AssimilationParser.h">
+      <Filter>Mappers\SuperGroupMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupMapper.h">
       <Filter>Mappers\SuperGroupMapper</Filter>

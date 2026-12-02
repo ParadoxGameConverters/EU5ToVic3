@@ -304,6 +304,9 @@
     <ClCompile Include="MapperTests\CoastalMapperTests\CoastalMapperTests.cpp">
       <Filter>MapperTests\CoastalMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\NamedColorsTests\NamedColorsTests.cpp">
+      <Filter>MapperTests\NamedColorsTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\SlaveCultureMapperTests\SlaveCultureMapperTests.cpp">
       <Filter>MapperTests\SlaveCultureMapperTests</Filter>
     </ClCompile>
@@ -540,6 +543,9 @@
     <Filter Include="MapperTests\CoastalMapperTests">
       <UniqueIdentifier>{e36d27e5-770a-4604-bfd5-142d936796aa}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests\NamedColorsTests">
+      <UniqueIdentifier>{4f7d2c1a-9b3e-4e58-a6d1-2c8f0b5e7a93}</UniqueIdentifier>
+    </Filter>
     <Filter Include="MapperTests\ColonialRegionMapperTests">
       <UniqueIdentifier>{6899b28e-03e3-4aac-bfdb-b74391b1ca7f}</UniqueIdentifier>
     </Filter>
@@ -774,9 +780,6 @@
       <Filter>TestFiles\vic3installation\game\common\state_traits</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\name_lists.txt">
-      <Filter>TestFiles\configurables</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\configurables\culture_trait_map.txt">
       <Filter>TestFiles\configurables</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\name_list_map.txt">

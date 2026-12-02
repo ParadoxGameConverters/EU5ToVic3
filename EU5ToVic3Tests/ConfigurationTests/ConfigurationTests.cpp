@@ -197,3 +197,59 @@ TEST(ConfigurationTests, NonNumericPopulationOptionDefaultsWithWarning)
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Population option vanilla is garbage, defaulting to EU5 save population.)"));
 	EXPECT_EQ(Configuration::POPULATION::Save, configuration.configBlock.population);
 }
+
+TEST(ConfigurationTests, NonFinitePopulationMultiplierDefaultsWithWarning)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "population_multiplier = \"nan\"\n"; // std::stod happily parses this.
+	const commonItems::ConverterVersion converterVersion;
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const auto configuration = Configuration(configurationInput, converterVersion);
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Population multiplier nan is not a finite number, defaulting to 1.)"));
+	EXPECT_DOUBLE_EQ(1.0, configuration.configBlock.populationMultiplier);
+}
+
+TEST(ConfigurationTests, StartDateCanBeSet)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "start_date = \"2\"\n";
+	const commonItems::ConverterVersion converterVersion;
+	const auto configuration = Configuration(configurationInput, converterVersion);
+
+	EXPECT_EQ(Configuration::STARTDATE::Dynamic, configuration.configBlock.startDate);
+}
+
+TEST(ConfigurationTests, GarbageStartDateDefaultsWithWarnings)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "start_date = \"tomorrow\"\n"; // Used to throw out of std::stoi.
+	const commonItems::ConverterVersion converterVersion;
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const auto configuration = Configuration(configurationInput, converterVersion);
+
+	std::stringstream configurationInput2;
+	configurationInput2 << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput2 << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput2 << "start_date = \"9\"\n";
+	const auto configuration2 = Configuration(configurationInput2, converterVersion);
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Start date option tomorrow is garbage, defaulting to vanilla start date.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Start date option 9 is unknown, defaulting to vanilla start date.)"));
+	EXPECT_EQ(Configuration::STARTDATE::Vanilla, configuration.configBlock.startDate);
+	EXPECT_EQ(Configuration::STARTDATE::Vanilla, configuration2.configBlock.startDate);
+}

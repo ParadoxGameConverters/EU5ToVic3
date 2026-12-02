@@ -256,6 +256,34 @@ TEST(Mappers_CountryMapperTests, tagIsNonCanonWorksAsAdvertised)
 	EXPECT_FALSE(mapper.tagIsNonCanon("00C"));
 }
 
+TEST(Mappers_CountryMapperTests, nonAsciiTagsAreNeitherDynamicNorNonCanon)
+{
+	const mappers::CountryMapper mapper;
+	const std::string utf8Tag =
+		 "\xC3\x89"
+		 "0A"; // Some mod's idea of a tag, with an E-acute up front.
+	EXPECT_FALSE(mapper.tagIsDynamic(utf8Tag));
+	EXPECT_FALSE(mapper.tagIsNonCanon(utf8Tag));
+}
+
+TEST(Mappers_CountryMapperTests, tagsCanBeRelinked)
+{
+	mappers::CountryMapper mapper;
+	mapper.loadMappingRules("TestFiles/configurables/country_mappings.txt");
+	// link = { eu5 = TA8 flag_code = fc8 }
+
+	const auto country = std::make_shared<EU5::Country>();
+	country->setTag("TA8");
+	const auto v3Tag = mapper.assignV3TagToEU5Country(country);
+	mapper.relink("TA8", v3Tag, "NEW");
+
+	EXPECT_EQ("NEW", *mapper.getV3Tag("TA8"));
+	EXPECT_EQ("TA8", *mapper.getEU5Tag("NEW"));
+	EXPECT_FALSE(mapper.getEU5Tag(v3Tag));
+	EXPECT_EQ("fc8", *mapper.getFlagCode("NEW")); // flag code tags along.
+	EXPECT_FALSE(mapper.getFlagCode(v3Tag));
+}
+
 TEST(Mappers_CountryMapperTests, newTagCanBeRequested)
 {
 	mappers::CountryMapper mapper;
@@ -313,7 +341,7 @@ TEST(Mappers_CountryMapperTests, relinkingUnknownTagComplainsAndDoesNothing)
 
 	std::cout.rdbuf(cout_buffer);
 
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([ERROR] Relinking eu5 tag NON failed, it was never linked!)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Relinking eu5 tag NON failed, it was never linked!)"));
 	EXPECT_FALSE(mapper.getV3Tag("NON"));
 	EXPECT_FALSE(mapper.getEU5Tag("X01"));
 }

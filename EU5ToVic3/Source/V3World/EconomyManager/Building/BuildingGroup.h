@@ -30,7 +30,7 @@ class BuildingGroup: commonItems::parser
 	std::optional<double> infrastructureCost;
 	std::optional<bool> resourceCapped;
 	std::optional<bool> arableCapped;
-	bool subsistence;
+	bool subsistence = false;
 	int urbanization = 0;
 };
 } // namespace V3

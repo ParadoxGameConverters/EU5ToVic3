@@ -40,7 +40,8 @@ bool mappers::CountryMapper::tagIsDynamic(const std::string& tag) const
 		return true;
 
 	// Generally a strong check for colonial tags, eg. C04. Can be used for other purposes.
-	return isalpha(tag[0]) && isdigit(tag[1]) && isdigit(tag[2]);
+	// Mangled saves can carry non-ascii tags, and is* functions don't take kindly to negative chars.
+	return isalpha(static_cast<unsigned char>(tag[0])) && isdigit(static_cast<unsigned char>(tag[1])) && isdigit(static_cast<unsigned char>(tag[2]));
 }
 
 bool mappers::CountryMapper::tagIsNonCanon(const std::string& tag) const
@@ -52,7 +53,7 @@ bool mappers::CountryMapper::tagIsNonCanon(const std::string& tag) const
 		return true;
 
 	// A truism for non-canon countries, generally both dynamic C04, and converter-generated (by CK3toEU4), eg. Z0A, Y0B..
-	return isalpha(tag[0]) && isdigit(tag[1]) && isalnum(tag[2]);
+	return isalpha(static_cast<unsigned char>(tag[0])) && isdigit(static_cast<unsigned char>(tag[1])) && isalnum(static_cast<unsigned char>(tag[2]));
 }
 
 std::string mappers::CountryMapper::generateNewTag()
@@ -215,7 +216,7 @@ void mappers::CountryMapper::relink(const std::string& eu5tag, const std::string
 	if (!eu5TagToV3TagMap.contains(eu5tag))
 	{
 		// EU4ToVic3 complained here and then went on to .at() a missing key. We complain and bail.
-		Log(LogLevel::Error) << "Relinking eu5 tag " + eu5tag + " failed, it was never linked!";
+		Log(LogLevel::Warning) << "Relinking eu5 tag " + eu5tag + " failed, it was never linked!";
 		return;
 	}
 

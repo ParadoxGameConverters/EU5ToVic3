@@ -63,6 +63,26 @@ TEST(V3World_LocalizationLoaderTests, localizationsReturnsNulloptMapForMissingKe
 	EXPECT_FALSE(locMap);
 }
 
+TEST(V3World_LocalizationLoaderTests, brokenLinesAreSkipped)
+{
+	std::stringstream input;
+	input << commonItems::utf8BOM << "l_english:\n";
+	input << " key1: \"unterminated value\n"; // single quote only
+	input << " key2: \"\n";							// lonely quote at the very end
+	input << " key3 \"no colon\"\n";
+	input << " key4:\n";
+	input << " key5: \"fine\""; // no trailing newline, still read.
+
+	V3::LocalizationLoader locs;
+	locs.scrapeStream(input, "english");
+
+	EXPECT_FALSE(locs.getLocMapForKey("key1"));
+	EXPECT_FALSE(locs.getLocMapForKey("key2"));
+	EXPECT_FALSE(locs.getLocMapForKey("key3"));
+	EXPECT_FALSE(locs.getLocMapForKey("key4"));
+	EXPECT_EQ("fine", locs.getLocForKey("key5", "english"));
+}
+
 TEST(V3World_LocalizationLoaderTests, localizationsReturnsNulloptMapForMissingKey)
 {
 	const auto& locs = prepLoader();

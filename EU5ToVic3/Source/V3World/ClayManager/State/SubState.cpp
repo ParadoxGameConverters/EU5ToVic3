@@ -345,7 +345,8 @@ double V3::SubState::calcBuildingIncorporationWeight(const Building& building, c
 	if (buildingGroup->getName() == "bg_military")
 		return 0.4;
 
-	while (buildingGroup->getParentName())
+	auto generation = 0;
+	while (buildingGroup->getParentName() && generation++ < 50) // 50 generations means a parent_group loop.
 	{
 		if (!buildingGroups.getBuildingGroupMap().contains(*buildingGroup->getParentName()))
 			break; // Broken hierarchy. Stop climbing.
@@ -762,10 +763,17 @@ void V3::SubState::generatePopsFromSource(const double populationMultiplier)
 	for (const auto& [popKey, size]: popSizes)
 	{
 		const auto& [culture, religion, type] = popKey;
-		const auto newSize = static_cast<int>(std::round(size * EU5PopSizeUnit * populationMultiplier));
+		const auto newSize = std::round(size * EU5PopSizeUnit * populationMultiplier);
 		if (newSize <= 0)
 			continue; // A few dozen people don't make a pop.
-		subStatePops.addPop(Pop(culture, religion, type, newSize));
+		if (!std::isfinite(newSize) || newSize > INT_MAX)
+		{
+			// Every pop got through sterilization on its own, but together they add up to more people than ever lived. Garbage.
+			Log(LogLevel::Warning) << "Substate in " << getHomeStateName() << " has a " << culture << "/" << religion << " pop of " << newSize
+										  << " people. Dropping it.";
+			continue;
+		}
+		subStatePops.addPop(Pop(culture, religion, type, static_cast<int>(newSize)));
 	}
 }
 

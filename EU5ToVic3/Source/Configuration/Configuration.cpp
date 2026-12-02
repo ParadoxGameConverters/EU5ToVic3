@@ -65,8 +65,19 @@ void Configuration::registerKeys()
 
 	registerKeyword("start_date", [this](std::istream& theStream) {
 		const auto startDateString = commonItems::getString(theStream);
-		configBlock.startDate = static_cast<STARTDATE>(std::stoi(startDateString));
-		Log(LogLevel::Info) << "Start Date: " << startDateString;
+		try
+		{
+			const auto startDate = std::stoi(startDateString);
+			if (startDate == static_cast<int>(STARTDATE::Vanilla) || startDate == static_cast<int>(STARTDATE::Dynamic))
+				configBlock.startDate = static_cast<STARTDATE>(startDate);
+			else
+				Log(LogLevel::Warning) << "Start date option " << startDateString << " is unknown, defaulting to vanilla start date.";
+		}
+		catch (const std::exception&)
+		{
+			Log(LogLevel::Warning) << "Start date option " << startDateString << " is garbage, defaulting to vanilla start date.";
+		}
+		Log(LogLevel::Info) << "Start Date: " << static_cast<int>(configBlock.startDate);
 	});
 	registerKeyword("population", [this](std::istream& theStream) {
 		const auto populationString = commonItems::getString(theStream);
@@ -96,7 +107,10 @@ void Configuration::registerKeys()
 			configBlock.populationMultiplier = 1.0;
 		}
 		if (!std::isfinite(configBlock.populationMultiplier))
+		{
+			Log(LogLevel::Warning) << "Population multiplier " << populationMultiplierString << " is not a finite number, defaulting to 1.";
 			configBlock.populationMultiplier = 1.0;
+		}
 		configBlock.populationMultiplier = std::max(configBlock.populationMultiplier, 0.1);
 		configBlock.populationMultiplier = std::min(configBlock.populationMultiplier, 10.0);
 		Log(LogLevel::Info) << "Population Multiplier: " << configBlock.populationMultiplier;

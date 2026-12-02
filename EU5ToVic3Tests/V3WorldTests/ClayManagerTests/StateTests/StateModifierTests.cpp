@@ -133,6 +133,23 @@ TEST(V3World_StateModifierTests, RegexDontCollide)
 	EXPECT_DOUBLE_EQ(0.4, modifier.getBuildingGroupModifier("bg_fish", V3::BuildingGroups()));
 }
 
+TEST(V3World_StateModifierTests, NonThroughputBuildingMultipliersAreIgnored)
+{
+	std::stringstream input;
+	input << "\tmodifier = {\n";
+	input << "\t\tbuilding_group_bg_mining_employment_mult = 0.4\n"; // used to be read as throughput for "bg_mining" (by accident)
+	input << "\t\tbuilding_group_x_mult = 0.5\n";						  // too short for the throughput suffix arithmetic
+	input << "\t\tbuilding_x_mult = 0.6\n";
+	input << "\t\tbuilding_iron_mine_employment_mult = 0.7\n";
+	input << "\t}\n";
+
+	V3::StateModifier modifier;
+	modifier.loadStateModifier(input);
+
+	EXPECT_TRUE(modifier.getBuildingGroupModifiersMap().empty());
+	EXPECT_TRUE(modifier.getBuildingModifiersMap().empty());
+}
+
 TEST(V3World_StateModifierTests, GettingBuildingGroupDataTravelsHeirarchy)
 {
 	std::stringstream input;
