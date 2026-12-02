@@ -37,6 +37,147 @@
     <Filter Include="Mappers\SuperGroupMapper">
       <UniqueIdentifier>{5114ff40-8608-4a11-b17b-84054e4bba15}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\BuildingMapper">
+      <UniqueIdentifier>{3671fc95-5940-404f-a545-06f0a86722a0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\BuildingMapper\ProductionMethodMapper">
+      <UniqueIdentifier>{6ef43506-c7b8-405a-bdbb-185df3818f8c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\CoastalMapper">
+      <UniqueIdentifier>{48b34fe9-4821-4c32-aa7f-7c09a8c65694}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ColonialRegionMapper">
+      <UniqueIdentifier>{7c54f87c-3f98-40b8-803c-10761eb05760}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\CountryTierMapper">
+      <UniqueIdentifier>{f8033d95-0ad7-4b36-a78d-388cc93246c1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\CultureMapper">
+      <UniqueIdentifier>{bb40b25e-2d56-4371-9171-0af4f5347637}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\CultureMapper\CultureDefinitionLoader">
+      <UniqueIdentifier>{92729d2e-36c5-4eca-b411-6e7f13f62e8e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\CultureMapper\CultureTraitMapper">
+      <UniqueIdentifier>{837120ae-e5a8-490c-b76f-67d6f1dd729c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\CultureMapper\NameListLoader">
+      <UniqueIdentifier>{e71f8973-2549-4425-95b8-57d39825059d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\CultureMapper\NameListMapper">
+      <UniqueIdentifier>{cad91304-0ce8-45f6-81f1-62522ae1a3e9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\CultureMapper\WesternizationMapper">
+      <UniqueIdentifier>{aebb85bf-aaf9-4640-b0d9-918f8f8c01f0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\MinorityPopMapper">
+      <UniqueIdentifier>{1c4a086d-ac6f-46ac-9ca3-e9d292a48f9c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\NamedColors">
+      <UniqueIdentifier>{a33c2d2d-fa43-47ef-82e6-df790fb60bed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\PopulationSetupMapper">
+      <UniqueIdentifier>{1aca59f9-a047-495d-83e7-a78f030e3683}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\SlaveCultureMapper">
+      <UniqueIdentifier>{3ff53292-8872-4f27-b763-8fae79be5ba9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\TechSetupMapper">
+      <UniqueIdentifier>{478d05ca-712e-4a62-baaa-7f486dec767c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\ClayManager">
+      <UniqueIdentifier>{ccf67a93-fbfc-4282-87b8-2ea0050b5945}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\ClayManager\State">
+      <UniqueIdentifier>{b67860ba-4ab8-409b-8f3a-acc7f8c6cb96}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\EconomyManager">
+      <UniqueIdentifier>{eea54bb0-1120-4b6b-ab02-70cc9ba728cf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\EconomyManager\Building">
+      <UniqueIdentifier>{01f8082a-c1a5-46f1-bbdf-1af6f1e6d61b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\EconomyManager\Building\Ownership">
+      <UniqueIdentifier>{dafbc718-c976-407e-81d9-e60cb7a08b5c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\EconomyManager\Building\ProductionMethod">
+      <UniqueIdentifier>{b545ae91-6be8-49e1-b251-0286432ce608}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\EconomyManager\Demand">
+      <UniqueIdentifier>{aeb6819e-a839-444d-918e-59323e87b142}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders">
+      <UniqueIdentifier>{3d566e19-9319-409d-8cc7-27bf5984c29d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\BuildingLoader">
+      <UniqueIdentifier>{2ded104c-144c-4341-9182-287c613c37bb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\BuildingLoader\OwnershipLoader">
+      <UniqueIdentifier>{ec4c0bf2-d02c-49ef-bd69-a95c68c2f4c0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\BuildingLoader\ProductionMethodLoader">
+      <UniqueIdentifier>{a70df1b0-30fd-44b2-bd7f-fc4a3ba59e32}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\DefinesLoader">
+      <UniqueIdentifier>{e79bc9e3-975f-45bf-b2a4-dc5929768208}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\DemandLoader">
+      <UniqueIdentifier>{d845ec1d-2a02-4af7-adac-d867b5f6f48c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\LawLoader">
+      <UniqueIdentifier>{53a1f863-9574-4156-bb76-348b3b378bfc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\LocLoader">
+      <UniqueIdentifier>{55aca2ba-9010-42bd-b218-3822c632032b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\MajorFormablesLoader">
+      <UniqueIdentifier>{81618771-6dd0-4ea5-b2fb-42f24c876c17}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\PopLoader">
+      <UniqueIdentifier>{31e60ece-a380-44ff-8cae-d334432a59e8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\StateLoader">
+      <UniqueIdentifier>{b9d4434a-c968-4ae6-930c-62af3edbfd8a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\StateModifierLoader">
+      <UniqueIdentifier>{ae57cfa0-b987-47dc-8bdb-83eeb3eb8482}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\SuperRegionLoader">
+      <UniqueIdentifier>{4b13581a-2512-44f0-9556-994f417fb890}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\TechLoader">
+      <UniqueIdentifier>{bff91238-e352-4ca1-92c9-c4ad17a0c318}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\TerrainLoader">
+      <UniqueIdentifier>{8f1cf2e6-cae8-4a78-aa6c-655a313efa36}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\VanillaBuildingLoader">
+      <UniqueIdentifier>{4c13e674-f232-4a56-af2a-2b6fb1244547}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\VanillaCharacterLoader">
+      <UniqueIdentifier>{4297df92-6b9e-40a0-98a7-0a8f89a003bc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\VanillaCountryHistoryLoader">
+      <UniqueIdentifier>{88b0b31e-dbea-46a4-b4d7-40e813a0d141}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\VanillaDiplomacyLoader">
+      <UniqueIdentifier>{66b78f0c-7c2e-46cf-8a68-e0d7279346f0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\VanillaDiplomaticPlayLoader">
+      <UniqueIdentifier>{e397954e-2660-42e2-ab2f-af164276a67e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\VanillaPopulationHistoryLoader">
+      <UniqueIdentifier>{ab482765-1fad-443f-a57c-25be1d668a91}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\VanillaStateLoader">
+      <UniqueIdentifier>{875a1ea9-8bc3-4a9c-8930-9b19ef527476}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\PopManager">
+      <UniqueIdentifier>{918ad63e-640d-47aa-8b85-9eaa443732ee}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\PopManager\Pops">
+      <UniqueIdentifier>{8694a07d-bf4a-4581-8e66-936f2570f074}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\World.cpp">
@@ -87,6 +228,261 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupParser.cpp">
       <Filter>Mappers\SuperGroupMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\BuildingLoader\BuildingGroupLoader.cpp">
+      <Filter>Vic3World\Loaders\BuildingLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\BuildingLoader\BuildingLoader.cpp">
+      <Filter>Vic3World\Loaders\BuildingLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\BuildingLoader\OwnershipLoader\OwnershipLoader.cpp">
+      <Filter>Vic3World\Loaders\BuildingLoader\OwnershipLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\BuildingLoader\ProductionMethodLoader\ProductionMethodGroupLoader.cpp">
+      <Filter>Vic3World\Loaders\BuildingLoader\ProductionMethodLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\BuildingLoader\ProductionMethodLoader\ProductionMethodLoader.cpp">
+      <Filter>Vic3World\Loaders\BuildingLoader\ProductionMethodLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\DefinesLoader\BuildingScriptValuesLoader.cpp">
+      <Filter>Vic3World\Loaders\DefinesLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\DefinesLoader\EconDefinesLoader.cpp">
+      <Filter>Vic3World\Loaders\DefinesLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\DefinesLoader\Vic3DefinesLoader.cpp">
+      <Filter>Vic3World\Loaders\DefinesLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\DemandLoader\DemandLoader.cpp">
+      <Filter>Vic3World\Loaders\DemandLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\LawLoader\LawEntry.cpp">
+      <Filter>Vic3World\Loaders\LawLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\LawLoader\LawLoader.cpp">
+      <Filter>Vic3World\Loaders\LawLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\LocLoader\LocalizationLoader.cpp">
+      <Filter>Vic3World\Loaders\LocLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\MajorFormablesLoader\MajorFormablesEntry.cpp">
+      <Filter>Vic3World\Loaders\MajorFormablesLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\MajorFormablesLoader\MajorFormablesLoader.cpp">
+      <Filter>Vic3World\Loaders\MajorFormablesLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopEntry.cpp">
+      <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopLoader.cpp">
+      <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopTypeLoader.cpp">
+      <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\StateEntries.cpp">
+      <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\SubStateEntries.cpp">
+      <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\SubStatePopEntries.cpp">
+      <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\StateLoader\StateLoader.cpp">
+      <Filter>Vic3World\Loaders\StateLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\StateModifierLoader\StateModifierLoader.cpp">
+      <Filter>Vic3World\Loaders\StateModifierLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\SuperRegionLoader\SuperRegionLoader.cpp">
+      <Filter>Vic3World\Loaders\SuperRegionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\SuperRegionLoader\V3Region.cpp">
+      <Filter>Vic3World\Loaders\SuperRegionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\SuperRegionLoader\V3SuperRegion.cpp">
+      <Filter>Vic3World\Loaders\SuperRegionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TechLoader\TechEntry.cpp">
+      <Filter>Vic3World\Loaders\TechLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TechLoader\TechLoader.cpp">
+      <Filter>Vic3World\Loaders\TechLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainLoader.cpp">
+      <Filter>Vic3World\Loaders\TerrainLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainModifierLoader.cpp">
+      <Filter>Vic3World\Loaders\TerrainLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingEntries.cpp">
+      <Filter>Vic3World\Loaders\VanillaBuildingLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingLoader.cpp">
+      <Filter>Vic3World\Loaders\VanillaBuildingLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCharacterLoader\VanillaCharacterEntries.cpp">
+      <Filter>Vic3World\Loaders\VanillaCharacterLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCharacterLoader\VanillaCharacterLoader.cpp">
+      <Filter>Vic3World\Loaders\VanillaCharacterLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCountryHistoryLoader\VanillaCountryHistoryEntries.cpp">
+      <Filter>Vic3World\Loaders\VanillaCountryHistoryLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCountryHistoryLoader\VanillaCountryHistoryLoader.cpp">
+      <Filter>Vic3World\Loaders\VanillaCountryHistoryLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaDiplomacyLoader\VanillaAgreementEntry.cpp">
+      <Filter>Vic3World\Loaders\VanillaDiplomacyLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaDiplomacyLoader\VanillaDiplomacyEntries.cpp">
+      <Filter>Vic3World\Loaders\VanillaDiplomacyLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaDiplomacyLoader\VanillaDiplomacyLoader.cpp">
+      <Filter>Vic3World\Loaders\VanillaDiplomacyLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaDiplomacyLoader\VanillaRelationEntry.cpp">
+      <Filter>Vic3World\Loaders\VanillaDiplomacyLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaDiplomacyLoader\VanillaTruceEntry.cpp">
+      <Filter>Vic3World\Loaders\VanillaDiplomacyLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaDiplomaticPlayLoader\VanillaDiplomaticPlayEntries.cpp">
+      <Filter>Vic3World\Loaders\VanillaDiplomaticPlayLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaDiplomaticPlayLoader\VanillaDiplomaticPlayLoader.cpp">
+      <Filter>Vic3World\Loaders\VanillaDiplomaticPlayLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaPopulationHistoryLoader\VanillaPopulationHistoryLoader.cpp">
+      <Filter>Vic3World\Loaders\VanillaPopulationHistoryLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaStateLoader\VanillaStateEntries.cpp">
+      <Filter>Vic3World\Loaders\VanillaStateLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaStateLoader\VanillaStateEntry.cpp">
+      <Filter>Vic3World\Loaders\VanillaStateLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaStateLoader\VanillaStateLoader.cpp">
+      <Filter>Vic3World\Loaders\VanillaStateLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaStateLoader\VanillaSubStateEntry.cpp">
+      <Filter>Vic3World\Loaders\VanillaStateLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\ClayManager\State\State.cpp">
+      <Filter>Vic3World\ClayManager\State</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\ClayManager\State\StateModifier.cpp">
+      <Filter>Vic3World\ClayManager\State</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\Building.cpp">
+      <Filter>Vic3World\EconomyManager\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\BuildingGroup.cpp">
+      <Filter>Vic3World\EconomyManager\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\BuildingGroups.cpp">
+      <Filter>Vic3World\EconomyManager\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\Ownership\Ownership.cpp">
+      <Filter>Vic3World\EconomyManager\Building\Ownership</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\Ownership\OwnershipSector.cpp">
+      <Filter>Vic3World\EconomyManager\Building\Ownership</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\ProductionMethods\ProductionMethod.cpp">
+      <Filter>Vic3World\EconomyManager\Building\ProductionMethod</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\ProductionMethods\ProductionMethodGroup.cpp">
+      <Filter>Vic3World\EconomyManager\Building\ProductionMethod</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\BuyPackage.cpp">
+      <Filter>Vic3World\EconomyManager\Demand</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\Good.cpp">
+      <Filter>Vic3World\EconomyManager\Demand</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\PopNeed.cpp">
+      <Filter>Vic3World\EconomyManager\Demand</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\PopType.cpp">
+      <Filter>Vic3World\PopManager\Pops</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\StatePops.cpp">
+      <Filter>Vic3World\PopManager\Pops</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\SubStatePops.cpp">
+      <Filter>Vic3World\PopManager\Pops</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapping.cpp">
+      <Filter>Mappers\ColonialRegionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodEntry.cpp">
+      <Filter>Mappers\BuildingMapper\ProductionMethodMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodMapping.cpp">
+      <Filter>Mappers\BuildingMapper\ProductionMethodMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapper.cpp">
+      <Filter>Mappers\CountryTierMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapping.cpp">
+      <Filter>Mappers\CountryTierMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapper.cpp">
+      <Filter>Mappers\TechSetupMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapping.cpp">
+      <Filter>Mappers\TechSetupMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\PopulationSetupMapper\PopulationSetupMapper.cpp">
+      <Filter>Mappers\PopulationSetupMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\PopulationSetupMapper\PopulationSetupMapping.cpp">
+      <Filter>Mappers\PopulationSetupMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\MinorityPopMapper\MinorityPop.cpp">
+      <Filter>Mappers\MinorityPopMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\MinorityPopMapper\MinorityPopMapper.cpp">
+      <Filter>Mappers\MinorityPopMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\NamedColors\NamedColors.cpp">
+      <Filter>Mappers\NamedColors</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CoastalMapper\CoastalMapper.cpp">
+      <Filter>Mappers\CoastalMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\SlaveCultureMapper\SlaveCultureMapper.cpp">
+      <Filter>Mappers\SlaveCultureMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\SlaveCultureMapper\SlaveCultureMapping.cpp">
+      <Filter>Mappers\SlaveCultureMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\WesternizationMapper\WesternizationMapper.cpp">
+      <Filter>Mappers\CultureMapper\WesternizationMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\WesternizationMapper\WesternizationMapping.cpp">
+      <Filter>Mappers\CultureMapper\WesternizationMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\NameListMapper\NameListMapper.cpp">
+      <Filter>Mappers\CultureMapper\NameListMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\NameListMapper\NameListMapping.cpp">
+      <Filter>Mappers\CultureMapper\NameListMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\NameListLoader\NameListEntry.cpp">
+      <Filter>Mappers\CultureMapper\NameListLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\NameListLoader\NameListLoader.cpp">
+      <Filter>Mappers\CultureMapper\NameListLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureTraitMapper\CultureTraitMapper.cpp">
+      <Filter>Mappers\CultureMapper\CultureTraitMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureTraitMapper\CultureTraitMapping.cpp">
+      <Filter>Mappers\CultureMapper\CultureTraitMapper</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -144,6 +540,288 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupParser.h">
       <Filter>Mappers\SuperGroupMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\BuildingLoader\BuildingGroupLoader.h">
+      <Filter>Vic3World\Loaders\BuildingLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\BuildingLoader\BuildingLoader.h">
+      <Filter>Vic3World\Loaders\BuildingLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\BuildingLoader\OwnershipLoader\OwnershipLoader.h">
+      <Filter>Vic3World\Loaders\BuildingLoader\OwnershipLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\BuildingLoader\ProductionMethodLoader\ProductionMethodGroupLoader.h">
+      <Filter>Vic3World\Loaders\BuildingLoader\ProductionMethodLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\BuildingLoader\ProductionMethodLoader\ProductionMethodLoader.h">
+      <Filter>Vic3World\Loaders\BuildingLoader\ProductionMethodLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\DefinesLoader\BuildingScriptValuesLoader.h">
+      <Filter>Vic3World\Loaders\DefinesLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\DefinesLoader\EconDefinesLoader.h">
+      <Filter>Vic3World\Loaders\DefinesLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\DefinesLoader\Vic3DefinesLoader.h">
+      <Filter>Vic3World\Loaders\DefinesLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\DemandLoader\DemandLoader.h">
+      <Filter>Vic3World\Loaders\DemandLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\LawLoader\Law.h">
+      <Filter>Vic3World\Loaders\LawLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\LawLoader\LawEntry.h">
+      <Filter>Vic3World\Loaders\LawLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\LawLoader\LawLoader.h">
+      <Filter>Vic3World\Loaders\LawLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\LocLoader\LocalizationLoader.h">
+      <Filter>Vic3World\Loaders\LocLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\MajorFormablesLoader\MajorFormablesEntry.h">
+      <Filter>Vic3World\Loaders\MajorFormablesLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\MajorFormablesLoader\MajorFormablesLoader.h">
+      <Filter>Vic3World\Loaders\MajorFormablesLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopEntry.h">
+      <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopLoader.h">
+      <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopTypeLoader.h">
+      <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\StateEntries.h">
+      <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\SubStateEntries.h">
+      <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\SubStatePopEntries.h">
+      <Filter>Vic3World\Loaders\PopLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\StateLoader\StateLoader.h">
+      <Filter>Vic3World\Loaders\StateLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\StateModifierLoader\StateModifierLoader.h">
+      <Filter>Vic3World\Loaders\StateModifierLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\SuperRegionLoader\SuperRegionLoader.h">
+      <Filter>Vic3World\Loaders\SuperRegionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\SuperRegionLoader\V3Region.h">
+      <Filter>Vic3World\Loaders\SuperRegionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\SuperRegionLoader\V3SuperRegion.h">
+      <Filter>Vic3World\Loaders\SuperRegionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TechLoader\Tech.h">
+      <Filter>Vic3World\Loaders\TechLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TechLoader\TechEntry.h">
+      <Filter>Vic3World\Loaders\TechLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TechLoader\TechLoader.h">
+      <Filter>Vic3World\Loaders\TechLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainLoader.h">
+      <Filter>Vic3World\Loaders\TerrainLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainModifierLoader.h">
+      <Filter>Vic3World\Loaders\TerrainLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingEntries.h">
+      <Filter>Vic3World\Loaders\VanillaBuildingLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingLoader.h">
+      <Filter>Vic3World\Loaders\VanillaBuildingLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCharacterLoader\VanillaCharacterEntries.h">
+      <Filter>Vic3World\Loaders\VanillaCharacterLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCharacterLoader\VanillaCharacterLoader.h">
+      <Filter>Vic3World\Loaders\VanillaCharacterLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCountryHistoryLoader\VanillaCountryHistoryEntries.h">
+      <Filter>Vic3World\Loaders\VanillaCountryHistoryLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCountryHistoryLoader\VanillaCountryHistoryLoader.h">
+      <Filter>Vic3World\Loaders\VanillaCountryHistoryLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaDiplomacyLoader\VanillaAgreementEntry.h">
+      <Filter>Vic3World\Loaders\VanillaDiplomacyLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaDiplomacyLoader\VanillaDiplomacyEntries.h">
+      <Filter>Vic3World\Loaders\VanillaDiplomacyLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaDiplomacyLoader\VanillaDiplomacyLoader.h">
+      <Filter>Vic3World\Loaders\VanillaDiplomacyLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaDiplomacyLoader\VanillaRelationEntry.h">
+      <Filter>Vic3World\Loaders\VanillaDiplomacyLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaDiplomacyLoader\VanillaTruceEntry.h">
+      <Filter>Vic3World\Loaders\VanillaDiplomacyLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaDiplomaticPlayLoader\VanillaDiplomaticPlayEntries.h">
+      <Filter>Vic3World\Loaders\VanillaDiplomaticPlayLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaDiplomaticPlayLoader\VanillaDiplomaticPlayLoader.h">
+      <Filter>Vic3World\Loaders\VanillaDiplomaticPlayLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaPopulationHistoryLoader\VanillaPopulationHistoryLoader.h">
+      <Filter>Vic3World\Loaders\VanillaPopulationHistoryLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaStateLoader\VanillaStateEntries.h">
+      <Filter>Vic3World\Loaders\VanillaStateLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaStateLoader\VanillaStateEntry.h">
+      <Filter>Vic3World\Loaders\VanillaStateLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaStateLoader\VanillaStateLoader.h">
+      <Filter>Vic3World\Loaders\VanillaStateLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaStateLoader\VanillaSubStateEntry.h">
+      <Filter>Vic3World\Loaders\VanillaStateLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\ClayManager\ClayMapTypedefs.h">
+      <Filter>Vic3World\ClayManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\ClayManager\State\State.h">
+      <Filter>Vic3World\ClayManager\State</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\ClayManager\State\Province.h">
+      <Filter>Vic3World\ClayManager\State</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\ClayManager\State\StateModifier.h">
+      <Filter>Vic3World\ClayManager\State</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\Building.h">
+      <Filter>Vic3World\EconomyManager\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\BuildingGroup.h">
+      <Filter>Vic3World\EconomyManager\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\BuildingGroups.h">
+      <Filter>Vic3World\EconomyManager\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\Ownership\Ownership.h">
+      <Filter>Vic3World\EconomyManager\Building\Ownership</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\Ownership\OwnershipSector.h">
+      <Filter>Vic3World\EconomyManager\Building\Ownership</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\Ownership\Shareholders.h">
+      <Filter>Vic3World\EconomyManager\Building\Ownership</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\ProductionMethods\ProductionMethod.h">
+      <Filter>Vic3World\EconomyManager\Building\ProductionMethod</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\ProductionMethods\ProductionMethodGroup.h">
+      <Filter>Vic3World\EconomyManager\Building\ProductionMethod</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\BuyPackage.h">
+      <Filter>Vic3World\EconomyManager\Demand</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\Good.h">
+      <Filter>Vic3World\EconomyManager\Demand</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\PopNeed.h">
+      <Filter>Vic3World\EconomyManager\Demand</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\GoodsFulfillment.h">
+      <Filter>Vic3World\EconomyManager\Demand</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\Pop.h">
+      <Filter>Vic3World\PopManager\Pops</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\PopType.h">
+      <Filter>Vic3World\PopManager\Pops</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\StatePops.h">
+      <Filter>Vic3World\PopManager\Pops</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\SubStatePops.h">
+      <Filter>Vic3World\PopManager\Pops</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapping.h">
+      <Filter>Mappers\ColonialRegionMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\PMRule.h">
+      <Filter>Mappers\BuildingMapper\ProductionMethodMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodEntry.h">
+      <Filter>Mappers\BuildingMapper\ProductionMethodMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodMapping.h">
+      <Filter>Mappers\BuildingMapper\ProductionMethodMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureDefinitionLoader\CultureDef.h">
+      <Filter>Mappers\CultureMapper\CultureDefinitionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapper.h">
+      <Filter>Mappers\CountryTierMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapping.h">
+      <Filter>Mappers\CountryTierMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapper.h">
+      <Filter>Mappers\TechSetupMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapping.h">
+      <Filter>Mappers\TechSetupMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\PopulationSetupMapper\PopulationSetupMapper.h">
+      <Filter>Mappers\PopulationSetupMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\PopulationSetupMapper\PopulationSetupMapping.h">
+      <Filter>Mappers\PopulationSetupMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\MinorityPopMapper\MinorityPop.h">
+      <Filter>Mappers\MinorityPopMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\MinorityPopMapper\MinorityPopMapper.h">
+      <Filter>Mappers\MinorityPopMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\NamedColors\NamedColors.h">
+      <Filter>Mappers\NamedColors</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CoastalMapper\CoastalMapper.h">
+      <Filter>Mappers\CoastalMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\SlaveCultureMapper\SlaveCultureMapper.h">
+      <Filter>Mappers\SlaveCultureMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\SlaveCultureMapper\SlaveCultureMapping.h">
+      <Filter>Mappers\SlaveCultureMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\WesternizationMapper\WesternizationMapper.h">
+      <Filter>Mappers\CultureMapper\WesternizationMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\WesternizationMapper\WesternizationMapping.h">
+      <Filter>Mappers\CultureMapper\WesternizationMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\NameListMapper\NameListMapper.h">
+      <Filter>Mappers\CultureMapper\NameListMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\NameListMapper\NameListMapping.h">
+      <Filter>Mappers\CultureMapper\NameListMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\NameListLoader\NameListEntry.h">
+      <Filter>Mappers\CultureMapper\NameListLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\NameListLoader\NameListLoader.h">
+      <Filter>Mappers\CultureMapper\NameListLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureTraitMapper\CultureTraitMapper.h">
+      <Filter>Mappers\CultureMapper\CultureTraitMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureTraitMapper\CultureTraitMapping.h">
+      <Filter>Mappers\CultureMapper\CultureTraitMapper</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

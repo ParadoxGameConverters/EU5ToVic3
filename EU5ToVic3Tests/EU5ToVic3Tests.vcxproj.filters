@@ -40,6 +40,255 @@
     <ClCompile Include="EU5WorldTests\ProvinceManagerTests\ProvinceManagerTests.cpp">
       <Filter>EU5WorldTests\ProvinceManagerTests</Filter>
     </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\BuildingLoaderTests\BuildingGroupLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\BuildingLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\BuildingLoaderTests\BuildingLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\BuildingLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\BuildingLoaderTests\OwnershipLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\BuildingLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\BuildingLoaderTests\ProductionMethodGroupLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\BuildingLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\BuildingLoaderTests\ProductionMethodLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\BuildingLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\DefinesLoaderTests\BuildingScriptValuesLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\DefinesLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\DefinesLoaderTests\EconDefniesLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\DefinesLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\DefinesLoaderTests\Vic3DefinesLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\DefinesLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\DemandLoaderTests\DemandLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\DemandLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\LawLoaderTests\LawEntryTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\LawLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\LawLoaderTests\LawLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\LawLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\LocLoaderTests\LocalizationLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\LocLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\MajorFormablesLoaderTests\MajorFormablesEntryTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\MajorFormablesLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\MajorFormablesLoaderTests\MajorFormablesLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\MajorFormablesLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\PopLoaderTests\PopEntryTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\PopLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\PopLoaderTests\PopLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\PopLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\PopLoaderTests\PopTypeLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\PopLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\PopLoaderTests\StateEntriesTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\PopLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\PopLoaderTests\SubStateEntriesTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\PopLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\PopLoaderTests\SubStatePopEntriesTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\PopLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\StateLoaderTests\StateLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\StateLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\StateModifierLoaderTests\StateModifierLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\StateModifierLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\SuperRegionLoaderTests\SuperRegionLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\SuperRegionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\SuperRegionLoaderTests\V3RegionTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\SuperRegionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\SuperRegionLoaderTests\V3SuperRegionTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\SuperRegionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\TechLoaderTests\TechEntryTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\TechLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\TechLoaderTests\TechLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\TechLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\TerrainLoaderTests\TerrainLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\TerrainLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\TerrainLoaderTests\TerrainModifierLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\TerrainLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaBuildingLoaderTests\VanillaBuildingEntriesTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaBuildingLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaBuildingLoaderTests\VanillaBuildingLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaBuildingLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaCharacterLoaderTests\VanillaCharacterEntriesTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaCharacterLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaCharacterLoaderTests\VanillaCharacterLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaCharacterLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaCountryHistoryLoaderTests\VanillaCountryHistoryEntriesTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaCountryHistoryLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaCountryHistoryLoaderTests\VanillaCountryHistoryLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaCountryHistoryLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaDiplomacyLoaderTests\VanillaAgreementEntryTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaDiplomacyLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaDiplomacyLoaderTests\VanillaDiplomacyEntriesTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaDiplomacyLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaDiplomacyLoaderTests\VanillaDiplomacyLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaDiplomacyLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaDiplomacyLoaderTests\VanillaRelationEntryTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaDiplomacyLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaDiplomacyLoaderTests\VanillaTruceEntryTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaDiplomacyLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaDiplomaticPlayLoaderTests\VanillaDiplomaticPlayEntriesTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaDiplomaticPlayLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaDiplomaticPlayLoaderTests\VanillaDiplomaticPlayLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaDiplomaticPlayLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaPopulationHistoryLoaderTests\VanillaPopulationHistoryLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaPopulationHistoryLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaStateLoaderTests\VanillaStateEntriesTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaStateLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaStateLoaderTests\VanillaStateEntryTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaStateLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaStateLoaderTests\VanillaStateLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaStateLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\VanillaStateLoaderTests\VanillaSubStateEntryTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\VanillaStateLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\ClayManagerTests\StateTests\StateTests.cpp">
+      <Filter>V3WorldTests\ClayManagerTests\StateTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\ClayManagerTests\StateTests\StateModifierTests.cpp">
+      <Filter>V3WorldTests\ClayManagerTests\StateTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\BuildingTests\BuildingGroupsTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests\BuildingTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\BuildingTests\BuildingTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests\BuildingTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\BuildingTests\OwnershipSectorTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests\BuildingTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\BuildingTests\OwnershipTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests\BuildingTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\BuildingTests\ProductionMethodGroupTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests\BuildingTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\BuildingTests\ProductionMethodTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests\BuildingTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\DemandTests\BuyPackageTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests\DemandTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\DemandTests\GoodTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests\DemandTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\DemandTests\PopNeedTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests\DemandTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\PopManagerTests\StatePopsTests.cpp">
+      <Filter>V3WorldTests\PopManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\PopManagerTests\SubStatePopsTests.cpp">
+      <Filter>V3WorldTests\PopManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\PopManagerTests\PopTests\PopTypeTests.cpp">
+      <Filter>V3WorldTests\PopManagerTests\PopTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ColonialRegionMapperTests\ColonialRegionMappingTests.cpp">
+      <Filter>MapperTests\ColonialRegionMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\BuildingMapperTests\ProductionMethodEntryTests.cpp">
+      <Filter>MapperTests\BuildingMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\BuildingMapperTests\ProductionMethodMappingTests.cpp">
+      <Filter>MapperTests\BuildingMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMapperTests.cpp">
+      <Filter>MapperTests\CountryTierMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMappingTests.cpp">
+      <Filter>MapperTests\CountryTierMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\TechSetupMapperTests\TechSetupMapperTests.cpp">
+      <Filter>MapperTests\TechSetupMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\TechSetupMapperTests\TechSetupMappingTests.cpp">
+      <Filter>MapperTests\TechSetupMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\PopulationSetupMapperTests\PopulationSetupMapperTests.cpp">
+      <Filter>MapperTests\PopulationSetupMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\PopulationSetupMapperTests\PopulationSetupMappingTests.cpp">
+      <Filter>MapperTests\PopulationSetupMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\MinorityPopMapperTests\MinorityPopMapperTests.cpp">
+      <Filter>MapperTests\MinorityPopMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\MinorityPopMapperTests\MinorityPopTests.cpp">
+      <Filter>MapperTests\MinorityPopMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CoastalMapperTests\CoastalMapperTests.cpp">
+      <Filter>MapperTests\CoastalMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\SlaveCultureMapperTests\SlaveCultureMapperTests.cpp">
+      <Filter>MapperTests\SlaveCultureMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\SlaveCultureMapperTests\SlaveCultureMappingTests.cpp">
+      <Filter>MapperTests\SlaveCultureMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\WesternizationMapperTests\WesternizationMapperTests.cpp">
+      <Filter>MapperTests\CultureMapperTests\WesternizationMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\WesternizationMapperTests\WesternizationMappingTests.cpp">
+      <Filter>MapperTests\CultureMapperTests\WesternizationMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\NameListMapperTests\NameListMapperTests.cpp">
+      <Filter>MapperTests\CultureMapperTests\NameListMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\NameListMapperTests\NameListMappingTests.cpp">
+      <Filter>MapperTests\CultureMapperTests\NameListMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\NameListLoaderTests\NameListEntryTests.cpp">
+      <Filter>MapperTests\CultureMapperTests\NameListLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\NameListLoaderTests\NameListLoaderTests.cpp">
+      <Filter>MapperTests\CultureMapperTests\NameListLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\CultureTraitMapperTests\CultureTraitMapperTests.cpp">
+      <Filter>MapperTests\CultureMapperTests\CultureTraitMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\CultureTraitMapperTests\CultureTraitMappingTests.cpp">
+      <Filter>MapperTests\CultureMapperTests\CultureTraitMapperTests</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="EU5WorldTests">
@@ -221,6 +470,141 @@
     </Filter>
     <Filter Include="EU5WorldTests\ProvinceManagerTests">
       <UniqueIdentifier>{50997f70-8e94-4ae9-a2eb-d09fb454575a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\BuildingMapperTests">
+      <UniqueIdentifier>{290c5f66-efe4-4d46-ae0d-66fd3d9aebbb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\CoastalMapperTests">
+      <UniqueIdentifier>{e36d27e5-770a-4604-bfd5-142d936796aa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\ColonialRegionMapperTests">
+      <UniqueIdentifier>{6899b28e-03e3-4aac-bfdb-b74391b1ca7f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\CountryTierMapperTests">
+      <UniqueIdentifier>{915497d0-8091-40ed-b17f-73c31d97b30f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\CultureMapperTests">
+      <UniqueIdentifier>{c281e033-efcf-441e-89bd-8b35fec9c2b4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\CultureMapperTests\CultureTraitMapperTests">
+      <UniqueIdentifier>{36c00db3-ffb7-4050-903e-f497f916532d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\CultureMapperTests\NameListLoaderTests">
+      <UniqueIdentifier>{c7493d57-5ee6-4c3a-85f4-486d68fccbba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\CultureMapperTests\NameListMapperTests">
+      <UniqueIdentifier>{98ff957a-ddc0-40ab-9567-cab8fe827811}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\CultureMapperTests\WesternizationMapperTests">
+      <UniqueIdentifier>{d7923070-5f3a-4368-a595-3a1c684711eb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\MinorityPopMapperTests">
+      <UniqueIdentifier>{f5ab94ff-af5b-4562-a4d0-8085a1f20269}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\PopulationSetupMapperTests">
+      <UniqueIdentifier>{691c173e-87a9-4006-8760-f61e6943d19c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\SlaveCultureMapperTests">
+      <UniqueIdentifier>{81d64d41-8073-4105-a2e6-15107884eb19}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\TechSetupMapperTests">
+      <UniqueIdentifier>{8879c215-cdd5-4594-bcd1-ec17813d49c4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\vic3installation\game\common\buy_packages">
+      <UniqueIdentifier>{15639a32-deef-4fbc-a197-044142cfaebd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\vic3installation\game\common\defines">
+      <UniqueIdentifier>{8e46d5ae-c1f5-4498-9351-d1eda626b357}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\vic3installation\game\common\goods">
+      <UniqueIdentifier>{26c3b370-21ac-4ffd-b2c4-0f44f96747af}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\vic3installation\game\common\pop_needs">
+      <UniqueIdentifier>{5db837f6-c28c-4b93-befc-7244fda7cbbb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\vic3installation\game\common\pop_types">
+      <UniqueIdentifier>{5297c675-631a-4ae8-a3e7-dd5815b73a35}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\ClayManagerTests">
+      <UniqueIdentifier>{602e8f77-1022-4025-bde9-406b90a08b71}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\ClayManagerTests\StateTests">
+      <UniqueIdentifier>{a0a27003-7b84-4321-a951-de605c2177c5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\EconomyManagerTests">
+      <UniqueIdentifier>{573f1048-5d39-401f-9411-bd6e9d713877}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\EconomyManagerTests\BuildingTests">
+      <UniqueIdentifier>{65a5f619-227d-48ad-bcf4-a2dd8d5ceec5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\EconomyManagerTests\DemandTests">
+      <UniqueIdentifier>{14aafbdf-ea3c-4b09-ab3e-a532f7d72580}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests">
+      <UniqueIdentifier>{9058f76b-f8b7-4b40-aa15-3b580c78f0ed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\BuildingLoaderTests">
+      <UniqueIdentifier>{f10838b2-8c07-41e8-85f4-1a5dda945e80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\DefinesLoaderTests">
+      <UniqueIdentifier>{dc05326d-e032-410e-8e85-c9f2cce282ff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\DemandLoaderTests">
+      <UniqueIdentifier>{38aef0d2-c913-40cd-b56f-f6a5d7bfe9a7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\LawLoaderTests">
+      <UniqueIdentifier>{7c725354-1c7b-4a8a-b652-72e4adbce720}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\LocLoaderTests">
+      <UniqueIdentifier>{430fb29e-1ac9-4d8f-83ac-487973b703f0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\MajorFormablesLoaderTests">
+      <UniqueIdentifier>{7dcdd744-0f8b-4922-b814-79a6ce5fdd75}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\PopLoaderTests">
+      <UniqueIdentifier>{21acbe62-6e4d-474f-bbf6-ebdac4f6a33c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\StateLoaderTests">
+      <UniqueIdentifier>{81f53b5b-3592-4c62-a916-5ab049205363}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\StateModifierLoaderTests">
+      <UniqueIdentifier>{af850810-628e-4ace-ac58-38924939f4a3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\SuperRegionLoaderTests">
+      <UniqueIdentifier>{73825d87-91ac-43bb-ac76-8ed227aad884}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\TechLoaderTests">
+      <UniqueIdentifier>{91baf2ed-9328-49d5-8e36-1cfb17af0ce1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\TerrainLoaderTests">
+      <UniqueIdentifier>{475425c1-7aa3-4657-8c22-8ba591a8cc9d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\VanillaBuildingLoaderTests">
+      <UniqueIdentifier>{c966864f-7cc6-41e4-8378-c2718d674406}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\VanillaCharacterLoaderTests">
+      <UniqueIdentifier>{f881fc37-9e16-4e90-9372-55285982516f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\VanillaCountryHistoryLoaderTests">
+      <UniqueIdentifier>{8d708777-127b-4cf5-8c13-35c2b6f74450}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\VanillaDiplomacyLoaderTests">
+      <UniqueIdentifier>{d61d3d22-6b07-4b60-9ece-1b8e11e15683}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\VanillaDiplomaticPlayLoaderTests">
+      <UniqueIdentifier>{bc3f7edc-2685-4952-976d-a2649bf7db6e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\VanillaPopulationHistoryLoaderTests">
+      <UniqueIdentifier>{fe90b092-7996-4fc1-b005-a94a6bddc729}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\VanillaStateLoaderTests">
+      <UniqueIdentifier>{19564662-8a85-4edf-8e09-ca4fe0b12c5f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\PopManagerTests">
+      <UniqueIdentifier>{52d3e42d-aaf6-4ebd-853a-a5481e8bfa9b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\PopManagerTests\PopTests">
+      <UniqueIdentifier>{19da719a-ab21-4980-b0fa-0310dc883948}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -490,6 +874,36 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\world_supergroups.txt">
       <Filter>TestFiles\configurables</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\culture_trait_heritage_map.txt">
+      <Filter>TestFiles\configurables</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\culture_trait_language_map.txt">
+      <Filter>TestFiles\configurables</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\culture_trait_tradition_map.txt">
+      <Filter>TestFiles\configurables</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\economy\ownership.txt">
+      <Filter>TestFiles\configurables\economy</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\buy_packages\00_buy_packages.txt">
+      <Filter>TestFiles\vic3installation\game\common\buy_packages</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\defines\00_defines.txt">
+      <Filter>TestFiles\vic3installation\game\common\defines</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\goods\00_goods.txt">
+      <Filter>TestFiles\vic3installation\game\common\goods</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\pop_needs\00_pop_needs.txt">
+      <Filter>TestFiles\vic3installation\game\common\pop_needs</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\pop_types\aristocrats.txt">
+      <Filter>TestFiles\vic3installation\game\common\pop_types</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\pop_types\peasants.txt">
+      <Filter>TestFiles\vic3installation\game\common\pop_types</Filter>
     </CopyFileToFolders>
   </ItemGroup>
 </Project>
