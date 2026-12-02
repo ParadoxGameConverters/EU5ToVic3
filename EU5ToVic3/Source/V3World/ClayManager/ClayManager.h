@@ -27,6 +27,7 @@ class SubState;
 class State;
 class SuperRegion;
 class Region;
+class GeographicRegion;
 class VanillaStateEntry;
 class PoliticalManager;
 class PopManager;
@@ -53,9 +54,15 @@ class ClayManager
 
 	[[nodiscard]] const auto& getStates() const { return states; }
 	[[nodiscard]] const auto& getSuperRegions() const { return superRegions; }
+	[[nodiscard]] const auto& getGeographicRegions() const { return geographicRegions; }
 	[[nodiscard]] const auto& getChunks() const { return chunks; }
 	[[nodiscard]] const auto& getSubStates() const { return substates; }
 
+	/* Region names in configurables can be anything: a state, a strategic region, a geographic region (by full key or short_key),
+	 * a pre-1.9 strategic region name that now lives on as geographic_region_x_old, or a superregion (strategic_regions file).
+	 * We try them in that order, first match wins: state -> strategic region -> geographic region -> short_key -> legacy alias
+	 * (region_x and x both try geographic_region_x_old, then geographic_region_x, then region_x) -> superregion. */
+	[[nodiscard]] std::optional<std::string> resolveRegionName(const std::string& regionName) const;
 	[[nodiscard]] bool regionIsValid(const std::string& region) const;
 	[[nodiscard]] bool stateIsInRegion(const std::string& state, const std::string& region) const;
 	[[nodiscard]] std::optional<std::string> getHistoricalCapitalState(const std::string& eu5tag) const;
@@ -80,11 +87,18 @@ class ClayManager
 	void makeSubStateFromProvinces(const std::string& stateName, const ProvinceMap& unassignedProvinces);
 	[[nodiscard]] SubStatePops prepareInjectedSubStatePops(const std::shared_ptr<SubState>& subState, double subStateRatio, const PopManager& popManager) const;
 	[[nodiscard]] std::shared_ptr<SubState> squashSubStates(const std::vector<std::shared_ptr<SubState>>& subStates) const;
+	void loadStatesIntoGeographicRegions();
+	void catalogueRegionNames();
+	void catalogueParentRegions();
 
-	std::map<std::string, std::shared_ptr<State>> states;					// geographical entities
-	std::map<std::string, std::shared_ptr<SuperRegion>> superRegions; // geographical entities
-	std::map<std::string, std::shared_ptr<State>> provincesToStates;	// handy map for quickly referencing states;
-	std::map<int, std::string> stateIDs;										// handy!
+	std::map<std::string, std::shared_ptr<State>> states;								 // geographical entities
+	std::map<std::string, std::shared_ptr<SuperRegion>> superRegions;				 // geographical entities
+	std::map<std::string, std::shared_ptr<GeographicRegion>> geographicRegions; // geographical entities, these overlap freely
+	std::map<std::string, std::string> regionNames;										 // any name we accept -> state/region/superregion it stands for
+	std::map<std::string, std::set<std::string>> regionStateNames;					 // state/region/superregion -> states inside
+	std::map<std::string, std::string> parentRegionNames;								 // state -> its classic-sized region
+	std::map<std::string, std::shared_ptr<State>> provincesToStates;				 // handy map for quickly referencing states;
+	std::map<int, std::string> stateIDs;													 // handy!
 
 	std::vector<std::shared_ptr<Chunk>> chunks;		  // political entities
 	std::vector<std::shared_ptr<SubState>> substates; // political entities

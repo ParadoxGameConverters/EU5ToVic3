@@ -5,6 +5,7 @@
 #include "ClayManager/State/SubState.h"
 #include "CountryManager/EU5Country.h"
 #include "CountryMapper/CountryMapper.h"
+#include "Loaders/GeographicRegionLoader/GeographicRegion.h"
 #include "Loaders/SuperRegionLoader/V3Region.h"
 #include "Loaders/SuperRegionLoader/V3SuperRegion.h"
 #include "PoliticalManager/Country/Country.h"
@@ -798,7 +799,7 @@ TEST(V3World_ClayManagerTests, regionQueriesWork)
 	clayManager.initializeSuperRegions(modFS);
 	clayManager.loadStatesIntoSuperRegions();
 
-	EXPECT_EQ("region_a", clayManager.getParentRegionName("STATE_TEST_1"));
+	EXPECT_EQ("geographic_region_inner_old", clayManager.getParentRegionName("STATE_TEST_1")); // region_a is merged, see below.
 	EXPECT_FALSE(clayManager.getParentRegionName("STATE_NONSENSE"));
 	ASSERT_TRUE(clayManager.getParentSuperRegion("STATE_TEST_1"));
 	EXPECT_EQ("test_1_strategic_regions", clayManager.getParentSuperRegion("STATE_TEST_1")->getName());
@@ -807,6 +808,266 @@ TEST(V3World_ClayManagerTests, regionQueriesWork)
 	EXPECT_THAT(clayManager.getStateNamesForRegion("STATE_TEST_1"), testing::UnorderedElementsAre("STATE_TEST_1"));
 	EXPECT_TRUE(clayManager.getStateNamesForRegion("region_a").contains("STATE_TEST_1"));
 	EXPECT_TRUE(clayManager.getStateNamesForRegion("test_1_strategic_regions").contains("STATE_TEST_1"));
+}
+
+/* Regions in the test installation:
+ * test_1_strategic_regions: region_a (TEST_1, TEST_2, LAND1, LAND2), region_b (TEST_3, LAND3), and a commented-out region_inner
+ * test_2_strategic_regions: region_c (TEST_4, LAND4, and nonexistent EXCESS)
+ * geographic_region_test_continent (test_continent): sr:region_a sr:region_b
+ * geographic_region_mixed (mixed): sr:region_c + TEST_1
+ * geographic_region_lowlands (low_countries): LAND1, LAND2
+ * geographic_region_imposter (region_b): TEST_4
+ * geographic_region_broken (broken): sr:region_inner sr:region_nonsense region_c + TEST_3, STATE_NONSENSE
+ * geographic_region_inner_old (inner_old): TEST_1, TEST_2
+ * geographic_region_lowlands_old (lowlands_old): LAND1, LAND2, LAND3
+ * geographic_region_greater_inner_old (greater_inner_old): TEST_1, TEST_2, TEST_3
+ * STATE_TEST_LAKE and STATE_TEST_OCEAN1 are in nothing. */
+
+TEST(V3World_ClayManagerTests, geographicRegionsAreLoadedAlongsideSuperRegions)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+
+	EXPECT_EQ(2, clayManager.getSuperRegions().size()); // geographic regions are no superregions.
+	EXPECT_EQ(9, clayManager.getGeographicRegions().size());
+	EXPECT_TRUE(clayManager.getGeographicRegions().contains("geographic_region_test_continent"));
+	EXPECT_TRUE(clayManager.getGeographicRegions().contains("geographic_region_inner_old"));
+}
+
+TEST(V3World_ClayManagerTests, geographicRegionsResolveStrategicRegionsAndStates)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	const auto& continent = clayManager.getGeographicRegions().at("geographic_region_test_continent");
+	EXPECT_EQ(6, continent->getStates().size());
+	EXPECT_TRUE(continent->getStates().at("STATE_TEST_1")); // and these are the actual states.
+	EXPECT_THAT(clayManager.getStateNamesForRegion("geographic_region_test_continent"),
+		 testing::UnorderedElementsAre("STATE_TEST_1", "STATE_TEST_2", "STATE_TEST_LAND1", "STATE_TEST_LAND2", "STATE_TEST_3", "STATE_TEST_LAND3"));
+
+	// region_c's nonexistent STATE_TEST_EXCESS was already dropped, so it doesn't sneak in here either.
+	EXPECT_THAT(clayManager.getStateNamesForRegion("geographic_region_mixed"),
+		 testing::UnorderedElementsAre("STATE_TEST_4", "STATE_TEST_LAND4", "STATE_TEST_1"));
+}
+
+TEST(V3World_ClayManagerTests, brokenGeographicRegionsKeepWhatWorksAndComplain)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+
+	clayManager.loadStatesIntoSuperRegions();
+
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr(
+			  R"([WARNING] Geographic region geographic_region_broken references strategic region region_inner which doesn't exist! Skipping it.)"));
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr(
+			  R"([WARNING] Geographic region geographic_region_broken references strategic region region_nonsense which doesn't exist! Skipping it.)"));
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr(R"([WARNING] Attempting to assign state STATE_NONSENSE which doesn't exist to geographic region geographic_region_broken!)"));
+
+	// region_c (without sr:) and STATE_TEST_3 survive.
+	EXPECT_THAT(clayManager.getStateNamesForRegion("broken"), testing::UnorderedElementsAre("STATE_TEST_4", "STATE_TEST_LAND4", "STATE_TEST_3"));
+
+	// and the empty one is valid, but empty.
+	EXPECT_TRUE(clayManager.regionIsValid("geographic_region_empty"));
+	EXPECT_TRUE(clayManager.getStateNamesForRegion("geographic_region_empty").empty());
+}
+
+TEST(V3World_ClayManagerTests, regionNamesResolveInOrder)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	// state -> strategic region -> geographic region by key -> by short_key -> legacy alias -> superregion
+	EXPECT_EQ("STATE_TEST_1", clayManager.resolveRegionName("STATE_TEST_1"));
+	EXPECT_EQ("region_a", clayManager.resolveRegionName("region_a"));
+	EXPECT_EQ("geographic_region_mixed", clayManager.resolveRegionName("geographic_region_mixed"));
+	EXPECT_EQ("geographic_region_test_continent", clayManager.resolveRegionName("test_continent"));
+	EXPECT_EQ("geographic_region_lowlands", clayManager.resolveRegionName("low_countries"));
+	EXPECT_EQ("geographic_region_inner_old", clayManager.resolveRegionName("inner_old")); // short_key of an _old one.
+	EXPECT_EQ("geographic_region_inner_old", clayManager.resolveRegionName("region_inner"));
+	EXPECT_EQ("test_1_strategic_regions", clayManager.resolveRegionName("test_1_strategic_regions"));
+
+	EXPECT_FALSE(clayManager.resolveRegionName("nonsense"));
+	EXPECT_FALSE(clayManager.resolveRegionName(""));
+	EXPECT_FALSE(clayManager.resolveRegionName("geographic_region_junk"));
+	EXPECT_FALSE(clayManager.resolveRegionName("geographic_region_ignored"));
+}
+
+TEST(V3World_ClayManagerTests, legacyAliasesPreferOldRegions)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	// region_inner was commented out of strategic regions. Old configurables saying region_inner or inner mean its _old remains.
+	EXPECT_EQ("geographic_region_inner_old", clayManager.resolveRegionName("region_inner"));
+	EXPECT_EQ("geographic_region_inner_old", clayManager.resolveRegionName("inner"));
+	EXPECT_THAT(clayManager.getStateNamesForRegion("region_inner"), testing::UnorderedElementsAre("STATE_TEST_1", "STATE_TEST_2"));
+
+	// lowlands exists both as old and modern. The old one wins, it's what a legacy name meant.
+	EXPECT_EQ("geographic_region_lowlands_old", clayManager.resolveRegionName("region_lowlands"));
+	EXPECT_EQ("geographic_region_lowlands_old", clayManager.resolveRegionName("lowlands"));
+
+	// No _old? Then the modern geographic region, and failing that the strategic region.
+	EXPECT_EQ("geographic_region_mixed", clayManager.resolveRegionName("region_mixed"));
+	EXPECT_EQ("geographic_region_test_continent", clayManager.resolveRegionName("region_test_continent"));
+	EXPECT_EQ("region_c", clayManager.resolveRegionName("c"));
+}
+
+TEST(V3World_ClayManagerTests, overlappingNamesFavorTheMoreSpecificMeaning)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	// geographic_region_imposter has short_key region_b. Strategic region_b goes first.
+	EXPECT_EQ("region_b", clayManager.resolveRegionName("region_b"));
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_3", "region_b"));
+	EXPECT_FALSE(clayManager.stateIsInRegion("STATE_TEST_4", "region_b"));
+
+	// The imposter is still reachable by its key or by legacy alias.
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_4", "geographic_region_imposter"));
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_4", "imposter"));
+
+	// And a state sits happily in several overlapping regions at once.
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_1", "region_a"));
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_1", "test_continent"));
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_1", "mixed"));
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_1", "region_inner"));
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_1", "greater_inner_old"));
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_1", "test_1_strategic_regions"));
+}
+
+TEST(V3World_ClayManagerTests, stateIsInRegionCoversEveryResolutionPath)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_LAND4", "STATE_TEST_LAND4"));			// state
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_LAND4", "region_c"));						// strategic region
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_LAND4", "geographic_region_mixed"));	// geographic region
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_LAND4", "mixed"));							// short_key
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_LAND4", "region_mixed"));					// legacy alias
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_LAND4", "test_2_strategic_regions")); // superregion
+
+	EXPECT_FALSE(clayManager.stateIsInRegion("STATE_TEST_LAND4", "STATE_TEST_4"));
+	EXPECT_FALSE(clayManager.stateIsInRegion("STATE_TEST_LAND4", "region_a"));
+	EXPECT_FALSE(clayManager.stateIsInRegion("STATE_TEST_LAND4", "test_continent"));
+	EXPECT_FALSE(clayManager.stateIsInRegion("STATE_TEST_LAND4", "region_inner"));
+	EXPECT_FALSE(clayManager.stateIsInRegion("STATE_TEST_LAND4", "test_1_strategic_regions"));
+
+	// Garbage in, false out.
+	EXPECT_FALSE(clayManager.stateIsInRegion("STATE_TEST_LAND4", "nonsense"));
+	EXPECT_FALSE(clayManager.stateIsInRegion("STATE_NONSENSE", "region_c"));
+	EXPECT_FALSE(clayManager.stateIsInRegion("STATE_NONSENSE", "STATE_NONSENSE"));
+	EXPECT_FALSE(clayManager.stateIsInRegion("STATE_TEST_EXCESS", "region_c")); // listed, but doesn't exist.
+	EXPECT_FALSE(clayManager.stateIsInRegion("", ""));
+}
+
+TEST(V3World_ClayManagerTests, regionValidityCoversEveryResolutionPath)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	EXPECT_TRUE(clayManager.regionIsValid("STATE_TEST_LAKE")); // in no region, but a state nonetheless.
+	EXPECT_TRUE(clayManager.regionIsValid("region_b"));
+	EXPECT_TRUE(clayManager.regionIsValid("geographic_region_lowlands"));
+	EXPECT_TRUE(clayManager.regionIsValid("low_countries"));
+	EXPECT_TRUE(clayManager.regionIsValid("region_inner"));
+	EXPECT_TRUE(clayManager.regionIsValid("test_2_strategic_regions"));
+
+	EXPECT_FALSE(clayManager.regionIsValid("region_nonsense"));
+	EXPECT_FALSE(clayManager.regionIsValid("geographic_region_"));
+	EXPECT_FALSE(clayManager.regionIsValid("region_"));
+	EXPECT_FALSE(clayManager.regionIsValid("_old"));
+}
+
+TEST(V3World_ClayManagerTests, getStateNamesForRegionComplainsAboutNonsense)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	EXPECT_THAT(clayManager.getStateNamesForRegion("low_countries"), testing::UnorderedElementsAre("STATE_TEST_LAND1", "STATE_TEST_LAND2"));
+	EXPECT_THAT(clayManager.getStateNamesForRegion("test_2_strategic_regions"), testing::UnorderedElementsAre("STATE_TEST_4", "STATE_TEST_LAND4"));
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+
+	const auto stateNames = clayManager.getStateNamesForRegion("region_atlantis");
+
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_TRUE(stateNames.empty());
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Attempting region lookup at region_atlantis failed! It doesn't match anything we know!)"));
+}
+
+TEST(V3World_ClayManagerTests, parentRegionPrefersOldRegionsThenStrategicRegions)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	// TEST_1 is in both inner_old and greater_inner_old. The smaller one is more specific.
+	EXPECT_EQ("geographic_region_inner_old", clayManager.getParentRegionName("STATE_TEST_1"));
+	EXPECT_EQ("geographic_region_greater_inner_old", clayManager.getParentRegionName("STATE_TEST_3"));
+	EXPECT_EQ("geographic_region_lowlands_old", clayManager.getParentRegionName("STATE_TEST_LAND1"));
+
+	// Not in any _old region, so the strategic region it's in. Modern overlapping geographic regions (mixed) don't count.
+	EXPECT_EQ("region_c", clayManager.getParentRegionName("STATE_TEST_4"));
+
+	// In nothing at all.
+	EXPECT_FALSE(clayManager.getParentRegionName("STATE_TEST_LAKE"));
+	EXPECT_FALSE(clayManager.getParentRegionName("STATE_NONSENSE"));
+}
+
+TEST(V3World_ClayManagerTests, parentSuperRegionCanBeFoundForAnyRegionName)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	const auto parentName = [&clayManager](const std::string& regionName) -> std::string {
+		if (const auto& superRegion = clayManager.getParentSuperRegion(regionName); superRegion)
+			return superRegion->getName();
+		return "none";
+	};
+
+	EXPECT_EQ("test_1_strategic_regions", parentName("STATE_TEST_3"));
+	EXPECT_EQ("test_1_strategic_regions", parentName("region_b"));
+	EXPECT_EQ("test_1_strategic_regions", parentName("test_continent"));
+	EXPECT_EQ("test_1_strategic_regions", parentName("region_inner"));
+	EXPECT_EQ("test_2_strategic_regions", parentName("test_2_strategic_regions"));
+	EXPECT_EQ("test_2_strategic_regions", parentName("geographic_region_imposter"));
+
+	EXPECT_EQ("none", parentName("mixed"));						 // straddles both superregions.
+	EXPECT_EQ("none", parentName("geographic_region_empty")); // holds nothing.
+	EXPECT_EQ("none", parentName("STATE_TEST_LAKE"));			 // in no strategic region.
+	EXPECT_EQ("none", parentName("nonsense"));
 }
 
 TEST(V3World_ClayManagerTests, invalidClaimsCanBeFiltered)

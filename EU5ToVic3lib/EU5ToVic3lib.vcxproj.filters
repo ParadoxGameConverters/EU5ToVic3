@@ -142,6 +142,9 @@
     <Filter Include="Vic3World\Loaders\DemandLoader">
       <UniqueIdentifier>{d845ec1d-2a02-4af7-adac-d867b5f6f48c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Vic3World\Loaders\GeographicRegionLoader">
+      <UniqueIdentifier>{8a3e9e3c-cfb4-4102-9f69-4dc25784b1c1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Vic3World\Loaders\LawLoader">
       <UniqueIdentifier>{53a1f863-9574-4156-bb76-348b3b378bfc}</UniqueIdentifier>
     </Filter>
@@ -321,6 +324,12 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\DemandLoader\DemandLoader.cpp">
       <Filter>Vic3World\Loaders\DemandLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\GeographicRegionLoader\GeographicRegion.cpp">
+      <Filter>Vic3World\Loaders\GeographicRegionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\GeographicRegionLoader\GeographicRegionLoader.cpp">
+      <Filter>Vic3World\Loaders\GeographicRegionLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\LawLoader\LawEntry.cpp">
       <Filter>Vic3World\Loaders\LawLoader</Filter>
@@ -687,6 +696,12 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\DemandLoader\DemandLoader.h">
       <Filter>Vic3World\Loaders\DemandLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\GeographicRegionLoader\GeographicRegion.h">
+      <Filter>Vic3World\Loaders\GeographicRegionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\GeographicRegionLoader\GeographicRegionLoader.h">
+      <Filter>Vic3World\Loaders\GeographicRegionLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\LawLoader\Law.h">
       <Filter>Vic3World\Loaders\LawLoader</Filter>

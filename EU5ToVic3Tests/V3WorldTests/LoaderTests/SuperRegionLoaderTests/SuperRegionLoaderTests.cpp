@@ -27,6 +27,8 @@ TEST(V3World_V3SuperRegionLoaderTests, superRegionLoaderCanLoadFromDisk)
 	EXPECT_TRUE(test1sr->containsRegion("region_a"));
 	EXPECT_TRUE(test1sr->containsRegion("region_b"));
 	EXPECT_TRUE(test2sr->containsRegion("region_c"));
+	EXPECT_FALSE(test1sr->containsRegion("region_inner")); // commented out, as Paradox does with merged regions.
+	EXPECT_EQ(2, test1sr->getRegions().size());
 
 	const auto& region_a = test1sr->getRegions().at("region_a");
 	const auto& region_b = test1sr->getRegions().at("region_b");

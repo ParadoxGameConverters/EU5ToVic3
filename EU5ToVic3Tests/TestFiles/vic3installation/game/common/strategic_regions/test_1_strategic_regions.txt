@@ -2,6 +2,11 @@ region_a = {
 	states = { STATE_TEST_1 STATE_TEST_2 STATE_TEST_LAND1 STATE_TEST_LAND2 }
 }
 
+# Merged into region_a by a patch, lives on as geographic_region_inner_old.
+# region_inner = {
+# 	states = { STATE_TEST_1 STATE_TEST_2 }
+# }
+
 region_b = {
 	states = { STATE_TEST_3 STATE_TEST_LAND3 }
 }

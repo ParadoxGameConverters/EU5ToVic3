@@ -1,5 +1,7 @@
 #include "ClayManager.h"
 #include "CountryMapper/CountryMapper.h"
+#include "Loaders/GeographicRegionLoader/GeographicRegion.h"
+#include "Loaders/GeographicRegionLoader/GeographicRegionLoader.h"
 #include "Loaders/StateLoader/StateLoader.h"
 #include "Loaders/SuperRegionLoader/SuperRegionLoader.h"
 #include "Loaders/SuperRegionLoader/V3Region.h"
@@ -90,6 +92,14 @@ void V3::ClayManager::initializeSuperRegions(const commonItems::ModFilesystem& m
 		return sum + static_cast<int>(superRegion.second->getRegions().size());
 	});
 	Log(LogLevel::Info) << "<> " << superRegions.size() << " superregions loaded with " << regionCount << " regions inside.";
+
+	// Superregions stay what they always were - strategic_regions files - since those still partition the world cleanly. Geographic
+	// regions (geographic_region_europe and friends) look like better continents but they overlap (old_world, russian_eurasia) and
+	// leave holes (central america is in neither north_america nor south_america), so they ride along as regions instead.
+	GeographicRegionLoader geographicRegionLoader;
+	geographicRegionLoader.loadGeographicRegions(modFS);
+	geographicRegions = geographicRegionLoader.getGeographicRegions();
+	Log(LogLevel::Info) << "<> " << geographicRegions.size() << " geographic regions loaded.";
 }
 
 void V3::ClayManager::loadStatesIntoSuperRegions()
@@ -106,6 +116,140 @@ void V3::ClayManager::loadStatesIntoSuperRegions()
 					Log(LogLevel::Warning) << "Attempting to assign state " << stateName << " which doesn't exist to region " << region->getName() << "!";
 			region->replaceStates(theStates);
 		}
+
+	loadStatesIntoGeographicRegions();
+	catalogueRegionNames();
+	catalogueParentRegions();
+	Log(LogLevel::Info) << "<> " << regionNames.size() << " region names and aliases are now recognized.";
+}
+
+void V3::ClayManager::loadStatesIntoGeographicRegions()
+{
+	for (const auto& geographicRegion: geographicRegions | std::views::values)
+	{
+		std::map<std::string, std::shared_ptr<State>> theStates;
+
+		for (const auto& strategicRegionName: geographicRegion->getStrategicRegions())
+		{
+			std::shared_ptr<Region> strategicRegion;
+			for (const auto& superRegion: superRegions | std::views::values)
+				if (superRegion->containsRegion(strategicRegionName))
+					strategicRegion = superRegion->getRegions().at(strategicRegionName);
+
+			if (!strategicRegion)
+			{
+				// Most likely a strategic region that got commented out in a patch, like region_france did. Nothing we can do about it.
+				Log(LogLevel::Warning) << "Geographic region " << geographicRegion->getName() << " references strategic region " << strategicRegionName
+											  << " which doesn't exist! Skipping it.";
+				continue;
+			}
+			theStates.insert(strategicRegion->getStates().begin(), strategicRegion->getStates().end());
+		}
+
+		for (const auto& stateName: geographicRegion->getStateRegions())
+			if (states.contains(stateName))
+				theStates.emplace(stateName, states.at(stateName));
+			else
+				Log(LogLevel::Warning) << "Attempting to assign state " << stateName << " which doesn't exist to geographic region " << geographicRegion->getName()
+											  << "!";
+
+		geographicRegion->replaceStates(theStates);
+	}
+}
+
+void V3::ClayManager::catalogueRegionNames()
+{
+	// We file every name a configurable might use for a region, in order of precedence. First come, first served, so when a name means
+	// two things (finland is both a short_key and the remains of region_finland), the more specific, modern meaning wins.
+	regionNames.clear();
+	regionStateNames.clear();
+	const auto registerName = [this](const std::string& name, const std::string& canonicalName, const std::set<std::string>& stateNames) {
+		if (name.empty())
+			return;
+		regionNames.emplace(name, canonicalName);
+		regionStateNames.emplace(canonicalName, stateNames);
+	};
+	const auto stateNamesOf = [](const std::map<std::string, std::shared_ptr<State>>& theStates) {
+		std::set<std::string> stateNames;
+		for (const auto& stateName: theStates | std::views::keys)
+			stateNames.emplace(stateName);
+		return stateNames;
+	};
+	const auto stripPrefix = [](const std::string& name, const std::string& prefix) -> std::optional<std::string> {
+		if (!name.starts_with(prefix) || name.size() == prefix.size())
+			return std::nullopt;
+		return name.substr(prefix.size());
+	};
+
+	// 1. States are regions of themselves.
+	for (const auto& stateName: states | std::views::keys)
+		registerName(stateName, stateName, {stateName});
+
+	// 2. Strategic regions that are still alive.
+	for (const auto& superRegion: superRegions | std::views::values)
+		for (const auto& [regionName, region]: superRegion->getRegions())
+			registerName(regionName, regionName, stateNamesOf(region->getStates()));
+
+	// 3. Geographic regions by full key, then 4. by short_key.
+	for (const auto& [regionName, geographicRegion]: geographicRegions)
+		registerName(regionName, regionName, stateNamesOf(geographicRegion->getStates()));
+	for (const auto& [regionName, geographicRegion]: geographicRegions)
+		registerName(geographicRegion->getShortKey(), regionName, stateNamesOf(geographicRegion->getStates()));
+
+	// 5. Legacy aliases. A configurable saying region_france (or just france) means the old strategic region, which now lives on as
+	// geographic_region_france_old. Failing that we take a same-named geographic region, and failing that a strategic region.
+	for (const auto& [regionName, geographicRegion]: geographicRegions)
+		if (const auto& base = stripPrefix(regionName, "geographic_region_"); base && base->ends_with("_old") && base->size() > 4)
+		{
+			const auto legacyName = base->substr(0, base->size() - 4);
+			registerName("region_" + legacyName, regionName, stateNamesOf(geographicRegion->getStates()));
+			registerName(legacyName, regionName, stateNamesOf(geographicRegion->getStates()));
+		}
+	for (const auto& [regionName, geographicRegion]: geographicRegions)
+		if (const auto& base = stripPrefix(regionName, "geographic_region_"); base && !base->ends_with("_old"))
+		{
+			registerName("region_" + *base, regionName, stateNamesOf(geographicRegion->getStates()));
+			registerName(*base, regionName, stateNamesOf(geographicRegion->getStates()));
+		}
+	for (const auto& superRegion: superRegions | std::views::values)
+		for (const auto& [regionName, region]: superRegion->getRegions())
+			if (const auto& base = stripPrefix(regionName, "region_"); base)
+				registerName(*base, regionName, stateNamesOf(region->getStates()));
+
+	// 6. And superregions, the strategic_regions files themselves.
+	for (const auto& [superRegionName, superRegion]: superRegions)
+	{
+		std::set<std::string> stateNames;
+		for (const auto& region: superRegion->getRegions() | std::views::values)
+			for (const auto& stateName: region->getStates() | std::views::keys)
+				stateNames.emplace(stateName);
+		registerName(superRegionName, superRegionName, stateNames);
+	}
+}
+
+void V3::ClayManager::catalogueParentRegions()
+{
+	// A state's parent region is what we compare when asking "is this state near the capital?" (incorporation, treaty ports, manifest
+	// destiny). For that we want regions that partition the map at the classic size. Active strategic regions are now continent-sized
+	// (region_western_europe spans London to Strasbourg), so we prefer the old ones preserved as geographic_region_x_old. Those cover only
+	// the strategic regions Paradox actually merged, so everything else falls back to its (unchanged) strategic region.
+	parentRegionNames.clear();
+	for (const auto& superRegion: superRegions | std::views::values)
+		for (const auto& [regionName, region]: superRegion->getRegions())
+			for (const auto& stateName: region->getStates() | std::views::keys)
+				parentRegionNames.emplace(stateName, regionName);
+
+	std::map<std::string, std::shared_ptr<GeographicRegion>> legacyRegions; // state -> smallest _old region holding it, should mods overlap them.
+	for (const auto& [regionName, geographicRegion]: geographicRegions)
+	{
+		if (!regionName.ends_with("_old"))
+			continue;
+		for (const auto& stateName: geographicRegion->getStates() | std::views::keys)
+			if (!legacyRegions.contains(stateName) || legacyRegions.at(stateName)->getStates().size() > geographicRegion->getStates().size())
+				legacyRegions[stateName] = geographicRegion;
+	}
+	for (const auto& [stateName, geographicRegion]: legacyRegions)
+		parentRegionNames[stateName] = geographicRegion->getName();
 }
 
 void V3::ClayManager::generateChunks(const mappers::ProvinceMapper& provinceMapper, const EU5::ProvinceManager& provinceManager)
@@ -450,37 +594,26 @@ void V3::ClayManager::assignSubStateOwnership(const std::map<std::string, std::s
 	Log(LogLevel::Info) << "<> " << substates.size() << " substates assigned. " << filteredSubstates.size() - substates.size() << " substates ditched.";
 }
 
+std::optional<std::string> V3::ClayManager::resolveRegionName(const std::string& regionName) const
+{
+	if (regionNames.contains(regionName))
+		return regionNames.at(regionName);
+	return std::nullopt;
+}
+
 bool V3::ClayManager::regionIsValid(const std::string& region) const
 {
-	if (states.contains(region))
-		return true;
-	if (superRegions.contains(region))
-		return true;
-	for (const auto& superRegion: superRegions | std::views::values)
-		if (superRegion->getRegions().contains(region))
-			return true;
-
-	return false;
+	return regionNames.contains(region);
 }
 
 bool V3::ClayManager::stateIsInRegion(const std::string& state, const std::string& region) const
 {
-	// "region" can be anything - state, region or even supergroup.
-	// Are we pinging self, and we are valid?
-	if (state == region && regionIsValid(state))
-		return true;
-
-	// is region some *other* state?
-	if (states.contains(region))
+	// "region" can be anything - state, region, geographic region, a legacy name or even supergroup. A state is in itself.
+	const auto& canonicalName = resolveRegionName(region);
+	if (!canonicalName || !regionStateNames.contains(*canonicalName))
 		return false;
 
-	// let's ask supergroups and groups
-	for (const auto& [superGroupName, superGroup]: superRegions)
-		for (const auto& [regionName, theRegion]: superGroup->getRegions())
-			if (theRegion->containsState(state) && (regionName == region || superGroupName == region))
-				return true;
-
-	return false;
+	return regionStateNames.at(*canonicalName).contains(state);
 }
 
 void V3::ClayManager::injectVanillaSubStates(const commonItems::ModFilesystem& modFS, const PoliticalManager& politicalManager, const PopManager& popManager)
@@ -783,33 +916,11 @@ std::optional<std::string> V3::ClayManager::getHistoricalCapitalState(const std:
 
 std::set<std::string> V3::ClayManager::getStateNamesForRegion(const std::string& regionName) const
 {
-	std::set<std::string> stateNames;
-	if (states.contains(regionName))
-	{
-		stateNames.emplace(regionName);
-		return stateNames;
-	}
+	if (const auto& canonicalName = resolveRegionName(regionName); canonicalName && regionStateNames.contains(*canonicalName))
+		return regionStateNames.at(*canonicalName);
 
-	if (superRegions.contains(regionName))
-	{
-		for (const auto& region: superRegions.at(regionName)->getRegions() | std::views::values)
-			for (const auto& state: region->getStates() | std::views::keys)
-				stateNames.emplace(state);
-		return stateNames;
-	}
-
-	for (const auto& superRegion: superRegions | std::views::values)
-	{
-		if (superRegion->getRegions().contains(regionName))
-		{
-			for (const auto& state: superRegion->getRegions().at(regionName)->getStates() | std::views::keys)
-				stateNames.emplace(state);
-			return stateNames;
-		}
-	}
-
-	Log(LogLevel::Warning) << "Attempting colonial lookup at " << regionName << " failed! It doesn't match anything we know!";
-	return stateNames;
+	Log(LogLevel::Warning) << "Attempting region lookup at " << regionName << " failed! It doesn't match anything we know!";
+	return {};
 }
 
 std::optional<std::string> V3::ClayManager::getProvinceOwnerTag(const std::string& provinceID) const
@@ -870,31 +981,33 @@ void V3::ClayManager::loadAdjacencies(const std::filesystem::path& filePath)
 
 std::shared_ptr<V3::SuperRegion> V3::ClayManager::getParentSuperRegion(const std::string& regionName) const
 {
-	for (const auto& [superRegionName, superRegion]: superRegions)
-	{
-		if (superRegionName == regionName)
+	const auto& canonicalName = resolveRegionName(regionName);
+	if (!canonicalName)
+		return nullptr;
+
+	if (superRegions.contains(*canonicalName))
+		return superRegions.at(*canonicalName);
+	for (const auto& superRegion: superRegions | std::views::values)
+		if (superRegion->containsRegion(*canonicalName))
 			return superRegion;
-		for (const auto& [currentRegionName, region]: superRegion->getRegions())
-		{
-			if (currentRegionName == regionName)
-				return superRegion;
-			for (const auto& stateName: region->getStates() | std::views::keys)
-				if (stateName == regionName)
-					return superRegion;
-		}
-	}
+
+	// States and geographic regions belong to whichever superregion holds all of their states. Geographic regions straddling
+	// superregions (geographic_region_urals_old, geographic_region_old_world) have no single parent and get nothing.
+	std::set<std::string> parentNames;
+	for (const auto& stateName: regionStateNames.at(*canonicalName))
+		for (const auto& [superRegionName, superRegion]: superRegions)
+			for (const auto& region: superRegion->getRegions() | std::views::values)
+				if (region->containsState(stateName))
+					parentNames.emplace(superRegionName);
+
+	if (parentNames.size() == 1)
+		return superRegions.at(*parentNames.begin());
 	return nullptr;
 }
 
 std::optional<std::string> V3::ClayManager::getParentRegionName(const std::string& stateName) const
 {
-	for (const auto& superRegion: superRegions | std::views::values)
-	{
-		for (const auto& [currentRegionName, region]: superRegion->getRegions())
-		{
-			if (region->getStates().contains(stateName))
-				return currentRegionName;
-		}
-	}
+	if (parentRegionNames.contains(stateName))
+		return parentRegionNames.at(stateName);
 	return std::nullopt;
 }
