@@ -1,0 +1,9 @@
+language_trait_1 = {
+	type = language
+	trait_group = language_group_test
+}
+
+language_trait_2 = {
+	type = language
+	trait_group = language_group_test
+}

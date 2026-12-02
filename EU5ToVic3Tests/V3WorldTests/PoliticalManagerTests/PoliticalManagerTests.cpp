@@ -3,12 +3,16 @@
 #include "ClayManager/State/SubState.h"
 #include "CountryManager/EU5Country.h"
 #include "CountryMapper/CountryMapper.h"
+#include "CultureLoader/CultureLoader.h"
+#include "CultureMapper/CultureMapper.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
 #include "PoliticalManager/Country/Country.h"
 #include "PoliticalManager/PoliticalManager.h"
 #include "PopManager/PopManager.h"
 #include "ProvinceManager/ProvinceManager.h"
 #include "ProvinceMapper/ProvinceMapper.h"
+#include "ReligionLoader/ReligionLoader.h"
+#include "ReligionMapper/ReligionMapper.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
 
@@ -22,6 +26,32 @@ std::map<std::string, std::shared_ptr<EU5::Country>> prepCountries()
 	const auto ta3 = std::make_shared<EU5::Country>("TA3", 3);
 	const auto ta9 = std::make_shared<EU5::Country>("TA9", 9);
 	return {{"TA2", ta2}, {"TA3", ta3}, {"TA9", ta9}};
+}
+
+void convertDemographics(const V3::PopManager& popManager,
+	 const V3::ClayManager& clayManager,
+	 const std::string& cultureRules = {},
+	 const std::string& religionRules = {})
+{
+	// EU5 knows culture1-4 and catholic/protestant/anglican. Without rules everyone passes through as themselves.
+	const commonItems::Color::Factory colorFactory;
+	EU5::CultureLoader cultureLoader;
+	std::stringstream cultures("culture1 = {} culture2 = {} culture3 = {} culture4 = {}");
+	cultureLoader.loadCultures(cultures, colorFactory);
+	EU5::ReligionLoader religionLoader;
+	std::stringstream religions("catholic = {} protestant = {} anglican = {}");
+	religionLoader.loadReligions(religions, colorFactory);
+
+	mappers::CultureMapper cultureMapper;
+	std::stringstream cultureRuleStream(cultureRules);
+	cultureMapper.loadMappingRules(cultureRuleStream);
+	cultureMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+	mappers::ReligionMapper religionMapper;
+	std::stringstream religionRuleStream(religionRules);
+	religionMapper.loadMappingRules(religionRuleStream);
+	religionMapper.expandReligionMappings(religionLoader.getAllReligions());
+
+	popManager.convertDemographics(clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader);
 }
 
 std::tuple<V3::PoliticalManager, V3::PopManager, V3::ClayManager> prepManagers()
@@ -66,7 +96,7 @@ std::tuple<V3::PoliticalManager, V3::PopManager, V3::ClayManager> prepManagers()
 	V3::PopManager popManager;
 	popManager.initializeVanillaPops(modFS, 1.0);
 	popManager.initializeDWPops(modFS, 1.0);
-	popManager.convertDemographics(clayManager);
+	convertDemographics(popManager, clayManager);
 
 	return std::tuple{politicalManager, popManager, clayManager};
 }

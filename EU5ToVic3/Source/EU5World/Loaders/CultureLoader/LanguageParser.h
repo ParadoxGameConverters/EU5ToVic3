@@ -22,6 +22,7 @@ class LanguageParser: commonItems::parser
 	[[nodiscard]] const auto& getMaleNames() const { return maleNames; }
 	[[nodiscard]] const auto& getFemaleNames() const { return femaleNames; }
 	[[nodiscard]] const auto& getDynastyNames() const { return dynastyNames; }
+	[[nodiscard]] const auto& getLowbornNames() const { return lowbornNames; }
 	[[nodiscard]] const auto& getDialects() const { return dialects; }
 
   private:
@@ -34,6 +35,7 @@ class LanguageParser: commonItems::parser
 	std::vector<std::string> maleNames; // These are mostly loc keys (name_john), with the odd raw name thrown in.
 	std::vector<std::string> femaleNames;
 	std::vector<std::string> dynastyNames;
+	std::vector<std::string> lowbornNames; // Commoner surnames, mostly raw (Brenner, Kant), with the odd loc key.
 	std::map<std::string, std::shared_ptr<LanguageParser>> dialects;
 };
 } // namespace EU5

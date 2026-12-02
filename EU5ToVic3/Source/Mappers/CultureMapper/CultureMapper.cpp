@@ -1,0 +1,733 @@
+#include "CultureMapper.h"
+#include "ClayManager/ClayManager.h"
+#include "ClayManager/State/State.h"
+#include "ClayManager/State/SubState.h"
+#include "CommonRegexes.h"
+#include "CultureDefinitionLoader/CultureDefinitionLoader.h"
+#include "CultureLoader/CultureLoader.h"
+#include "CultureTraitMapper/CultureTraitMapper.h"
+#include "LocalizationLoader/EU5LocalizationLoader.h"
+#include "Log.h"
+#include "NameListLoader/NameListLoader.h"
+#include "NameListMapper/NameListMapper.h"
+#include "OSCompatibilityLayer.h"
+#include "ParserHelpers.h"
+#include "TraitDefinitionLoader/TraitDefinitionLoader.h"
+#include <algorithm>
+#include <array>
+#include <numeric>
+#include <ranges>
+#include <sstream>
+
+namespace
+{
+std::string normalizeString(const std::string& input)
+{
+	auto toReturn = commonItems::normalizeUTF8Path(input);
+	std::replace(toReturn.begin(), toReturn.end(), ' ', '_');
+	std::replace(toReturn.begin(), toReturn.end(), '\'', '_');
+	return toReturn;
+}
+
+void copyNamePoolNames(mappers::CultureDef& cultureDef, const mappers::NameListEntry& namePool)
+{
+	cultureDef.commonLastNames.insert(namePool.getDynastyNames().begin(), namePool.getDynastyNames().end());
+	cultureDef.nobleLastNames.insert(namePool.getDynastyNames().begin(), namePool.getDynastyNames().end());
+	cultureDef.maleCommonFirstNames.insert(namePool.getMaleNames().begin(), namePool.getMaleNames().end());
+	cultureDef.maleRegalFirstNames.insert(namePool.getMaleNames().begin(), namePool.getMaleNames().end());
+	cultureDef.femaleCommonFirstNames.insert(namePool.getFemaleNames().begin(), namePool.getFemaleNames().end());
+	cultureDef.femaleRegalFirstNames.insert(namePool.getFemaleNames().begin(), namePool.getFemaleNames().end());
+}
+
+std::string localizeName(const std::string& name, const std::vector<std::string>& qualifiers, const EU5::EU5LocalizationLoader& eu5Locs)
+{
+	// EU5 names are mostly loc keys (name_john), sometimes two keys glued together (name_john.name_george for Johann Georg), and
+	// sometimes raw names (Brenner). A key is localized per culture, dialect or language (name_john.german_language), so we ask
+	// from the most specific to the least, and settle for the plain key if nobody cares.
+	std::string toReturn;
+	std::stringstream nameStream(name);
+	std::string part;
+	while (std::getline(nameStream, part, '.'))
+	{
+		if (part.empty())
+			continue;
+
+		std::string text;
+		if (part.starts_with("name_"))
+		{
+			for (const auto& qualifier: qualifiers)
+			{
+				if (qualifier.empty())
+					continue;
+				if (const auto& loc = eu5Locs.getTextForKey(part + "." + qualifier, "english"); loc && !loc->empty())
+				{
+					text = *loc;
+					break;
+				}
+			}
+			if (text.empty())
+				if (const auto& loc = eu5Locs.getTextForKey(part, "english"); loc)
+					text = *loc;
+			if (text.empty())
+				continue; // A key nobody localized is no name at all.
+		}
+		else
+		{
+			text = part;
+			if (text[0] >= 'a' && text[0] <= 'z') // lowborn names are sometimes lowercase.
+				text[0] = static_cast<char>(text[0] - 'a' + 'A');
+		}
+
+		if (!toReturn.empty())
+			toReturn += " ";
+		toReturn += text;
+	}
+	return toReturn;
+}
+
+void addEU5Names(mappers::CultureDef& cultureDef,
+	 const std::vector<std::string>& names,
+	 const std::vector<std::string>& qualifiers,
+	 const EU5::EU5LocalizationLoader& eu5Locs,
+	 std::set<std::string>& commonTarget,
+	 std::set<std::string>& regalTarget)
+{
+	for (const auto& name: names)
+	{
+		const auto& text = localizeName(name, qualifiers, eu5Locs);
+		if (text.empty())
+			continue;
+		const auto normName = "eu5_" + normalizeString(text);
+		cultureDef.nameLocBlock.emplace(normName, text);
+		commonTarget.emplace(normName);
+		regalTarget.emplace(normName);
+	}
+}
+
+bool copyEU5Names(mappers::CultureDef& cultureDef,
+	 const std::string& eu5CultureName,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::EU5LocalizationLoader& eu5Locs)
+{
+	// EU5 keeps names on languages, and on dialects if they care to differ. Whatever a dialect doesn't have, it inherits.
+	const auto& language = cultureLoader.getLanguage(eu5CultureName);
+	if (!language || !cultureLoader.getLanguages().contains(*language))
+		return false;
+	const auto& languageParser = cultureLoader.getLanguages().at(*language);
+
+	const auto& dialect = cultureLoader.getDialect(eu5CultureName);
+	std::shared_ptr<EU5::LanguageParser> dialectParser;
+	if (dialect && languageParser.getDialects().contains(*dialect))
+		dialectParser = languageParser.getDialects().at(*dialect);
+
+	const auto& maleNames = dialectParser && !dialectParser->getMaleNames().empty() ? dialectParser->getMaleNames() : languageParser.getMaleNames();
+	const auto& femaleNames = dialectParser && !dialectParser->getFemaleNames().empty() ? dialectParser->getFemaleNames() : languageParser.getFemaleNames();
+	const auto& dynastyNames = dialectParser && !dialectParser->getDynastyNames().empty() ? dialectParser->getDynastyNames() : languageParser.getDynastyNames();
+	const auto& lowbornNames = dialectParser && !dialectParser->getLowbornNames().empty() ? dialectParser->getLowbornNames() : languageParser.getLowbornNames();
+
+	const std::vector<std::string> qualifiers{eu5CultureName, dialect.value_or(""), *language};
+
+	addEU5Names(cultureDef, maleNames, qualifiers, eu5Locs, cultureDef.maleCommonFirstNames, cultureDef.maleRegalFirstNames);
+	addEU5Names(cultureDef, femaleNames, qualifiers, eu5Locs, cultureDef.femaleCommonFirstNames, cultureDef.femaleRegalFirstNames);
+
+	// Nobles get dynasties, commoners get lowborn names. Plenty of languages only have one or the other, and then everyone shares.
+	std::set<std::string> unused;
+	addEU5Names(cultureDef, dynastyNames, qualifiers, eu5Locs, cultureDef.nobleLastNames, unused);
+	addEU5Names(cultureDef, lowbornNames, qualifiers, eu5Locs, cultureDef.commonLastNames, unused);
+	if (cultureDef.nobleLastNames.empty())
+		cultureDef.nobleLastNames = cultureDef.commonLastNames;
+	if (cultureDef.commonLastNames.empty())
+		cultureDef.commonLastNames = cultureDef.nobleLastNames;
+
+	return !cultureDef.maleCommonFirstNames.empty() || !cultureDef.femaleCommonFirstNames.empty();
+}
+
+void importLocalizationForNeoCulture(mappers::CultureDef& newDef, const mappers::ColonialRegionMapping& colony, int colonialCulturesCount)
+{
+	if (colonialCulturesCount == 1)
+	{
+		// overwriting everything with preset english. sorry. yup.
+		for (auto& loc: newDef.locBlock | std::views::values)
+			loc = colony.getAloneName();
+	}
+	else
+	{
+		std::string eng;
+		if (newDef.locBlock.contains("english"))
+			eng = newDef.locBlock.at("english");
+		else
+		{
+			// ??? Don't have english? hmm.
+			eng = newDef.name;
+		}
+		const auto& splitSuffix = colony.getSplitName();
+		if (const auto& pos = splitSuffix.find("$PARENT$"); pos != std::string::npos)
+		{
+			eng = splitSuffix.substr(0, pos) + eng;
+			if (splitSuffix.size() > pos + 8)
+				eng += splitSuffix.substr(pos + 8, splitSuffix.size());
+		}
+		for (auto& loc: newDef.locBlock | std::views::values)
+			loc = eng;
+	}
+}
+
+commonItems::Color generateCultureColors(const std::string& cultureName, const std::string& saltName)
+{
+	const auto salt = std::accumulate(saltName.begin(), saltName.end(), 0, [](int sum, const char letter) {
+		return sum + static_cast<int>(static_cast<unsigned char>(letter));
+	});
+
+	if (cultureName.size() < 3)
+		return commonItems::Color{std::array{200, 164, 213}};		  // I just like these numbers.
+	int r = (static_cast<int>(cultureName[0]) * 29 + salt) % 256; // should be random enough.
+	int g = (static_cast<int>(cultureName[1]) * 17 + salt) % 256;
+	int b = (static_cast<int>(cultureName[2]) * 23 + salt) % 256;
+	if (r < 50) // make them brighter.
+		r += 50;
+	if (g < 50)
+		g += 50;
+	if (b < 50)
+		b += 50;
+	return commonItems::Color{std::array{r, g, b}};
+}
+
+// EU4 knew which cultures were native to which superregion. EU5 does too (in_game/map_data/location_templates.txt), but we don't
+// load that yet, so we go by looks: colonists are those EU5 draws as Europeans. Natives, Africans and Asians stay who they are.
+// TODO: EU5 - replace with nativity from location templates when they're loaded.
+constexpr auto colonistGfxTag = "european_gfx";
+} // namespace
+
+
+void mappers::CultureMapper::loadMappingRules(std::istream& theStream)
+{
+	registerKeys();
+	parseStream(theStream);
+	clearRegisteredKeywords();
+	markNeoCultureOverrides();
+}
+
+void mappers::CultureMapper::loadMappingRules(const std::filesystem::path& fileName)
+{
+	Log(LogLevel::Info) << "-> Parsing culture mapping rules.";
+	registerKeys();
+	parseFile(fileName);
+	clearRegisteredKeywords();
+	markNeoCultureOverrides();
+	Log(LogLevel::Info) << "<> " << cultureMapRules.size() << " rules loaded.";
+}
+
+void mappers::CultureMapper::loadColonialRules(std::istream& theStream)
+{
+	colonialRegionMapper.loadMappingRules(theStream);
+}
+
+void mappers::CultureMapper::loadColonialRules(const std::filesystem::path& fileName)
+{
+	colonialRegionMapper.loadMappingRules(fileName);
+}
+
+void mappers::CultureMapper::loadWesternizationRules(std::istream& theStream)
+{
+	westernizationMapper.loadMappingRules(theStream);
+}
+
+void mappers::CultureMapper::loadWesternizationRules(const std::filesystem::path& fileName)
+{
+	westernizationMapper.loadMappingRules(fileName);
+}
+
+void mappers::CultureMapper::registerKeys()
+{
+	registerRegex(R"(@\w+)", [this](const std::string& macro, std::istream& theStream) {
+		encounteredMacros.emplace(macro, commonItems::getString(theStream));
+	});
+	registerKeyword("link", [this](std::istream& theStream) {
+		CultureMappingRule rule;
+		rule.loadMappingRules(theStream);
+		for (const auto& macro: rule.getRequestedMacros())
+		{
+			if (encounteredMacros.contains(macro))
+				rule.loadMappingRules(encounteredMacros.at(macro));
+			else
+				Log(LogLevel::Warning) << "Culture mapping rule for " << rule.getV3Culture() << " requests unknown macro " << macro << ". Ignoring the macro.";
+		}
+		// We permit blank mapping rules with only one side for purposes of marking that culture/group with something.
+		if (!rule.getCultures().empty() || !rule.getCultureGroups().empty() || !rule.getLanguages().empty() || !rule.getDialects().empty() ||
+			 !rule.getV3Culture().empty())
+			cultureMapRules.emplace_back(rule);
+	});
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+std::optional<std::string> mappers::CultureMapper::cultureMatch(const V3::ClayManager& clayManager,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader,
+	 const std::string& eu5culture,
+	 const std::string& eu5religion,
+	 const std::string& v3state,
+	 const std::string& v3ownerTag,
+	 bool neoCultureRequest,
+	 bool silent)
+{
+	for (const auto& cultureMappingRule: cultureMapRules)
+	{
+		// For marking lines, bail immediately.
+		if (cultureMappingRule.getV3Culture().empty())
+			continue;
+
+		if (!neoCultureRequest)
+		{
+			if (const auto& possibleMatch =
+					  cultureMappingRule.cultureMatch(clayManager, cultureLoader, religionLoader, eu5culture, eu5religion, v3state, v3ownerTag);
+				 possibleMatch)
+			{
+				usedCultures.emplace(*possibleMatch);
+				recordCultureMapping(eu5culture, *possibleMatch);
+				return *possibleMatch;
+			}
+		}
+		else
+		{
+			// we want neocultures in a very specific region. General rules don't apply unless they cover our region.
+			if (const auto& possibleMatch =
+					  cultureMappingRule.cultureRegionalMatch(clayManager, cultureLoader, religionLoader, eu5culture, eu5religion, v3state, v3ownerTag);
+				 possibleMatch)
+			{
+				usedCultures.emplace(*possibleMatch);
+				recordCultureMapping(eu5culture, *possibleMatch);
+				return *possibleMatch;
+			}
+		}
+	}
+
+	// if this normal culture is already recorded as unmapped, all is well.
+	if (!neoCultureRequest && unmappedCultures.contains(eu5culture))
+	{
+		usedCultures.emplace(eu5culture);
+		recordCultureMapping(eu5culture, eu5culture);
+		return eu5culture;
+	}
+
+	// Is this a normal unmapped culture? We shouldn't be here - it should have been recorded when expanding unless it's not present in
+	// EU5 culture definitions, which is bad in itself.
+	if (!neoCultureRequest)
+	{
+		if (!silent)
+			Log(LogLevel::Warning) << "! CultureMapper - Attempting to match culture " << eu5culture << " in state " << v3state << " failed.";
+		unmappedCultures.emplace(eu5culture);
+		usedCultures.emplace(eu5culture);
+		recordCultureMapping(eu5culture, eu5culture);
+		return eu5culture;
+	}
+
+	// For neoculture requests we need to consult and potentially expand our global registry.
+	return getNeoCultureMatch(eu5culture, v3state, clayManager);
+}
+
+void mappers::CultureMapper::recordCultureMapping(const std::string& eu5Culture, const std::string& v3Culture)
+{
+	eu5ToVic3CultureRecord[eu5Culture].emplace(v3Culture);
+}
+
+std::optional<std::string> mappers::CultureMapper::suspiciousCultureMatch(const V3::ClayManager& clayManager,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader,
+	 const std::string& eu5culture,
+	 const std::string& eu5religion,
+	 const std::string& v3state,
+	 const std::string& v3ownerTag)
+{
+	if (const auto& potentialColony = colonialRegionMapper.getColonyNameForState(v3state, clayManager); potentialColony)
+	{
+		// this is option 1.
+		if (colonyNeoCultureTargets.contains(*potentialColony) && colonyNeoCultureTargets.at(*potentialColony).contains(eu5culture))
+		{
+			recordCultureMapping(eu5culture, colonyNeoCultureTargets.at(*potentialColony).at(eu5culture));
+			return colonyNeoCultureTargets.at(*potentialColony).at(eu5culture);
+		}
+	}
+
+	// Otherwise, do a straight match at that location.
+	return cultureMatch(clayManager, cultureLoader, religionLoader, eu5culture, eu5religion, v3state, v3ownerTag, false, false);
+}
+
+bool mappers::CultureMapper::isNeoCultureCandidate(const V3::ClayManager& clayManager,
+	 const EU5::CultureLoader& cultureLoader,
+	 const std::string& eu5culture,
+	 const std::string& v3state) const
+{
+	// A colonist needs a colony.
+	if (v3state.empty() || !colonialRegionMapper.getColonyNameForState(v3state, clayManager))
+		return false;
+
+	const auto& cultureItr = cultureLoader.getCultures().find(eu5culture);
+	if (cultureItr == cultureLoader.getCultures().end())
+		return false;
+
+	return cultureItr->second.getTags().contains(colonistGfxTag);
+}
+
+std::string mappers::CultureMapper::getNeoCultureMatch(const std::string& eu5culture, const std::string& v3state, const V3::ClayManager& clayManager)
+{
+	// Hold. Before we start processing, see if this culture is overridden. If it is, return as is.
+	auto overridden = isCultureNeoCulturallyOverridden(eu5culture);
+	if (const auto& groupsItr = eu5CultureToGroups.find(eu5culture); groupsItr != eu5CultureToGroups.end())
+		for (const auto& group: groupsItr->second)
+			if (isCultureNeoCulturallyOverridden(group))
+				overridden = true;
+
+	if (overridden)
+	{
+		// This means we marked this culture as overridden and won't be generating any names or similar.
+		unmappedCultures.emplace(eu5culture);
+		usedCultures.emplace(eu5culture);
+		recordCultureMapping(eu5culture, eu5culture);
+		return eu5culture;
+	}
+
+	if (v3state.empty()) // possibly pinging a general location.
+	{
+		unmappedCultures.emplace(eu5culture);
+		usedCultures.emplace(eu5culture);
+		recordCultureMapping(eu5culture, eu5culture);
+		return eu5culture;
+	}
+
+	const auto& colony = colonialRegionMapper.getColonyNameForState(v3state, clayManager);
+	if (!colony)
+	{
+		// not uncommon if we don't have defined colonies.
+		Log(LogLevel::Warning) << "We don't have a defined colony for " << v3state << "! Can't create neoculture for " << eu5culture;
+		unmappedCultures.emplace(eu5culture);
+		usedCultures.emplace(eu5culture);
+		recordCultureMapping(eu5culture, eu5culture);
+		return eu5culture;
+	}
+
+	if (colonyNeoCultureTargets.contains(*colony) && colonyNeoCultureTargets.at(*colony).contains(eu5culture))
+	{
+		recordCultureMapping(eu5culture, colonyNeoCultureTargets.at(*colony).at(eu5culture));
+		return colonyNeoCultureTargets.at(*colony).at(eu5culture);
+	}
+
+	// we have to generate a new neo culture. SIMPLE!
+	auto generated = "neo-" + *colony + "-" + eu5culture;
+
+	colonyNeoCultureTargets[*colony].emplace(eu5culture, generated);
+	unmappedCultures.emplace(generated);
+	usedCultures.emplace(generated);
+	recordCultureMapping(eu5culture, generated);
+	return generated;
+}
+
+void mappers::CultureMapper::expandCulturalMappings(const V3::ClayManager& clayManager,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader)
+{
+	// We'll simply iterate over all known eu5 cultures, see what maps, and then record what we see for the first time.
+
+	for (const auto& [cultureName, culture]: cultureLoader.getCultures())
+	{
+		if (!cultureMatch(clayManager, cultureLoader, religionLoader, cultureName, "", "", "", false, true))
+			unmappedCultures.emplace(cultureName);
+		eu5CultureToGroups.emplace(cultureName, culture.getCultureGroups());
+	}
+
+	Log(LogLevel::Info) << "<> Additional " << unmappedCultures.size() << " cultures imported.";
+}
+
+void mappers::CultureMapper::loadCultureDefinitions(const commonItems::ModFilesystem& modFS)
+{
+	CultureDefinitionLoader cultureDefinitionLoader;
+	cultureDefinitionLoader.loadDefinitions(modFS);
+	v3CultureDefinitions = cultureDefinitionLoader.getDefinitions();
+}
+
+void mappers::CultureMapper::loadTraitDefinitions(const commonItems::ModFilesystem& modFS)
+{
+	TraitDefinitionLoader traitDefinitionLoader;
+	traitDefinitionLoader.loadDefinitions(modFS);
+	v3TraitDefinitions = traitDefinitionLoader.getDefinitions();
+}
+
+void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::path& nameListsPath,
+	 const std::filesystem::path& nameListMapPath,
+	 const std::filesystem::path& cultureHeritagesPath,
+	 const std::filesystem::path& cultureLanguagesPath,
+	 const std::filesystem::path& cultureTraditionsPath,
+	 const V3::ClayManager& clayManager,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader,
+	 const EU5::EU5LocalizationLoader& eu5Locs)
+{
+	Log(LogLevel::Info) << "-> Generating culture definitions.";
+
+	NameListLoader nameListLoader;
+	nameListLoader.loadNameLists(nameListsPath);
+	NameListMapper nameListMapper;
+	nameListMapper.loadMappingRules(nameListMapPath);
+	CultureTraitMapper cultureTraitMapper;
+	cultureTraitMapper.loadMappingRules(cultureHeritagesPath, cultureLanguagesPath, cultureTraditionsPath);
+
+	// shove existing vanilla defs into the bin.
+	const auto& defCount = v3CultureDefinitions.size();
+
+	for (const auto& eu5CultureName: usedCultures)
+	{
+		// do we have a ready definition already?
+		if (v3CultureDefinitions.contains(eu5CultureName))
+			continue;
+
+		// neocultures need special treatment.
+		if (eu5CultureName.starts_with("neo-"))
+		{
+			std::string actualEU5CultureName;
+			ColonialRegionMapping colony;
+			std::string actualColonyName;
+
+			for (const auto& [colonyName, cultureMap]: colonyNeoCultureTargets)
+				for (const auto& [eu5Culture, neoCultureName]: cultureMap)
+					if (neoCultureName == eu5CultureName)
+					{
+						actualEU5CultureName = eu5Culture;
+						actualColonyName = colonyName;
+						if (colonialRegionMapper.getColonialRegions().contains(colonyName))
+							colony = colonialRegionMapper.getColonialRegions().at(colonyName);
+					}
+			if (actualEU5CultureName.empty())
+			{
+				Log(LogLevel::Warning) << "Neoculture " << eu5CultureName << " has no record of its parent culture. Not generating a definition.";
+				continue;
+			}
+
+			auto newDef =
+				 generateCultureDefinition(actualEU5CultureName, cultureTraitMapper, nameListMapper, nameListLoader, cultureLoader, eu5Locs, eu5CultureName);
+			newDef.name = eu5CultureName;
+			importLocalizationForNeoCulture(newDef, colony, static_cast<int>(colonyNeoCultureTargets.at(actualColonyName).size()));
+			v3CultureDefinitions.emplace(eu5CultureName, newDef);
+			continue;
+		}
+
+		if (!cultureLoader.containsCulture(eu5CultureName))
+		{
+			Log(LogLevel::Warning) << "EU5 cultures don't contain " << eu5CultureName << "? What are we even doing?";
+			continue;
+		}
+
+		// generate a definition and file.
+		auto newDef = generateCultureDefinition(eu5CultureName, cultureTraitMapper, nameListMapper, nameListLoader, cultureLoader, eu5Locs);
+		v3CultureDefinitions.emplace(eu5CultureName, newDef);
+	}
+
+	Log(LogLevel::Info) << "-> Generated " << v3CultureDefinitions.size() - defCount << " culture definitions.";
+}
+
+void mappers::CultureMapper::injectReligionsIntoCultureDefs(const V3::ClayManager& clayManager)
+{
+	Log(LogLevel::Info) << "-> Updating primary religions for cultures according to census.";
+	std::map<std::string, std::map<std::string, int>> culturalReligionPopSizeMap; // census cache
+
+	for (const auto& state: clayManager.getStates() | std::views::values)
+		for (const auto& subState: state->getSubStates())
+			for (const auto& pop: subState->getSubStatePops().getPops())
+				if (!pop.getCulture().empty() && !pop.getReligion().empty())
+					culturalReligionPopSizeMap[pop.getCulture()][pop.getReligion()] += pop.getSize();
+
+	// file census results
+	for (const auto& [culture, religionPopSizeMap]: culturalReligionPopSizeMap)
+	{
+		if (!v3CultureDefinitions.contains(culture)) // uh-huh.
+			continue;
+		if (religionPopSizeMap.empty())
+			continue;
+		const auto dominantReligion = std::max_element(std::begin(religionPopSizeMap), std::end(religionPopSizeMap), [](const auto& p1, const auto& p2) {
+			return p1.second < p2.second;
+		});
+		v3CultureDefinitions.at(culture).religion = dominantReligion->first;
+	}
+	Log(LogLevel::Info) << "<> Update complete.";
+}
+
+int mappers::CultureMapper::getWesternizationScoreForCulture(const std::string& cultureName) const
+{
+	if (!v3CultureDefinitions.contains(cultureName))
+	{
+		Log(LogLevel::Warning) << "Can't retrieve Westernization for unknown culture: " << cultureName;
+		return 0;
+	}
+
+	return westernizationMapper.getWesternizationForCulture(v3CultureDefinitions.at(cultureName));
+}
+
+int mappers::CultureMapper::getLiteracyScoreForCulture(const std::string& cultureName) const
+{
+	if (!v3CultureDefinitions.contains(cultureName))
+	{
+		Log(LogLevel::Warning) << "Can't retrieve Literacy for unknown culture: " << cultureName;
+		return 0;
+	}
+
+	return westernizationMapper.getLiteracyForCulture(v3CultureDefinitions.at(cultureName));
+}
+
+int mappers::CultureMapper::getIndustryScoreForCulture(const std::string& cultureName) const
+{
+	if (!v3CultureDefinitions.contains(cultureName))
+	{
+		Log(LogLevel::Warning) << "Can't retrieve Industry for unknown culture: " << cultureName;
+		return 0;
+	}
+
+	return westernizationMapper.getIndustryForCulture(v3CultureDefinitions.at(cultureName));
+}
+
+mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std::string& eu5CultureName,
+	 const CultureTraitMapper& cultureTraitMapper,
+	 const NameListMapper& nameListMapper,
+	 const NameListLoader& nameListLoader,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::EU5LocalizationLoader& eu5Locs,
+	 const std::string& seedName) const
+{
+	CultureDef newDef;
+	newDef.name = eu5CultureName;
+
+	// Who are we? EU5 cultures know their groups (several, most unique first), and their language or dialect.
+	const auto& groups = cultureLoader.getCultureGroups(eu5CultureName).value_or(std::vector<std::string>{});
+	const auto& language = cultureLoader.getLanguage(eu5CultureName).value_or("");
+	const auto& dialect = cultureLoader.getDialect(eu5CultureName).value_or("");
+
+	// TRAITS
+	if (const auto& traitsblock = cultureTraitMapper.getTraitsForCulture(eu5CultureName, groups, language, dialect); !traitsblock)
+	{
+		Log(LogLevel::Warning) << "EU5 culture " << eu5CultureName << " (language: " << language << ") has no mapped traits! Rectify!";
+	}
+	else
+	{
+		newDef.traditions.insert(traitsblock->getTraditions().begin(), traitsblock->getTraditions().end());
+		newDef.heritage = traitsblock->getHeritage();
+		newDef.language = traitsblock->getLanguage();
+		if (!traitsblock->getEthnicity().empty())
+			newDef.ethnicities.emplace(traitsblock->getEthnicity());
+		newDef.graphics = traitsblock->getGraphics();
+	}
+
+	// NAMEPOOLS
+	// name_list_map.txt is the exception list. If it has nothing to say, the EU5 language does the talking.
+	bool namesFound = false;
+	if (const auto& nameListMatch = nameListMapper.getNamesForCulture(eu5CultureName, groups, language, dialect); nameListMatch)
+	{
+		for (const auto& namePool: nameListMatch->getNamePools())
+		{
+			if (const auto& nameList = nameListLoader.getNameList(namePool); nameList)
+			{
+				copyNamePoolNames(newDef, *nameList);
+				namesFound = true;
+			}
+			else
+			{
+				Log(LogLevel::Warning) << "EU5 culture " << eu5CultureName << " has a namepool " << namePool << " which doesn't exist! Falling back to EU5 names.";
+			}
+		}
+	}
+	if (!namesFound && !copyEU5Names(newDef, eu5CultureName, cultureLoader, eu5Locs))
+		Log(LogLevel::Warning) << "EU5 culture " << eu5CultureName << " has no names in EU5 (language: " << language
+									  << ") and none in name_list_map.txt. Its people will be nameless.";
+
+	// sanities
+	if (newDef.ethnicities.empty())
+		newDef.ethnicities.emplace("neutral"); // fallback (?)
+
+	// graphics
+	if (newDef.graphics.empty())
+		newDef.graphics = "generic";
+
+	// locs
+	if (const auto& locMatch = eu5Locs.getTextInEachLanguage(eu5CultureName); !locMatch)
+		Log(LogLevel::Warning) << "WHY doesn't " << eu5CultureName << " have a localization in EU5?";
+	else
+		newDef.locBlock = *locMatch;
+
+	// colors. Neocultures need their own, or the americans would look exactly like the english.
+	if (!seedName.empty())
+		newDef.color = generateCultureColors(eu5CultureName, seedName);
+	else if (const auto& eu5Color = cultureLoader.getColor(eu5CultureName); eu5Color)
+		newDef.color = *eu5Color;
+	else
+		newDef.color = generateCultureColors(eu5CultureName, eu5CultureName);
+
+	return newDef;
+}
+
+std::optional<bool> mappers::CultureMapper::doCulturesShareHeritage(const std::string& cultureA, const std::string& cultureB) const
+{
+	if (!v3CultureDefinitions.contains(cultureA))
+		return std::nullopt;
+
+	if (!v3CultureDefinitions.contains(cultureB))
+		return std::nullopt;
+
+	if (v3CultureDefinitions.at(cultureA).heritage == v3CultureDefinitions.at(cultureB).heritage)
+		return true;
+
+	return false;
+}
+
+std::optional<bool> mappers::CultureMapper::doCulturesShareLanguage(const std::string& cultureA, const std::string& cultureB) const
+{
+	if (!v3CultureDefinitions.contains(cultureA))
+		return std::nullopt;
+
+	if (!v3CultureDefinitions.contains(cultureB))
+		return std::nullopt;
+
+	if (v3CultureDefinitions.at(cultureA).language == v3CultureDefinitions.at(cultureB).language)
+		return true;
+
+	return false;
+}
+
+std::optional<bool> mappers::CultureMapper::doCulturesShareTradition(const std::string& cultureA, const std::string& cultureB) const
+{
+	if (!v3CultureDefinitions.contains(cultureA))
+		return std::nullopt;
+
+	if (!v3CultureDefinitions.contains(cultureB))
+		return std::nullopt;
+
+	for (const auto& traitA: v3CultureDefinitions.at(cultureA).traditions)
+	{
+		// EU4ToVic3 skipped the actual traditions here and compared everything else. We compare traditions, as the name says.
+		if (!v3TraitDefinitions.contains(traitA) || !v3TraitDefinitions.at(traitA).isTradition)
+			continue;
+
+		if (v3CultureDefinitions.at(cultureB).traditions.contains(traitA))
+			return true;
+	}
+
+	return false;
+}
+
+bool mappers::CultureMapper::isCultureNeoCulturallyOverridden(const std::string& culture) const
+{
+	if (eu5OverriddenNeoCultures.contains(culture))
+		return true;
+	if (eu5OverriddenNeoCultureGroups.contains(culture))
+		return true;
+	return false;
+}
+
+void mappers::CultureMapper::markNeoCultureOverrides()
+{
+	for (const auto& rule: cultureMapRules)
+	{
+		if (rule.getNeoCultureOverride())
+		{
+			for (const auto& culture: rule.getCultures())
+				eu5OverriddenNeoCultures.emplace(culture);
+			for (const auto& cultureGroup: rule.getCultureGroups())
+				eu5OverriddenNeoCultureGroups.emplace(cultureGroup);
+		}
+	}
+}

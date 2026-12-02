@@ -9,6 +9,8 @@ TEST(Mappers_CultureTraitMappingTests, primitivesDefaultsToBlank)
 
 	EXPECT_TRUE(mapping.getCultures().empty());
 	EXPECT_TRUE(mapping.getCultureGroups().empty());
+	EXPECT_TRUE(mapping.getLanguages().empty());
+	EXPECT_TRUE(mapping.getDialects().empty());
 	EXPECT_TRUE(mapping.getLanguage().empty());
 	EXPECT_TRUE(mapping.getHeritage().empty());
 	EXPECT_TRUE(mapping.getTraditions().empty());
@@ -19,13 +21,14 @@ TEST(Mappers_CultureTraitMappingTests, primitivesDefaultsToBlank)
 TEST(Mappers_CultureTraitMappingTests, primitivesCanBeLoaded)
 {
 	std::stringstream input;
-	input << "eu5 = culture1 eu5 = culture2 eu5group = group1 eu5group = group2 heritage = testtrait language = testtrait2 tradition = testtrait3 tradition = "
-				"testtrait4 ethnicity = testable "
-				"graphics = something";
+	input << "eu5 = culture1 eu5 = culture2 eu5group = group1 eu5group = group2 eu5language = lang1 eu5dialect = dialect1 eu5dialect = dialect2 ";
+	input << "heritage = testtrait language = testtrait2 tradition = testtrait3 tradition = testtrait4 ethnicity = testable graphics = something";
 	const mappers::CultureTraitMapping mapping(input);
 
 	EXPECT_THAT(mapping.getCultures(), testing::UnorderedElementsAre("culture1", "culture2"));
 	EXPECT_THAT(mapping.getCultureGroups(), testing::UnorderedElementsAre("group1", "group2"));
+	EXPECT_THAT(mapping.getLanguages(), testing::UnorderedElementsAre("lang1"));
+	EXPECT_THAT(mapping.getDialects(), testing::UnorderedElementsAre("dialect1", "dialect2"));
 	EXPECT_EQ("testtrait", mapping.getHeritage());
 	EXPECT_EQ("testtrait2", mapping.getLanguage());
 	EXPECT_THAT(mapping.getTraditions(), testing::UnorderedElementsAre("testtrait3", "testtrait4"));

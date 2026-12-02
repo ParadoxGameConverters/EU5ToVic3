@@ -4,6 +4,11 @@
 #include "Parser.h"
 #include <filesystem>
 
+/* EU5 cultures are flat, sit in any number of culture groups (most unique first), and speak a language or a dialect of one.
+ * We look for traits in that order of specificity: culture, dialect, language, then the groups one by one. First hit wins.
+ * Heritage is mandatory for a match, language falls back to something (anything) so the game won't choke, traditions are optional.
+ */
+
 namespace mappers
 {
 class CultureTraitMapper: commonItems::parser
@@ -15,7 +20,10 @@ class CultureTraitMapper: commonItems::parser
 		 const std::filesystem::path& traditionFilePath);
 	void loadMappingRules(std::istream& heritageStream, std::istream& languageStream, std::istream& traditionStream);
 
-	[[nodiscard]] std::optional<CultureTraitMapping> getTraitsForCulture(const std::string& eu5Culture, const std::string& eu5CultureGroup) const;
+	[[nodiscard]] std::optional<CultureTraitMapping> getTraitsForCulture(const std::string& eu5Culture,
+		 const std::vector<std::string>& eu5CultureGroups,
+		 const std::string& eu5Language = {},
+		 const std::string& eu5Dialect = {}) const;
 
   private:
 	void registerHeritageKeys();
@@ -28,4 +36,4 @@ class CultureTraitMapper: commonItems::parser
 };
 } // namespace mappers
 
-#endif // RELIGION_GROUP_MAPPER_H
+#endif // CULTURE_TRAIT_MAPPER_H

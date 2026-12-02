@@ -1,0 +1,586 @@
+# Usage:
+# link = { vic3 = v3culture eu5 = eu5culture eu5group = eu5culturegroup eu5language = eu5language eu5dialect = eu5dialect region = [VIC3_STATE vic3region vic3_strategic_regions] eu5religion = eu5religion eu5religiongroup = eu5religion_group owner = vic3tag }
+#
+## REGION: region are either STATE_NAMES, actual regions (region_italy), geographic regions or their short keys (france, dixie_old) or
+## names of global strategic region files (african_strategic_regions). List as many as needed. Use VIC3 states, regions and global regions.
+##
+## CULTURE, CULTURE GROUPS, LANGUAGES AND DIALECTS: link = { vic3 = v3culture eu5group = eu5culturegroup eu5 = eu5culture eu5language = eu5language eu5dialect = eu5dialect }
+## List as many as needed, any one of them will do. Obviously, use EU5 cultures, culture groups, languages and dialects.
+## EU5 cultures can be in several culture groups - eu5group matches if any of them is listed.
+## eu5language matches everyone speaking that language, whether outright or through one of its dialects. eu5dialect matches only that dialect.
+##
+## RELIGION AND RELIGION GROUPS: link = { vic3 = v3culture eu5group = eu5culturegroup eu5religion = eu5religion eu5religiongroup = eu5religion_group }
+## List as many as needed. Use EU5 religions and religion groups!
+##
+## OWNER: link = { vic3 = v3culture eu5group = eu5culturegroup owner = TAG }
+## List as many as needed. Use VIC3 tags.
+#
+# Multiples of all except vic3 are allowed. You can mix and match, ie. "region = new_england_old region = STATE_BERMUDA" will catch all of New England + Bermuda.
+# First matching link wins, so specific links (regional, religious, owner) go first, then single cultures, then dialects, then languages,
+# and last come culture group fallbacks for modded cultures nobody told us about.
+#
+# Whatever no link catches keeps its EU5 name and gets a Vic3 culture generated for it (see culture_trait_*_map.txt and name_list_map.txt).
+# An EU5 culture carrying the same name as a Vic3 culture (french, basque...) needs no link at all - it passes through and finds its Vic3 self.
+# To force a culture into generation while its language maps elsewhere, map it to itself: link = { vic3 = roman_culture eu5 = roman_culture }
+#
+## DO NOT have separate colonial cultures, they will be auto-generated anyway (neo-<colony>-<culture>, see colonial_regions.txt)!
+# Exception: modded colonial cultures which must have own straight mapping with "neoculture_override = yes".
+# This override tells the converter this is in fact a neoculture although it's technically an invasive species.
+#
+# Targets are vanilla Vic3 1.15.3 cultures only. Never target north_caucasian or siberian, they're gone since 1.15.
+
+#MACROS
+@african_cultures = "eu5group = west_african_group eu5group = atlantic_group eu5group = kru_group eu5group = kwa_group eu5group = volta_niger_group eu5group = bantu_group eu5group = central_african_group eu5group = kongo_group eu5group = luba_group eu5group = chokwe_group eu5group = great_lakes_kingdoms_group eu5group = nguni_group eu5group = sotho_tswana_group eu5group = shona_group eu5group = east_african_coast_group eu5group = nilotic_group eu5group = nilosahelian_group eu5group = khoisan_group eu5group = malagasy_group"
+@english_cultures = "eu5language = english_language"
+@spanish_cultures = "eu5dialect = castilian_dialect eu5dialect = aragonese_dialect eu5dialect = leonese_dialect eu5 = catalan eu5 = basque"
+@portuguese_cultures = "eu5dialect = portuguese_dialect eu5dialect = galician_dialect"
+@french_cultures = "eu5language = french_language"
+@german_cultures = "eu5dialect = low_german_dialect eu5dialect = central_german_dialect eu5dialect = upper_german_dialect eu5dialect = alemannic_dialect"
+@canada_colony = "region = greater_canada"
+@usa_north_colony = "region = new_england_old region = the_midwest_old region = pacific_coast_old region = great_plains_old"
+@usa_south_colony = "region = dixie_old"
+@australia_colony = "region = australasia"
+@brazil_north = "region = STATE_ACRE region = STATE_PARA region = STATE_AMAZONAS"
+@brazil_northeast = "region = STATE_MARANHAO region = STATE_GOIAS region = STATE_BAHIA region = STATE_RIO_GRANDE_DO_NORTE region = STATE_CEARA region = STATE_PIAUI region = STATE_PERNAMBUCO region = STATE_PARAIBA"
+@brazil_southeast = "region = STATE_SAO_PAULO region = STATE_PARANA region = STATE_MATO_GROSSO"
+@brazil_south = "region = STATE_RIO_GRANDE_DO_SUL region = STATE_SANTA_CATARINA"
+@kazakh_steppe = "region = STATE_AKMOLINSK region = STATE_AKTOBE region = STATE_JETISY region = STATE_SEMIRECHE region = STATE_URALSK"
+@germans_abroad = "region = baltic_states_old region = belarus_old region = dnieper_old region = russia_old region = arctic_russia_old region = urals_old region = caucasus_old region = central_asia"
+
+# Jewish - Ashkenazi and Sephardic. EU5 has proper Jewish cultures, but converts and modded ones go by religion.
+link = { vic3 = ashkenazi eu5 = ashkenazi } # must come before anything catching german_group or german dialects
+link = { vic3 = ashkenazi eu5religion = judaism eu5group = german_group eu5group = polish_group eu5group = slavic_group eu5group = russian_group eu5group = lithuanian_group eu5group = baltic_group eu5group = hungarian_group eu5group = bohemian_group eu5group = romanian_group eu5group = carpathian_group }
+link = { vic3 = sephardic eu5religion = judaism eu5group = iberian_group eu5group = italian_group eu5group = greek_group eu5group = arabic_group eu5group = arabian_group eu5group = maghrebi_group eu5group = iranian_group eu5group = turkic_group eu5group = french_group }
+
+# South Slavs - Bosniaks are muslim serbs and croats.
+link = { vic3 = bosniak eu5dialect = croatian_dialect eu5dialect = serbian_dialect eu5religiongroup = muslim }
+
+# Low Countries - EU5 speaks one low franconian from Holland to Flanders, Vic3 splits them.
+link = { vic3 = flemish eu5 = low_franconian region = STATE_FLANDERS }
+
+# Low Countries abroad - Boer, Griqua
+link = { vic3 = griqua eu5language = khoe_language eu5religiongroup = christian owner = NET } # Giving this the Vic2 Metis treatment
+link = { vic3 = boer eu5 = low_franconian eu5 = frisian region = subsaharan_africa }
+link = { vic3 = afro_caribbean @african_cultures region = STATE_COAST_OF_GUYANA owner = NET } # This is what is used for Black Surinamians in-game
+
+# Africans in the Americas. Owner first, then wherever they are.
+link = { vic3 = afro_caribbean @african_cultures region = caribbean_old owner = GBR }
+link = { vic3 = afro_antillean @african_cultures region = caribbean_old owner = FRA }
+link = { vic3 = afro_caribeno @african_cultures region = caribbean_old owner = SPA }
+link = { vic3 = afro_american @african_cultures region = north_america owner = GBR owner = USA }
+link = { vic3 = afro_brazilian @african_cultures region = brazil owner = POR owner = BRZ }
+link = { vic3 = afro_american @african_cultures region = north_america }
+link = { vic3 = afro_brazilian @african_cultures region = brazil }
+link = { vic3 = afro_caribbean @african_cultures region = caribbean_old }
+link = { vic3 = afro_caribeno @african_cultures region = latin_america }
+
+# Anglophones abroad
+link = { vic3 = anglo_canadian @english_cultures @canada_colony }
+link = { vic3 = australian @english_cultures @australia_colony }
+link = { vic3 = dixie @english_cultures @usa_south_colony }
+link = { vic3 = dixie @english_cultures region = mexico_old region = central_america region = caribbean_old owner = USA } # Golden Circle
+link = { vic3 = yankee @english_cultures @usa_north_colony }
+link = { vic3 = yankee @english_cultures region = north_america } # Fallback
+
+# Hispanophones abroad
+link = { vic3 = caribeno @spanish_cultures region = caribbean_old }
+link = { vic3 = central_american @spanish_cultures region = central_america }
+link = { vic3 = mexican @spanish_cultures region = mexico_old region = northern_mexico }
+### PDX created peruvian, bolivian, ecuadorian, chilean, venezuelan, argentine, uruguayan, paraguayan and colombian for when their
+### respective countries gain independence. We should not map to them at the start.
+link = { vic3 = north_andean @spanish_cultures region = gran_colombia }
+link = { vic3 = platinean @spanish_cultures region = la_plata }
+link = { vic3 = south_andean @spanish_cultures region = andes }
+link = { vic3 = filipino_hispanophone @spanish_cultures region = philippines }
+
+# Lusophones abroad - Amazonic, Nordestino, Paulista, Sulista, Brazilian
+link = { vic3 = amazonic @portuguese_cultures @brazil_north region = gran_colombia }
+link = { vic3 = nordestino @portuguese_cultures @brazil_northeast }
+link = { vic3 = paulista @portuguese_cultures @brazil_southeast region = andes }
+link = { vic3 = sulista @portuguese_cultures @brazil_south region = la_plata }
+link = { vic3 = brazilian @portuguese_cultures region = brazil } # Fallback
+
+# Francophones abroad - Franco-Canadian, Cajun
+link = { vic3 = franco_canadian @french_cultures eu5 = walloon @canada_colony region = new_england_old region = the_midwest_old region = pacific_coast_old }
+link = { vic3 = cajun @french_cultures eu5 = walloon @usa_south_colony region = mexico_old region = central_america }
+
+# Swiss
+link = { vic3 = alemannic @german_cultures region = STATE_WEST_SWITZERLAND region = STATE_EAST_SWITZERLAND owner = SWI }
+link = { vic3 = francoprovencal @french_cultures region = STATE_WEST_SWITZERLAND region = STATE_EAST_SWITZERLAND owner = SWI }
+
+# Germans abroad. Baltic Germans, Volga Germans and the like.
+link = { vic3 = east_german @german_cultures @germans_abroad }
+
+# Steppe peoples where Vic3 expects them
+link = { vic3 = kazak eu5 = uzbek_culture eu5 = nogai eu5 = yerle_qaliq_culture @kazakh_steppe }
+link = { vic3 = kalmyk eu5 = oirat_culture region = STATE_KALMYKIA region = STATE_ASTRAKHAN }
+
+# Generated on purpose: their language maps elsewhere, but Vic3 has nobody like them.
+link = { vic3 = pruthenian eu5 = pruthenian }
+link = { vic3 = sudovian eu5 = sudovian }
+
+# Single cultures, where a language is spoken by several Vic3 cultures
+link = { vic3 = abkhazian eu5 = abazin_culture eu5 = abkhazian_culture }
+link = { vic3 = alemannic eu5 = high_alemannic }
+link = { vic3 = amazonian eu5 = ashenika_culture eu5 = awaete_culture eu5 = guayupe_culture eu5 = ikpeng_culture eu5 = kagwahiva_culture eu5 = kambeba_culture eu5 = kawaiwete_culture eu5 = kuikuro_culture eu5 = makurap_culture eu5 = matsigenka_culture eu5 = nomatsigenga_culture eu5 = paiter_culture eu5 = panatahuas_culture eu5 = satere_mawe_culture eu5 = yanesha_culture eu5 = yuri_culture eu5 = zoe_culture }
+link = { vic3 = amhara eu5 = beyte_yisrael }
+link = { vic3 = apache eu5 = hende_culture eu5 = inde_culture eu5 = lepai_nde_culture eu5 = naadahende_culture eu5 = tinde_culture eu5 = toboso_culture eu5 = xumani_culture eu5 = yattinde_culture }
+link = { vic3 = assamese eu5 = karbi_culture }
+link = { vic3 = avadhi eu5 = awadhi }
+link = { vic3 = azande eu5 = zande_culture }
+link = { vic3 = azerbaijani eu5 = adhari_culture eu5 = qashqai_culture }
+link = { vic3 = baganda eu5 = baganda_culture eu5 = singa_culture }
+link = { vic3 = bageli eu5 = bagheli }
+link = { vic3 = baguirmi eu5 = baguirmi_culture }
+link = { vic3 = baluchi eu5 = brahui_culture eu5 = dehwar_culture }
+link = { vic3 = bambara eu5 = bambara }
+link = { vic3 = bashkir eu5 = bashkir eu5 = chiyalik_culture }
+link = { vic3 = batak eu5 = batak_culture }
+link = { vic3 = bedouin eu5 = bedouin_culture }
+link = { vic3 = bengali eu5 = chakma_culture }
+link = { vic3 = bidan eu5 = hassaniya }
+link = { vic3 = bosniak eu5 = bosnian }
+link = { vic3 = bulgarian eu5 = sclavene }
+link = { vic3 = bundeli eu5 = bundeli }
+link = { vic3 = buryat eu5 = buryat_culture }
+link = { vic3 = caucasian_turk eu5 = balkar_culture eu5 = karachay_culture eu5 = kumyk_culture eu5 = nogai }
+link = { vic3 = champa eu5 = degar_culture }
+link = { vic3 = chechen eu5 = nakh_culture }
+link = { vic3 = chewa eu5 = nsenga }
+link = { vic3 = chhattisgarhi eu5 = chhattisgarhi }
+link = { vic3 = chuvash eu5 = bolghar_culture }
+link = { vic3 = comanche eu5 = kaigwu_culture eu5 = kuhtsutuuka_culture eu5 = kusiutta_culture eu5 = penkwitikka_culture eu5 = yapahruka_culture }
+link = { vic3 = corsican eu5 = corsican }
+link = { vic3 = crimean_tatar eu5 = crimean }
+link = { vic3 = dinka eu5 = dinka_culture }
+link = { vic3 = dutch eu5 = frisian }
+link = { vic3 = dyula eu5 = dyula }
+link = { vic3 = east_german eu5 = german_baltic }
+link = { vic3 = edo eu5 = edo }
+link = { vic3 = ewe eu5 = ewe }
+link = { vic3 = fang eu5 = bulu_culture eu5 = fang_culture eu5 = fang_gabun }
+link = { vic3 = fon eu5 = ajan eu5 = fon }
+link = { vic3 = francoprovencal eu5 = arpitan }
+link = { vic3 = fulbe eu5 = fulbe }
+link = { vic3 = fur eu5 = fur_culture eu5 = maba_africa_culture eu5 = masalit_culture eu5 = runga_culture eu5 = tunjur_culture }
+link = { vic3 = greek eu5 = griko_culture }
+link = { vic3 = guajiro eu5 = wayuu_culture }
+link = { vic3 = guarani eu5 = ache_culture eu5 = ava_culture eu5 = guarasugwe_culture eu5 = tapiiete_culture }
+link = { vic3 = hakka eu5 = she_culture }
+link = { vic3 = han eu5 = hui_muslim_culture eu5 = qayfengi }
+link = { vic3 = hausa eu5 = gbari eu5 = nupe }
+link = { vic3 = hawaiian eu5 = kanaka_maoli_culture }
+link = { vic3 = hazara eu5 = hazara_culture }
+link = { vic3 = herero eu5 = herero }
+link = { vic3 = hokan eu5 = hupa_culture eu5 = mattole_culture eu5 = nongatl_culture eu5 = tolowa_culture eu5 = tsnungwe_culture eu5 = tututni_culture }
+link = { vic3 = hungarian eu5 = jasz_culture }
+link = { vic3 = ibo eu5 = idoma eu5 = igala eu5 = igbo }
+link = { vic3 = kachin eu5 = jingpo_culture eu5 = kado_culture }
+link = { vic3 = kanuri eu5 = bilala_culture eu5 = kanembu_culture }
+link = { vic3 = karelian eu5 = bjarmian eu5 = ingrian eu5 = karelian eu5 = vepsian eu5 = votian }
+link = { vic3 = khmer eu5 = kuy_culture }
+link = { vic3 = kho eu5 = chitrali eu5 = nuristani_culture eu5 = pashayi_culture }
+link = { vic3 = kirgiz eu5 = kyrgyz_culture }
+link = { vic3 = kurdish eu5 = zaza_culture }
+link = { vic3 = latvian eu5 = curonian eu5 = liv }
+link = { vic3 = luba eu5 = bashilele eu5 = kuba }
+link = { vic3 = lunda eu5 = lunda }
+link = { vic3 = luo eu5 = luo_culture }
+link = { vic3 = luri eu5 = lur_culture }
+link = { vic3 = lushai eu5 = zo_culture }
+link = { vic3 = maasai eu5 = maasai_culture eu5 = ongamo_culture }
+link = { vic3 = malayalam eu5 = kochini }
+link = { vic3 = manchu eu5 = haixi_culture eu5 = jurchen_culture eu5 = sibe_culture }
+link = { vic3 = manipuri eu5 = meitei_culture }
+link = { vic3 = marathi eu5 = konkani }
+link = { vic3 = mari eu5 = merya_culture }
+link = { vic3 = mashriqi eu5 = samaritan_culture }
+link = { vic3 = mayan eu5 = tapachultec_culture }
+link = { vic3 = mazanderani eu5 = talysh_culture }
+link = { vic3 = miao eu5 = yao_china_culture }
+link = { vic3 = micronesian eu5 = yap_culture }
+link = { vic3 = miskito eu5 = boruca_culture eu5 = botos_culture eu5 = cabecar_culture eu5 = chorotega_culture eu5 = cueva_culture eu5 = guna_culture eu5 = huetar_culture eu5 = maleku_culture eu5 = naso_culture eu5 = ngabe_culture eu5 = pech_culture eu5 = rama_culture eu5 = tolupan_culture }
+link = { vic3 = mixtec eu5 = amuzgo_culture eu5 = mephaa_culture eu5 = popoloca_culture }
+link = { vic3 = moluccan eu5 = alor_culture eu5 = bunak_culture eu5 = fataluku_culture eu5 = maaya_culture eu5 = maba_culture eu5 = maden_culture eu5 = makasae_culture }
+link = { vic3 = mongol eu5 = mongolian_culture }
+link = { vic3 = moro eu5 = iranun_culture eu5 = maguindanao_culture eu5 = tausug_culture }
+link = { vic3 = mossi eu5 = bariba }
+link = { vic3 = naga eu5 = mishmi_culture eu5 = tani_culture }
+link = { vic3 = nahua eu5 = totonac_culture }
+link = { vic3 = navajo eu5 = dine_culture }
+link = { vic3 = nepali eu5 = gurung_culture eu5 = kirati_culture eu5 = limbu_culture eu5 = magar_culture eu5 = newar_culture eu5 = sherpa_culture eu5 = tamang_culture }
+link = { vic3 = nez_perce eu5 = ewksikni_culture eu5 = koyoongkawi_culture eu5 = modokni_culture eu5 = nimiipuu_culture eu5 = palouse_culture eu5 = sahaptin_culture eu5 = willetpoos_culture eu5 = yakama_culture }
+link = { vic3 = nilotic eu5 = berta_culture eu5 = gumuz_culture }
+link = { vic3 = north_italian eu5 = romansh }
+link = { vic3 = nuba eu5 = kadu_culture eu5 = nuba eu5 = nyimang_culture }
+link = { vic3 = nuer eu5 = nuer_culture }
+link = { vic3 = nyamwezi eu5 = rukwa_culture }
+link = { vic3 = occitan eu5 = gascon }
+link = { vic3 = oodham eu5 = hohokam_culture eu5 = mayo_culture }
+link = { vic3 = ovimbundu eu5 = ovimbundu }
+link = { vic3 = paiute eu5 = timbisha_culture }
+link = { vic3 = pueblo eu5 = ancestral_pueblo_culture }
+link = { vic3 = quechua eu5 = huancapampa_culture eu5 = palta_culture }
+link = { vic3 = rajput eu5 = banjara }
+link = { vic3 = romanian eu5 = aromanian eu5 = istroromanian }
+link = { vic3 = ruanda eu5 = rwanda_culture eu5 = twa_culture }
+link = { vic3 = russian eu5 = smolenskian_culture }
+link = { vic3 = salish eu5 = alsea_culture eu5 = chinook_culture eu5 = coos_culture eu5 = kalapuyan_culture eu5 = molalla_culture eu5 = takelma_culture eu5 = tlingit_culture }
+link = { vic3 = sami eu5 = sapmi }
+link = { vic3 = sara eu5 = mbay_culture }
+link = { vic3 = scottish eu5 = norn_culture }
+link = { vic3 = scottish_gaelic eu5 = highland eu5 = norse_gael }
+link = { vic3 = sena eu5 = sena_culture }
+link = { vic3 = sephardic eu5 = italki eu5 = kalimi eu5 = mizrahi eu5 = mustaarabi eu5 = romanyoti eu5 = teimani }
+link = { vic3 = shan eu5 = tai_long_culture }
+link = { vic3 = somali eu5 = harla_culture }
+link = { vic3 = south_german eu5 = east_franconian eu5 = german_carpathian eu5 = german_transylvanian eu5 = rhine_alemannic }
+link = { vic3 = south_italian eu5 = southern_gallo_italic }
+link = { vic3 = sudanese eu5 = funj_culture eu5 = sudanese_arab }
+link = { vic3 = swedish eu5 = gutnish }
+link = { vic3 = szekely eu5 = szekely_culture }
+link = { vic3 = tajik eu5 = pamiri_culture eu5 = tajik_culture }
+link = { vic3 = tatar eu5 = astrakhani eu5 = cuman_culture eu5 = kazani eu5 = mishar }
+link = { vic3 = teda eu5 = toubou_culture eu5 = zaghawa_culture }
+link = { vic3 = tigray eu5 = kunama_culture eu5 = tigre }
+link = { vic3 = tonga eu5 = tonga }
+link = { vic3 = tswana eu5 = tswana_culture }
+link = { vic3 = tuareg eu5 = tuareg }
+link = { vic3 = turkish eu5 = turkoman_culture }
+link = { vic3 = udmurt eu5 = besermyan eu5 = udmurt }
+link = { vic3 = uighur eu5 = salar_culture eu5 = uyghur_culture }
+link = { vic3 = uzbek eu5 = khorezmian_culture eu5 = uzbek_culture eu5 = yerle_qaliq_culture }
+link = { vic3 = wallonian eu5 = walloon }
+link = { vic3 = welsh eu5 = cornish }
+link = { vic3 = xhosa eu5 = xhosa_culture }
+link = { vic3 = yakut eu5 = sakha_culture }
+link = { vic3 = yemenite eu5 = dhofari_culture eu5 = hadhrami_culture eu5 = yemeni_culture }
+link = { vic3 = zapotec eu5 = chiapanec_culture eu5 = zapotec_culture }
+
+# Dialects
+link = { vic3 = afar eu5dialect = afar_dialect }
+link = { vic3 = alemannic eu5dialect = alemannic_dialect }
+link = { vic3 = aragonese eu5dialect = aragonese_dialect }
+link = { vic3 = ashkenazi eu5dialect = yiddish_dialect }
+link = { vic3 = asturleonese eu5dialect = leonese_dialect }
+link = { vic3 = azerbaijani eu5dialect = azeri_dialect }
+link = { vic3 = bedouin eu5dialect = peninsular_dialect }
+link = { vic3 = bornean eu5dialect = banjarese_dialect eu5dialect = kutai_dialect }
+link = { vic3 = breton eu5dialect = breton_dialect }
+link = { vic3 = british eu5dialect = english_dialect eu5dialect = hiberno_english_dialect eu5dialect = northumbrian_dialect }
+link = { vic3 = byelorussian eu5dialect = belarusian_dialect }
+link = { vic3 = catalan eu5dialect = catalan_dialect }
+link = { vic3 = champa eu5dialect = cham_dialect }
+link = { vic3 = croat eu5dialect = croatian_dialect }
+link = { vic3 = czech eu5dialect = czech_dialect }
+link = { vic3 = danish eu5dialect = danish_dialect }
+link = { vic3 = dayak eu5dialect = iban_dialect }
+link = { vic3 = dutch eu5dialect = dutch_dialect }
+link = { vic3 = estonian eu5dialect = estonian_dialect }
+link = { vic3 = finnish eu5dialect = finnish_dialect }
+link = { vic3 = francoprovencal eu5dialect = arpitan_dialect }
+link = { vic3 = french eu5dialect = angevin_dialect eu5dialect = burgundian_dialect eu5dialect = francique_dialect eu5dialect = french_language eu5dialect = norman_dialect eu5dialect = poitevin_dialect }
+link = { vic3 = galician eu5dialect = galician_dialect }
+link = { vic3 = greek eu5dialect = greek_language eu5dialect = koine_dialect }
+link = { vic3 = han eu5dialect = northern_mandarin_dialect eu5dialect = southern_mandarin_dialect }
+link = { vic3 = hindustani eu5dialect = hindustani_language }
+link = { vic3 = icelandic eu5dialect = icelandic_dialect }
+link = { vic3 = irish eu5dialect = irish_dialect }
+link = { vic3 = lao eu5dialect = lao_dialect }
+link = { vic3 = latvian eu5dialect = latvian_dialect }
+link = { vic3 = lithuanian eu5dialect = lithuanian_dialect }
+link = { vic3 = lumad eu5dialect = danao_dialect eu5dialect = manobo_dialect eu5dialect = subanon_dialect }
+link = { vic3 = maghrebi eu5dialect = maghrebi_dialect }
+link = { vic3 = makua eu5dialect = makhuwa_dialect }
+link = { vic3 = malay eu5dialect = malay_dialect }
+link = { vic3 = maltese eu5dialect = maltese_dialect }
+link = { vic3 = mashriqi eu5dialect = classical_arabic_dialect eu5dialect = iraqi_dialect eu5dialect = levantine_dialect }
+link = { vic3 = misri eu5dialect = egyptian_dialect }
+link = { vic3 = nguni eu5dialect = nguni_dialect eu5dialect = tswa_ronga_dialect }
+link = { vic3 = north_german eu5dialect = central_german_dialect eu5dialect = low_german_dialect }
+link = { vic3 = north_italian eu5dialect = dalmatian_dialect eu5dialect = emilian_dialect eu5dialect = ligurian_dialect eu5dialect = lombard_dialect eu5dialect = piedmontese_dialect eu5dialect = rhaetian_dialect eu5dialect = romagnol_dialect eu5dialect = tuscan_dialect eu5dialect = venetian_dialect }
+link = { vic3 = norwegian eu5dialect = norwegian_dialect }
+link = { vic3 = occitan eu5dialect = gascon_dialect eu5dialect = occitan_dialect }
+link = { vic3 = oromo eu5dialect = daasanach_dialect eu5dialect = oromo_dialect }
+link = { vic3 = polish eu5dialect = kashubian_dialect eu5dialect = polish_dialect eu5dialect = silesian_dialect }
+link = { vic3 = portuguese eu5dialect = portuguese_dialect }
+link = { vic3 = russian eu5dialect = novgorodian_dialect eu5dialect = russian_dialect }
+link = { vic3 = scottish eu5dialect = scots_dialect }
+link = { vic3 = scottish_gaelic eu5dialect = scottish_gaelic_dialect }
+link = { vic3 = sephardic eu5dialect = ladino_dialect }
+link = { vic3 = serb eu5dialect = serbian_dialect }
+link = { vic3 = shan eu5dialect = dai_dialect eu5dialect = shan_dialect }
+link = { vic3 = shona eu5dialect = shona_dialect }
+link = { vic3 = sidama eu5dialect = highland_cushitic_dialect }
+link = { vic3 = slovak eu5dialect = slovak_dialect }
+link = { vic3 = slovene eu5dialect = slovene_dialect }
+link = { vic3 = somali eu5dialect = dahalo_dialect eu5dialect = rendille_dialect eu5dialect = somali_dialect }
+link = { vic3 = sorb eu5dialect = polabian_dialect eu5dialect = sorbian_dialect }
+link = { vic3 = sotho eu5dialect = sotho_dialect }
+link = { vic3 = south_german eu5dialect = upper_german_dialect }
+link = { vic3 = south_italian eu5dialect = median_dialect eu5dialect = neapolitan_dialect eu5dialect = sardinian_dialect eu5dialect = sicilian_dialect }
+link = { vic3 = spanish eu5dialect = castilian_dialect }
+link = { vic3 = sumatran eu5dialect = achenese_dialect eu5dialect = minangkabau_dialect }
+link = { vic3 = swedish eu5dialect = swedish_dialect }
+link = { vic3 = thai eu5dialect = thai_dialect }
+link = { vic3 = turkish eu5dialect = turkish_dialect }
+link = { vic3 = turkmen eu5dialect = turkmen_dialect }
+link = { vic3 = ukrainian eu5dialect = ukrainian_dialect }
+link = { vic3 = visayan eu5dialect = cebuano_dialect eu5dialect = hiligaynon_dialect eu5dialect = palawanic_dialect eu5dialect = southern_visayan_dialect eu5dialect = waray_dialect }
+link = { vic3 = welsh eu5dialect = welsh_dialect }
+
+# Languages
+link = { vic3 = aborigine eu5language = daly_language eu5language = djeragan_language eu5language = eastern_tasmanian_language eu5language = garawa_language eu5language = gimbiyu_language eu5language = gunwinyguan_language eu5language = laragiya_language eu5language = limilngan_language eu5language = nyulnyulan_language eu5language = pama_nyungan_language eu5language = pyemmairrener_language eu5language = tyerrernotepanner_language eu5language = west_barkly_language eu5language = western_tasmanian_language eu5language = wororan_language eu5language = yiwaidjan_language }
+link = { vic3 = aimara eu5language = aymara_language eu5language = ckunsa_language eu5language = pukina_language eu5language = uru_language }
+link = { vic3 = ainu eu5language = ainu_language }
+link = { vic3 = akan eu5language = kwa_language }
+link = { vic3 = albanian eu5language = albanian_language }
+link = { vic3 = algonquian eu5language = abenakian_language eu5language = anishinabe_language eu5language = hinonoeitiit_language eu5language = lenape_language eu5language = massachusett_language eu5language = myaamia_language eu5language = powhatan_language eu5language = shawnee_language eu5language = siksika_language eu5language = tsehesenestsestotse_language }
+link = { vic3 = amazonian eu5language = aikana_language eu5language = aingae_language eu5language = bagua_language eu5language = bare_language eu5language = baure_language eu5language = besiro_language eu5language = bora_huitoto_language eu5language = cayubaba_language eu5language = chicham_language eu5language = guahibo_language eu5language = haliti_language eu5language = kanisian_language eu5language = kuikuro_language eu5language = kwaza_language eu5language = macro_je_language eu5language = manaos_language eu5language = manoki_language eu5language = moseten_language eu5language = movima_language eu5language = mura_language eu5language = nambikwara_language eu5language = napuruna_language eu5language = pano_language eu5language = pume_language eu5language = seeptsa_language eu5language = sihni_language eu5language = tucanoan_language eu5language = txapakura_language eu5language = yuracare_language }
+link = { vic3 = amhara eu5language = agaw_language eu5language = ethiopic_language eu5language = geez_language }
+link = { vic3 = apache eu5language = coahuilteco_language }
+link = { vic3 = armenian eu5language = armenian_language }
+link = { vic3 = assamese eu5language = brahmaputran_language eu5language = kamarupi_language eu5language = khasi_language }
+link = { vic3 = assyrian eu5language = aramaic_language }
+link = { vic3 = athabaskan eu5language = nadene_language }
+link = { vic3 = azande eu5language = ubangian_language }
+link = { vic3 = bakongo eu5language = kongo_language }
+link = { vic3 = balinese eu5language = balinese_language }
+link = { vic3 = baluchi eu5language = balochi_language }
+link = { vic3 = basque eu5language = basque_language }
+link = { vic3 = beja eu5language = beja_language }
+link = { vic3 = bengali eu5language = bengali_language }
+link = { vic3 = berber eu5language = tamazight_language }
+link = { vic3 = bihari eu5language = bihari_language eu5language = pali_language }
+link = { vic3 = bornean eu5language = bornean_language }
+link = { vic3 = british eu5language = english_language }
+link = { vic3 = bulgarian eu5language = bulgarian_language }
+link = { vic3 = burmese eu5language = burmese_language }
+link = { vic3 = caddoan eu5language = caddoan_language }
+link = { vic3 = cariban eu5language = cariban_language eu5language = ciguayo_language eu5language = cuicas_language eu5language = cumanagoto_language eu5language = enepas_language eu5language = jirajaran_language eu5language = malibu_language eu5language = pemon_language eu5language = ta_arawakan_language eu5language = taino_language eu5language = timoto_language eu5language = warao_language eu5language = yukpa_language }
+link = { vic3 = champa eu5language = bahnaric_language eu5language = cham_language }
+link = { vic3 = cherokee eu5language = cherokee_language }
+link = { vic3 = chewa eu5language = nyasa_language }
+link = { vic3 = chukchi eu5language = chukotko_kamchatkan_language }
+link = { vic3 = chuvash eu5language = oghuric_language }
+link = { vic3 = circassian eu5language = circassian_language }
+link = { vic3 = comanche eu5language = tonkawa_language }
+link = { vic3 = cree eu5language = cree_language }
+link = { vic3 = czech eu5language = czechslovak_language }
+link = { vic3 = dagestani eu5language = dagestanian_language }
+link = { vic3 = dakota eu5language = dakota_language }
+link = { vic3 = dayak eu5language = barito_language eu5language = dayak_language eu5language = kayanic_language }
+link = { vic3 = deccani eu5language = dakhni_language }
+link = { vic3 = dutch eu5language = frisian_language }
+link = { vic3 = east_german eu5language = gothic_language }
+link = { vic3 = equatorial_bantu eu5language = bassa_language eu5language = tsogo_language }
+link = { vic3 = evenki eu5language = evenk_language eu5language = lamut_language eu5language = nanai_language eu5language = nivkh_language eu5language = udege_language eu5language = yeniseian_language }
+link = { vic3 = finnish eu5language = finnish_language }
+link = { vic3 = fluvian_bantu eu5language = bangi_language }
+link = { vic3 = fur eu5language = daju_language }
+link = { vic3 = georgian eu5language = georgian_language }
+link = { vic3 = gondi eu5language = gondi_language eu5language = munda_language eu5language = north_dravidian_language }
+link = { vic3 = guarani eu5language = lule_language eu5language = maskoy_language eu5language = mataco_guaicuru_language eu5language = zamuco_language }
+link = { vic3 = gujarati eu5language = gujarati_language }
+link = { vic3 = hakka eu5language = kejia_language }
+link = { vic3 = han eu5language = classical_chinese_language eu5language = gan_language eu5language = huizhou_language eu5language = jin_language eu5language = mandarin_language eu5language = shu_language eu5language = wu_language eu5language = xiang_language }
+link = { vic3 = hausa eu5language = hausa_language }
+link = { vic3 = hawaiian eu5language = olelo_hawaii_language }
+link = { vic3 = hindustani eu5language = sanskrit_language }
+link = { vic3 = hokan eu5language = algic_language eu5language = chumashan_language eu5language = hokan_language eu5language = penutian_language eu5language = takic_language eu5language = yuki_language }
+link = { vic3 = hungarian eu5language = hungarian_language }
+link = { vic3 = ibibio eu5language = ijaw_language }
+link = { vic3 = ilocano eu5language = ilocano_language }
+link = { vic3 = inuit eu5language = inuit_language eu5language = yupik_language }
+link = { vic3 = irish eu5language = gaelic_language }
+link = { vic3 = iroquoian eu5language = haudenosaunee_language eu5language = iroquoian_language eu5language = skarureh_language eu5language = wendat_language }
+link = { vic3 = japanese eu5language = japanese_language }
+link = { vic3 = javan eu5language = javanese_language eu5language = madurese_language eu5language = sundanese_language }
+link = { vic3 = kachin eu5language = kachinic_language }
+link = { vic3 = kannada eu5language = kannada_language }
+link = { vic3 = kanuri eu5language = saharan_language eu5language = sao_language }
+link = { vic3 = karen eu5language = karenic_language }
+link = { vic3 = kashmiri eu5language = kashmiri_language }
+link = { vic3 = kavango_bantu eu5language = kavango_language }
+link = { vic3 = khmer eu5language = katuic_language eu5language = khmer_language }
+link = { vic3 = khmu eu5language = khmu_language }
+link = { vic3 = khoisan eu5language = khoe_language eu5language = kxa_language eu5language = tuu_language }
+link = { vic3 = kissi eu5language = mel_language }
+link = { vic3 = korean eu5language = korean_language }
+link = { vic3 = kru eu5language = kru_language }
+link = { vic3 = kurdish eu5language = kurdish_language }
+link = { vic3 = lacustrine_bantu eu5language = lega_language eu5language = rwanda_language }
+link = { vic3 = lithuanian eu5language = baltic_language }
+link = { vic3 = luba eu5language = luba_language eu5language = rukwa_language }
+link = { vic3 = lumad eu5language = danao_language }
+link = { vic3 = lunda eu5language = chokwe_language }
+link = { vic3 = maasai eu5language = south_cushitic_language }
+link = { vic3 = malagasy eu5language = malagasy_language }
+link = { vic3 = malay eu5language = aslian_language eu5language = malay_language }
+link = { vic3 = malayalam eu5language = malayalam_language }
+link = { vic3 = manchu eu5language = jurchen_language }
+link = { vic3 = mande eu5language = dogon_language eu5language = mande_language }
+link = { vic3 = maori eu5language = maori_language }
+link = { vic3 = marathi eu5language = marathi_language }
+link = { vic3 = mari eu5language = mari_language }
+link = { vic3 = mashriqi eu5language = arabic_language eu5language = hebrew_language }
+link = { vic3 = mayan eu5language = maya_language eu5language = xinka_language }
+link = { vic3 = mazanderani eu5language = tabaristani_language }
+link = { vic3 = melanesian eu5language = abun_language eu5language = ajie_language eu5language = akei_language eu5language = ambae_language eu5language = ambrym_language eu5language = anejom_language eu5language = angan_language eu5language = apma_language eu5language = arandai_language eu5language = arop_language eu5language = arosi_language eu5language = asmat_language eu5language = awyu_language eu5language = baining_language eu5language = bel_language eu5language = biak_language eu5language = binanderean_language eu5language = bomberai_language eu5language = bosavi_language eu5language = bukawa_language eu5language = bwaidoga_language eu5language = cemuhi_language eu5language = cheke_holo_language eu5language = chimbu_language eu5language = dagan_language eu5language = drehu_language eu5language = duau_language eu5language = eleman_language eu5language = fas_language eu5language = fwai_language eu5language = gela_language eu5language = ghari_language eu5language = gogodala_language eu5language = guhu_oro_language eu5language = hatam_language eu5language = iresim_language eu5language = kaulong_language eu5language = kavieng_language eu5language = kayagar_language eu5language = kilivila_language eu5language = kiwaian_language eu5language = koiari_language eu5language = kol_papua_language eu5language = kolopom_language eu5language = kuot_language eu5language = kutubuan_language eu5language = kwaio_language eu5language = kwaraae_language eu5language = kwerbic_language eu5language = kwomtari_language eu5language = lamogai_language eu5language = lavongai_language eu5language = lenakel_language eu5language = lewo_language eu5language = madang_language eu5language = maewo_language eu5language = malakula_language eu5language = mantion_language eu5language = manubara_language eu5language = manus_language eu5language = marind_language eu5language = markham_language eu5language = marovo_language eu5language = maybrat_language eu5language = mengen_language eu5language = minanibai_language eu5language = mumeng_language eu5language = mussau_language eu5language = mwotlap_language eu5language = naasioi_language eu5language = nakanamanga_language eu5language = natugu_language eu5language = ndrumbea_language eu5language = nduke_language eu5language = nehan_language eu5language = nengone_language eu5language = nimboran_language eu5language = nimoa_language eu5language = nisa_language eu5language = numee_language eu5language = nyelayu_language eu5language = oriomo_language eu5language = pahoturi_language eu5language = paici_language eu5language = pondo_language eu5language = ramu_language eu5language = rawa_language eu5language = rotokas_language eu5language = roviana_language eu5language = rumu_language eu5language = saa_language eu5language = sakao_language eu5language = sepik_language eu5language = siar_language eu5language = sie_language eu5language = sinaugoro_language eu5language = suau_language eu5language = sumuri_language eu5language = tamambo_language eu5language = tami_language eu5language = tehit_language eu5language = tiri_language eu5language = tirio_language eu5language = tolomako_language eu5language = tor_language eu5language = torricelli_language eu5language = ughele_language eu5language = vaghua_language eu5language = valpei_language eu5language = vangunu_language eu5language = vosa_vaka_viti_language eu5language = waima_language eu5language = willaumez_language eu5language = xaracuu_language eu5language = yam_language eu5language = yapen_language eu5language = yareba_language eu5language = yaur_language eu5language = yela_language eu5language = yelmek_language eu5language = yuanga_language }
+link = { vic3 = miao eu5language = hmong_language eu5language = tujia_language }
+link = { vic3 = micronesian eu5language = belauan_language eu5language = chamoru_language eu5language = chuukese_language eu5language = i_kiribati_language eu5language = kajin_majel_language eu5language = kosrae_language eu5language = pohnpeian_language eu5language = refaluwasch_language eu5language = thin_nu_waab_language }
+link = { vic3 = min eu5language = min_language }
+link = { vic3 = miskito eu5language = misumalpan_language }
+link = { vic3 = misri eu5language = coptic_language }
+link = { vic3 = mixtec eu5language = eastern_otomanguean_language }
+link = { vic3 = moluccan eu5language = aru_language eu5language = buginese_language eu5language = celebic_language eu5language = gorontalo_language eu5language = halmaheran_language eu5language = kei_language eu5language = maluku_language eu5language = sumba_language eu5language = tanimbar_language eu5language = ternate_language eu5language = timoric_language }
+link = { vic3 = mon eu5language = mon_language }
+link = { vic3 = mongol eu5language = mongolian_language }
+link = { vic3 = mordvin eu5language = mordvinic_language }
+link = { vic3 = moro eu5language = sama_language }
+link = { vic3 = mossi eu5language = gur_language }
+link = { vic3 = muisca eu5language = calima_language eu5language = chibchan_language eu5language = choco_language eu5language = panche_language eu5language = pijao_language eu5language = sinu_language eu5language = tayrona_language }
+link = { vic3 = muskogean eu5language = atakapa_language eu5language = chickasaw_choctaw_language eu5language = chitimacha_language eu5language = muskogee_language eu5language = natchez_language eu5language = timucua_language }
+link = { vic3 = naga eu5language = meitei_language }
+link = { vic3 = nahua eu5language = corachol_language eu5language = cuitlatec_language eu5language = nahuatl_language eu5language = otopamean_language }
+link = { vic3 = nepali eu5language = nepali_language }
+link = { vic3 = nguni eu5language = sintu_language }
+link = { vic3 = nilotic eu5language = dinka_language eu5language = kalenjin_language eu5language = lotuko_language eu5language = luo_language eu5language = moru_madi_language }
+link = { vic3 = north_german eu5language = german_language }
+link = { vic3 = north_italian eu5language = north_italian_language }
+link = { vic3 = nuba eu5language = kordofan_language }
+link = { vic3 = nyamwezi eu5language = nyamwezi_language }
+link = { vic3 = occitan eu5language = occitan_language }
+link = { vic3 = oodham eu5language = cahita_language eu5language = opata_language eu5language = tarahumaran_language eu5language = tepiman_language }
+link = { vic3 = oriya eu5language = oriya_language }
+link = { vic3 = ossetian eu5language = alanic_language }
+link = { vic3 = pahari eu5language = pahari_language eu5language = west_himalayic_language }
+link = { vic3 = paiute eu5language = nuuchi_nuwu_language eu5language = paiute_language eu5language = shoshoni_language }
+link = { vic3 = panjabi eu5language = punjabi_language }
+link = { vic3 = pashtun eu5language = afghani_language }
+link = { vic3 = patagonian eu5language = charrua_language eu5language = chono_language eu5language = henia_kamiare_language eu5language = kawesqar_language eu5language = mapudungun_language eu5language = tshon_language eu5language = waqha_language eu5language = warpe_language eu5language = yaghan_language }
+link = { vic3 = persian eu5language = adharic_language eu5language = persian_language }
+link = { vic3 = polish eu5language = west_slavic_language }
+link = { vic3 = polynesian eu5language = eo_enana_language eu5language = futuna_language eu5language = gagana_faa_samoa_language eu5language = mangareva_language eu5language = mu_ngava_language eu5language = paumotu_language eu5language = rapa_nui_language eu5language = reo_maohi_language eu5language = rotuam_language eu5language = tokelauan_language eu5language = tongic_language eu5language = tuvaluan_language }
+link = { vic3 = portuguese eu5language = portuguese_language }
+link = { vic3 = pueblo eu5language = hopi_language eu5language = keres_language eu5language = tanoan_language eu5language = zuni_language }
+link = { vic3 = quechua eu5language = atacame_language eu5language = atallan_language eu5language = barbakoan_language eu5language = cacan_language eu5language = culli_language eu5language = kayambi_language eu5language = muchik_language eu5language = panzaleo_language eu5language = quechuan_language eu5language = quingnam_language }
+link = { vic3 = rajput eu5language = bhili_language eu5language = malvi_language eu5language = rajasthani_language }
+link = { vic3 = romanian eu5language = romanian_language }
+link = { vic3 = russian eu5language = church_slavonic_language eu5language = east_slavic_language }
+link = { vic3 = ryukyuan eu5language = ryukyu_language }
+link = { vic3 = salish eu5language = haida_language eu5language = ktunaxa_language eu5language = salishan_language eu5language = tsimshian_language eu5language = wakashan_language }
+link = { vic3 = sami eu5language = sami_language }
+link = { vic3 = sara eu5language = adamawa_language eu5language = baguirmi_language eu5language = bua_language }
+link = { vic3 = senufo eu5language = senufo_language }
+link = { vic3 = serb eu5language = serbo_croatian_language }
+link = { vic3 = shan eu5language = palaungic_language }
+link = { vic3 = sidama eu5language = omotic_language }
+link = { vic3 = sindi eu5language = sindhi_language }
+link = { vic3 = sinhala eu5language = sinhala_language }
+link = { vic3 = siouan eu5language = apsaalooke_hiraaca_language eu5language = chiwere_language eu5language = dhegiha_language eu5language = tutelo_language }
+link = { vic3 = somali eu5language = east_cushitic_language }
+link = { vic3 = songhai eu5language = songhai_language }
+link = { vic3 = south_italian eu5language = south_italian_language }
+link = { vic3 = spanish eu5language = spanish_language }
+link = { vic3 = sudanese eu5language = nubian_language }
+link = { vic3 = sumatran eu5language = batak_language eu5language = lampung_language eu5language = rejang_language }
+link = { vic3 = swahili eu5language = swahili_language }
+link = { vic3 = swedish eu5language = scandinavian_language }
+link = { vic3 = tagalog eu5language = kapampangan_language eu5language = tagalog_language }
+link = { vic3 = tamil eu5language = tamil_language }
+link = { vic3 = tarascan eu5language = purepecha_language }
+link = { vic3 = tatar eu5language = kipchak_language }
+link = { vic3 = telegu eu5language = telugu_language }
+link = { vic3 = thai eu5language = tai_language }
+link = { vic3 = tibetan eu5language = qiangic_language eu5language = tibetan_language }
+link = { vic3 = tigray eu5language = north_ethiopic_language }
+link = { vic3 = tiv eu5language = bantoid_language }
+link = { vic3 = tupinamba eu5language = kambiwa_language eu5language = tarairiu_language eu5language = truka_language eu5language = tupi_language }
+link = { vic3 = turkish eu5language = turkish_language }
+link = { vic3 = tuvan eu5language = turkic_language }
+link = { vic3 = ugrian eu5language = nenets_language eu5language = permic_language eu5language = ugrian_language }
+link = { vic3 = ukrainian eu5language = ruthenian_language }
+link = { vic3 = uzbek eu5language = karluk_language }
+link = { vic3 = vietnamese eu5language = vietnamese_language }
+link = { vic3 = visayan eu5language = bikol_language eu5language = visayan_language }
+link = { vic3 = welsh eu5language = brythonic_language }
+link = { vic3 = wolof eu5language = senegambian_language }
+link = { vic3 = yakut eu5language = yukaghir_language }
+link = { vic3 = yao eu5language = rufiji_ruvuma_language }
+link = { vic3 = yemenite eu5language = south_arabic_language }
+link = { vic3 = yi eu5language = bai_language eu5language = yi_language }
+link = { vic3 = yoruba eu5language = nigerian_language }
+link = { vic3 = yuanzhumin eu5language = formosan_language }
+link = { vic3 = yue eu5language = ping_language eu5language = yue_language }
+link = { vic3 = zapotec eu5language = chontal_language eu5language = totozoquean_language }
+link = { vic3 = zhuang eu5language = hlai_language eu5language = kam_language eu5language = kra_language eu5language = zhuang_language }
+
+# Culture group fallbacks, for modded cultures speaking modded languages. Only groups whose vanilla members all agree.
+link = { vic3 = algonquian eu5group = abenakian_group }
+link = { vic3 = algonquian eu5group = anishinabe_group }
+link = { vic3 = siouan eu5group = apsaalooke_hiraaca_group }
+link = { vic3 = aborigine eu5group = australian_group }
+link = { vic3 = aimara eu5group = aymara_group }
+link = { vic3 = quechua eu5group = barbakoan_group }
+link = { vic3 = caddoan eu5group = caddoan_group }
+link = { vic3 = patagonian eu5group = charrua_group }
+link = { vic3 = cherokee eu5group = cherokee_group }
+link = { vic3 = muskogean eu5group = chickasaw_choctaw_group }
+link = { vic3 = muskogean eu5group = chitimacha_group }
+link = { vic3 = siouan eu5group = chiwere_group }
+link = { vic3 = lunda eu5group = chokwe_group }
+link = { vic3 = chukchi eu5group = chukotko_kamchatkan_group }
+link = { vic3 = aimara eu5group = ckunsa_group }
+link = { vic3 = apache eu5group = coahuilteco_group }
+link = { vic3 = cree eu5group = cree_group }
+link = { vic3 = dakota eu5group = dakota_group }
+link = { vic3 = siouan eu5group = dhegiha_group }
+link = { vic3 = iroquoian eu5group = haudenosaunee_group }
+link = { vic3 = inuit eu5group = inuit_group }
+link = { vic3 = iroquoian eu5group = iroquoian_group }
+link = { vic3 = japanese eu5group = japanese_group }
+link = { vic3 = cariban eu5group = jirajaran_group }
+link = { vic3 = khoisan eu5group = khoisan_group }
+link = { vic3 = bakongo eu5group = kongo_group }
+link = { vic3 = algonquian eu5group = lenape_group }
+link = { vic3 = malagasy eu5group = malagasy_group }
+link = { vic3 = patagonian eu5group = mapudungun_group }
+link = { vic3 = guarani eu5group = maskoy_group }
+link = { vic3 = algonquian eu5group = massachusett_group }
+link = { vic3 = guarani eu5group = mataco_guaicuru_group }
+link = { vic3 = miskito eu5group = misumalpan_group }
+link = { vic3 = mordvin eu5group = mordvinic_group }
+link = { vic3 = quechua eu5group = muchik_group }
+link = { vic3 = muskogean eu5group = muskogee_group }
+link = { vic3 = algonquian eu5group = myaamia_group }
+link = { vic3 = nahua eu5group = nahua_group }
+link = { vic3 = muskogean eu5group = natchez_group }
+link = { vic3 = paiute eu5group = nuuchi_nuwu_group }
+link = { vic3 = aborigine eu5group = pama_nyungan_group }
+link = { vic3 = amazonian eu5group = pano_group }
+link = { vic3 = quechua eu5group = panzaleo_group }
+link = { vic3 = polish eu5group = polish_group }
+link = { vic3 = algonquian eu5group = powhatan_group }
+link = { vic3 = aimara eu5group = pukina_group }
+link = { vic3 = quechua eu5group = quechuan_group }
+link = { vic3 = quechua eu5group = quingnam_group }
+link = { vic3 = north_italian eu5group = rhaetian_group }
+link = { vic3 = romanian eu5group = romanian_group }
+link = { vic3 = salish eu5group = salishan_group }
+link = { vic3 = ugrian eu5group = samoyedic_group }
+link = { vic3 = shan eu5group = shan_group }
+link = { vic3 = algonquian eu5group = shawnee_group }
+link = { vic3 = shona eu5group = shona_group }
+link = { vic3 = algonquian eu5group = siksika_group }
+link = { vic3 = muskogean eu5group = timucua_group }
+link = { vic3 = patagonian eu5group = tshon_group }
+link = { vic3 = amazonian eu5group = tucanoan_group }
+link = { vic3 = siouan eu5group = tutelo_group }
+link = { vic3 = salish eu5group = wakashan_group }
+link = { vic3 = patagonian eu5group = waqha_group }
+link = { vic3 = iroquoian eu5group = wendat_group }
+link = { vic3 = yakut eu5group = yukaghir_group }
+link = { vic3 = inuit eu5group = yupik_group }
+
+# Not mapped on purpose, generated: speakers of andamanese_language, church_dialect, latin_language, nicobarese_language, roman_dialect, romani_dialect, western_baltic_dialect.

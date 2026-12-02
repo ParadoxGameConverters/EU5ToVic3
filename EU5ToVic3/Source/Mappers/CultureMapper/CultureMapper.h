@@ -1,0 +1,145 @@
+#ifndef CULTURE_MAPPER_H
+#define CULTURE_MAPPER_H
+#include "ColonialRegionMapper/ColonialRegionMapper.h"
+#include "CultureDefinitionLoader/CultureDef.h"
+#include "CultureMappingRule.h"
+#include "ModLoader/ModFilesystem.h"
+#include "Parser.h"
+#include "TraitDefinitionLoader/TraitDef.h"
+#include "WesternizationMapper/WesternizationMapper.h"
+#include <filesystem>
+
+/* CultureMapper turns EU5 cultures into Vic3 cultures.
+ *
+ * The rules in culture_map.txt go first, first match wins. Whatever no rule catches passes through under its own EU5 name, and
+ * gets a Vic3 definition generated for it: heritage, language and traditions from the culture_trait_*_map.txt files, names from
+ * the EU5 language (or dialect) it speaks unless name_list_map.txt says otherwise, color from EU5 and localization from EU5.
+ *
+ * Colonists far from home can be turned into neocultures (neo-<colony>-<culture>), one per colonial region and culture, unless
+ * a regional rule already knows what to do with them (castilians in Mexico are mexicans).
+ */
+
+namespace EU5
+{
+class CultureLoader;
+class ReligionLoader;
+class EU5LocalizationLoader;
+} // namespace EU5
+
+namespace V3
+{
+class ClayManager;
+}
+namespace mappers
+{
+class NameListLoader;
+class NameListMapper;
+class CultureTraitMapper;
+class CultureMapper: commonItems::parser
+{
+  public:
+	CultureMapper() = default;
+
+	void loadMappingRules(std::istream& theStream);
+	void loadMappingRules(const std::filesystem::path& fileName);
+	void loadColonialRules(std::istream& theStream);
+	void loadColonialRules(const std::filesystem::path& fileName);
+	void loadWesternizationRules(std::istream& theStream);
+	void loadWesternizationRules(const std::filesystem::path& fileName);
+	void expandCulturalMappings(const V3::ClayManager& clayManager, const EU5::CultureLoader& cultureLoader, const EU5::ReligionLoader& religionLoader);
+
+	[[nodiscard]] const auto& getMacros() const { return encounteredMacros; }
+	[[nodiscard]] const auto& getUnMappedCultures() const { return unmappedCultures; }
+	[[nodiscard]] const auto& getUsedCultures() const { return usedCultures; }
+	[[nodiscard]] const auto& getV3CultureDefinitions() const { return v3CultureDefinitions; }
+	void setV3CultureDefinitions(const std::map<std::string, CultureDef>& culDefs) { v3CultureDefinitions = culDefs; }
+	[[nodiscard]] const auto& getColonialRegionMapper() const { return colonialRegionMapper; }
+
+	[[nodiscard]] std::optional<std::string> cultureMatch(const V3::ClayManager& clayManager,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader,
+		 const std::string& eu5culture,
+		 const std::string& eu5religion,
+		 const std::string& v3state,
+		 const std::string& v3ownerTag,
+		 bool neoCultureRequest = false,
+		 bool silent = false);
+
+	// This is a check where we ping for a v3 culture without having a clue what we're asking for exactly.
+	// 1. If the state is colonial, and we have a record of that eu5 culture having a neoculture in that colony,
+	//	then we return that neoculture.
+	// 2. If the state is colonial, and we don't have a record of eu5 culture having a neoculture in that colony,
+	//	it's possible we're a native country, and return regular match.
+	// 3. If the state is not colonial, return regular match same as 2.
+	[[nodiscard]] std::optional<std::string> suspiciousCultureMatch(const V3::ClayManager& clayManager,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader,
+		 const std::string& eu5culture,
+		 const std::string& eu5religion,
+		 const std::string& v3state,
+		 const std::string& v3ownerTag);
+
+	// Should people of this culture living in this state be asked for a neoculture? Only colonists in colonial regions qualify.
+	[[nodiscard]] bool isNeoCultureCandidate(const V3::ClayManager& clayManager,
+		 const EU5::CultureLoader& cultureLoader,
+		 const std::string& eu5culture,
+		 const std::string& v3state) const;
+
+	void generateCultureDefinitions(const std::filesystem::path& nameListsPath,
+		 const std::filesystem::path& nameListMapPath,
+		 const std::filesystem::path& cultureHeritagesPath,
+		 const std::filesystem::path& cultureLanguagesPath,
+		 const std::filesystem::path& cultureTraditionsPath,
+		 const V3::ClayManager& clayManager,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader,
+		 const EU5::EU5LocalizationLoader& eu5Locs);
+
+	void loadCultureDefinitions(const commonItems::ModFilesystem& modFS);
+	void loadTraitDefinitions(const commonItems::ModFilesystem& modFS);
+
+	void injectReligionsIntoCultureDefs(const V3::ClayManager& clayManager);
+
+	[[nodiscard]] int getWesternizationScoreForCulture(const std::string& cultureName) const;
+	[[nodiscard]] int getLiteracyScoreForCulture(const std::string& cultureName) const;
+	[[nodiscard]] int getIndustryScoreForCulture(const std::string& cultureName) const;
+
+	[[nodiscard]] std::optional<bool> doCulturesShareHeritage(const std::string& cultureA, const std::string& cultureB) const;
+	[[nodiscard]] std::optional<bool> doCulturesShareLanguage(const std::string& cultureA, const std::string& cultureB) const;
+	[[nodiscard]] std::optional<bool> doCulturesShareTradition(const std::string& cultureA, const std::string& cultureB) const;
+
+	[[nodiscard]] bool isCultureNeoCulturallyOverridden(const std::string& culture) const;
+
+  private:
+	[[nodiscard]] std::string getNeoCultureMatch(const std::string& eu5culture, const std::string& v3state, const V3::ClayManager& clayManager);
+	[[nodiscard]] CultureDef generateCultureDefinition(const std::string& eu5CultureName,
+		 const CultureTraitMapper& cultureTraitMapper,
+		 const NameListMapper& nameListMapper,
+		 const NameListLoader& nameListLoader,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::EU5LocalizationLoader& eu5Locs,
+		 const std::string& seedName = {}) const;
+
+	void recordCultureMapping(const std::string& eu5Culture, const std::string& v3Culture);
+	void markNeoCultureOverrides();
+
+	void registerKeys();
+
+	std::vector<CultureMappingRule> cultureMapRules;
+	std::map<std::string, std::string> encounteredMacros;
+	std::set<std::string> unmappedCultures; // same name for eu5 as for vic3.
+	std::set<std::string> usedCultures;		 // Only the stuff we actually use in Vic3.
+	std::map<std::string, CultureDef> v3CultureDefinitions;
+	std::map<std::string, TraitDef> v3TraitDefinitions;
+	std::map<std::string, std::map<std::string, std::string>> colonyNeoCultureTargets; // colony->[eu5 culture -> v3 neoculture]
+	std::map<std::string, std::set<std::string>> eu5ToVic3CultureRecord;					  // recording all targets a particular eu5 culture mapped to.
+	std::set<std::string> eu5OverriddenNeoCultures;							  // Stuff like a modded brazilian or american - these must not generate neocultures
+	std::set<std::string> eu5OverriddenNeoCultureGroups;					  // Same thing for whole culture groups.
+	std::map<std::string, std::vector<std::string>> eu5CultureToGroups; // castilian->{iberian_group ...}. EU5 cultures can have several.
+
+	ColonialRegionMapper colonialRegionMapper;
+	WesternizationMapper westernizationMapper;
+};
+} // namespace mappers
+
+#endif // CULTURE_MAPPER_H

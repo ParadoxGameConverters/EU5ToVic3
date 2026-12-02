@@ -13,6 +13,7 @@ TEST(EU5World_LanguageParserTests, primitivesDefaultToBlank)
 	EXPECT_TRUE(language.getMaleNames().empty());
 	EXPECT_TRUE(language.getFemaleNames().empty());
 	EXPECT_TRUE(language.getDynastyNames().empty());
+	EXPECT_TRUE(language.getLowbornNames().empty());
 	EXPECT_TRUE(language.getDialects().empty());
 }
 
@@ -34,6 +35,7 @@ TEST(EU5World_LanguageParserTests, languageCanBeLoaded)
 	EXPECT_THAT(language.getMaleNames(), ElementsAre("name_charles", "name_louis", "Jean-Baptiste"));
 	EXPECT_THAT(language.getFemaleNames(), ElementsAre("name_jeanne"));
 	EXPECT_THAT(language.getDynastyNames(), ElementsAre("dyn_valois"));
+	EXPECT_THAT(language.getLowbornNames(), ElementsAre("Dupont"));
 }
 
 TEST(EU5World_LanguageParserTests, weightedNameListsAddUpAndLoseTheirWeightsAndTriggers)

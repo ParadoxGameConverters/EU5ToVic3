@@ -4,8 +4,12 @@
 #include "ClayManager/State/StateModifier.h"
 #include "ClayManager/State/SubState.h"
 #include "CountryManager/EU5Country.h"
+#include "CultureLoader/CultureLoader.h"
+#include "CultureMapper/CultureMapper.h"
 #include "Loaders/TechLoader/TechLoader.h"
 #include "PoliticalManager/Country/Country.h"
+#include "ReligionLoader/ReligionLoader.h"
+#include "ReligionMapper/ReligionMapper.h"
 #include "gtest/gtest.h"
 #include <cmath>
 #include <gmock/gmock-matchers.h>
@@ -372,11 +376,11 @@ TEST(V3World_SubStateTests, AddBuilding)
 namespace
 {
 // A substate in STATE_TEST owned by GAT, whose EU5 source is TAG, a swedish catholic country.
-V3::SubState prepSubState(const std::vector<std::pair<V3::SourceProvinceData, double>>& sourceData)
+V3::SubState prepSubState(const std::vector<std::pair<V3::SourceProvinceData, double>>& sourceData, const std::string& stateName = "STATE_TEST")
 {
 	V3::SubState subState;
 	const auto state = std::make_shared<V3::State>();
-	state->setStateName("STATE_TEST");
+	state->setStateName(stateName);
 	subState.setHomeState(state);
 
 	const auto sourceCountry = std::make_shared<EU5::Country>("TAG", 1);
@@ -398,6 +402,36 @@ V3::SourceProvinceData prepLocation(const std::string& name, const std::vector<E
 	data.pops = pops;
 	return data;
 }
+
+// EU5 knows these cultures and religions. Unless we're given rules, everyone passes through as themselves.
+void convertDemographics(V3::SubState& subState, const std::string& cultureRules = {}, const std::string& religionRules = {})
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	const commonItems::Color::Factory colorFactory;
+	EU5::CultureLoader cultureLoader;
+	std::stringstream cultures;
+	cultures << "swedish = {} finnish = {} danish = {} castilian = { tags = { european_gfx } } yoruba = {}";
+	cultureLoader.loadCultures(cultures, colorFactory);
+	EU5::ReligionLoader religionLoader;
+	std::stringstream religions("catholic = {} lutheran = {} yoruba_religion = {}");
+	religionLoader.loadReligions(religions, colorFactory);
+
+	mappers::CultureMapper cultureMapper;
+	std::stringstream cultureRuleStream(cultureRules);
+	cultureMapper.loadMappingRules(cultureRuleStream);
+	cultureMapper.loadColonialRules("TestFiles/configurables/colonial_regions.txt");
+	cultureMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+	mappers::ReligionMapper religionMapper;
+	std::stringstream religionRuleStream(religionRules);
+	religionMapper.loadMappingRules(religionRuleStream);
+	religionMapper.expandReligionMappings(religionLoader.getAllReligions());
+
+	subState.convertDemographics(clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, "default_culture", "default_religion");
+}
 } // namespace
 
 TEST(V3World_SubStateTests, SubStateCanConvertDemographicsFromEU5Pops)
@@ -406,9 +440,9 @@ TEST(V3World_SubStateTests, SubStateCanConvertDemographicsFromEU5Pops)
 	auto location2 = prepLocation("uppsala", {EU5::Pop("peasants", "swedish", "catholic", 5)});
 	auto subState = prepSubState({std::pair(location1, 0.6), std::pair(location2, 0.4)});
 
-	subState.convertDemographics("default_culture", "default_religion");
+	convertDemographics(subState);
 
-	// Source pops are kept as they are, only sterilized.
+	// Source pops are kept as they are, only sterilized (and mapped, but nothing maps here).
 	ASSERT_EQ(3, subState.getSourcePops().size());
 
 	// Demographics merge same culture/religion and carry absolute sizes in all three ratios.
@@ -430,7 +464,7 @@ TEST(V3World_SubStateTests, SourcePopsAreGeneratedInThousandsAndMerged)
 	auto location1 = prepLocation("stockholm", {EU5::Pop("peasants", "swedish", "catholic", 9), EU5::Pop("burghers", "swedish", "catholic", 1)});
 	auto location2 = prepLocation("uppsala", {EU5::Pop("peasants", "finnish", "catholic", 2.5)});
 	auto subState = prepSubState({std::pair(location1, 0.5), std::pair(location2, 0.5)});
-	subState.convertDemographics("default_culture", "default_religion");
+	convertDemographics(subState);
 
 	subState.generatePopsFromSource(1.0);
 
@@ -447,7 +481,7 @@ TEST(V3World_SubStateTests, SourcePopsHonorPopulationMultiplier)
 {
 	auto location = prepLocation("stockholm", {EU5::Pop("peasants", "swedish", "catholic", 2)});
 	auto subState = prepSubState({std::pair(location, 1)});
-	subState.convertDemographics("default_culture", "default_religion");
+	convertDemographics(subState);
 
 	subState.generatePopsFromSource(0.5);
 
@@ -462,7 +496,7 @@ TEST(V3World_SubStateTests, SlavesRemainSlavesEverybodyElseGetsBlankType)
 			  EU5::Pop("peasants", "yoruba", "yoruba_religion", 1),
 			  EU5::Pop("nobles", "castilian", "catholic", 1)});
 	auto subState = prepSubState({std::pair(location, 1)});
-	subState.convertDemographics("default_culture", "default_religion");
+	convertDemographics(subState);
 
 	subState.generatePopsFromSource(1.0);
 
@@ -480,7 +514,7 @@ TEST(V3World_SubStateTests, TinySourcePopsDontMakeTheCut)
 {
 	auto location = prepLocation("stockholm", {EU5::Pop("peasants", "swedish", "catholic", 0.0001)}); // a tenth of a person.
 	auto subState = prepSubState({std::pair(location, 1)});
-	subState.convertDemographics("default_culture", "default_religion");
+	convertDemographics(subState);
 
 	subState.generatePopsFromSource(1.0);
 
@@ -496,7 +530,7 @@ TEST(V3World_SubStateTests, GarbageCultureFallsBackToLocationDominantCulture)
 	std::stringstream log;
 	std::streambuf* cout_buffer = std::cout.rdbuf();
 	std::cout.rdbuf(log.rdbuf());
-	subState.convertDemographics("default_culture", "default_religion");
+	convertDemographics(subState);
 	std::cout.rdbuf(cout_buffer);
 
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location stockholm has a pop with invalid culture "", substituting swedish.)"));
@@ -513,7 +547,7 @@ TEST(V3World_SubStateTests, GarbageReligionFallsBackToLocationDominantReligion)
 	std::stringstream log;
 	std::streambuf* cout_buffer = std::cout.rdbuf();
 	std::cout.rdbuf(log.rdbuf());
-	subState.convertDemographics("default_culture", "default_religion");
+	convertDemographics(subState);
 	std::cout.rdbuf(cout_buffer);
 
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location stockholm has a pop with invalid religion "none", substituting lutheran.)"));
@@ -529,7 +563,7 @@ TEST(V3World_SubStateTests, GarbageDemographicsFallBackToOwnerWhenLocationIsAllG
 	std::stringstream log;
 	std::streambuf* cout_buffer = std::cout.rdbuf();
 	std::cout.rdbuf(log.rdbuf());
-	subState.convertDemographics("default_culture", "default_religion");
+	convertDemographics(subState);
 	std::cout.rdbuf(cout_buffer);
 
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location stockholm has a pop with invalid culture "mod culture", substituting swedish.)"));
@@ -554,7 +588,7 @@ TEST(V3World_SubStateTests, GarbageDemographicsFallBackToDefaultWithoutOwnerInfo
 	std::stringstream log;
 	std::streambuf* cout_buffer = std::cout.rdbuf();
 	std::cout.rdbuf(log.rdbuf());
-	subState.convertDemographics("default_culture", "default_religion");
+	convertDemographics(subState);
 	std::cout.rdbuf(cout_buffer);
 
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location stockholm has a pop with invalid culture "", substituting default_culture.)"));
@@ -575,7 +609,7 @@ TEST(V3World_SubStateTests, NegativeAndNaNPopsAreDropped)
 	std::stringstream log;
 	std::streambuf* cout_buffer = std::cout.rdbuf();
 	std::cout.rdbuf(log.rdbuf());
-	subState.convertDemographics("default_culture", "default_religion");
+	convertDemographics(subState);
 	std::cout.rdbuf(cout_buffer);
 
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location stockholm has a danish/catholic pop of size -2. Dropping it.)"));
@@ -590,7 +624,7 @@ TEST(V3World_SubStateTests, AbsurdlyLargePopsAreDroppedInsteadOfOverflowing)
 		 {EU5::Pop("peasants", "swedish", "catholic", 3),
 			  EU5::Pop("peasants", "danish", "catholic", 1e12)}); // A trillion thousand danes. Finite, positive, and garbage.
 	auto subState = prepSubState({std::pair(location, 1)});
-	subState.convertDemographics("default_culture", "default_religion");
+	convertDemographics(subState);
 
 	std::stringstream log;
 	std::streambuf* cout_buffer = std::cout.rdbuf();
@@ -602,4 +636,57 @@ TEST(V3World_SubStateTests, AbsurdlyLargePopsAreDroppedInsteadOfOverflowing)
 	const auto& pops = subState.getSubStatePops().getPops();
 	ASSERT_EQ(1, pops.size());
 	EXPECT_EQ(V3::Pop("swedish", "catholic", "", 3000), pops[0]);
+}
+
+TEST(V3World_SubStateTests, DemographicsAreMappedIntoVic3CulturesAndReligions)
+{
+	auto location = prepLocation("stockholm", {EU5::Pop("peasants", "swedish", "lutheran", 9), EU5::Pop("burghers", "finnish", "catholic", 1)});
+	auto subState = prepSubState({std::pair(location, 1)});
+
+	convertDemographics(subState, "link = { vic3 = vic3_swedish eu5 = swedish }", "link = { vic3 = protestant eu5 = lutheran }");
+
+	ASSERT_EQ(2, subState.getSourcePops().size());
+	EXPECT_EQ("vic3_swedish", subState.getSourcePops()[0].getCulture());
+	EXPECT_EQ("protestant", subState.getSourcePops()[0].getReligion());
+	EXPECT_EQ("finnish", subState.getSourcePops()[1].getCulture()); // unmapped, passes through
+	EXPECT_EQ("catholic", subState.getSourcePops()[1].getReligion());
+
+	ASSERT_EQ(2, subState.getDemographics().size());
+	EXPECT_EQ("finnish", subState.getDemographics()[0].culture);
+	EXPECT_EQ("vic3_swedish", subState.getDemographics()[1].culture);
+	EXPECT_EQ("protestant", subState.getDemographics()[1].religion);
+}
+
+TEST(V3World_SubStateTests, CulturesAndReligionsEU5DoesNotKnowFallBackToDefaults)
+{
+	// Well-formed, but nothing EU5 ever heard of. A removed mod, likely.
+	auto location = prepLocation("stockholm", {EU5::Pop("peasants", "atlantean", "poseidonism", 3)});
+	auto subState = prepSubState({std::pair(location, 1)});
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	convertDemographics(subState);
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr(R"([WARNING] Substate in STATE_TEST has a pop with unknown EU5 culture atlantean, substituting default_culture.)"));
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr(R"([WARNING] Substate in STATE_TEST has a pop with unknown EU5 religion poseidonism, substituting default_religion.)"));
+	ASSERT_EQ(1, subState.getSourcePops().size());
+	EXPECT_EQ("default_culture", subState.getSourcePops()[0].getCulture());
+	EXPECT_EQ("default_religion", subState.getSourcePops()[0].getReligion());
+}
+
+TEST(V3World_SubStateTests, ColonistsInColoniesBecomeNeoCultures)
+{
+	// STATE_TEST_1 is in region_a, which is usa_north_colony. Castilians are drawn as europeans, yorubans aren't.
+	auto location = prepLocation("boston", {EU5::Pop("peasants", "castilian", "catholic", 3), EU5::Pop("slaves", "yoruba", "yoruba_religion", 1)});
+	auto subState = prepSubState({std::pair(location, 1)}, "STATE_TEST_1");
+
+	convertDemographics(subState);
+
+	ASSERT_EQ(2, subState.getSourcePops().size());
+	EXPECT_EQ("neo-usa_north_colony-castilian", subState.getSourcePops()[0].getCulture());
+	EXPECT_EQ("yoruba", subState.getSourcePops()[1].getCulture());
 }

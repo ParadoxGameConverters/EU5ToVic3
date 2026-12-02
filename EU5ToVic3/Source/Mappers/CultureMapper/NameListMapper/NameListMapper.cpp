@@ -22,15 +22,37 @@ void mappers::NameListMapper::loadMappingRules(std::istream& theStream)
 void mappers::NameListMapper::registerKeys()
 {
 	registerKeyword("link", [this](std::istream& theStream) {
-		mappings.emplace_back(NameListMapping(theStream));
+		const NameListMapping theMapping(theStream);
+		if (!theMapping.getNamePools().empty())
+			mappings.emplace_back(theMapping);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-std::optional<mappers::NameListMapping> mappers::NameListMapper::getNamesForCulture(const std::string& eu5Culture, const std::string& eu5CultureGroup) const
+std::optional<mappers::NameListMapping> mappers::NameListMapper::getNamesForCulture(const std::string& eu5Culture,
+	 const std::vector<std::string>& eu5CultureGroups,
+	 const std::string& eu5Language,
+	 const std::string& eu5Dialect) const
 {
-	for (const auto& mapping: mappings)
-		if (!eu5Culture.empty() && mapping.getCulture() == eu5Culture || !eu5CultureGroup.empty() && mapping.getCultureGroup() == eu5CultureGroup)
-			return mapping;
+	if (!eu5Culture.empty())
+		for (const auto& mapping: mappings)
+			if (mapping.getCultures().contains(eu5Culture))
+				return mapping;
+	if (!eu5Dialect.empty())
+		for (const auto& mapping: mappings)
+			if (mapping.getDialects().contains(eu5Dialect))
+				return mapping;
+	if (!eu5Language.empty())
+		for (const auto& mapping: mappings)
+			if (mapping.getLanguages().contains(eu5Language))
+				return mapping;
+	for (const auto& group: eu5CultureGroups)
+	{
+		if (group.empty())
+			continue;
+		for (const auto& mapping: mappings)
+			if (mapping.getCultureGroups().contains(group))
+				return mapping;
+	}
 	return std::nullopt;
 }

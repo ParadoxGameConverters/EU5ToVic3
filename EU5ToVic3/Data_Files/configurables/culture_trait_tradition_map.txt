@@ -1,0 +1,81 @@
+# This file is used when generating tradition definitions for any culture NOT already defined in Vic3.
+# Vic3 1.15 has few traditions, and most cultures have none. That's fine.
+#
+# Example usage:
+# link = { tradition = tradition_example eu5 = culture1 eu5dialect = dialect1 eu5language = language1 eu5group = culturegroup1 }
+# There can be as many traditions, cultures, dialects, languages and groups as needed.
+#
+# Mapping Order: The converter first searches for EU5 cultures, then dialects, then languages, and only then culture groups.
+# First match wins. Traditions must exist in Vic3 common/discrimination_traits.
+
+# Generated cultures inside mapped languages
+
+# Dialects
+link = { eu5dialect = alemannic_dialect tradition = tradition_helvetic }
+link = { eu5dialect = arpitan_dialect tradition = tradition_helvetic }
+link = { eu5dialect = azeri_dialect tradition = tradition_caucasian tradition = tradition_persianate }
+link = { eu5dialect = ladino_dialect tradition = tradition_israelite tradition = tradition_rumelian }
+link = { eu5dialect = northern_mandarin_dialect tradition = tradition_sinosphere }
+link = { eu5dialect = novgorodian_dialect tradition = tradition_russosphere }
+link = { eu5dialect = russian_dialect tradition = tradition_russosphere }
+link = { eu5dialect = southern_mandarin_dialect tradition = tradition_sinosphere }
+link = { eu5dialect = turkish_dialect tradition = tradition_rumelian }
+link = { eu5dialect = turkmen_dialect tradition = tradition_persianate }
+link = { eu5dialect = yiddish_dialect tradition = tradition_israelite }
+
+# Languages
+link = { eu5language = adharic_language tradition = tradition_persianate }
+link = { eu5language = afghani_language tradition = tradition_persianate }
+link = { eu5language = alanic_language tradition = tradition_caucasian }
+link = { eu5language = albanian_language tradition = tradition_rumelian }
+link = { eu5language = armenian_language tradition = tradition_caucasian tradition = tradition_persianate }
+link = { eu5language = bai_language tradition = tradition_sinosphere }
+link = { eu5language = balochi_language tradition = tradition_persianate }
+link = { eu5language = church_slavonic_language tradition = tradition_russosphere }
+link = { eu5language = circassian_language tradition = tradition_caucasian }
+link = { eu5language = classical_chinese_language tradition = tradition_sinosphere }
+link = { eu5language = dagestanian_language tradition = tradition_caucasian }
+link = { eu5language = east_slavic_language tradition = tradition_russosphere }
+link = { eu5language = gan_language tradition = tradition_sinosphere }
+link = { eu5language = georgian_language tradition = tradition_caucasian }
+link = { eu5language = gothic_language tradition = tradition_russosphere }
+link = { eu5language = hlai_language tradition = tradition_sinosphere }
+link = { eu5language = hmong_language tradition = tradition_sinosphere }
+link = { eu5language = huizhou_language tradition = tradition_sinosphere }
+link = { eu5language = jin_language tradition = tradition_sinosphere }
+link = { eu5language = jurchen_language tradition = tradition_sinosphere }
+link = { eu5language = kam_language tradition = tradition_sinosphere }
+link = { eu5language = karluk_language tradition = tradition_persianate }
+link = { eu5language = kejia_language tradition = tradition_sinosphere }
+link = { eu5language = kipchak_language tradition = tradition_russosphere }
+link = { eu5language = korean_language tradition = tradition_sinosphere }
+link = { eu5language = kra_language tradition = tradition_sinosphere }
+link = { eu5language = kurdish_language tradition = tradition_persianate }
+link = { eu5language = mandarin_language tradition = tradition_sinosphere }
+link = { eu5language = min_language tradition = tradition_sinosphere }
+link = { eu5language = nepali_language tradition = tradition_himalayan }
+link = { eu5language = persian_language tradition = tradition_persianate }
+link = { eu5language = ping_language tradition = tradition_sinosphere }
+link = { eu5language = qiangic_language tradition = tradition_himalayan }
+link = { eu5language = ryukyu_language tradition = tradition_sinosphere }
+link = { eu5language = shu_language tradition = tradition_sinosphere }
+link = { eu5language = tabaristani_language tradition = tradition_persianate }
+link = { eu5language = tibetan_language tradition = tradition_himalayan }
+link = { eu5language = tujia_language tradition = tradition_sinosphere }
+link = { eu5language = turkish_language tradition = tradition_rumelian }
+link = { eu5language = vietnamese_language tradition = tradition_sinosphere }
+link = { eu5language = wu_language tradition = tradition_sinosphere }
+link = { eu5language = xiang_language tradition = tradition_sinosphere }
+link = { eu5language = yi_language tradition = tradition_sinosphere }
+link = { eu5language = yue_language tradition = tradition_sinosphere }
+link = { eu5language = zhuang_language tradition = tradition_sinosphere }
+
+# Culture group fallbacks, for modded cultures speaking modded languages
+link = { eu5group = chinese_group tradition = tradition_sinosphere }
+link = { eu5group = confucian_group tradition = tradition_sinosphere }
+link = { eu5group = hmong_mien_group tradition = tradition_sinosphere }
+link = { eu5group = iranian_group tradition = tradition_persianate }
+link = { eu5group = nepali_group tradition = tradition_himalayan }
+link = { eu5group = tatar_group tradition = tradition_russosphere }
+link = { eu5group = thai_group tradition = tradition_sinosphere }
+link = { eu5group = tibetan_group tradition = tradition_himalayan }

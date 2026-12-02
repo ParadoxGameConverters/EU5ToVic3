@@ -17,6 +17,12 @@ void mappers::CultureTraitMapping::registerkeys()
 	registerKeyword("eu5group", [this](std::istream& theStream) {
 		cultureGroups.emplace(commonItems::getString(theStream));
 	});
+	registerKeyword("eu5language", [this](std::istream& theStream) {
+		languages.emplace(commonItems::getString(theStream));
+	});
+	registerKeyword("eu5dialect", [this](std::istream& theStream) {
+		dialects.emplace(commonItems::getString(theStream));
+	});
 	registerKeyword("tradition", [this](std::istream& theStream) {
 		traditions.emplace(commonItems::getString(theStream));
 	});

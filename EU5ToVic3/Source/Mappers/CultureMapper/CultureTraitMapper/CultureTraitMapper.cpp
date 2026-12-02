@@ -3,6 +3,40 @@
 #include "Log.h"
 #include "ParserHelpers.h"
 
+namespace
+{
+std::optional<mappers::CultureTraitMapping> findMapping(const std::vector<mappers::CultureTraitMapping>& mappings,
+	 const std::string& eu5Culture,
+	 const std::vector<std::string>& eu5CultureGroups,
+	 const std::string& eu5Language,
+	 const std::string& eu5Dialect)
+{
+	// From the most specific to the least. A culture beats its dialect, a dialect beats its language, and the language beats
+	// whatever groups the culture is in. Groups go in the order the culture lists them, which is most unique first.
+	if (!eu5Culture.empty())
+		for (const auto& mapping: mappings)
+			if (mapping.getCultures().contains(eu5Culture))
+				return mapping;
+	if (!eu5Dialect.empty())
+		for (const auto& mapping: mappings)
+			if (mapping.getDialects().contains(eu5Dialect))
+				return mapping;
+	if (!eu5Language.empty())
+		for (const auto& mapping: mappings)
+			if (mapping.getLanguages().contains(eu5Language))
+				return mapping;
+	for (const auto& group: eu5CultureGroups)
+	{
+		if (group.empty())
+			continue;
+		for (const auto& mapping: mappings)
+			if (mapping.getCultureGroups().contains(group))
+				return mapping;
+	}
+	return std::nullopt;
+}
+} // namespace
+
 void mappers::CultureTraitMapper::loadMappingRules(const std::filesystem::path& heritageFilePath,
 	 const std::filesystem::path& languageFilePath,
 	 const std::filesystem::path& traditionFilePath)
@@ -58,82 +92,31 @@ void mappers::CultureTraitMapper::registerTraditionKeys()
 }
 
 std::optional<mappers::CultureTraitMapping> mappers::CultureTraitMapper::getTraitsForCulture(const std::string& eu5Culture,
-	 const std::string& eu5CultureGroup) const
+	 const std::vector<std::string>& eu5CultureGroups,
+	 const std::string& eu5Language,
+	 const std::string& eu5Dialect) const
 {
-	CultureTraitMapping toReturn;
-	bool match = false;
-	for (const auto& mapping: heritageMappings)
-	{
-		if (!eu5Culture.empty() && mapping.getCultures().contains(eu5Culture))
-		{
-			match = true;
-			toReturn = mapping;
-		}
-	}
-	if (!match)
-	{
-		for (const auto& mapping: heritageMappings)
-		{
-			if (!eu5CultureGroup.empty() && mapping.getCultureGroups().contains(eu5CultureGroup))
-			{
-				match = true;
-				toReturn = mapping;
-			}
-		}
-	}
-
-	if (!match)
-	{
-		return std::nullopt; // We found nothing, bail.
-	}
+	// Heritage first. No heritage, no deal.
+	auto toReturn = findMapping(heritageMappings, eu5Culture, eu5CultureGroups, eu5Language, eu5Dialect);
+	if (!toReturn)
+		return std::nullopt;
 
 	// We found something, let's fill up the language and traditions (if any).
-
-	match = false;
-	for (const auto& mapping: languageMappings)
+	if (const auto& languageMatch = findMapping(languageMappings, eu5Culture, eu5CultureGroups, eu5Language, eu5Dialect); languageMatch)
 	{
-		if (!eu5Culture.empty() && mapping.getCultures().contains(eu5Culture))
-		{
-			match = true;
-			toReturn.setLanguage(mapping.getLanguage());
-		}
+		toReturn->setLanguage(languageMatch->getLanguage());
 	}
-	if (!match)
+	else
 	{
-		for (const auto& mapping: languageMappings)
-		{
-			if (!eu5CultureGroup.empty() && mapping.getCultureGroups().contains(eu5CultureGroup))
-			{
-				match = true;
-				toReturn.setLanguage(mapping.getLanguage());
-			}
-		}
-	}
-	if (!match)
-	{
-		Log(LogLevel::Warning) << "EU5 Culture " << eu5Culture << " from " << eu5CultureGroup
-									  << " has no language mapped in culture_trait_language_map.txt! This is severely bad. Fix this asap! Assigning ... GREEK.";
-		toReturn.setLanguage("language_greek");
+		Log(LogLevel::Warning) << "EU5 culture " << eu5Culture << " (language: " << eu5Language
+									  << ") has no language mapped in culture_trait_language_map.txt! This is severely bad. Fix this asap! Assigning ... GREEK.";
+		toReturn->setLanguage("language_greek");
 	}
 
-	match = false;
-	for (const auto& mapping: traditionMappings)
-	{
-		if (!eu5Culture.empty() && mapping.getCultures().contains(eu5Culture))
-		{
-			match = true;
-			toReturn.setTraditions(mapping.getTraditions());
-		}
-	}
-	if (!match)
-	{
-		for (const auto& mapping: traditionMappings)
-		{
-			if (!eu5CultureGroup.empty() && mapping.getCultureGroups().contains(eu5CultureGroup))
-			{
-				toReturn.setTraditions(mapping.getTraditions());
-			}
-		}
-	}
+	if (const auto& traditionMatch = findMapping(traditionMappings, eu5Culture, eu5CultureGroups, eu5Language, eu5Dialect); traditionMatch)
+		toReturn->setTraditions(traditionMatch->getTraditions());
+	else
+		toReturn->setTraditions({});
+
 	return toReturn;
 }

@@ -1,0 +1,17 @@
+# This file maps EU5 religion GROUPS to Vic3 religion HERITAGE traits, optionally adding taboos.
+# Icon refers to a Vic3 RELIGION and will use whatever that religion uses.
+#
+# link = { vic3 = heritage eu5 = religion_group taboo = some_taboo taboo = other_taboo icon = religion }
+#
+# This means ANY EU5 religion not directly mapped in religion_map.txt, belonging to RELIGION_GROUP will
+# get HERITAGE TRAIT, taboos (SOME_TABOO, OTHER_TABOO), and will use the icon that vic3 RELIGION uses, while retaining its name.
+#
+# Heritages and icons must be vanilla Vic3 1.15.3. Vic3 has no heritage for dualists (zoroastrians, manichaeans, mandaeans, yazidis),
+# so they ride along as heritage_indigenous until somebody gives them better. Religions with a group nobody mapped get the same.
+
+link = { vic3 = heritage_christian eu5 = christian icon = oriental_orthodox }
+link = { vic3 = heritage_islamic eu5 = muslim eu5 = druze_group icon = ibadi taboo = liquor taboo = wine }
+link = { vic3 = heritage_jewish eu5 = israelite_group icon = jewish }
+link = { vic3 = heritage_dharmic eu5 = buddhist eu5 = dharmic icon = theravada }
+link = { vic3 = heritage_indigenous eu5 = zoroastrian_group eu5 = manichaean_group eu5 = mandean_group eu5 = yazidi_group icon = animist }
+link = { vic3 = heritage_indigenous eu5 = folk_african_group eu5 = folk_argentinian_group eu5 = folk_aridoamerica_group eu5 = folk_asian_group eu5 = folk_australian_group eu5 = folk_brazilian_group eu5 = folk_caribbean_group eu5 = folk_central_american_group eu5 = folk_european_group eu5 = folk_melanesian_group eu5 = folk_micronesian_group eu5 = folk_north_american_group eu5 = folk_papuan_group eu5 = folk_permic_group eu5 = folk_peruvian_group eu5 = folk_polynesian_group eu5 = folk_se_asian_group eu5 = folk_south_american_group eu5 = tonal_group icon = animist }

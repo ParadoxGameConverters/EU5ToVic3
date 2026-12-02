@@ -1,3 +1,8 @@
 link = { eu5group = additional_group language = test_lang3 }
 link = { eu5 = culture1 language = test_lang}
 link = { eu5group = culture_group language = test_lang2 }
+link = { eu5group = second_group language = test_lang4 }
+link = { eu5language = special_language language = test_lang5 }
+link = { eu5dialect = special_dialect language = test_lang6 }
+link = { eu5language = named_language language = test_lang7 }
+link = { eu5language = test_language language = test_lang8 }

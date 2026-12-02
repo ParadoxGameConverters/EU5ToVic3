@@ -2,13 +2,17 @@
 #include "ClayManager/ClayManager.h"
 #include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
+#include "CultureLoader/CultureLoader.h"
 #include "CultureMapper/CultureDefinitionLoader/CultureDef.h"
+#include "CultureMapper/CultureMapper.h"
 #include "Loaders/PopLoader/PopLoader.h"
 #include "Loaders/SuperRegionLoader/V3Region.h"
 #include "Loaders/SuperRegionLoader/V3SuperRegion.h"
 #include "Log.h"
 #include "PoliticalManager/Country/Country.h"
 #include "PoliticalManager/PoliticalManager.h"
+#include "ReligionLoader/ReligionLoader.h"
+#include "ReligionMapper/ReligionMapper.h"
 #include <cmath>
 #include <numeric>
 #include <ranges>
@@ -63,12 +67,17 @@ std::optional<V3::SubStatePops> V3::PopManager::getDWSubStatePops(const std::str
 	return std::nullopt;
 }
 
-void V3::PopManager::convertDemographics(const ClayManager& clayManager) const
+void V3::PopManager::convertDemographics(const ClayManager& clayManager,
+	 mappers::CultureMapper& cultureMapper,
+	 const mappers::ReligionMapper& religionMapper,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader) const
 {
 	Log(LogLevel::Info) << "-> Converting EU5 demographics.";
 
 	// At this point, all substates we have are owned, and formed from sane chunks. They have incoming EU5 pops which we
-	// sterilize and turn into Vic3 demographics. Whatever's broken beyond repair gets the state's vanilla culture and religion.
+	// sterilize, map through culture and religion mappers, and turn into Vic3 demographics. Whatever's broken beyond repair gets
+	// the state's vanilla culture and religion.
 
 	for (const auto& [stateName, state]: clayManager.getStates())
 	{
@@ -83,7 +92,7 @@ void V3::PopManager::convertDemographics(const ClayManager& clayManager) const
 			// skip imported substates, those already have pops and carry no demographics.
 			if (subState->isVanillaSubState())
 				continue;
-			subState->convertDemographics(defaultCulture, defaultReligion);
+			subState->convertDemographics(clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, defaultCulture, defaultReligion);
 		}
 	}
 }

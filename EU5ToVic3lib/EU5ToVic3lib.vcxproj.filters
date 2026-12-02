@@ -22,11 +22,23 @@
     <Filter Include="EU5World\CountryManager">
       <UniqueIdentifier>{1b5e85df-27b1-48c3-874e-374761484495}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\CultureMapper\TraitDefinitionLoader">
+      <UniqueIdentifier>{ae23d0c5-963e-46d1-86a5-44e7d2e965e3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\ProvinceMapper">
       <UniqueIdentifier>{fe54f849-0496-45ef-963b-b925d5c14b0b}</UniqueIdentifier>
     </Filter>
     <Filter Include="Mappers\CountryMapper">
       <UniqueIdentifier>{9d9be350-be24-48aa-8a86-1323c7b3baef}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ReligionMapper">
+      <UniqueIdentifier>{2bc919bf-3530-4407-bee1-dbf8d2f68522}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ReligionMapper\ReligionDefinitionLoader">
+      <UniqueIdentifier>{16305fa0-ce3b-4550-86c9-256bdd46bca5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ReligionMapper\ReligionGroupMapper">
+      <UniqueIdentifier>{81c3ada6-3b0f-48e7-9fa0-d492a2baf723}</UniqueIdentifier>
     </Filter>
     <Filter Include="Vic3World\PoliticalManager">
       <UniqueIdentifier>{cca5952a-5dc0-4a1c-93b4-72a871a7418f}</UniqueIdentifier>
@@ -291,6 +303,24 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\WarManager\EU5War.cpp">
       <Filter>EU5World\WarManager</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureDefinitionLoader\CultureDefinitionEntry.cpp">
+      <Filter>Mappers\CultureMapper\CultureDefinitionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureDefinitionLoader\CultureDefinitionLoader.cpp">
+      <Filter>Mappers\CultureMapper\CultureDefinitionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureMapper.cpp">
+      <Filter>Mappers\CultureMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureMappingRule.cpp">
+      <Filter>Mappers\CultureMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\TraitDefinitionLoader\TraitDefinitionEntry.cpp">
+      <Filter>Mappers\CultureMapper\TraitDefinitionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\TraitDefinitionLoader\TraitDefinitionLoader.cpp">
+      <Filter>Mappers\CultureMapper\TraitDefinitionLoader</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMapper.cpp">
       <Filter>Mappers\ProvinceMapper</Filter>
     </ClCompile>
@@ -308,6 +338,24 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapper.cpp">
       <Filter>Mappers\ColonialRegionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionDefinitionLoader\ReligionDefinitionEntry.cpp">
+      <Filter>Mappers\ReligionMapper\ReligionDefinitionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionDefinitionLoader\ReligionDefinitionLoader.cpp">
+      <Filter>Mappers\ReligionMapper\ReligionDefinitionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionGroupMapper\ReligionGroupMapper.cpp">
+      <Filter>Mappers\ReligionMapper\ReligionGroupMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionGroupMapper\ReligionGroupMapping.cpp">
+      <Filter>Mappers\ReligionMapper\ReligionGroupMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionMapper.cpp">
+      <Filter>Mappers\ReligionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionMapping.cpp">
+      <Filter>Mappers\ReligionMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\V3World\ClayManager\ClayManager.cpp">
       <Filter>Vic3World\ClayManager</Filter>
@@ -729,6 +777,27 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\WarManager\EU5War.h">
       <Filter>EU5World\WarManager</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureDefinitionLoader\CultureDefinitionEntry.h">
+      <Filter>Mappers\CultureMapper\CultureDefinitionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureDefinitionLoader\CultureDefinitionLoader.h">
+      <Filter>Mappers\CultureMapper\CultureDefinitionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureMapper.h">
+      <Filter>Mappers\CultureMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureMappingRule.h">
+      <Filter>Mappers\CultureMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\TraitDefinitionLoader\TraitDef.h">
+      <Filter>Mappers\CultureMapper\TraitDefinitionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\TraitDefinitionLoader\TraitDefinitionEntry.h">
+      <Filter>Mappers\CultureMapper\TraitDefinitionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\TraitDefinitionLoader\TraitDefinitionLoader.h">
+      <Filter>Mappers\CultureMapper\TraitDefinitionLoader</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMapper.h">
       <Filter>Mappers\ProvinceMapper</Filter>
     </ClInclude>
@@ -746,6 +815,27 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapper.h">
       <Filter>Mappers\ColonialRegionMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionDefinitionLoader\ReligionDef.h">
+      <Filter>Mappers\ReligionMapper\ReligionDefinitionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionDefinitionLoader\ReligionDefinitionEntry.h">
+      <Filter>Mappers\ReligionMapper\ReligionDefinitionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionDefinitionLoader\ReligionDefinitionLoader.h">
+      <Filter>Mappers\ReligionMapper\ReligionDefinitionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionGroupMapper\ReligionGroupMapper.h">
+      <Filter>Mappers\ReligionMapper\ReligionGroupMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionGroupMapper\ReligionGroupMapping.h">
+      <Filter>Mappers\ReligionMapper\ReligionGroupMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionMapper.h">
+      <Filter>Mappers\ReligionMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionMapping.h">
+      <Filter>Mappers\ReligionMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\ClayManager\ClayManager.h">
       <Filter>Vic3World\ClayManager</Filter>

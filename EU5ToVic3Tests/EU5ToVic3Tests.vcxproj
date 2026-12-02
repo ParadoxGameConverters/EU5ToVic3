@@ -80,12 +80,24 @@
     <ClCompile Include="EU5WorldTests\DiplomacyManagerTests\DiplomacyManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\WarManagerTests\WarManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\CrosslinkTests.cpp" />
+    <ClCompile Include="MapperTests\CultureMapperTests\CultureDefinitionLoaderTests\CultureDefinitionEntryTests.cpp" />
+    <ClCompile Include="MapperTests\CultureMapperTests\CultureDefinitionLoaderTests\CultureDefinitionLoaderTests.cpp" />
+    <ClCompile Include="MapperTests\CultureMapperTests\CultureMapperTests.cpp" />
+    <ClCompile Include="MapperTests\CultureMapperTests\CultureMappingRuleTests.cpp" />
+    <ClCompile Include="MapperTests\CultureMapperTests\TraitDefinitionLoaderTests\TraitDefinitionEntryTests.cpp" />
+    <ClCompile Include="MapperTests\CultureMapperTests\TraitDefinitionLoaderTests\TraitDefinitionLoaderTests.cpp" />
     <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMapperTests.cpp" />
     <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMappingTests.cpp" />
     <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMappingsVersionTests.cpp" />
     <ClCompile Include="MapperTests\CountryMapperTests\CountryMapperTests.cpp" />
     <ClCompile Include="MapperTests\CountryMapperTests\CountryMappingTests.cpp" />
     <ClCompile Include="MapperTests\ColonialRegionMapperTests\ColonialRegionMapperTests.cpp" />
+    <ClCompile Include="MapperTests\ReligionMapperTests\ReligionDefinitionLoaderTests\ReligionDefinitionEntryTests.cpp" />
+    <ClCompile Include="MapperTests\ReligionMapperTests\ReligionDefinitionLoaderTests\ReligionDefinitionLoaderTests.cpp" />
+    <ClCompile Include="MapperTests\ReligionMapperTests\ReligionGroupMapperTests\ReligionGroupMapperTests.cpp" />
+    <ClCompile Include="MapperTests\ReligionMapperTests\ReligionGroupMapperTests\ReligionGroupMappingTests.cpp" />
+    <ClCompile Include="MapperTests\ReligionMapperTests\ReligionMapperTests.cpp" />
+    <ClCompile Include="MapperTests\ReligionMapperTests\ReligionMappingTests.cpp" />
     <ClCompile Include="V3WorldTests\ClayManagerTests\ClayManagerTests.cpp" />
     <ClCompile Include="V3WorldTests\ClayManagerTests\StateTests\ChunkTests.cpp" />
     <ClCompile Include="V3WorldTests\ClayManagerTests\StateTests\SubStateTests.cpp" />
@@ -227,6 +239,12 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\defines\00_defines.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/vic3installation/game/common/defines</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\discrimination_traits\01_languages.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/vic3installation/game/common/discrimination_traits/</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\discrimination_traits\02_traditions.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/vic3installation/game/common/discrimination_traits/</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\goods\00_goods.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/vic3installation/game/common/goods</DestinationFolders>

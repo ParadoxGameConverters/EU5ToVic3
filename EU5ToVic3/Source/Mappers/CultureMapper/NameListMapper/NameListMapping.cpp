@@ -12,13 +12,19 @@ mappers::NameListMapping::NameListMapping(std::istream& theStream)
 void mappers::NameListMapping::registerkeys()
 {
 	registerKeyword("eu5", [this](std::istream& theStream) {
-		culture = commonItems::getString(theStream);
+		cultures.emplace(commonItems::getString(theStream));
 	});
 	registerKeyword("eu5group", [this](std::istream& theStream) {
-		cultureGroup = commonItems::getString(theStream);
+		cultureGroups.emplace(commonItems::getString(theStream));
+	});
+	registerKeyword("eu5language", [this](std::istream& theStream) {
+		languages.emplace(commonItems::getString(theStream));
+	});
+	registerKeyword("eu5dialect", [this](std::istream& theStream) {
+		dialects.emplace(commonItems::getString(theStream));
 	});
 	registerKeyword("name_pool", [this](std::istream& theStream) {
-		namePool = commonItems::getString(theStream);
+		namePools.emplace_back(commonItems::getString(theStream));
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

@@ -7,6 +7,24 @@
     <ClCompile Include="EU5WorldTests\CountryManagerTests\EU5CountryTests.cpp">
       <Filter>EU5WorldTests\CountryManagerTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\CultureDefinitionLoaderTests\CultureDefinitionEntryTests.cpp">
+      <Filter>MapperTests\CultureMapperTests\CultureDefinitionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\CultureDefinitionLoaderTests\CultureDefinitionLoaderTests.cpp">
+      <Filter>MapperTests\CultureMapperTests\CultureDefinitionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\CultureMapperTests.cpp">
+      <Filter>MapperTests\CultureMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\CultureMappingRuleTests.cpp">
+      <Filter>MapperTests\CultureMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\TraitDefinitionLoaderTests\TraitDefinitionEntryTests.cpp">
+      <Filter>MapperTests\CultureMapperTests\TraitDefinitionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\TraitDefinitionLoaderTests\TraitDefinitionLoaderTests.cpp">
+      <Filter>MapperTests\CultureMapperTests\TraitDefinitionLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMapperTests.cpp">
       <Filter>MapperTests\ProvinceMapperTests</Filter>
     </ClCompile>
@@ -24,6 +42,24 @@
     </ClCompile>
     <ClCompile Include="MapperTests\ColonialRegionMapperTests\ColonialRegionMapperTests.cpp">
       <Filter>MapperTests\ColonialRegionMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ReligionMapperTests\ReligionDefinitionLoaderTests\ReligionDefinitionEntryTests.cpp">
+      <Filter>MapperTests\ReligionMapperTests\ReligionDefinitionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ReligionMapperTests\ReligionDefinitionLoaderTests\ReligionDefinitionLoaderTests.cpp">
+      <Filter>MapperTests\ReligionMapperTests\ReligionDefinitionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ReligionMapperTests\ReligionGroupMapperTests\ReligionGroupMapperTests.cpp">
+      <Filter>MapperTests\ReligionMapperTests\ReligionGroupMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ReligionMapperTests\ReligionGroupMapperTests\ReligionGroupMappingTests.cpp">
+      <Filter>MapperTests\ReligionMapperTests\ReligionGroupMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ReligionMapperTests\ReligionMapperTests.cpp">
+      <Filter>MapperTests\ReligionMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ReligionMapperTests\ReligionMappingTests.cpp">
+      <Filter>MapperTests\ReligionMapperTests</Filter>
     </ClCompile>
     <ClCompile Include="V3WorldTests\ClayManagerTests\ClayManagerTests.cpp">
       <Filter>V3WorldTests\ClayManagerTests</Filter>
@@ -426,11 +462,26 @@
     <Filter Include="EU5WorldTests\CountryManagerTests">
       <UniqueIdentifier>{6cca2163-d59d-457b-a354-4d102acb31c8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests\CultureMapperTests\CultureDefinitionLoaderTests">
+      <UniqueIdentifier>{5fb710cc-e839-421e-9593-2c109e26638a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\CultureMapperTests\TraitDefinitionLoaderTests">
+      <UniqueIdentifier>{22e47869-0a4c-4b93-8b2f-4f91d115c057}</UniqueIdentifier>
+    </Filter>
     <Filter Include="MapperTests\ProvinceMapperTests">
       <UniqueIdentifier>{79dbc148-7bd7-4b49-bdca-ac88e204adf3}</UniqueIdentifier>
     </Filter>
     <Filter Include="MapperTests\CountryMapperTests">
       <UniqueIdentifier>{190f61d2-4b49-499b-86f3-f462d362cc9d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\ReligionMapperTests">
+      <UniqueIdentifier>{dbd469d1-1083-4aea-a1fe-7bd8f5d1a00a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\ReligionMapperTests\ReligionDefinitionLoaderTests">
+      <UniqueIdentifier>{185e5404-f4d0-476d-973d-cd39b866b726}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\ReligionMapperTests\ReligionGroupMapperTests">
+      <UniqueIdentifier>{19d871c1-764e-418a-b27b-436c2dc53fb1}</UniqueIdentifier>
     </Filter>
     <Filter Include="V3WorldTests\LoaderTests\CountryDefinitionLoaderTests">
       <UniqueIdentifier>{3c95b594-c805-4c0e-ba34-21f8dff5773b}</UniqueIdentifier>
@@ -853,6 +904,12 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\binaries\victoria3">
       <Filter>TestFiles\vic3installation\binaries</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\discrimination_traits\01_languages.txt">
+      <Filter>TestFiles\vic3installation\game\common\discrimination_traits</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\discrimination_traits\02_traditions.txt">
+      <Filter>TestFiles\vic3installation\game\common\discrimination_traits</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\launcher\launcher-settings.json">
       <Filter>TestFiles\vic3installation\launcher</Filter>

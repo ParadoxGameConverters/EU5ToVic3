@@ -19,9 +19,16 @@
  * Either way, land EU5 knows nothing about (shoved substates) gets Decentralized World pops, and imported vanilla substates keep theirs.
  */
 
+namespace EU5
+{
+class CultureLoader;
+class ReligionLoader;
+} // namespace EU5
 namespace mappers
 {
 struct CultureDef;
+class CultureMapper;
+class ReligionMapper;
 } // namespace mappers
 namespace V3
 {
@@ -36,7 +43,11 @@ class PopManager
 
 	void initializeVanillaPops(const commonItems::ModFilesystem& modFS, double populationMultiplier);
 	void initializeDWPops(const commonItems::ModFilesystem& modFS, double populationMultiplier);
-	void convertDemographics(const ClayManager& clayManager) const;
+	void convertDemographics(const ClayManager& clayManager,
+		 mappers::CultureMapper& cultureMapper,
+		 const mappers::ReligionMapper& religionMapper,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader) const;
 	void generatePops(const ClayManager& clayManager, Configuration::POPULATION population, double populationMultiplier);
 	void applyHomeLands(const ClayManager& clayManager) const;
 	void loadMinorityPopRules(const std::filesystem::path& filePath);

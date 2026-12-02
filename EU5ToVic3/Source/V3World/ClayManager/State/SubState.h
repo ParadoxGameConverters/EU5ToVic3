@@ -17,6 +17,16 @@
  * A substate can be as big as a geographical state, or as small as a single province within it.
  */
 
+namespace EU5
+{
+class CultureLoader;
+class ReligionLoader;
+} // namespace EU5
+namespace mappers
+{
+class CultureMapper;
+class ReligionMapper;
+} // namespace mappers
 namespace V3
 {
 class Country;
@@ -79,9 +89,15 @@ class SubState
 		 const std::map<std::string, StateModifier>& traitMap,
 		 double traitStrength);
 
-	// EU5 pops come in raw. We sterilize them against garbage, keep them as sourcePops and build demographics from them.
-	// TODO: EU5 - CultureMapper and ReligionMapper hook in here once they're ported. Until then cultures and religions pass through raw.
-	void convertDemographics(const std::string& defaultCulture, const std::string& defaultReligion);
+	// EU5 pops come in raw. We sterilize them against garbage, map their cultures and religions into Vic3 ones, keep them as
+	// sourcePops and build demographics from them. Defaults are Vic3 culture and religion (vanilla state's), the last line of defense.
+	void convertDemographics(const ClayManager& clayManager,
+		 mappers::CultureMapper& cultureMapper,
+		 const mappers::ReligionMapper& religionMapper,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader,
+		 const std::string& defaultCulture,
+		 const std::string& defaultReligion);
 	void generatePops(int totalAmount, int slaveAmount);		 // Vanilla population: absolute numbers from outside, colors from demographics.
 	void generatePopsFromSource(double populationMultiplier); // Save population: EU5 pops as they are.
 
@@ -162,6 +178,14 @@ class SubState
 		 const std::string& defaultCulture,
 		 const std::string& defaultReligion) const;
 	[[nodiscard]] std::pair<std::string, std::string> getOwnerDemographics() const;
+	[[nodiscard]] EU5::Pop mapSourcePop(const EU5::Pop& pop,
+		 const ClayManager& clayManager,
+		 mappers::CultureMapper& cultureMapper,
+		 const mappers::ReligionMapper& religionMapper,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader,
+		 const std::string& defaultCulture,
+		 const std::string& defaultReligion) const;
 
 	void sortBuildingsByWeight();
 

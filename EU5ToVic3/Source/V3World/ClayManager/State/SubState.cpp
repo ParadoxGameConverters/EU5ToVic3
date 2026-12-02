@@ -1,10 +1,14 @@
 #include "SubState.h"
 #include "CountryManager/EU5Country.h"
+#include "CultureLoader/CultureLoader.h"
+#include "CultureMapper/CultureMapper.h"
 #include "EconomyManager/Building/Building.h"
 #include "EconomyManager/Building/BuildingGroup.h"
 #include "Log.h"
 #include "PoliticalManager/Country/Country.h"
 #include "Province.h"
+#include "ReligionLoader/ReligionLoader.h"
+#include "ReligionMapper/ReligionMapper.h"
 #include "State.h"
 #include "StateModifier.h"
 #include <algorithm>
@@ -666,15 +670,82 @@ std::vector<EU5::Pop> V3::SubState::sterilizeSourcePops(const SourceProvinceData
 	return sterilizedPops;
 }
 
-void V3::SubState::convertDemographics(const std::string& defaultCulture, const std::string& defaultReligion)
+EU5::Pop V3::SubState::mapSourcePop(const EU5::Pop& pop,
+	 const ClayManager& clayManager,
+	 mappers::CultureMapper& cultureMapper,
+	 const mappers::ReligionMapper& religionMapper,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader,
+	 const std::string& defaultCulture,
+	 const std::string& defaultReligion) const
+{
+	// The pop is sterilized, so its culture and religion at least look like something. They are EU5 names though - unless
+	// sterilization had to go all the way to the defaults, which are Vic3 names already and need no mapping.
+	auto mappedPop = pop;
+	const auto& stateName = getHomeStateName();
+	const auto ownerTag = getOwnerTag().value_or("");
+
+	// Religion first, rules can want it for culture.
+	if (pop.getReligion() != defaultReligion || religionLoader.containsReligion(pop.getReligion()))
+	{
+		if (const auto& religionMatch = religionMapper.getV3Religion(pop.getReligion()); religionMatch)
+		{
+			mappedPop.setReligion(*religionMatch);
+		}
+		else
+		{
+			Log(LogLevel::Warning) << "Substate in " << stateName << " has a pop with unknown EU5 religion " << pop.getReligion() << ", substituting "
+										  << defaultReligion << ".";
+			mappedPop.setReligion(defaultReligion);
+		}
+	}
+
+	if (pop.getCulture() != defaultCulture || cultureLoader.containsCulture(pop.getCulture()))
+	{
+		if (!cultureLoader.containsCulture(pop.getCulture()))
+		{
+			// A culture EU5 doesn't know (a removed mod, a broken save). Passing it through would leave Vic3 with a culture nobody defined.
+			Log(LogLevel::Warning) << "Substate in " << stateName << " has a pop with unknown EU5 culture " << pop.getCulture() << ", substituting "
+										  << defaultCulture << ".";
+			mappedPop.setCulture(defaultCulture);
+		}
+		else
+		{
+			const auto neoCultureRequest = cultureMapper.isNeoCultureCandidate(clayManager, cultureLoader, pop.getCulture(), stateName);
+			if (const auto& cultureMatch = cultureMapper
+					  .cultureMatch(clayManager, cultureLoader, religionLoader, pop.getCulture(), pop.getReligion(), stateName, ownerTag, neoCultureRequest);
+				 cultureMatch && !cultureMatch->empty())
+			{
+				mappedPop.setCulture(*cultureMatch);
+			}
+			else
+			{
+				// This should happen literally never unless there is a system error in one of the mapping rules.
+				Log(LogLevel::Warning) << "No culture match for: " << pop.getCulture() << "/" << pop.getReligion() << " in " << stateName << " for " << ownerTag
+											  << ", substituting " << defaultCulture << ".";
+				mappedPop.setCulture(defaultCulture);
+			}
+		}
+	}
+
+	return mappedPop;
+}
+
+void V3::SubState::convertDemographics(const ClayManager& clayManager,
+	 mappers::CultureMapper& cultureMapper,
+	 const mappers::ReligionMapper& religionMapper,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader,
+	 const std::string& defaultCulture,
+	 const std::string& defaultReligion)
 {
 	// Just a few sanity checks which should never fail.
 	if (!homeState || !owner)
 		Log(LogLevel::Error) << "Not converting demographics in insane substate!";
 
 	// Every source location already carries the share of its people that falls into this substate (we cut them down when splitting
-	// chunks), so all we need to do is clean them up and sum them. Demographics are those same people, merged by culture and religion,
-	// for Vanilla population mode where we only borrow their colors.
+	// chunks), so all we need to do is clean them up, map them and sum them. Demographics are those same people, merged by culture and
+	// religion, for Vanilla population mode where we only borrow their colors.
 
 	std::vector<EU5::Pop> newSourcePops;
 	std::map<std::pair<std::string, std::string>, double> demoSizes; // culture/religion -> size
@@ -682,9 +753,9 @@ void V3::SubState::convertDemographics(const std::string& defaultCulture, const 
 	{
 		for (const auto& pop: sterilizeSourcePops(sourceData, defaultCulture, defaultReligion))
 		{
-			// TODO: EU5 - CultureMapper/ReligionMapper go here. Raw EU5 cultures and religions pass through until they are ported.
-			newSourcePops.emplace_back(pop);
-			demoSizes[std::pair(pop.getCulture(), pop.getReligion())] += pop.getSize();
+			const auto& mappedPop = mapSourcePop(pop, clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, defaultCulture, defaultReligion);
+			newSourcePops.emplace_back(mappedPop);
+			demoSizes[std::pair(mappedPop.getCulture(), mappedPop.getReligion())] += mappedPop.getSize();
 		}
 	}
 

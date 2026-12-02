@@ -3,10 +3,14 @@
 #include "ClayManager/State/SubState.h"
 #include "CountryManager/EU5Country.h"
 #include "CountryMapper/CountryMapper.h"
+#include "CultureLoader/CultureLoader.h"
+#include "CultureMapper/CultureMapper.h"
 #include "PoliticalManager/PoliticalManager.h"
 #include "PopManager/PopManager.h"
 #include "ProvinceManager/ProvinceManager.h"
 #include "ProvinceMapper/ProvinceMapper.h"
+#include "ReligionLoader/ReligionLoader.h"
+#include "ReligionMapper/ReligionMapper.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
 
@@ -79,6 +83,32 @@ std::tuple<V3::ClayManager, V3::PoliticalManager> prepManagers(const EU5::Provin
 	return {clayManager, politicalManager};
 }
 
+void convertDemographics(const V3::PopManager& popManager,
+	 const V3::ClayManager& clayManager,
+	 const std::string& cultureRules = {},
+	 const std::string& religionRules = {})
+{
+	// EU5 knows culture1-4 and catholic/protestant/anglican. Without rules everyone passes through as themselves.
+	const commonItems::Color::Factory colorFactory;
+	EU5::CultureLoader cultureLoader;
+	std::stringstream cultures("culture1 = {} culture2 = {} culture3 = {} culture4 = {}");
+	cultureLoader.loadCultures(cultures, colorFactory);
+	EU5::ReligionLoader religionLoader;
+	std::stringstream religions("catholic = {} protestant = {} anglican = {}");
+	religionLoader.loadReligions(religions, colorFactory);
+
+	mappers::CultureMapper cultureMapper;
+	std::stringstream cultureRuleStream(cultureRules);
+	cultureMapper.loadMappingRules(cultureRuleStream);
+	cultureMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+	mappers::ReligionMapper religionMapper;
+	std::stringstream religionRuleStream(religionRules);
+	religionMapper.loadMappingRules(religionRuleStream);
+	religionMapper.expandReligionMappings(religionLoader.getAllReligions());
+
+	popManager.convertDemographics(clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader);
+}
+
 std::tuple<V3::PopManager, V3::PoliticalManager, V3::ClayManager> prepPopManager(const EU5::ProvinceManager& provinceManager = prepLocations())
 {
 	auto [clayManager, politicalManager] = prepManagers(provinceManager);
@@ -86,7 +116,7 @@ std::tuple<V3::PopManager, V3::PoliticalManager, V3::ClayManager> prepPopManager
 	V3::PopManager popManager;
 	popManager.initializeVanillaPops(modFS, 1.0);
 	popManager.initializeDWPops(modFS, 1.0);
-	popManager.convertDemographics(clayManager);
+	convertDemographics(popManager, clayManager);
 	clayManager.shoveRemainingProvincesIntoSubStates();
 	politicalManager.generateDecentralizedCountries(clayManager, popManager);
 
@@ -152,7 +182,7 @@ TEST(V3World_PopManagerTests, popManagerCanConvertDemographics)
 	ASSERT_EQ(2, substate1->getDemographics().size());
 	const auto& s1demo1 = substate1->getDemographics()[0];
 	const auto& s1demo2 = substate1->getDemographics()[1];
-	EXPECT_EQ("culture1", s1demo1.culture); // raw EU5 cultures until CultureMapper lands.
+	EXPECT_EQ("culture1", s1demo1.culture); // no culture rules, so everyone passes through as themselves.
 	EXPECT_EQ("culture2", s1demo2.culture);
 	EXPECT_EQ("catholic", s1demo1.religion);
 	EXPECT_EQ("protestant", s1demo2.religion);
@@ -163,6 +193,32 @@ TEST(V3World_PopManagerTests, popManagerCanConvertDemographics)
 	ASSERT_EQ(1, substate3->getDemographics().size());
 	EXPECT_EQ("culture3", substate3->getDemographics()[0].culture);
 	EXPECT_EQ("anglican", substate3->getDemographics()[0].religion);
+}
+
+TEST(V3World_PopManagerTests, popManagerMapsDemographicsThroughCultureAndReligionMappers)
+{
+	auto [clayManager, politicalManager] = prepManagers(prepLocations());
+	V3::PopManager popManager;
+	popManager.initializeVanillaPops(modFS, 1.0);
+	convertDemographics(popManager,
+		 clayManager,
+		 "link = { vic3 = vculture1 eu5 = culture1 } link = { vic3 = vculture2 eu5 = culture2 }",
+		 "link = { vic3 = protestant eu5 = anglican }");
+
+	const auto& substate1 = clayManager.getSubStates()[0];
+	ASSERT_EQ(2, substate1->getDemographics().size());
+	EXPECT_EQ("vculture1", substate1->getDemographics()[0].culture);
+	EXPECT_EQ("catholic", substate1->getDemographics()[0].religion);
+	EXPECT_EQ("vculture2", substate1->getDemographics()[1].culture);
+	EXPECT_EQ("protestant", substate1->getDemographics()[1].religion);
+	// Source pops are mapped too, as these are what save population mode makes pops from.
+	EXPECT_EQ("vculture1", substate1->getSourcePops()[0].getCulture());
+
+	// culture3 has no rule and passes through, anglicans become protestants.
+	const auto& substate3 = clayManager.getSubStates()[2];
+	ASSERT_EQ(1, substate3->getDemographics().size());
+	EXPECT_EQ("culture3", substate3->getDemographics()[0].culture);
+	EXPECT_EQ("protestant", substate3->getDemographics()[0].religion);
 }
 
 TEST(V3World_PopManagerTests, popManagerCanGenerateSavePops)

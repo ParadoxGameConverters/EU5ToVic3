@@ -60,6 +60,10 @@ void EU5::LanguageParser::registerKeys(const commonItems::Color::Factory& colorF
 		const auto& names = getNames(theStream);
 		dynastyNames.insert(dynastyNames.end(), names.begin(), names.end());
 	});
+	registerKeyword("lowborn", [this](std::istream& theStream) {
+		const auto& names = getNames(theStream);
+		lowbornNames.insert(lowbornNames.end(), names.begin(), names.end());
+	});
 	registerKeyword("dialects", [this](std::istream& theStream) {
 		dialectsParser.parseStream(theStream);
 	});
