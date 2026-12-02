@@ -1,0 +1,54 @@
+#ifndef EU5_COUNTRY_MANAGER_H
+#define EU5_COUNTRY_MANAGER_H
+#include "EU5Country.h"
+#include "Parser.h"
+#include <map>
+#include <memory>
+
+/* countries={ tags={ 0=DUMMY 1=PIR 3=SWE ... } database={ 0={...} 3={...} } } - tags and countries arrive separately, keyed by the
+ * same ID, and the rest of the save speaks only in IDs. We keep both indices: by ID for the linker, by tag for everyone else.
+ */
+
+namespace EU5
+{
+class CultureManager;
+class ReligionManager;
+class ProvinceManager;
+class CharacterManager;
+class DiplomacyManager;
+class EU5LocalizationLoader;
+class CountryManager: commonItems::parser
+{
+  public:
+	CountryManager() = default;
+
+	void loadCountries(std::istream& theStream);
+
+	[[nodiscard]] const auto& getCountries() const { return countries; }
+	[[nodiscard]] const auto& getCountriesByID() const { return countriesByID; }
+	[[nodiscard]] std::shared_ptr<Country> getCountry(int theID) const;
+	[[nodiscard]] std::shared_ptr<Country> getCountry(const std::string& theTag) const;
+
+	// the weave
+	void linkCultures(const CultureManager& cultureManager) const;
+	void linkReligions(const ReligionManager& religionManager) const;
+	void linkLocations(const ProvinceManager& provinceManager) const;
+	void linkCharacters(const CharacterManager& characterManager) const;
+	void linkDiplomacy(const DiplomacyManager& diplomacyManager) const;
+	void injectLocalizations(const EU5LocalizationLoader& localizationLoader) const;
+	void filterDeadNations();
+
+  private:
+	void registerKeys();
+	void assignTags();
+
+	parser tagsParser;
+	parser databaseParser;
+
+	std::map<int, std::string> tags;
+	std::map<int, std::shared_ptr<Country>> countriesByID;
+	std::map<std::string, std::shared_ptr<Country>> countries;
+};
+} // namespace EU5
+
+#endif // EU5_COUNTRY_MANAGER_H

@@ -6,6 +6,11 @@
 namespace EU5
 {
 class DefaultMapParser;
+class CountryManager;
+class CultureManager;
+class ReligionManager;
+class PopManager;
+class BuildingManager;
 class ProvinceManager: commonItems::parser
 {
   public:
@@ -14,6 +19,13 @@ class ProvinceManager: commonItems::parser
 	void loadProvinces(std::istream& theStream);
 	void registerLocation(int theLocationID, const std::string& locationName);
 	void classifyLocations(const DefaultMapParser& defaultMapParser) const;
+
+	// the weave
+	void linkCountries(const CountryManager& countryManager) const;
+	void linkCultures(const CultureManager& cultureManager) const;
+	void linkReligions(const ReligionManager& religionManager) const;
+	void linkPops(const PopManager& popManager, const CountryManager& countryManager) const;
+	void linkBuildings(const BuildingManager& buildingManager) const;
 
 	[[nodiscard]] const auto& getSeenLocations() const { return seenLocations; }
 	[[nodiscard]] const auto& getAllLocations() const { return locations; }

@@ -1,48 +1,166 @@
 #ifndef EU5_COUNTRY_H
 #define EU5_COUNTRY_H
+#include "Color.h"
+#include "Date.h"
+#include "Parser.h"
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 
-/* Minimal EU5 country stub. It carries only what the V3 clay and pop pipeline needs right now: a tag and ID to match against
- * locations, names, flags and reforms for country_mappings.txt, and primary culture and religion as a fallback for pops with
- * garbage demographics.
+/* An EU5 country, from countries={ database={ 3={ ... } } }. The tag does NOT live inside the block; it's in countries={ tags={ 3=SWE } },
+ * and country_name inside the block is the name's localization key, which need not match the tag (CHI has country_name=YUA while the
+ * Yuan hold the mandate). So CountryManager hands us our tag and ID, and we parse the rest.
  *
- * TODO: EU5 - flesh this out from the save once we have one (government, laws, estates, rank, subjects, capital, colors...).
+ * As everywhere in the save, cultures, religions, characters and locations are IDs. Names, tags and pointers are filed by the linker.
  */
 
 namespace EU5
 {
-class Country
+class Location;
+class Character;
+class Country: commonItems::parser
 {
   public:
 	Country() = default;
 	Country(std::string theTag, int theID);
+	Country(std::istream& theStream, int theID);
 
+	// parsed data
 	[[nodiscard]] const auto& getTag() const { return tag; }
 	[[nodiscard]] auto getID() const { return countryID; }
-	[[nodiscard]] std::string getName(const std::string& language) const;
-	[[nodiscard]] const auto& getFlags() const { return flags; }
+	[[nodiscard]] const auto& getNameKey() const { return nameKey; }
+	[[nodiscard]] const auto& getFlagKey() const { return flagKey; }
+	[[nodiscard]] const auto& getDefinition() const { return definition; }
+	[[nodiscard]] const auto& getCountryType() const { return countryType; } // Real, Pirates, Mercenaries...
+	[[nodiscard]] const auto& getCountryRank() const { return countryRank; } // rank_county, rank_duchy, rank_kingdom, rank_empire
+	[[nodiscard]] const auto& getGovernmentType() const { return governmentType; }
+	[[nodiscard]] const auto& getHeirSelection() const { return heirSelection; }
+	[[nodiscard]] const auto& getLaws() const { return laws; } // law, active policy
 	[[nodiscard]] const auto& getReforms() const { return reforms; }
+	[[nodiscard]] const auto& getPrivileges() const { return privileges; }
+	[[nodiscard]] const auto& getSocietalValues() const { return societalValues; }
+	[[nodiscard]] const auto& getPrimaryCultureID() const { return primaryCultureID; }
+	[[nodiscard]] const auto& getAcceptedCultureIDs() const { return acceptedCultureIDs; }
+	[[nodiscard]] const auto& getToleratedCultureIDs() const { return toleratedCultureIDs; }
+	[[nodiscard]] const auto& getReligionID() const { return religionID; }
+	[[nodiscard]] const auto& getCapitalID() const { return capitalID; }
+	[[nodiscard]] const auto& getRulerID() const { return rulerID; }
+	[[nodiscard]] const auto& getHeirID() const { return heirID; }
+	[[nodiscard]] const auto& getConsortID() const { return consortID; }
+	[[nodiscard]] const auto& getOwnedLocationIDs() const { return ownedLocationIDs; }
+	[[nodiscard]] const auto& getCoreLocationIDs() const { return coreLocationIDs; }
+	[[nodiscard]] const auto& getColor() const { return color; }
+	[[nodiscard]] const auto& getCourtLanguage() const { return courtLanguage; }
+	[[nodiscard]] const auto& getAdvances() const { return advances; }
+	[[nodiscard]] const auto& getInstitutions() const { return institutions; }
+	[[nodiscard]] const auto& getFlags() const { return flags; } // EU5 variables, the closest thing to EU4 country flags.
+	[[nodiscard]] auto getGreatPowerRank() const { return greatPowerRank; }
+	[[nodiscard]] auto getScorePlace() const { return scorePlace; }
+	[[nodiscard]] auto getPrestige() const { return prestige; }
+	[[nodiscard]] auto getStability() const { return stability; }
+	[[nodiscard]] auto getGold() const { return gold; }
+	[[nodiscard]] auto getPopulation() const { return population; } // last month's, in thousands.
+	[[nodiscard]] auto getStartingTechLevel() const { return startingTechLevel; }
+
+	// linked data
+	[[nodiscard]] std::string getName(const std::string& language) const;
+	[[nodiscard]] std::string getAdjective(const std::string& language) const;
 	[[nodiscard]] const auto& getPrimaryCulture() const { return primaryCulture; }
+	[[nodiscard]] const auto& getAcceptedCultures() const { return acceptedCultures; }
+	[[nodiscard]] const auto& getToleratedCultures() const { return toleratedCultures; }
 	[[nodiscard]] const auto& getReligion() const { return religion; }
+	[[nodiscard]] const auto& getLocations() const { return locations; }
+	[[nodiscard]] const auto& getCapital() const { return capital; }
+	[[nodiscard]] const auto& getRuler() const { return ruler; }
+	[[nodiscard]] const auto& getHeir() const { return heir; }
+	[[nodiscard]] const auto& getConsort() const { return consort; }
+	[[nodiscard]] const auto& getOverlord() const { return overlord; }
+	[[nodiscard]] const auto& getSubjectType() const { return subjectType; }
+	[[nodiscard]] const auto& getSubjects() const { return subjects; }
+	[[nodiscard]] const auto& getAllies() const { return allies; }
+	[[nodiscard]] const auto& getRivals() const { return rivals; }
+	[[nodiscard]] bool hasCores() const { return !coreLocationIDs.empty(); }
 
 	void setTag(const std::string& theTag) { tag = theTag; }
 	void setID(const int theID) { countryID = theID; }
 	void setLocalizationName(const std::string& language, const std::string& name) { namesByLanguage[language] = name; }
+	void setLocalizationAdjective(const std::string& language, const std::string& adjective) { adjectivesByLanguage[language] = adjective; }
 	void addFlag(const std::string& flag) { flags.emplace(flag); }
 	void addReform(const std::string& reform) { reforms.emplace(reform); }
 	void setPrimaryCulture(const std::string& theCulture) { primaryCulture = theCulture; }
+	void addAcceptedCulture(const std::string& theCulture) { acceptedCultures.emplace(theCulture); }
+	void addToleratedCulture(const std::string& theCulture) { toleratedCultures.emplace(theCulture); }
 	void setReligion(const std::string& theReligion) { religion = theReligion; }
+	void addLocation(const std::shared_ptr<Location>& theLocation) { locations.emplace_back(theLocation); }
+	void setCapital(const std::string& theCapital) { capital = theCapital; }
+	void setRuler(const std::shared_ptr<Character>& theRuler) { ruler = theRuler; }
+	void setHeir(const std::shared_ptr<Character>& theHeir) { heir = theHeir; }
+	void setConsort(const std::shared_ptr<Character>& theConsort) { consort = theConsort; }
+	void setOverlord(const std::string& theOverlord, const std::string& theSubjectType);
+	void addSubject(const std::string& theSubject) { subjects.emplace(theSubject); }
+	void addAlly(const std::string& theAlly) { allies.emplace(theAlly); }
+	void addRival(const std::string& theRival) { rivals.emplace(theRival); }
 
   private:
+	void registerKeys();
+	void parseGovernment(std::istream& theStream);
+	void parseCurrencies(std::istream& theStream);
+
 	std::string tag;
 	int countryID = 0;
-	std::map<std::string, std::string> namesByLanguage; // language, name
-	std::set<std::string> flags;
+
+	std::string nameKey; // country_name, a loc key
+	std::string flagKey;
+	std::string definition; // the in_game/setup/countries entry
+	std::string countryType;
+	std::string countryRank;
+	std::string governmentType;
+	std::string heirSelection;
+	std::map<std::string, std::string> laws; // law, policy
 	std::set<std::string> reforms;
+	std::set<std::string> privileges;
+	std::map<std::string, int> societalValues; // centralization_vs_decentralization = 25. -999 means not applicable.
+	std::optional<int> primaryCultureID;
+	std::set<int> acceptedCultureIDs;
+	std::set<int> toleratedCultureIDs;
+	std::optional<int> religionID;
+	std::optional<int> capitalID;
+	std::optional<int> rulerID;
+	std::optional<int> heirID;
+	std::optional<int> consortID;
+	std::vector<int> ownedLocationIDs;
+	std::set<int> coreLocationIDs;
+	std::optional<commonItems::Color> color;
+	std::string courtLanguage;
+	std::set<std::string> advances;
+	std::set<std::string> institutions;
+	std::set<std::string> flags;
+	int greatPowerRank = 0;
+	int scorePlace = 0;
+	double prestige = 0;
+	double stability = 0;
+	double gold = 0;
+	double population = 0;
+	int startingTechLevel = 0;
+
+	// linked data
+	std::map<std::string, std::string> namesByLanguage;		// language, name
+	std::map<std::string, std::string> adjectivesByLanguage; // language, adjective
 	std::string primaryCulture;
+	std::set<std::string> acceptedCultures;
+	std::set<std::string> toleratedCultures;
 	std::string religion;
+	std::vector<std::shared_ptr<Location>> locations;
+	std::string capital; // location name
+	std::shared_ptr<Character> ruler;
+	std::shared_ptr<Character> heir;
+	std::shared_ptr<Character> consort;
+	std::string overlord;
+	std::string subjectType;
+	std::set<std::string> subjects;
+	std::set<std::string> allies;
+	std::set<std::string> rivals;
 };
 } // namespace EU5
 

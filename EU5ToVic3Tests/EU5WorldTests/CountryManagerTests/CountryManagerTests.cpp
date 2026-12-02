@@ -1,0 +1,216 @@
+#include "CharacterManager/CharacterManager.h"
+#include "CommonFunctions.h"
+#include "CountryManager/CountryManager.h"
+#include "CultureManager/CultureManager.h"
+#include "DiplomacyManager/DiplomacyManager.h"
+#include "LocalizationLoader/EU5LocalizationLoader.h"
+#include "ProvinceManager/ProvinceManager.h"
+#include "ReligionManager/ReligionManager.h"
+#include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
+
+namespace
+{
+EU5::CountryManager prepCountries()
+{
+	std::stringstream input;
+	input << "tags={ 0=DUMMY 3=SWE 4=DAN 7=FIN 761=CHI }\n";
+	input << "historical_world_population={ 370483.98143 }\n";
+	input << "database={\n";
+	input << "\t0={ country_name=DUMMY definition=DUMMY country_type=Pirates }\n";
+	input << "\t3={ country_name=SWE definition=SWE primary_culture=1851 primary_religion=12 capital=1 government={ ruler=12 heir=13 } }\n";
+	input << "\t4={ country_name=DAN definition=DAN primary_culture=1852 primary_religion=12 capital=2 core_locations={ 2 } }\n";
+	input << "\t7={ country_name=FIN definition=FIN primary_culture=1047 primary_religion=12 core_locations={ 3 } }\n";
+	input << "\t761={ country_name=YUA flag=YUA definition=CHI }\n"; // The Yuan are China, by name of YUA.
+	input << "}\n";
+
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(input);
+	return countryManager;
+}
+} // namespace
+
+TEST(EU5World_CountryManagerTests, defaultManagerIsEmpty)
+{
+	const EU5::CountryManager countryManager;
+
+	EXPECT_TRUE(countryManager.getCountries().empty());
+	EXPECT_EQ(nullptr, countryManager.getCountry(3));
+	EXPECT_EQ(nullptr, countryManager.getCountry("SWE"));
+}
+
+TEST(EU5World_CountryManagerTests, countriesGetTheirTagsFromTheTagsBlock)
+{
+	const auto countryManager = prepCountries();
+
+	EXPECT_EQ(5, countryManager.getCountries().size());
+	ASSERT_NE(nullptr, countryManager.getCountry(3));
+	EXPECT_EQ("SWE", countryManager.getCountry(3)->getTag());
+	EXPECT_EQ(countryManager.getCountry(3), countryManager.getCountry("SWE"));
+	EXPECT_EQ("CHI", countryManager.getCountry(761)->getTag()); // the tag, not the name.
+	EXPECT_EQ("YUA", countryManager.getCountry("CHI")->getNameKey());
+	EXPECT_EQ("DUMMY", countryManager.getCountry(0)->getTag()); // 0 is a country like any other.
+}
+
+TEST(EU5World_CountryManagerTests, junkTaglessAndDuplicateCountriesAreHandled)
+{
+	std::stringstream input;
+	input << "tags={ 3=SWE 5=SWE }\n"; // 5 is a second Sweden. One is enough.
+	input << "database={\n";
+	input << "\t3={ country_name=SWE }\n";
+	input << "\t4=none\n"; // long gone.
+	input << "\t5={ country_name=SWE }\n";
+	input << "\t6={ country_name=NOR definition=NOR }\n"; // no tag, but a definition.
+	input << "\t8={ country_name=XXX }\n";						// no tag, no definition.
+	input << "}\n";
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(input);
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_EQ(2, countryManager.getCountries().size());
+	EXPECT_EQ(3, countryManager.getCountry("SWE")->getID());
+	EXPECT_EQ("NOR", countryManager.getCountry(6)->getTag());
+	EXPECT_EQ(nullptr, countryManager.getCountry(4));
+	EXPECT_EQ(nullptr, countryManager.getCountry(5));
+	EXPECT_EQ(nullptr, countryManager.getCountry(8));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country 5 claims tag SWE which belongs to country 3! Dropping it."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country 6 has no tag! Using its definition NOR instead."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country 8 has no tag and no definition! Dropping it."));
+}
+
+TEST(EU5World_CountryManagerTests, culturesAndReligionsCanBeLinked)
+{
+	const auto countryManager = prepCountries();
+	std::stringstream cultureInput;
+	cultureInput << "database={ 1851={ name=swedish } 1852={ name=danish } }\n";
+	EU5::CultureManager cultureManager;
+	cultureManager.loadCultures(cultureInput);
+	std::stringstream religionInput;
+	religionInput << "database={ 12={ name=catholic } }\n";
+	EU5::ReligionManager religionManager;
+	religionManager.loadReligions(religionInput);
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	countryManager.linkCultures(cultureManager);
+	countryManager.linkReligions(religionManager);
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_EQ("swedish", countryManager.getCountry("SWE")->getPrimaryCulture());
+	EXPECT_EQ("catholic", countryManager.getCountry("SWE")->getReligion());
+	EXPECT_EQ("danish", countryManager.getCountry("DAN")->getPrimaryCulture());
+	EXPECT_TRUE(countryManager.getCountry("FIN")->getPrimaryCulture().empty());
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] FIN has primary culture 1047 which has no definition! Leaving it cultureless."));
+}
+
+TEST(EU5World_CountryManagerTests, locationsAndCapitalsCanBeLinked)
+{
+	const auto countryManager = prepCountries();
+	EU5::ProvinceManager provinceManager;
+	provinceManager.registerLocation(1, "stockholm");
+	provinceManager.registerLocation(2, "roskilde");
+	provinceManager.registerLocation(3, "turku");
+	std::stringstream input;
+	input << "locations={ 1={ owner=3 } 2={ owner=3 } 3={ owner=3 } }\n"; // Sweden took Roskilde, Danish capital.
+	provinceManager.loadProvinces(input);
+	provinceManager.linkCountries(countryManager);
+
+	countryManager.linkLocations(provinceManager);
+
+	const auto& sweden = countryManager.getCountry("SWE");
+	EXPECT_EQ(3, sweden->getLocations().size());
+	EXPECT_EQ("stockholm", sweden->getCapital());
+	EXPECT_THAT(provinceManager.getSeenLocationByID(1)->getCapitals(), testing::UnorderedElementsAre("SWE"));
+	EXPECT_TRUE(countryManager.getCountry("DAN")->getCapital().empty()); // Roskilde is not Danish anymore.
+	EXPECT_TRUE(provinceManager.getSeenLocationByID(2)->getCapitals().empty());
+}
+
+TEST(EU5World_CountryManagerTests, charactersCanBeLinked)
+{
+	const auto countryManager = prepCountries();
+	std::stringstream input;
+	input << "database={ 12={ country=3 first_name=name_magnus } }\n"; // heir 13 doesn't exist.
+	EU5::CharacterManager characterManager;
+	characterManager.loadCharacters(input);
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	countryManager.linkCharacters(characterManager);
+	std::cout.rdbuf(stdOutBuf);
+
+	const auto& sweden = countryManager.getCountry("SWE");
+	ASSERT_NE(nullptr, sweden->getRuler());
+	EXPECT_EQ("name_magnus", sweden->getRuler()->getFirstName());
+	EXPECT_EQ(nullptr, sweden->getHeir());
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] SWE has heir 13 who doesn't exist! Ignoring."));
+}
+
+TEST(EU5World_CountryManagerTests, diplomacyCanBeLinked)
+{
+	const auto countryManager = prepCountries();
+	std::stringstream input;
+	input << "3={ rivals_2={ list={ { country=4 date=1337.4.1 } } } }\n";
+	input << "dependency={ first=3 second=7 named_targets={ { flag=subject_type target={ type=subject_type object=vassal } } } }\n";
+	input << "scripted_mutual={ first=3 second=4 named_targets={ { flag=scripted_relation_type target={ type=relation_type object=alliance } } } }\n";
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.loadDiplomacy(input);
+	diplomacyManager.linkCountries(countryManager);
+
+	countryManager.linkDiplomacy(diplomacyManager);
+
+	const auto& sweden = countryManager.getCountry("SWE");
+	EXPECT_THAT(sweden->getSubjects(), testing::UnorderedElementsAre("FIN"));
+	EXPECT_EQ("SWE", countryManager.getCountry("FIN")->getOverlord());
+	EXPECT_EQ("vassal", countryManager.getCountry("FIN")->getSubjectType());
+	EXPECT_THAT(sweden->getAllies(), testing::UnorderedElementsAre("DAN"));
+	EXPECT_THAT(countryManager.getCountry("DAN")->getAllies(), testing::UnorderedElementsAre("SWE"));
+	EXPECT_THAT(sweden->getRivals(), testing::UnorderedElementsAre("DAN"));
+}
+
+TEST(EU5World_CountryManagerTests, localizationsCanBeInjected)
+{
+	const auto countryManager = prepCountries();
+	std::stringstream input;
+	input << commonItems::utf8BOM << "l_english:\n";
+	input << " SWE: \"Sweden\"\n";
+	input << " SWE_ADJ: \"Swedish\"\n";
+	input << " YUA: \"Yuan\"\n";
+	input << " CHI: \"China\"\n";
+	EU5::EU5LocalizationLoader localizationLoader;
+	localizationLoader.loadLocalizations(input);
+
+	countryManager.injectLocalizations(localizationLoader);
+
+	EXPECT_EQ("Sweden", countryManager.getCountry("SWE")->getName("english"));
+	EXPECT_EQ("Swedish", countryManager.getCountry("SWE")->getAdjective("english"));
+	EXPECT_EQ("Yuan", countryManager.getCountry("CHI")->getName("english")); // by country_name, not by tag.
+	EXPECT_TRUE(countryManager.getCountry("DAN")->getName("english").empty());
+}
+
+TEST(EU5World_CountryManagerTests, deadNationsAreDropped)
+{
+	auto countryManager = prepCountries();
+	EU5::ProvinceManager provinceManager;
+	provinceManager.registerLocation(1, "stockholm");
+	std::stringstream input;
+	input << "locations={ 1={ owner=3 } }\n";
+	provinceManager.loadProvinces(input);
+	provinceManager.linkCountries(countryManager);
+	countryManager.linkLocations(provinceManager);
+
+	countryManager.filterDeadNations();
+
+	// Sweden has land, Denmark and Finland have cores, DUMMY and China have nothing.
+	EXPECT_EQ(3, countryManager.getCountries().size());
+	EXPECT_TRUE(countryManager.getCountry("SWE"));
+	EXPECT_TRUE(countryManager.getCountry("DAN"));
+	EXPECT_TRUE(countryManager.getCountry("FIN"));
+	EXPECT_FALSE(countryManager.getCountry("DUMMY"));
+	EXPECT_FALSE(countryManager.getCountry(761));
+}

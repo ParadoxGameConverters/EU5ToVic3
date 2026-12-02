@@ -17,7 +17,7 @@
 
 namespace
 {
-// PROVISIONAL: EU5 shows pop sizes in thousands (a pop of size 2.5 is 2500 people). Recheck against an actual save.
+// EU5 pop sizes are in thousands (a pop of size 2.5 is 2500 people). Checked on a 1.4.9 save: Sweden's pops sum to ~625 at 1337.
 constexpr double EU5PopSizeUnit = 1000.0;
 
 std::vector<std::string> sortMap(const std::map<std::string, int>& theMap)

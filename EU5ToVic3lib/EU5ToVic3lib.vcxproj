@@ -9,6 +9,22 @@
   <ItemGroup>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\CountryManager\EU5Country.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CountryManager\CountryManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5PopManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\BuildingManager\BuildingManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\BuildingManager\EU5Building.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CultureManager\CultureManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CultureManager\SaveCulture.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\ReligionManager\ReligionManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\ReligionManager\SaveReligion.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CharacterManager\CharacterManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CharacterManager\EU5Character.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CharacterManager\DynastyManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CharacterManager\EU5Dynasty.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\DiplomacyManager\DiplomacyManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\DiplomacyManager\EU5Agreement.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\WarManager\WarManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\WarManager\EU5War.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.cpp" />
@@ -141,6 +157,22 @@
   <ItemGroup>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\CountryManager\EU5Country.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CountryManager\CountryManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5PopManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\BuildingManager\BuildingManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\BuildingManager\EU5Building.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CultureManager\CultureManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CultureManager\SaveCulture.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\ReligionManager\ReligionManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\ReligionManager\SaveReligion.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CharacterManager\CharacterManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CharacterManager\EU5Character.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CharacterManager\DynastyManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CharacterManager\EU5Dynasty.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\DiplomacyManager\DiplomacyManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\DiplomacyManager\EU5Agreement.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\WarManager\WarManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\WarManager\EU5War.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.h" />

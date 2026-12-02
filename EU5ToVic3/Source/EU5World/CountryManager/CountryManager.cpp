@@ -1,0 +1,304 @@
+#include "CountryManager.h"
+#include "CharacterManager/CharacterManager.h"
+#include "CommonRegexes.h"
+#include "CultureManager/CultureManager.h"
+#include "DiplomacyManager/DiplomacyManager.h"
+#include "LocalizationLoader/EU5LocalizationLoader.h"
+#include "Log.h"
+#include "ParserHelpers.h"
+#include "ProvinceManager/ProvinceManager.h"
+#include "ReligionManager/ReligionManager.h"
+#include <ranges>
+
+void EU5::CountryManager::loadCountries(std::istream& theStream)
+{
+	registerKeys();
+	parseStream(theStream);
+	clearRegisteredKeywords();
+	tagsParser.clearRegisteredKeywords();
+	databaseParser.clearRegisteredKeywords();
+
+	assignTags();
+}
+
+void EU5::CountryManager::registerKeys()
+{
+	registerKeyword("tags", [this](std::istream& theStream) {
+		tagsParser.parseStream(theStream);
+	});
+	registerKeyword("database", [this](std::istream& theStream) {
+		databaseParser.parseStream(theStream);
+	});
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	tagsParser.registerRegex(commonItems::integerRegex, [this](const std::string& countryID, std::istream& theStream) {
+		tags.emplace(std::stoi(countryID), commonItems::getString(theStream));
+	});
+	tagsParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& countryID, std::istream& theStream) {
+		// Countries that are gone for good may be left as 123=none.
+		const auto suspiciousItem = commonItems::stringOfItem(theStream).getString();
+		if (suspiciousItem.find('{') == std::string::npos)
+			return;
+		auto countryStream = std::stringstream(suspiciousItem);
+		const auto newCountry = std::make_shared<Country>(countryStream, std::stoi(countryID));
+		countriesByID.emplace(newCountry->getID(), newCountry);
+	});
+	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void EU5::CountryManager::assignTags()
+{
+	// Tags are in the tags block. Should one be missing we can try the country's definition, which usually is the tag it was born as.
+	std::map<int, std::shared_ptr<Country>> taggedCountries;
+	for (const auto& [countryID, country]: countriesByID)
+	{
+		std::string tag;
+		if (const auto& tagItr = tags.find(countryID); tagItr != tags.end())
+			tag = tagItr->second;
+		else if (!country->getDefinition().empty())
+		{
+			tag = country->getDefinition();
+			Log(LogLevel::Warning) << "Country " << countryID << " has no tag! Using its definition " << tag << " instead.";
+		}
+		else
+		{
+			Log(LogLevel::Warning) << "Country " << countryID << " has no tag and no definition! Dropping it.";
+			continue;
+		}
+
+		if (countries.contains(tag))
+		{
+			Log(LogLevel::Warning) << "Country " << countryID << " claims tag " << tag << " which belongs to country " << countries.at(tag)->getID()
+										  << "! Dropping it.";
+			continue;
+		}
+
+		country->setTag(tag);
+		countries.emplace(tag, country);
+		taggedCountries.emplace(countryID, country);
+	}
+	countriesByID.swap(taggedCountries);
+}
+
+std::shared_ptr<EU5::Country> EU5::CountryManager::getCountry(const int theID) const
+{
+	if (const auto& countryItr = countriesByID.find(theID); countryItr != countriesByID.end())
+		return countryItr->second;
+	return nullptr;
+}
+
+std::shared_ptr<EU5::Country> EU5::CountryManager::getCountry(const std::string& theTag) const
+{
+	if (const auto& countryItr = countries.find(theTag); countryItr != countries.end())
+		return countryItr->second;
+	return nullptr;
+}
+
+void EU5::CountryManager::linkCultures(const CultureManager& cultureManager) const
+{
+	auto counter = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		if (const auto& primaryID = country->getPrimaryCultureID(); primaryID)
+		{
+			if (const auto& cultureName = cultureManager.getCultureName(*primaryID); cultureName)
+			{
+				country->setPrimaryCulture(*cultureName);
+				++counter;
+			}
+			else
+				Log(LogLevel::Warning) << country->getTag() << " has primary culture " << *primaryID << " which has no definition! Leaving it cultureless.";
+		}
+		for (const auto& cultureID: country->getAcceptedCultureIDs())
+			if (const auto& cultureName = cultureManager.getCultureName(cultureID); cultureName)
+				country->addAcceptedCulture(*cultureName);
+			else
+				Log(LogLevel::Warning) << country->getTag() << " accepts culture " << cultureID << " which has no definition! Ignoring.";
+		for (const auto& cultureID: country->getToleratedCultureIDs())
+			if (const auto& cultureName = cultureManager.getCultureName(cultureID); cultureName)
+				country->addToleratedCulture(*cultureName);
+			else
+				Log(LogLevel::Warning) << country->getTag() << " tolerates culture " << cultureID << " which has no definition! Ignoring.";
+	}
+	Log(LogLevel::Info) << "<> " << counter << " countries updated.";
+}
+
+void EU5::CountryManager::linkReligions(const ReligionManager& religionManager) const
+{
+	auto counter = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		const auto& religionID = country->getReligionID();
+		if (!religionID)
+			continue;
+		if (const auto& religionName = religionManager.getReligionName(*religionID); religionName)
+		{
+			country->setReligion(*religionName);
+			++counter;
+		}
+		else
+			Log(LogLevel::Warning) << country->getTag() << " has religion " << *religionID << " which has no definition! Leaving it godless.";
+	}
+	Log(LogLevel::Info) << "<> " << counter << " countries updated.";
+}
+
+void EU5::CountryManager::linkLocations(const ProvinceManager& provinceManager) const
+{
+	// Locations know their owners (and were told their tags already), so we just file them with their owners.
+	auto counter = 0;
+	for (const auto& location: provinceManager.getAllLocations() | std::views::values)
+	{
+		if (location->getOwnerTag().empty())
+			continue;
+		if (const auto& owner = getCountry(location->getOwnerTag()); owner)
+		{
+			owner->addLocation(location);
+			++counter;
+		}
+	}
+
+	// Capitals are ours to tell.
+	auto capitalCounter = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		const auto& capitalID = country->getCapitalID();
+		if (!capitalID)
+			continue;
+		const auto& capital = provinceManager.getSeenLocationByID(*capitalID);
+		if (!capital)
+		{
+			if (!country->getLocations().empty())
+				Log(LogLevel::Warning) << country->getTag() << " has capital " << *capitalID << " which doesn't exist! It will have to make do.";
+			continue;
+		}
+		if (capital->getOwnerTag() != country->getTag())
+			continue; // Capitals of dead and exiled countries are someone else's now.
+		capital->addCapital(country->getTag());
+		country->setCapital(capital->getName());
+		++capitalCounter;
+	}
+
+	Log(LogLevel::Info) << "<> " << counter << " locations and " << capitalCounter << " capitals filed with their owners.";
+}
+
+void EU5::CountryManager::linkCharacters(const CharacterManager& characterManager) const
+{
+	auto counter = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		if (const auto& rulerID = country->getRulerID(); rulerID)
+		{
+			if (const auto& ruler = characterManager.getCharacter(*rulerID); ruler)
+			{
+				country->setRuler(ruler);
+				++counter;
+			}
+			else
+				Log(LogLevel::Warning) << country->getTag() << " has ruler " << *rulerID << " who doesn't exist! Interregnum it is.";
+		}
+		if (const auto& heirID = country->getHeirID(); heirID)
+		{
+			if (const auto& heir = characterManager.getCharacter(*heirID); heir)
+				country->setHeir(heir);
+			else
+				Log(LogLevel::Warning) << country->getTag() << " has heir " << *heirID << " who doesn't exist! Ignoring.";
+		}
+		if (const auto& consortID = country->getConsortID(); consortID)
+		{
+			if (const auto& consort = characterManager.getCharacter(*consortID); consort)
+				country->setConsort(consort);
+			else
+				Log(LogLevel::Warning) << country->getTag() << " has consort " << *consortID << " who doesn't exist! Ignoring.";
+		}
+	}
+	Log(LogLevel::Info) << "<> " << counter << " rulers seated.";
+}
+
+void EU5::CountryManager::linkDiplomacy(const DiplomacyManager& diplomacyManager) const
+{
+	auto subjectCounter = 0;
+	auto allianceCounter = 0;
+	for (const auto& agreement: diplomacyManager.getAgreements())
+	{
+		const auto& first = getCountry(agreement.getFirstTag());
+		const auto& second = getCountry(agreement.getSecondTag());
+		if (!first || !second)
+			continue; // Diplomacy manager already complained about these.
+
+		if (agreement.getAgreementClass() == "dependency")
+		{
+			if (!second->getOverlord().empty() && second->getOverlord() != first->getTag())
+				Log(LogLevel::Warning) << second->getTag() << " is a subject of both " << second->getOverlord() << " and " << first->getTag()
+											  << "! Keeping the latter.";
+			second->setOverlord(first->getTag(), agreement.getAgreementType());
+			first->addSubject(second->getTag());
+			++subjectCounter;
+		}
+		else if (agreement.getAgreementType() == "alliance")
+		{
+			first->addAlly(second->getTag());
+			second->addAlly(first->getTag());
+			++allianceCounter;
+		}
+	}
+
+	auto rivalCounter = 0;
+	for (const auto& [tag, rivals]: diplomacyManager.getRivals())
+		if (const auto& country = getCountry(tag); country)
+			for (const auto& rival: rivals)
+			{
+				country->addRival(rival);
+				++rivalCounter;
+			}
+
+	Log(LogLevel::Info) << "<> " << subjectCounter << " subjects, " << allianceCounter << " alliances and " << rivalCounter << " rivalries updated.";
+}
+
+void EU5::CountryManager::injectLocalizations(const EU5LocalizationLoader& localizationLoader) const
+{
+	auto counter = 0;
+	auto counterAdj = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		// country_name is the key, and for most it's the tag. Should it be missing from localizations, we try the tag itself.
+		auto nameKey = country->getNameKey();
+		if (nameKey.empty() || !localizationLoader.getTextInEachLanguage(nameKey))
+			nameKey = country->getTag();
+
+		if (const auto& nameLocalizations = localizationLoader.getTextInEachLanguage(nameKey); nameLocalizations)
+			for (const auto& [language, name]: *nameLocalizations)
+			{
+				country->setLocalizationName(language, name);
+				++counter;
+			}
+		if (const auto& adjectiveLocalizations = localizationLoader.getTextInEachLanguage(nameKey + "_ADJ"); adjectiveLocalizations)
+			for (const auto& [language, adjective]: *adjectiveLocalizations)
+			{
+				country->setLocalizationAdjective(language, adjective);
+				++counterAdj;
+			}
+	}
+	Log(LogLevel::Info) << "<> " << counter << " country names and " << counterAdj << " country adjectives loaded.";
+}
+
+void EU5::CountryManager::filterDeadNations()
+{
+	// Nations without locations or cores are dead by definition as they can't be resurrected. DUMMY, pirates and mercenaries
+	// go the same way.
+	const auto counter = countries.size();
+	std::map<std::string, std::shared_ptr<Country>> survivingCountries;
+	std::map<int, std::shared_ptr<Country>> survivingCountriesByID;
+
+	for (const auto& [tag, country]: countries)
+		if (!country->getLocations().empty() || country->hasCores())
+		{
+			survivingCountries.emplace(tag, country);
+			survivingCountriesByID.emplace(country->getID(), country);
+		}
+
+	countries.swap(survivingCountries);
+	countriesByID.swap(survivingCountriesByID);
+	Log(LogLevel::Info) << "<> " << counter - countries.size() << " empty nations disposed, " << countries.size() << " remain.";
+}

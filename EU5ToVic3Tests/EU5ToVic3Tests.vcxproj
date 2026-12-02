@@ -70,6 +70,16 @@
   <ItemGroup>
     <ClCompile Include="EU5WorldTests\ProvinceManagerTests\EU5PopTests.cpp" />
     <ClCompile Include="EU5WorldTests\CountryManagerTests\EU5CountryTests.cpp" />
+    <ClCompile Include="EU5WorldTests\CountryManagerTests\CountryManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\ProvinceManagerTests\EU5PopManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\ProvinceManagerTests\ProvinceManagerLinkTests.cpp" />
+    <ClCompile Include="EU5WorldTests\BuildingManagerTests\BuildingManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\CultureManagerTests\CultureManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\ReligionManagerTests\ReligionManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\DiplomacyManagerTests\DiplomacyManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\WarManagerTests\WarManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\CrosslinkTests.cpp" />
     <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMapperTests.cpp" />
     <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMappingTests.cpp" />
     <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMappingsVersionTests.cpp" />

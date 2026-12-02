@@ -7,17 +7,19 @@
 #include "ParserHelpers.h"
 #include "rakaly.h"
 #include "zip.h"
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <ios>
 #include <istream>
 #include <memory>
+#include <ranges>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 
 EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const commonItems::ConverterVersion& converterVersion):
-	 EU5Path(theConfiguration->getEU5Path())
+	 EU5Path(theConfiguration->getEU5Path() / "game") // All we ever need from the installation is in game/, and so do mods mirror it.
 {
 	Log(LogLevel::Info) << "*** Hello EU5, loading World. ***";
 	saveGame.path = theConfiguration->getEU5SaveGamePath();
@@ -66,44 +68,25 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	provinceManager.classifyLocations(defaultMapParser);
 	Log(LogLevel::Progress) << "17 %";
 
-	Log(LogLevel::Info) << "-> Calculating Province Weights";
+	Log(LogLevel::Info) << "-> Telling Natives From Newcomers";
+	cultureManager.flagDynamicCultures(cultureLoader);
+	religionManager.flagDynamicReligions(religionLoader);
 	Log(LogLevel::Progress) << "18 %";
 
-	Log(LogLevel::Info) << "-> Determining Demographics";
-	Log(LogLevel::Progress) << "19 %";
-
-	Log(LogLevel::Info) << "-> Linking Provinces to Countries";
-	Log(LogLevel::Progress) << "20 %";
-
-	Log(LogLevel::Info) << "-> Updating Unit Types in Regiments";
-	Log(LogLevel::Progress) << "21 %";
-
-	Log(LogLevel::Info) << "-> Injecting Imperialism into Countries";
-	Log(LogLevel::Progress) << "22 %";
-
-	Log(LogLevel::Info) << "-> Injecting Art Deco into Countries";
-	Log(LogLevel::Progress) << "23 %";
-
-	Log(LogLevel::Info) << "-> Injecting Smokestacks into Provinces";
-	Log(LogLevel::Progress) << "24 %";
-
-	Log(LogLevel::Info) << "-> Injecting Localizations into Countries";
+	Log(LogLevel::Info) << "-> Untangling the Ball of Yarn";
+	crosslinkDatabases();
 	Log(LogLevel::Progress) << "25 %";
 
-	Log(LogLevel::Info) << "-> Viva la revolution?";
-	Log(LogLevel::Progress) << "26 %";
-
-	Log(LogLevel::Info) << "-> Merging Nations";
+	Log(LogLevel::Info) << "-> Teaching Countries Their Names";
+	countryManager.injectLocalizations(localizationLoader);
 	Log(LogLevel::Progress) << "27 %";
 
-	Log(LogLevel::Info) << "-> Cataloguing Native Fauna";
-	Log(LogLevel::Info) << "-> Clasifying Invasive Fauna";
-	Log(LogLevel::Progress) << "28 %";
-
 	Log(LogLevel::Info) << "-> Dropping Dead, Empty and/or Coreless Nations";
+	countryManager.filterDeadNations();
 	Log(LogLevel::Progress) << "29 %";
 
-	Log(LogLevel::Info) << "-> Splitting Trade Companies into nations";
+	Log(LogLevel::Info) << "-> Counting Heads";
+	countHeads();
 	Log(LogLevel::Progress) << "39 %";
 
 	Log(LogLevel::Info) << "*** Good-bye EU5, you served us well. ***";
@@ -145,7 +128,7 @@ void EU5::World::registerKeys(const std::shared_ptr<Configuration>& theConfigura
 			Log(LogLevel::Error) << "Converter requires a maximum save from v" << converterVersion.getMaxSource().toShortString();
 			throw std::runtime_error("Savegame vs converter version mismatch!");
 		}
-		if (version > theConfiguration->getEU5Version())
+		if (theConfiguration->getEU5Version() && version > *theConfiguration->getEU5Version())
 		{
 			Log(LogLevel::Error) << "Installation version: " << theConfiguration->getEU5Version()->toString()
 										<< " is older than savegame version: " << version.toString() << "! This is a no-go!";
@@ -202,7 +185,113 @@ void EU5::World::registerKeys(const std::shared_ptr<Configuration>& theConfigura
 		provinceManager.loadProvinces(theStream);
 		Log(LogLevel::Info) << "\t<> Imported " << provinceManager.getAllLocations().size() << " provinces.";
 	});
+	registerKeyword("countries", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "\t-> Importing Countries";
+		countryManager.loadCountries(theStream);
+		Log(LogLevel::Info) << "	<> Imported " << countryManager.getCountries().size() << " countries.";
+	});
+	registerKeyword("population", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "\t-> Importing Pops";
+		popManager.loadPops(theStream);
+		Log(LogLevel::Info) << "\t<> Imported " << popManager.getPops().size() << " pops.";
+	});
+	registerKeyword("building_manager", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "\t-> Importing Buildings";
+		buildingManager.loadBuildings(theStream);
+		Log(LogLevel::Info) << "\t<> Imported " << buildingManager.getBuildings().size() << " buildings.";
+	});
+	registerKeyword("culture_manager", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "\t-> Importing Cultures";
+		cultureManager.loadCultures(theStream);
+		Log(LogLevel::Info) << "\t<> Imported " << cultureManager.getCultures().size() << " cultures.";
+	});
+	registerKeyword("religion_manager", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "\t-> Importing Religions";
+		religionManager.loadReligions(theStream);
+		Log(LogLevel::Info) << "\t<> Imported " << religionManager.getReligions().size() << " religions.";
+	});
+	registerKeyword("character_db", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "\t-> Importing Characters";
+		characterManager.loadCharacters(theStream);
+		Log(LogLevel::Info) << "\t<> Imported " << characterManager.getCharacters().size() << " characters.";
+	});
+	registerKeyword("dynasty_manager", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "\t-> Importing Dynasties";
+		dynastyManager.loadDynasties(theStream);
+		Log(LogLevel::Info) << "\t<> Imported " << dynastyManager.getDynasties().size() << " dynasties.";
+	});
+	registerKeyword("diplomacy_manager", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "\t-> Importing Diplomacy";
+		diplomacyManager.loadDiplomacy(theStream);
+		Log(LogLevel::Info) << "\t<> Imported " << diplomacyManager.getAgreements().size() << " agreements.";
+	});
+	registerKeyword("war_manager", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "\t-> Importing Wars";
+		warManager.loadWars(theStream);
+		Log(LogLevel::Info) << "\t<> Imported " << warManager.getWars().size() << " wars.";
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void EU5::World::crosslinkDatabases()
+{
+	// The save speaks in IDs. Here we turn them into tags, names and pointers. Anything pointing into the void gets a warning and a
+	// sensible default, never an exception. Saves that went through a mod or three are expected to be a bit broken.
+
+	Log(LogLevel::Info) << "-> Loading Cultures into Countries.";
+	countryManager.linkCultures(cultureManager);
+	Log(LogLevel::Info) << "-> Loading Religions into Countries.";
+	countryManager.linkReligions(religionManager);
+	Log(LogLevel::Info) << "-> Loading Countries into Locations.";
+	provinceManager.linkCountries(countryManager);
+	Log(LogLevel::Info) << "-> Loading Locations into Countries.";
+	countryManager.linkLocations(provinceManager);
+	Log(LogLevel::Info) << "-> Loading Cultures into Locations.";
+	provinceManager.linkCultures(cultureManager);
+	Log(LogLevel::Info) << "-> Loading Religions into Locations.";
+	provinceManager.linkReligions(religionManager);
+	Log(LogLevel::Info) << "-> Loading Cultures into Pops.";
+	popManager.linkCultures(cultureManager);
+	Log(LogLevel::Info) << "-> Loading Religions into Pops.";
+	popManager.linkReligions(religionManager);
+	Log(LogLevel::Info) << "-> Loading Pops into Locations.";
+	provinceManager.linkPops(popManager, countryManager);
+	Log(LogLevel::Info) << "-> Loading Buildings into Locations.";
+	provinceManager.linkBuildings(buildingManager);
+	Log(LogLevel::Info) << "-> Loading Cultures into Characters.";
+	characterManager.linkCultures(cultureManager);
+	Log(LogLevel::Info) << "-> Loading Religions into Characters.";
+	characterManager.linkReligions(religionManager);
+	Log(LogLevel::Info) << "-> Loading Dynasties into Characters.";
+	characterManager.linkDynasties(dynastyManager);
+	Log(LogLevel::Info) << "-> Loading Characters into Countries.";
+	countryManager.linkCharacters(characterManager);
+	Log(LogLevel::Info) << "-> Loading Countries into Agreements.";
+	diplomacyManager.linkCountries(countryManager);
+	Log(LogLevel::Info) << "-> Loading Agreements into Countries.";
+	countryManager.linkDiplomacy(diplomacyManager);
+	Log(LogLevel::Info) << "-> Loading Countries into Wars.";
+	warManager.linkCountries(countryManager);
+}
+
+void EU5::World::countHeads() const
+{
+	auto ownedLocations = 0;
+	auto pops = 0;
+	auto population = 0.0;
+	for (const auto& location: provinceManager.getAllLocations() | std::views::values)
+	{
+		if (!location->getOwnerTag().empty())
+			++ownedLocations;
+		pops += static_cast<int>(location->getPops().size());
+		population += location->getPopulation();
+	}
+
+	Log(LogLevel::Info) << ">> " << countryManager.getCountries().size() << " countries hold " << ownedLocations << " of "
+							  << provinceManager.getAllLocations().size() << " locations.";
+	Log(LogLevel::Info) << ">> " << pops << " pops make up " << static_cast<long long>(std::round(population * 1000)) << " people.";
+	Log(LogLevel::Info) << ">> " << cultureManager.getDynamicCultures().size() << " dynamic cultures, " << religionManager.getDynamicReligions().size()
+							  << " dynamic religions, " << diplomacyManager.getAgreements().size() << " agreements and " << warManager.getWars().size() << " wars.";
 }
 
 void EU5::World::verifySave()

@@ -1,7 +1,229 @@
 #include "EU5Country.h"
+#include "CommonRegexes.h"
+#include "Log.h"
+#include "ParserHelpers.h"
+
+namespace
+{
+std::set<std::string> getObjects(std::istream& theStream)
+{
+	// Reforms and privileges come as { { date=1333.4.1 days=730 object=alsno_stadga } { ... } }. We're after the objects.
+	std::set<std::string> objects;
+	commonItems::parser objectParser;
+	objectParser.registerKeyword("object", [&objects](std::istream& theStream) {
+		objects.emplace(commonItems::getString(theStream));
+	});
+	objectParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	for (const auto& blob: commonItems::blobList(theStream).getBlobs())
+	{
+		auto blobStream = std::stringstream(blob);
+		objectParser.parseStream(blobStream);
+	}
+	return objects;
+}
+} // namespace
 
 EU5::Country::Country(std::string theTag, const int theID): tag(std::move(theTag)), countryID(theID)
 {
+}
+
+EU5::Country::Country(std::istream& theStream, const int theID): countryID(theID)
+{
+	registerKeys();
+	parseStream(theStream);
+	clearRegisteredKeywords();
+}
+
+void EU5::Country::registerKeys()
+{
+	registerKeyword("country_name", [this](std::istream& theStream) {
+		nameKey = commonItems::getString(theStream);
+	});
+	registerKeyword("flag", [this](std::istream& theStream) {
+		flagKey = commonItems::getString(theStream);
+	});
+	registerKeyword("definition", [this](std::istream& theStream) {
+		definition = commonItems::getString(theStream);
+	});
+	registerKeyword("country_type", [this](std::istream& theStream) {
+		countryType = commonItems::getString(theStream);
+	});
+	registerKeyword("country_rank_history", [this](std::istream& theStream) {
+		// { { country_rank=rank_duchy } { country_rank=rank_kingdom } } - last one is current.
+		parser rankParser;
+		rankParser.registerKeyword("country_rank", [this](std::istream& theStream) {
+			countryRank = commonItems::getString(theStream);
+		});
+		rankParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+		for (const auto& blob: commonItems::blobList(theStream).getBlobs())
+		{
+			auto blobStream = std::stringstream(blob);
+			rankParser.parseStream(blobStream);
+		}
+	});
+	registerKeyword("government", [this](std::istream& theStream) {
+		parseGovernment(theStream);
+	});
+	registerKeyword("currency_data", [this](std::istream& theStream) {
+		parseCurrencies(theStream);
+	});
+	registerKeyword("primary_culture", [this](std::istream& theStream) {
+		primaryCultureID = commonItems::getInt(theStream);
+	});
+	registerKeyword("accepted_cultures", [this](std::istream& theStream) {
+		for (const auto& cultureID: commonItems::getInts(theStream))
+			acceptedCultureIDs.emplace(cultureID);
+	});
+	registerKeyword("tolerated_cultures", [this](std::istream& theStream) {
+		for (const auto& cultureID: commonItems::getInts(theStream))
+			toleratedCultureIDs.emplace(cultureID);
+	});
+	registerKeyword("primary_religion", [this](std::istream& theStream) {
+		religionID = commonItems::getInt(theStream);
+	});
+	registerKeyword("capital", [this](std::istream& theStream) {
+		capitalID = commonItems::getInt(theStream);
+	});
+	registerKeyword("owned_locations", [this](std::istream& theStream) {
+		ownedLocationIDs = commonItems::getInts(theStream);
+	});
+	registerKeyword("core_locations", [this](std::istream& theStream) {
+		for (const auto& locationID: commonItems::getInts(theStream))
+			coreLocationIDs.emplace(locationID);
+	});
+	registerKeyword("color", [this](std::istream& theStream) {
+		try
+		{
+			color = commonItems::Color::Factory().getColor(theStream);
+		}
+		catch (const std::exception& e)
+		{
+			Log(LogLevel::Warning) << "Country " << countryID << " has a broken color: " << e.what();
+		}
+	});
+	registerKeyword("court_language", [this](std::istream& theStream) {
+		courtLanguage = commonItems::getString(theStream);
+	});
+	registerKeyword("researched_advances", [this](std::istream& theStream) {
+		// researched_advances={ written_alphabet=yes ... }
+		for (const auto& [advance, value]: commonItems::assignments(theStream).getAssignments())
+			if (value == "yes")
+				advances.emplace(advance);
+	});
+	registerKeyword("institutions", [this](std::istream& theStream) {
+		for (const auto& [institution, value]: commonItems::assignments(theStream).getAssignments())
+			if (value == "yes")
+				institutions.emplace(institution);
+	});
+	registerKeyword("variables", [this](std::istream& theStream) {
+		// variables={ data={ { flag=auto_coin_minting data={...} } } }
+		parser flagParser;
+		flagParser.registerKeyword("flag", [this](std::istream& theStream) {
+			flags.emplace(commonItems::getString(theStream));
+		});
+		flagParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+		parser variablesParser;
+		variablesParser.registerKeyword("data", [&flagParser](std::istream& theStream) {
+			for (const auto& blob: commonItems::blobList(theStream).getBlobs())
+			{
+				auto blobStream = std::stringstream(blob);
+				flagParser.parseStream(blobStream);
+			}
+		});
+		variablesParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+		variablesParser.parseStream(theStream);
+	});
+	registerKeyword("great_power_rank", [this](std::istream& theStream) {
+		greatPowerRank = commonItems::getInt(theStream);
+	});
+	registerKeyword("score", [this](std::istream& theStream) {
+		parser scoreParser;
+		scoreParser.registerKeyword("score_place", [this](std::istream& theStream) {
+			scorePlace = commonItems::getInt(theStream);
+		});
+		scoreParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+		scoreParser.parseStream(theStream);
+	});
+	registerKeyword("last_months_population", [this](std::istream& theStream) {
+		population = commonItems::getDouble(theStream);
+	});
+	registerKeyword("starting_technology_level", [this](std::istream& theStream) {
+		startingTechLevel = commonItems::getInt(theStream);
+	});
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void EU5::Country::parseGovernment(std::istream& theStream)
+{
+	parser lawParser;
+	lawParser.registerRegex(commonItems::catchallRegex, [this](const std::string& law, std::istream& theStream) {
+		// feudal_de_jure_law={ date=1333.4.1 days=730 object=by_tradition }
+		parser policyParser;
+		policyParser.registerKeyword("object", [this, &law](std::istream& theStream) {
+			laws[law] = commonItems::getString(theStream);
+		});
+		policyParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+		policyParser.parseStream(theStream);
+	});
+
+	parser governmentParser;
+	governmentParser.registerKeyword("type", [this](std::istream& theStream) {
+		governmentType = commonItems::getString(theStream);
+	});
+	governmentParser.registerKeyword("heir_selection", [this](std::istream& theStream) {
+		heirSelection = commonItems::getString(theStream);
+	});
+	governmentParser.registerKeyword("ruler", [this](std::istream& theStream) {
+		rulerID = commonItems::getInt(theStream);
+	});
+	governmentParser.registerKeyword("heir", [this](std::istream& theStream) {
+		heirID = commonItems::getInt(theStream);
+	});
+	governmentParser.registerKeyword("consort", [this](std::istream& theStream) {
+		consortID = commonItems::getInt(theStream);
+	});
+	governmentParser.registerKeyword("implemented_laws", [&lawParser](std::istream& theStream) {
+		lawParser.parseStream(theStream);
+	});
+	governmentParser.registerKeyword("implemented_reforms", [this](std::istream& theStream) {
+		const auto& theReforms = getObjects(theStream);
+		reforms.insert(theReforms.begin(), theReforms.end());
+	});
+	governmentParser.registerKeyword("implemented_privileges", [this](std::istream& theStream) {
+		const auto& thePrivileges = getObjects(theStream);
+		privileges.insert(thePrivileges.begin(), thePrivileges.end());
+	});
+	governmentParser.registerKeyword("societal_values", [this](std::istream& theStream) {
+		for (const auto& [societalValue, value]: commonItems::assignments(theStream).getAssignments())
+			try
+			{
+				societalValues[societalValue] = std::stoi(value);
+			}
+			catch (const std::exception&)
+			{
+				Log(LogLevel::Warning) << "Country " << countryID << " has a broken societal value " << societalValue << " = " << value << ". Ignoring.";
+			}
+	});
+	governmentParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	governmentParser.parseStream(theStream);
+}
+
+void EU5::Country::parseCurrencies(std::istream& theStream)
+{
+	parser currencyParser;
+	currencyParser.registerKeyword("gold", [this](std::istream& theStream) {
+		gold = commonItems::getDouble(theStream);
+	});
+	currencyParser.registerKeyword("stability", [this](std::istream& theStream) {
+		stability = commonItems::getDouble(theStream);
+	});
+	currencyParser.registerKeyword("prestige", [this](std::istream& theStream) {
+		prestige = commonItems::getDouble(theStream);
+	});
+	currencyParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	currencyParser.parseStream(theStream);
 }
 
 std::string EU5::Country::getName(const std::string& language) const
@@ -15,4 +237,19 @@ std::string EU5::Country::getName(const std::string& language) const
 
 	// otherwise, eh.
 	return std::string();
+}
+
+std::string EU5::Country::getAdjective(const std::string& language) const
+{
+	if (adjectivesByLanguage.contains(language))
+		return adjectivesByLanguage.at(language);
+	if (adjectivesByLanguage.contains("english"))
+		return adjectivesByLanguage.at("english");
+	return std::string();
+}
+
+void EU5::Country::setOverlord(const std::string& theOverlord, const std::string& theSubjectType)
+{
+	overlord = theOverlord;
+	subjectType = theSubjectType;
 }

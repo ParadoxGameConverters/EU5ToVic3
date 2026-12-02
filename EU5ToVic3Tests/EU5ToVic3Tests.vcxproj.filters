@@ -115,6 +115,36 @@
     <ClCompile Include="EU5WorldTests\ProvinceManagerTests\ProvinceManagerTests.cpp">
       <Filter>EU5WorldTests\ProvinceManagerTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\CountryManagerTests\CountryManagerTests.cpp">
+      <Filter>EU5WorldTests\CountryManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\ProvinceManagerTests\EU5PopManagerTests.cpp">
+      <Filter>EU5WorldTests\ProvinceManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\ProvinceManagerTests\ProvinceManagerLinkTests.cpp">
+      <Filter>EU5WorldTests\ProvinceManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\BuildingManagerTests\BuildingManagerTests.cpp">
+      <Filter>EU5WorldTests\BuildingManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\CultureManagerTests\CultureManagerTests.cpp">
+      <Filter>EU5WorldTests\CultureManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\ReligionManagerTests\ReligionManagerTests.cpp">
+      <Filter>EU5WorldTests\ReligionManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterManagerTests.cpp">
+      <Filter>EU5WorldTests\CharacterManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\DiplomacyManagerTests\DiplomacyManagerTests.cpp">
+      <Filter>EU5WorldTests\DiplomacyManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\WarManagerTests\WarManagerTests.cpp">
+      <Filter>EU5WorldTests\WarManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\CrosslinkTests.cpp">
+      <Filter>EU5WorldTests</Filter>
+    </ClCompile>
     <ClCompile Include="V3WorldTests\LoaderTests\BuildingLoaderTests\BuildingGroupLoaderTests.cpp">
       <Filter>V3WorldTests\LoaderTests\BuildingLoaderTests</Filter>
     </ClCompile>
@@ -375,6 +405,24 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <Filter Include="EU5WorldTests\BuildingManagerTests">
+      <UniqueIdentifier>{6ba3534f-b9d8-413c-93b4-84b263efef7a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\CultureManagerTests">
+      <UniqueIdentifier>{438342f4-b6c4-4fc3-a84d-a72f0c721d33}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\ReligionManagerTests">
+      <UniqueIdentifier>{9efe7715-da6d-4fb1-bbf3-6d45d1307d7e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\CharacterManagerTests">
+      <UniqueIdentifier>{bb06a2b6-5e54-439b-9a9f-52e4de486d06}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\DiplomacyManagerTests">
+      <UniqueIdentifier>{d54cd91f-735e-4048-823f-9f9d67dcdcb8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\WarManagerTests">
+      <UniqueIdentifier>{72fcf9bf-5177-41ef-a52d-d71fd30e8eb4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests\CountryManagerTests">
       <UniqueIdentifier>{6cca2163-d59d-457b-a354-4d102acb31c8}</UniqueIdentifier>
     </Filter>

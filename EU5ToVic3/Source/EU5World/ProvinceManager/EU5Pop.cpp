@@ -1,6 +1,19 @@
 #include "EU5Pop.h"
 #include "CommonRegexes.h"
 #include "ParserHelpers.h"
+#include <charconv>
+
+namespace
+{
+std::optional<int> parseID(const std::string& theString)
+{
+	int theID = 0;
+	const auto* const end = theString.data() + theString.size();
+	if (const auto [ptr, ec] = std::from_chars(theString.data(), end, theID); ec == std::errc() && ptr == end)
+		return theID;
+	return std::nullopt;
+}
+} // namespace
 
 EU5::Pop::Pop(std::istream& theStream)
 {
@@ -19,18 +32,33 @@ EU5::Pop::Pop(std::string theType, std::string theCulture, std::string theReligi
 
 void EU5::Pop::registerKeys()
 {
-	// PROVISIONAL keys until we see an actual save.
 	registerKeyword("type", [this](std::istream& theStream) {
 		type = commonItems::getString(theStream);
 	});
+	registerKeyword("estate", [this](std::istream& theStream) {
+		estate = commonItems::getString(theStream);
+	});
+	registerKeyword("status", [this](std::istream& theStream) {
+		status = commonItems::getString(theStream);
+	});
 	registerKeyword("culture", [this](std::istream& theStream) {
-		culture = commonItems::getString(theStream);
+		// Save gives us an ID. Anything else is a name, and we'll take it as such.
+		const auto theCulture = commonItems::getString(theStream);
+		cultureID = parseID(theCulture);
+		if (!cultureID)
+			culture = theCulture;
 	});
 	registerKeyword("religion", [this](std::istream& theStream) {
-		religion = commonItems::getString(theStream);
+		const auto theReligion = commonItems::getString(theStream);
+		religionID = parseID(theReligion);
+		if (!religionID)
+			religion = theReligion;
 	});
 	registerKeyword("size", [this](std::istream& theStream) {
 		size = commonItems::getDouble(theStream);
+	});
+	registerKeyword("literacy", [this](std::istream& theStream) {
+		literacy = commonItems::getDouble(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
