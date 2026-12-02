@@ -6,9 +6,13 @@
 #include "Log.h"
 #include "OSCompatibilityLayer.h"
 #include "ParserHelpers.h"
+#include <algorithm>
+#include <cmath>
 #include <istream>
 #include <stdexcept>
 #include <string>
+
+auto laFabricaDeColor = commonItems::Color::Factory();
 
 Configuration::Configuration(const commonItems::ConverterVersion& converterVersion)
 {
@@ -63,6 +67,39 @@ void Configuration::registerKeys()
 		const auto startDateString = commonItems::getString(theStream);
 		configBlock.startDate = static_cast<STARTDATE>(std::stoi(startDateString));
 		Log(LogLevel::Info) << "Start Date: " << startDateString;
+	});
+	registerKeyword("population", [this](std::istream& theStream) {
+		const auto populationString = commonItems::getString(theStream);
+		try
+		{
+			const auto population = std::stoi(populationString);
+			if (population == static_cast<int>(POPULATION::Save) || population == static_cast<int>(POPULATION::Vanilla))
+				configBlock.population = static_cast<POPULATION>(population);
+			else
+				Log(LogLevel::Warning) << "Population option " << populationString << " is unknown, defaulting to EU5 save population.";
+		}
+		catch (const std::exception&)
+		{
+			Log(LogLevel::Warning) << "Population option " << populationString << " is garbage, defaulting to EU5 save population.";
+		}
+		Log(LogLevel::Info) << "Population: " << static_cast<int>(configBlock.population);
+	});
+	registerKeyword("population_multiplier", [this](std::istream& theStream) {
+		const auto populationMultiplierString = commonItems::getString(theStream);
+		try
+		{
+			configBlock.populationMultiplier = std::stod(populationMultiplierString);
+		}
+		catch (const std::exception&)
+		{
+			Log(LogLevel::Warning) << "Population multiplier " << populationMultiplierString << " is garbage, defaulting to 1.";
+			configBlock.populationMultiplier = 1.0;
+		}
+		if (!std::isfinite(configBlock.populationMultiplier))
+			configBlock.populationMultiplier = 1.0;
+		configBlock.populationMultiplier = std::max(configBlock.populationMultiplier, 0.1);
+		configBlock.populationMultiplier = std::min(configBlock.populationMultiplier, 10.0);
+		Log(LogLevel::Info) << "Population Multiplier: " << configBlock.populationMultiplier;
 	});
 	registerKeyword("output_name", [this](std::istream& theStream) {
 		outputName = commonItems::getString(theStream);

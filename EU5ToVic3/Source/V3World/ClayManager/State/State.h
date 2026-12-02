@@ -16,8 +16,12 @@ class State: commonItems::parser
 	void setStateName(const std::string& theName) { name = theName; }
 	void addSubState(const std::shared_ptr<SubState>& substate) { substates.push_back(substate); }
 	void setSubStates(const std::vector<std::shared_ptr<SubState>>& theSubStates) { substates = theSubStates; }
+	void distributeLandshares(int splitStatePrimeLandWeight) const;
+	void distributeResources();
 	void addHomeland(const auto& homeland) { homelands.emplace(homeland); }
 	void updateProvinces() const;
+
+	void distributeNonTreatyPortPops(int incomingPops);
 
 	[[nodiscard]] const auto& getName() const { return name; }
 	[[nodiscard]] bool containsProvince(const std::string& provinceName) const { return provinces.contains(provinceName); }
@@ -25,6 +29,7 @@ class State: commonItems::parser
 	[[nodiscard]] const auto& getProvinces() const { return provinces; }
 	[[nodiscard]] const auto& getSubStates() const { return substates; }
 	[[nodiscard]] const auto& getHomelands() const { return homelands; }
+	[[nodiscard]] std::set<std::string> getClaims() const;
 
 	[[nodiscard]] bool isCoastal() const { return coastal; }
 	[[nodiscard]] auto getNavalExitID() const { return navalExitID; }
@@ -37,8 +42,18 @@ class State: commonItems::parser
 	[[nodiscard]] const auto& getArableResources() const { return arableResources; }
 	[[nodiscard]] const auto& getSubsistenceBuilding() const { return subsistenceBuilding; }
 
+	[[nodiscard]] ProvinceMap getUnassignedProvinces() const;
+	[[nodiscard]] bool hasUnassignedProvinces() const;
+	[[nodiscard]] int getStatePopCount() const;
+	[[nodiscard]] int getStateSlavePopCount() const;
+	[[nodiscard]] double getTotalSubStateWeight() const;
+	// EU4ToVic3 had getInvestmentFactor() here for pop shaping. EU5 has real pops and pop shaping is gone.
+
   private:
 	void registerKeys();
+
+	static int getWeightedProvinceTotals(int total, int primes, int impassables, int splitStatePrimeLandWeight);
+	static std::tuple<int, int, int> countProvinceTypes(ProvinceMap provinces);
 
 	bool coastal = false;
 	int navalExitID = 0;

@@ -16,9 +16,17 @@ class Configuration: commonItems::parser
 		Dynamic = 2
 	};
 
+	enum class POPULATION
+	{
+		Save = 1,	// EU5 pops as they are in the save, summed into Vic3 states.
+		Vanilla = 2 // Vanilla Vic3 state population, recolored with EU5 cultures and religions.
+	};
+
 	struct ConfigBlock
 	{
 		STARTDATE startDate = STARTDATE::Vanilla;
+		POPULATION population = POPULATION::Save;
+		double populationMultiplier = 1.0;
 	} configBlock;
 
 	void setOutputName(const std::filesystem::path& name) { outputName = name; }

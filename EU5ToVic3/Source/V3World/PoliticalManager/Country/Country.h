@@ -1,0 +1,169 @@
+#ifndef V3_COUNTRY_H
+#define V3_COUNTRY_H
+#include "Color.h"
+#include "Date.h"
+#include "Loaders/TechLoader/Tech.h"
+#include "Parser.h"
+#include <map>
+#include <memory>
+#include <optional>
+#include <set>
+#include <string>
+#include <vector>
+
+extern commonItems::Color::Factory laFabricaDeColor;
+
+/* V3 Country, ported from EU4ToVic3 only as far as the clay and pop pipeline needs it: vanilla definitions, the source country,
+ * substates, pop counts, and the V3-side tech/law queries substates use for infrastructure and buildings.
+ *
+ * TODO: EU5 - deferred until their mappers and the EU5 source side exist:
+ *  - convertFromEU5Country (tier, culture, religion, capital, colors, names from EU5 - EU4ToVic3's convertFromEU4Country)
+ *  - westernization, literacy and wealth (determineWesternizationWealthAndLiteracy and friends)
+ *  - techs from tech_setup.txt (setTechs), laws, institutions, isolationism
+ *  - characters, relations, rivals, truces, overlords, AI strategies and secret goals
+ *  - flags, custom colors, discrimination levels, IG ideologies, idea effects
+ *  - economy: sectors, bureaucracy usage, distributeGovAdmins
+ */
+
+namespace EU5
+{
+class Country;
+} // namespace EU5
+namespace V3
+{
+class LocalizationLoader;
+class SubState;
+struct Law;
+struct VanillaCommonCountryData
+{
+	std::string type;
+	std::string vanillaType;
+	std::string tier;
+	std::set<std::string> cultures;
+	std::string religion;
+	std::string capitalStateName;
+	std::optional<commonItems::Color> color;
+	std::optional<commonItems::Color> primaryUnitColor;
+	std::optional<commonItems::Color> secondaryUnitColor;
+	std::optional<commonItems::Color> tertiaryUnitColor;
+	bool is_named_from_capital = false;
+};
+
+struct UnprocessedData
+{
+	std::vector<std::string> vanillaHistoryElements;
+	std::vector<std::string> vanillaPopulationElements;
+	std::vector<std::string> vanillaCharacterElements;
+	std::vector<std::string> vanillaDiplomaticPlayElements;
+};
+
+struct ProcessedData
+{
+	std::string type;
+	std::string tier;
+	std::set<std::string> cultures;
+	std::string religion;
+	std::string capitalStateName;
+	std::optional<commonItems::Color> color;
+	std::optional<commonItems::Color> primaryUnitColor;
+	std::optional<commonItems::Color> secondaryUnitColor;
+	std::optional<commonItems::Color> tertiaryUnitColor;
+	bool is_named_from_capital = false;
+	std::set<std::string> effects;
+	std::set<std::string> populationEffects;
+	std::set<std::string> laws;
+	double civLevel = 0;
+	double industryFactor = 1.0;
+	std::set<std::string> techs;
+	std::vector<std::string> vanillaHistoryElements;		  // stanzas from vanilla country histories, ready for direct dump.
+	std::vector<std::string> vanillaPopulationElements;	  // stanzas from vanilla population histories, ready for direct dump.
+	std::vector<std::string> vanillaCharacterElements;		  // stanzas from vanilla character histories, ready for direct dump.
+	std::vector<std::string> vanillaDiplomaticPlayElements; // stanzas from vanilla diplomatic play histories, ready for direct dump.
+
+	std::string name;
+	std::string adjective;
+	std::map<std::string, std::string> namesByLanguage;		// language, name
+	std::map<std::string, std::string> adjectivesByLanguage; // language, adj
+};
+
+class Country: commonItems::parser
+{
+  public:
+	Country() = default;
+	void initializeCountry(std::istream& theStream);
+	void storeVanillaCountryType(std::istream& theStream);
+	void setTag(const std::string& theTag) { tag = theTag; }
+	void setSourceCountry(const std::shared_ptr<EU5::Country>& theCountry) { sourceCountry = theCountry; }
+	void setReligion(const std::string& religion) { processedData.religion = religion; }
+
+	void copyVanillaData(const LocalizationLoader& v3LocLoader);
+	void generateDecentralizedData(const LocalizationLoader& v3LocLoader);
+
+	[[nodiscard]] const auto& getTag() const { return tag; }
+	[[nodiscard]] const auto& getVanillaData() const { return vanillaData; }
+	[[nodiscard]] const auto& getProcessedData() const { return processedData; }
+	[[nodiscard]] const auto& getIndustryFactor() const { return processedData.industryFactor; }
+	[[nodiscard]] const auto& getSourceCountry() const { return sourceCountry; }
+	[[nodiscard]] const auto& getSubStates() const { return subStates; }
+	[[nodiscard]] const auto& getUnownedCoreSubStates() const { return unownedCoreSubStates; }
+	[[nodiscard]] const auto& getUnownedProvinces() const { return unownedProvinces; }
+	void addSubState(const std::shared_ptr<SubState>& theSubState) { subStates.push_back(theSubState); }
+	void addUnownedCoreSubState(const std::shared_ptr<SubState>& theSubState) { unownedCoreSubStates.push_back(theSubState); }
+	void addUnownedProvinces(const std::set<std::string>& theProvinces) { unownedProvinces.insert(theProvinces.begin(), theProvinces.end()); }
+	void setSubStates(const std::vector<std::shared_ptr<SubState>>& theSubStates) { subStates = theSubStates; }
+	void setProcessedData(const ProcessedData& data) { processedData = data; }
+
+	[[nodiscard]] std::string getName(const std::string& language) const;
+	[[nodiscard]] std::string getAdjective(const std::string& language) const;
+	[[nodiscard]] double getTotalDev() const;
+	[[nodiscard]] int getPopCount() const;
+	[[nodiscard]] int getVanillaPopCount() const; // vanilla pop count of all the provinces this country holds
+	[[nodiscard]] int getIncorporatedPopCount() const;
+	[[nodiscard]] static int getPopCount(const std::vector<std::shared_ptr<SubState>>& theSubStates);
+	[[nodiscard]] std::map<std::string, double> getCultureBreakdown() const;
+	[[nodiscard]] std::map<std::string, double> getJobBreakdown() const;
+	[[nodiscard]] std::vector<std::shared_ptr<SubState>> topPercentileStatesByPop(double percentile) const;
+
+	void addTech(const std::string& tech) { processedData.techs.emplace(tech); }
+	void addLaw(const auto& lawName) { processedData.laws.emplace(lawName); }
+	[[nodiscard]] bool hasLaw(const auto& lawName) const { return processedData.laws.contains(lawName); }
+	void setVanillaHistoryElements(const std::vector<std::string>& elements) { unprocessedData.vanillaHistoryElements = elements; }
+	void setVanillaPopulationElements(const std::vector<std::string>& elements) { unprocessedData.vanillaPopulationElements = elements; }
+	void setVanillaCharacterElements(const std::vector<std::string>& elements) { unprocessedData.vanillaCharacterElements = elements; }
+	void setVanillaDiplomaticPlayElements(const std::vector<std::string>& elements) { unprocessedData.vanillaDiplomaticPlayElements = elements; }
+
+	[[nodiscard]] static double yearCapFactor(const date& targetDate);
+	[[nodiscard]] int getTechInfraCap(const std::map<std::string, Tech>& techMap) const;
+	[[nodiscard]] double getTechInfraMult(const std::map<std::string, Tech>& techMap) const;
+	[[nodiscard]] int getThroughputMax(const std::map<std::string, Tech>& techMap) const;
+	[[nodiscard]] bool hasAnyOfTech(const std::set<std::string>& techs) const;
+	[[nodiscard]] bool hasAnyOfLawUnlocking(const std::set<std::string>& laws) const;
+	[[nodiscard]] bool hasAnyOfLawBlocking(const std::set<std::string>& laws) const;
+	[[nodiscard]] int getGovBuildingMax(const std::string& building,
+		 const std::map<std::string, Law>& lawsMap,
+		 const std::map<std::string, Tech>& techMap) const;
+
+	[[nodiscard]] bool isCountryDynamic() const { return dynamicCountry; }
+
+  private:
+	void registerKeys();
+	void registerVanillaTypeKeys();
+
+	void generateDecentralizedLocs(const LocalizationLoader& v3LocLoader);
+	void setDecentralizedEffects();
+	[[nodiscard]] std::optional<Tech> getTechFromMap(const std::string& techName, const std::map<std::string, Tech>& techMap) const;
+
+	std::string tag;
+	std::optional<VanillaCommonCountryData> vanillaData;
+	ProcessedData processedData;
+	UnprocessedData unprocessedData;
+	bool dynamicCountry = false;
+
+	std::shared_ptr<EU5::Country> sourceCountry;
+	std::vector<std::shared_ptr<SubState>> subStates;
+	std::vector<std::shared_ptr<SubState>> unownedCoreSubStates; // substates this country has eu5 cores on but does *not* own.
+	std::set<std::string> unownedProvinces; // Derived provinces we want released. Doesn't necessarily match unownedCoreSubStates! We tweak for borders!
+};
+} // namespace V3
+
+#endif // V3_COUNTRY_H

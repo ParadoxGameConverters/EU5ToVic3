@@ -1,0 +1,875 @@
+#include "ClayManager/ClayManager.h"
+#include "ClayManager/State/Chunk.h"
+#include "ClayManager/State/Province.h"
+#include "ClayManager/State/State.h"
+#include "ClayManager/State/SubState.h"
+#include "CountryManager/EU5Country.h"
+#include "CountryMapper/CountryMapper.h"
+#include "Loaders/SuperRegionLoader/V3Region.h"
+#include "Loaders/SuperRegionLoader/V3SuperRegion.h"
+#include "PoliticalManager/Country/Country.h"
+#include "PoliticalManager/PoliticalManager.h"
+#include "PopManager/PopManager.h"
+#include "ProvinceManager/ProvinceManager.h"
+#include "ProvinceMapper/ProvinceMapper.h"
+#include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
+
+namespace
+{
+const auto modFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", {});
+
+EU5::ProvinceManager prepLocations()
+{
+	// The game knows of these locations. Note there is no loc05_unknown, and loc06_lake carries no save data.
+	EU5::ProvinceManager provinceManager;
+	provinceManager.registerLocation(1, "loc01_sea");
+	provinceManager.registerLocation(2, "loc02_land");
+	provinceManager.registerLocation(3, "loc03_land");
+	provinceManager.registerLocation(4, "loc04_wasteland");
+	provinceManager.registerLocation(6, "loc06_lake");
+	provinceManager.registerLocation(7, "loc07_land");
+	provinceManager.registerLocation(8, "loc08_wasteland");
+	provinceManager.registerLocation(9, "loc09_land");
+	provinceManager.registerLocation(10, "loc10_land");
+
+	std::stringstream locationStream;
+	locationStream << "locations = { 1 = {} 2 = {} 3 = {} 4 = {} 7 = {} 8 = {} 9 = {} 10 = {} }\n";
+	provinceManager.loadProvinces(locationStream);
+
+	// Now link the data the linker would normally link.
+	const auto& locations = provinceManager.getAllLocations();
+	locations.at("loc01_sea")->setSea(); // sea, no ownership
+
+	const auto& land2 = locations.at("loc02_land"); // substate TA-2&3
+	land2->setOwnerTag("TA2");
+	land2->addCore("TA2");
+	land2->addCapital("TA2");
+	land2->addPop(EU5::Pop("peasants", "culture1", "catholic", 10));
+
+	const auto& land3 = locations.at("loc03_land"); // substate TA-2&3
+	land3->setOwnerTag("TA3");
+	land3->addCore("TA3");
+	land3->addCapital("TA3");
+	land3->addPop(EU5::Pop("peasants", "culture2", "protestant", 1));
+
+	const auto& land9 = locations.at("loc09_land"); // substate TA-9
+	land9->setOwnerTag("TA9");
+	land9->addCore("TA9");
+	land9->addCore("TA2");
+	land9->addPop(EU5::Pop("peasants", "culture3", "anglican", 1));
+
+	return provinceManager;
+}
+
+std::map<std::string, std::shared_ptr<EU5::Country>> prepCountries()
+{
+	const auto ta2 = std::make_shared<EU5::Country>("TA2", 2);
+	const auto ta3 = std::make_shared<EU5::Country>("TA3", 3);
+	const auto ta9 = std::make_shared<EU5::Country>("TA9", 9);
+	return {{"TA2", ta2}, {"TA3", ta3}, {"TA9", ta9}};
+}
+
+V3::ClayManager generateChunks()
+{
+	const auto provinceManager = prepLocations();
+
+	mappers::ProvinceMapper provinceMapper;
+	provinceMapper.loadProvinceMappings("TestFiles/configurables/province_mappings_chunks.txt");
+
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.loadTerrainsIntoProvinces(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	clayManager.generateChunks(provinceMapper, provinceManager);
+	return clayManager;
+}
+
+V3::ClayManager distributeChunks()
+{
+	auto clayManager = generateChunks();
+	clayManager.unDisputeChunkOwnership(prepCountries());
+	clayManager.splitChunksIntoSubStates();
+	return clayManager;
+}
+
+std::tuple<V3::ClayManager, V3::PoliticalManager> assignSubStateOwnership()
+{
+	auto clayManager = distributeChunks();
+	auto countryMapper = std::make_shared<mappers::CountryMapper>();
+	countryMapper->loadMappingRules("TestFiles/configurables/country_mappings.txt");
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadCountryMapper(countryMapper);
+	politicalManager.initializeVanillaCountries(modFS, modFS);
+	politicalManager.importEU5Countries(prepCountries());
+	clayManager.assignSubStateOwnership(politicalManager.getCountries(), *countryMapper);
+
+	V3::PopManager popManager;
+	popManager.initializeVanillaPops(modFS, 1.0);
+	popManager.initializeDWPops(modFS, 1.0);
+
+	clayManager.injectVanillaSubStates(modFS, politicalManager, popManager);
+
+	return {clayManager, politicalManager};
+}
+} // namespace
+
+TEST(V3World_ClayManagerTests, clayManagerCanInitializeVanillaStates)
+{
+	V3::ClayManager clayManager;
+
+	EXPECT_EQ(0, clayManager.getStates().size());
+
+	clayManager.initializeVanillaStates(modFS);
+
+	EXPECT_EQ(10, clayManager.getStates().size());
+	EXPECT_TRUE(clayManager.getStates().contains("STATE_TEST_1"));
+	EXPECT_TRUE(clayManager.getStates().contains("STATE_TEST_2"));
+	EXPECT_TRUE(clayManager.getStates().contains("STATE_TEST_3"));
+	EXPECT_TRUE(clayManager.getStates().contains("STATE_TEST_4"));
+}
+
+TEST(V3World_ClayManagerTests, clayManagerCanLoadTerrainsIntoStateProvinces)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.loadTerrainsIntoProvinces(modFS);
+
+	const auto& state1 = clayManager.getStates().at("STATE_TEST_LAKE");
+	const auto& province1 = state1->getProvinces().at("xAABBCC");
+	const auto& state2 = clayManager.getStates().at("STATE_TEST_2");
+	const auto& province2 = state2->getProvinces().at("xDDEEFF");
+
+	EXPECT_EQ("lakes", province1->getTerrain());
+	EXPECT_EQ("ocean", province2->getTerrain());
+}
+
+TEST(V3World_ClayManagerTests, oceanProvincesGetFlaggedAsSeas)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.loadTerrainsIntoProvinces(modFS);
+
+	const auto& state1 = clayManager.getStates().at("STATE_TEST_LAKE");
+	const auto& province1 = state1->getProvinces().at("xAABBCC");
+	const auto& state2 = clayManager.getStates().at("STATE_TEST_2");
+	const auto& province2 = state2->getProvinces().at("xDDEEFF");
+
+	EXPECT_FALSE(province1->isSea());
+	EXPECT_TRUE(province2->isSea());
+}
+
+TEST(V3World_ClayManagerTests, lakeProvincesGetFlaggedAsLakesandImpassables)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.loadTerrainsIntoProvinces(modFS);
+
+	const auto& state1 = clayManager.getStates().at("STATE_TEST_LAKE");
+	const auto& province1 = state1->getProvinces().at("xAABBCC");
+	const auto& state2 = clayManager.getStates().at("STATE_TEST_2");
+	const auto& province2 = state2->getProvinces().at("xDDEEFF");
+
+	EXPECT_TRUE(province1->isLake());
+	EXPECT_TRUE(province1->isImpassable());
+	EXPECT_FALSE(province2->isLake());
+	EXPECT_FALSE(province2->isImpassable());
+}
+
+TEST(V3World_ClayManagerTests, clayManagerComplainsForMissingProvinceTerrain)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	clayManager.loadTerrainsIntoProvinces(modFS);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Terrain for province x345678 cannot be found.)"));
+
+	std::cout.rdbuf(cout_buffer);
+}
+
+TEST(V3World_ClayManagerTests, clayManagerCanInitializeSuperRegions)
+{
+	V3::ClayManager clayManager;
+
+	EXPECT_EQ(0, clayManager.getSuperRegions().size());
+
+	clayManager.initializeSuperRegions(modFS);
+
+	EXPECT_EQ(2, clayManager.getSuperRegions().size());
+	EXPECT_TRUE(clayManager.getSuperRegions().contains("test_1_strategic_regions"));
+	EXPECT_TRUE(clayManager.getSuperRegions().contains("test_2_strategic_regions"));
+}
+
+TEST(V3World_ClayManagerTests, clayManagerCanLinkStatesToSuperRegions)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	const auto& superRegion1 = clayManager.getSuperRegions().at("test_1_strategic_regions");
+	const auto& regionA = superRegion1->getRegions().at("region_a");
+	const auto& states = regionA->getStates();
+
+	EXPECT_EQ(4, states.size());
+
+	const auto& state_test_1 = states.at("STATE_TEST_1");
+
+	EXPECT_TRUE(state_test_1);
+	EXPECT_EQ(3, state_test_1->getProvinces().size());
+	EXPECT_TRUE(state_test_1->getProvinces().at("x445566")->isImpassable());
+}
+
+TEST(V3World_ClayManagerTests, clayManagerCanDetermineRegionValidity)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	EXPECT_TRUE(clayManager.regionIsValid("STATE_TEST_1"));					// state
+	EXPECT_TRUE(clayManager.regionIsValid("region_a"));						// region
+	EXPECT_TRUE(clayManager.regionIsValid("test_1_strategic_regions"));	// superregion
+	EXPECT_FALSE(clayManager.regionIsValid("STATE_TEST_5"));					// does't exist
+	EXPECT_FALSE(clayManager.regionIsValid("region_d"));						// does't exist
+	EXPECT_FALSE(clayManager.regionIsValid("test_3_strategic_regions")); // does't exist
+}
+
+TEST(V3World_ClayManagerTests, clayManagerCanDetermineHierarchy)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_1", "STATE_TEST_1"));
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_1", "region_a"));
+	EXPECT_TRUE(clayManager.stateIsInRegion("STATE_TEST_1", "test_1_strategic_regions"));
+	EXPECT_FALSE(clayManager.stateIsInRegion("STATE_TEST_1", "STATE_TEST_2"));
+	EXPECT_FALSE(clayManager.stateIsInRegion("STATE_TEST_1", "region_b"));
+	EXPECT_FALSE(clayManager.stateIsInRegion("STATE_TEST_1", "test_2_strategic_regions"));
+}
+
+TEST(V3World_ClayManagerTests, excessSuperRegionStatesInRegionsAreObjectedAndRemoved)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+
+	clayManager.loadStatesIntoSuperRegions();
+
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Attempting to assign state STATE_TEST_EXCESS which doesn't exist to region region_c!)"));
+
+	std::cout.rdbuf(cout_buffer);
+
+	const auto& region_c = clayManager.getSuperRegions().at("test_2_strategic_regions")->getRegions().at("region_c");
+
+	EXPECT_FALSE(region_c->containsState("STATE_TEST_EXCESS"));
+}
+
+TEST(V3World_ClayManagerTests, clayManagerCanGenerateSaneChunks)
+{
+	auto clayManager = generateChunks();
+	const auto& chunks = clayManager.getChunks();
+
+	/*
+	link = { eu5 = loc01_sea vic3 = x000001 vic3 = x000002 } #sea->seas // produces chunk 1
+	link = { eu5 = loc02_land eu5 = loc03_land vic3 = x000003 vic3 = x000004 } #lands->lands // produces chunk 2
+	link = { eu5 = loc04_wasteland vic3 = x000005 } #wasteland->land // produces wasteland-only chunk 3
+	link = { eu5 = loc05_unknown vic3 = x000006 } #unknown->land // doesn't produce anything as loc05_unknown isn't a location
+	link = { eu5 = loc06_lake eu5 = loc07_land vic3 = x000007 } #lake,land->lake // dropped because target lake is junk
+	link = { eu5 = loc08_wasteland eu5 = loc09_land vic3 = x000008 vic3 = x000009 } #wasteland,land->land,lake // produces chunk 4, lake target dropped
+	link = { eu5 = loc10_land } #land->nothing // produces nothing as there's no target.
+	link = { vic3 = x000010 } #nothing->land // produces nothing as	there's no source.
+	*/
+
+	ASSERT_EQ(4, chunks.size());
+
+	const auto& chunk1 = chunks[0]; // sea chunk loc01_sea->x1,x2
+	const auto& chunk2 = chunks[1]; // land chunk, loc02_land,loc03_land->x3,x4
+	const auto& chunk3 = chunks[2]; // wasteland chunk, loc04_wasteland->x5
+	const auto& chunk4 = chunks[3]; // land chunk, loc09_land->x8
+
+	EXPECT_TRUE(chunk1->getProvinces().contains("x000001"));
+	EXPECT_TRUE(chunk1->getProvinces().contains("x000002"));
+	EXPECT_EQ(2, chunk1->getProvinces().size());
+
+	EXPECT_TRUE(chunk2->getProvinces().contains("x000003"));
+	EXPECT_TRUE(chunk2->getProvinces().contains("x000004"));
+	EXPECT_EQ(2, chunk2->getProvinces().size());
+
+	EXPECT_TRUE(chunk3->getProvinces().contains("x000005"));
+	EXPECT_EQ(1, chunk3->getProvinces().size());
+
+	EXPECT_TRUE(chunk4->getProvinces().contains("x000008"));
+	EXPECT_EQ(1, chunk4->getProvinces().size());
+}
+
+TEST(V3World_ClayManagerTests, clayManagerCanUndisputeChunkOwnership)
+{
+	auto clayManager = generateChunks();
+
+	// Wee need some countries to link chunks to.
+	const auto tag = std::make_shared<EU5::Country>("TA2", 2);
+	const auto gat = std::make_shared<EU5::Country>("TA9", 9);
+	std::map<std::string, std::shared_ptr<EU5::Country>> countries = {{"TA2", tag}, {"TA9", gat}};
+
+	clayManager.unDisputeChunkOwnership(countries);
+	const auto& chunks = clayManager.getChunks();
+
+	/*
+	link = { eu5 = loc01_sea vic3 = x000001 vic3 = x000002 } #sea->seas // produces chunk 1 - dropped since no owners
+	link = { eu5 = loc02_land eu5 = loc03_land vic3 = x000003 vic3 = x000004 } #lands->lands // produces chunk 2 - goes to TA2 due to more people.
+	link = { eu5 = loc04_wasteland vic3 = x000005 } # wasteland -> land // produces chunk 3 - goes to noone since it's unowned.
+	link = { eu5 = loc08_wasteland eu5 = loc09_land vic3 = x000008 vic3 = x000009 } # wasteland,land->land,lake // produces chunk 4, goes to TA9 since only
+	owner.
+	*/
+
+	ASSERT_EQ(3, chunks.size());
+
+	const auto& chunk1 = chunks[0]; // land chunk, loc02_land,loc03_land->x3,x4
+	const auto& chunk2 = chunks[1]; // land chunk, loc04_wasteland->x5
+	const auto& chunk3 = chunks[2]; // land chunk, loc09_land->x8
+
+	ASSERT_TRUE(chunk1->getSourceOwnerTag());
+	EXPECT_EQ("TA2", chunk1->getSourceOwnerTag());
+	EXPECT_TRUE(chunk1->getProvinces().contains("x000003"));
+	EXPECT_TRUE(chunk1->getProvinces().contains("x000004"));
+	EXPECT_TRUE(chunk1->isCapital()); // Capital of owner, TA2. TA3 lost its capital.
+
+	EXPECT_FALSE(chunk2->getSourceOwnerTag());
+	EXPECT_TRUE(chunk2->getProvinces().contains("x000005"));
+	EXPECT_FALSE(chunk2->isCapital());
+
+	ASSERT_TRUE(chunk3->getSourceOwnerTag());
+	EXPECT_EQ("TA9", chunk3->getSourceOwnerTag());
+	EXPECT_TRUE(chunk3->getProvinces().contains("x000008"));
+	EXPECT_FALSE(chunk3->isCapital()); // TA9 has a capital elsewhere.
+}
+
+TEST(V3World_ClayManagerTests, clayManagerResetsChunkOwnershipFromInvalidCountries)
+{
+	auto clayManager = generateChunks();
+
+	// Wee need some countries to link chunks to.
+	const auto ta9 = std::make_shared<EU5::Country>("TA9", 9);
+	std::map<std::string, std::shared_ptr<EU5::Country>> countries = {{"TA9", ta9}};
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+
+	clayManager.unDisputeChunkOwnership(countries);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Chunk owner TA2 is invalid. Dropping chunk ownership.)"));
+
+	std::cout.rdbuf(cout_buffer);
+
+	const auto& chunks = clayManager.getChunks();
+
+	/*
+	link = { eu5 = loc01_sea vic3 = x000001 vic3 = x000002 } #sea->seas // produces chunk 1 - dropped since no owners
+	link = { eu5 = loc02_land eu5 = loc03_land vic3 = x000003 vic3 = x000004 } #lands->lands // produces chunk 2 - goes to TA2 due to more people.
+	link = { eu5 = loc04_wasteland vic3 = x000005 } # wasteland -> land // produces chunk 3 - goes to noone since it's unowned.
+	link = { eu5 = loc08_wasteland eu5 = loc09_land vic3 = x000008 vic3 = x000009 } # wasteland,land->land,lake // produces chunk 4, goes to TA9 since only
+	owner.
+	*/
+
+	ASSERT_EQ(3, chunks.size());
+
+	const auto& chunk1 = chunks[0]; // land chunk, loc02_land,loc03_land->x3,x4 // TA2 -> noone
+	const auto& chunk2 = chunks[1]; // land chunk, loc04_wasteland->x5 // noone
+	const auto& chunk3 = chunks[2]; // land chunk, loc09_land->x8 // TA9
+
+	EXPECT_FALSE(chunk1->getSourceOwnerTag());
+	EXPECT_TRUE(chunk1->getProvinces().contains("x000003"));
+	EXPECT_TRUE(chunk1->getProvinces().contains("x000004"));
+
+	EXPECT_FALSE(chunk2->getSourceOwnerTag());
+	EXPECT_TRUE(chunk2->getProvinces().contains("x000005"));
+
+	ASSERT_TRUE(chunk3->getSourceOwnerTag());
+	EXPECT_EQ("TA9", chunk3->getSourceOwnerTag());
+	EXPECT_TRUE(chunk3->getProvinces().contains("x000008"));
+}
+
+TEST(V3World_ClayManagerTests, clayManagerResetsChunkOwnershipFromInsaneCountries)
+{
+	auto clayManager = generateChunks();
+
+	// Wee need some countries to link chunks to.
+	const auto ta9 = std::make_shared<EU5::Country>("TA9", 9);
+	std::map<std::string, std::shared_ptr<EU5::Country>> countries = {{"TA2", nullptr}, {"TA9", ta9}}; // TA2 is insane.
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+
+	clayManager.unDisputeChunkOwnership(countries);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Chunk owner TA2 is not initialized. Dropping chunk ownership.)"));
+
+	std::cout.rdbuf(cout_buffer);
+
+	const auto& chunks = clayManager.getChunks();
+
+	/*
+	link = { eu5 = loc01_sea vic3 = x000001 vic3 = x000002 } #sea->seas // produces chunk 1 - dropped since no owners
+	link = { eu5 = loc02_land eu5 = loc03_land vic3 = x000003 vic3 = x000004 } #lands->lands // produces chunk 2 - goes to TA2 due to more people.
+	link = { eu5 = loc04_wasteland vic3 = x000005 } # wasteland -> land // produces chunk 3 - goes to noone since it's unowned.
+	link = { eu5 = loc08_wasteland eu5 = loc09_land vic3 = x000008 vic3 = x000009 } # wasteland,land->land,lake // produces chunk 4, goes to TA9 since only
+	owner.
+	*/
+
+	ASSERT_EQ(3, chunks.size());
+
+	const auto& chunk1 = chunks[0]; // land chunk, loc02_land,loc03_land->x3,x4 // TA2 -> noone
+	const auto& chunk2 = chunks[1]; // land chunk, loc04_wasteland->x5 // noone
+	const auto& chunk3 = chunks[2]; // land chunk, loc09_land->x8 // TA9
+
+	EXPECT_FALSE(chunk1->getSourceOwnerTag());
+	EXPECT_TRUE(chunk1->getProvinces().contains("x000003"));
+	EXPECT_TRUE(chunk1->getProvinces().contains("x000004"));
+
+	EXPECT_FALSE(chunk2->getSourceOwnerTag());
+	EXPECT_TRUE(chunk2->getProvinces().contains("x000005"));
+
+	ASSERT_TRUE(chunk3->getSourceOwnerTag());
+	EXPECT_EQ("TA9", chunk3->getSourceOwnerTag());
+	EXPECT_TRUE(chunk3->getProvinces().contains("x000008"));
+}
+
+TEST(V3World_ClayManagerTests, clayManagerCanSplitSubstatesFromChunks)
+{
+	auto clayManager = distributeChunks();
+	const auto& substates = clayManager.getSubStates();
+
+	/*
+	link = { eu5 = loc01_sea vic3 = x000001 vic3 = x000002 } #sea->seas // produces chunk 1 - dropped since no owners - no substate
+	link = { eu5 = loc02_land eu5 = loc03_land vic3 = x000003 vic3 = x000004 } #lands->lands // produces substates 1 & 2 since x3 and x4 are in different states.
+	link = { eu5 = loc04_wasteland vic3 = x000005 } # wasteland -> land // produces chunk 3 // produces substate 3 which has no owner
+	link = { eu5 = loc08_wasteland eu5 = loc09_land vic3 = x000008 vic3 = x000009 } # lake,land->land,lake // produces substate 4, with only x8 inside as x9 is a
+	lake.
+	*/
+
+	ASSERT_EQ(4, substates.size());
+
+	const auto& substate1 = substates[0];
+	const auto& substate2 = substates[1];
+	const auto& substate3 = substates[2];
+	const auto& substate4 = substates[3];
+
+	ASSERT_TRUE(substate1->getSourceOwnerTag());
+	EXPECT_EQ("TA2", *substate1->getSourceOwnerTag());
+	EXPECT_EQ(1, substate1->getProvinces().size());
+	EXPECT_TRUE(substate1->getProvinces().contains("x000003"));
+	EXPECT_EQ("STATE_TEST_LAND1", substate1->getHomeStateName());
+	EXPECT_TRUE(substate1->isCapital()); // TA2->GA2 capital goes here since it has 50% share and this one is first.
+
+	ASSERT_TRUE(substate2->getSourceOwnerTag());
+	EXPECT_EQ("TA2", *substate2->getSourceOwnerTag());
+	EXPECT_EQ(1, substate2->getProvinces().size());
+	EXPECT_TRUE(substate2->getProvinces().contains("x000004"));
+	EXPECT_EQ("STATE_TEST_LAND2", substate2->getHomeStateName());
+	EXPECT_FALSE(substate2->isCapital()); // Capital already spent
+
+	ASSERT_FALSE(substate3->getSourceOwnerTag());
+	EXPECT_EQ(1, substate3->getProvinces().size());
+	EXPECT_TRUE(substate3->getProvinces().contains("x000005"));
+	EXPECT_EQ("STATE_TEST_LAND3", substate3->getHomeStateName());
+	EXPECT_FALSE(substate3->isCapital()); // Capital never set
+
+	ASSERT_TRUE(substate4->getSourceOwnerTag());
+	EXPECT_EQ("TA9", *substate4->getSourceOwnerTag());
+	EXPECT_EQ(1, substate4->getProvinces().size());
+	EXPECT_TRUE(substate4->getProvinces().contains("x000008"));
+	EXPECT_EQ("STATE_TEST_LAND4", substate4->getHomeStateName());
+	EXPECT_FALSE(substate4->isCapital()); // Capital elsewhere
+}
+
+TEST(V3World_ClayManagerTests, clayManagerCanAssignSubStatesToCountries)
+{
+	auto [clayManager, polManager] = assignSubStateOwnership();
+	const auto& substates = clayManager.getSubStates();
+
+	/*
+	link = { eu5 = loc02_land eu5 = loc03_land vic3 = x000003 vic3 = x000004 } #lands->lands // produces substates 1 & 2 for V3's GA2.
+	link = { eu5 = loc08_wasteland eu5 = loc09_land vic3 = x000008 vic3 = x000009 } # lake,land->land,lake // produces substate 4, for V3's GA9.
+	*/
+
+	ASSERT_EQ(4, substates.size());
+
+	const auto& substate1 = substates[0];
+	const auto& substate2 = substates[1];
+	const auto& substate3 = substates[2];
+	// we're ignoring the 4th substate which is an imported one.
+
+	ASSERT_TRUE(substate1->getSourceOwnerTag());
+	EXPECT_EQ("TA2", substate1->getSourceOwnerTag());
+	EXPECT_EQ(1, substate1->getProvinces().size());
+	EXPECT_TRUE(substate1->getProvinces().contains("x000003"));
+	EXPECT_EQ("STATE_TEST_LAND1", substate1->getHomeStateName());
+	EXPECT_EQ("GA2", substate1->getOwnerTag());
+	EXPECT_EQ("GA2", substate1->getOwner()->getTag());
+	// linkback to this substate through getOwner() substates vector
+	EXPECT_EQ("STATE_TEST_LAND1", substate1->getOwner()->getSubStates()[0]->getHomeStateName());
+	// linkback through state's substate ownership vector
+	EXPECT_EQ("GA2", substate1->getHomeState()->getSubStates()[0]->getOwnerTag());
+
+	ASSERT_TRUE(substate2->getSourceOwnerTag());
+	EXPECT_EQ("TA2", substate2->getSourceOwnerTag());
+	EXPECT_EQ(1, substate2->getProvinces().size());
+	EXPECT_TRUE(substate2->getProvinces().contains("x000004"));
+	EXPECT_EQ("STATE_TEST_LAND2", substate2->getHomeStateName());
+	EXPECT_EQ("GA2", substate2->getOwnerTag());
+	EXPECT_EQ("GA2", substate2->getOwner()->getTag());
+	// linkback to this substate through getOwner() substates vector
+	EXPECT_EQ("STATE_TEST_LAND2", substate2->getOwner()->getSubStates()[1]->getHomeStateName());
+	// linkback through state's substate ownership vector
+	EXPECT_EQ("GA2", substate2->getHomeState()->getSubStates()[0]->getOwnerTag());
+
+	ASSERT_TRUE(substate3->getSourceOwnerTag());
+	EXPECT_EQ("TA9", substate3->getSourceOwnerTag());
+	EXPECT_EQ(1, substate3->getProvinces().size());
+	EXPECT_TRUE(substate3->getProvinces().contains("x000008"));
+	EXPECT_EQ("STATE_TEST_LAND4", substate3->getHomeStateName());
+	EXPECT_EQ("GA9", substate3->getOwnerTag());
+	EXPECT_EQ("GA9", substate3->getOwner()->getTag());
+	// linkback to this substate through getOwner() substates vector
+	EXPECT_EQ("STATE_TEST_LAND4", substate3->getOwner()->getSubStates()[0]->getHomeStateName());
+	// linkback through state's substate ownership vector
+	EXPECT_EQ("GA9", substate3->getHomeState()->getSubStates()[0]->getOwnerTag());
+}
+
+TEST(V3World_ClayManagerTests, clayManagerCanAssignUnownedCoreSubStatesToOtherCountries)
+{
+	auto [clayManager, polManager] = assignSubStateOwnership();
+
+	/*
+	link = { eu5 = loc02_land eu5 = loc03_land vic3 = x000003 vic3 = x000004 } #lands->lands // produces substates 1 & 2 for V3's GA2.
+	link = { eu5 = loc08_wasteland eu5 = loc09_land vic3 = x000008 vic3 = x000009 } # lake,land->land,lake // produces substate 4, for V3's GA9.
+	TA2->GA2 - unowned core in loc09_land goes to STATE_TEST_LAND4
+	TA3->X00 - dead core in loc03_land gets split to STATE_TEST_LAND1 and STATE_TEST_LAND2
+	TA9->GA9 - no unowned cores
+	*/
+
+	const auto ga2 = polManager.getCountry("GA2");
+	const auto x00 = polManager.getCountry("X00");
+	const auto ga9 = polManager.getCountry("GA9");
+
+	ASSERT_EQ(1, ga2->getUnownedCoreSubStates().size());
+	EXPECT_EQ("STATE_TEST_LAND4", ga2->getUnownedCoreSubStates()[0]->getHomeStateName());
+	ASSERT_EQ(2, x00->getUnownedCoreSubStates().size());
+	EXPECT_EQ("STATE_TEST_LAND1", x00->getUnownedCoreSubStates()[0]->getHomeStateName());
+	EXPECT_EQ("STATE_TEST_LAND2", x00->getUnownedCoreSubStates()[1]->getHomeStateName());
+	EXPECT_TRUE(ga9->getUnownedCoreSubStates().empty());
+}
+
+TEST(V3World_ClayManagerTests, clayManagerCanInjectVanillaSubStates)
+{
+	auto [clayManager, polManager] = assignSubStateOwnership();
+	const auto& substates = clayManager.getSubStates();
+
+	/*
+	link = { eu5 = loc02_land eu5 = loc03_land vic3 = x000003 vic3 = x000004 } #lands->lands // produces substates 1 & 2 for V3's GA2.
+	link = { eu5 = loc08_wasteland eu5 = loc09_land vic3 = x000008 vic3 = x000009 } # lake,land->land,lake // produces substate 4, for V3's GA9.
+	injected is the vic3 = x000005, x000006 one.
+	*/
+
+	ASSERT_EQ(4, substates.size());
+
+	// we're focusing on the 4th substate - injected one.
+	const auto& substate4 = substates[3];
+
+	ASSERT_FALSE(substate4->getSourceOwnerTag());
+	EXPECT_EQ(2, substate4->getProvinces().size());
+	EXPECT_TRUE(substate4->getProvinces().contains("x000005"));
+	EXPECT_TRUE(substate4->getProvinces().contains("x000006"));
+	EXPECT_EQ("STATE_TEST_LAND3", substate4->getHomeStateName());
+	EXPECT_EQ("CCC", substate4->getOwnerTag());
+	EXPECT_EQ("CCC", substate4->getOwner()->getTag());
+	// linkback to this substate through getOwner() substates vector
+	EXPECT_EQ("STATE_TEST_LAND3", substate4->getOwner()->getSubStates()[0]->getHomeStateName());
+	// linkback through state's substate ownership vector
+	EXPECT_EQ("CCC", substate4->getHomeState()->getSubStates()[0]->getOwnerTag());
+}
+
+TEST(V3World_ClayManagerTests, clayManagerCanShoveProvincesIntoSubStates)
+{
+	auto [clayManager, polManager] = assignSubStateOwnership();
+
+	// let's grab a state.
+	const auto& state = clayManager.getStates().at("STATE_TEST_LAND3");
+
+	// it has 1 substate.
+	ASSERT_EQ(1, state->getSubStates().size());
+	// let's grab that substate.
+	const auto& substate1 = state->getSubStates()[0];
+	EXPECT_EQ(2, substate1->getProvinces().size());
+	EXPECT_TRUE(substate1->getProvinces().contains("x000005"));
+	EXPECT_TRUE(substate1->getProvinces().contains("x000006"));
+
+	// wipe its provinces.
+	substate1->setProvinces({});
+
+	// now shove them.
+	clayManager.shoveRemainingProvincesIntoSubStates();
+
+	// now state has have 2 substates.
+	ASSERT_EQ(2, state->getSubStates().size());
+
+	// and the second one has provinces shoved into it.
+	const auto& substate2 = state->getSubStates()[1];
+	EXPECT_EQ(2, substate2->getProvinces().size());
+	EXPECT_TRUE(substate2->getProvinces().contains("x000005"));
+	EXPECT_TRUE(substate2->getProvinces().contains("x000006"));
+}
+
+TEST(V3World_ClayManagerTests, clayManagerCanSquashSubStates)
+{
+	auto [clayManager, polManager] = assignSubStateOwnership();
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+
+	clayManager.squashAllSubStates(polManager);
+	std::cout.rdbuf(cout_buffer);
+
+	// we have no squashable states
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] <> Substates squashed, 4 remain, 0 ditched.)"));
+	// so let's make one.
+
+	// let's grab some substate.
+	const auto& sub = clayManager.getStates().at("STATE_TEST_LAND1")->getSubStates()[0];
+	EXPECT_EQ("GA2", sub->getOwnerTag());
+
+	// now refile it.
+	EXPECT_EQ(2, polManager.getCountry("GA2")->getSubStates().size());
+	polManager.getCountry("GA2")->addSubState(sub);
+	EXPECT_EQ(3, polManager.getCountry("GA2")->getSubStates().size());
+
+	EXPECT_EQ(4, clayManager.getSubStates().size());
+	clayManager.addSubState(sub);
+	EXPECT_EQ(5, clayManager.getSubStates().size());
+
+	EXPECT_EQ(1, clayManager.getStates().at("STATE_TEST_LAND1")->getSubStates().size());
+	clayManager.getStates().at("STATE_TEST_LAND1")->addSubState(sub);
+	EXPECT_EQ(2, clayManager.getStates().at("STATE_TEST_LAND1")->getSubStates().size());
+
+	// squash again.
+
+	cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+
+	clayManager.squashAllSubStates(polManager);
+	std::cout.rdbuf(cout_buffer);
+
+	// and it's gone.
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] <> Substates squashed, 4 remain, 1 ditched.)"));
+	EXPECT_EQ(2, polManager.getCountry("GA2")->getSubStates().size());
+	EXPECT_EQ(4, clayManager.getSubStates().size());
+	EXPECT_EQ(1, clayManager.getStates().at("STATE_TEST_LAND1")->getSubStates().size());
+}
+
+TEST(V3World_ClayManagerTests, provinceOwnershipCanBePinged)
+{
+	auto [clayManager, polManager] = assignSubStateOwnership();
+
+	EXPECT_FALSE(clayManager.getProvinceOwnerTag("x000001"));
+	EXPECT_FALSE(clayManager.getProvinceOwnerTag("x000002"));
+	EXPECT_EQ("GA2", *clayManager.getProvinceOwnerTag("x000003"));
+	EXPECT_EQ("GA2", *clayManager.getProvinceOwnerTag("x000004"));
+	EXPECT_EQ("CCC", *clayManager.getProvinceOwnerTag("x000005"));
+	EXPECT_EQ("CCC", *clayManager.getProvinceOwnerTag("x000006"));
+	EXPECT_FALSE(clayManager.getProvinceOwnerTag("x000007"));
+	EXPECT_EQ("GA9", *clayManager.getProvinceOwnerTag("x000008"));
+	EXPECT_FALSE(clayManager.getProvinceOwnerTag("x000009"));
+	EXPECT_FALSE(clayManager.getProvinceOwnerTag("x000010"));
+}
+
+TEST(V3World_ClayManagerTests, unknownLocationsInMappingsAreObjectedAndSkipped)
+{
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+
+	const auto clayManager = generateChunks();
+
+	std::cout.rdbuf(cout_buffer);
+
+	// loc05_unknown is alone in its link, so nothing from the save ever points to it. It is simply never visited.
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("loc05_unknown")));
+	// loc06_lake is known to the game but has no save data. Those are lakes and impassables, and we skip them silently.
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("loc06_lake")));
+}
+
+TEST(V3World_ClayManagerTests, chunkWeightsComeFromPopulation)
+{
+	const auto clayManager = generateChunks();
+	const auto& chunk = clayManager.getChunks()[1]; // loc02_land (10 people) and loc03_land (1 person) -> x3, x4
+
+	const auto& spData = chunk->getSourceProvinceData();
+	ASSERT_EQ(2, spData.size());
+	EXPECT_EQ("loc02_land", spData[0].first.name);
+	EXPECT_NEAR(10.0 / 11, spData[0].second, 0.0001); // share of link weight
+	EXPECT_EQ("loc03_land", spData[1].first.name);
+	EXPECT_NEAR(1.0 / 11, spData[1].second, 0.0001);
+	EXPECT_DOUBLE_EQ(5.5, chunk->getTotalSourceProvinceWeight()); // averaged.
+}
+
+TEST(V3World_ClayManagerTests, locationsSplitAcrossStatesLeaveAShareOfTheirPeopleInEach)
+{
+	const auto clayManager = distributeChunks();
+	const auto& substates = clayManager.getSubStates();
+
+	// loc02_land and loc03_land map to x3 (STATE_TEST_LAND1) and x4 (STATE_TEST_LAND2). Each state got 1 of 2 provinces, so each
+	// substate carries half of the people of each location.
+	const auto& substate1 = substates[0];
+	const auto& substate2 = substates[1];
+	ASSERT_EQ("STATE_TEST_LAND1", substate1->getHomeStateName());
+	ASSERT_EQ("STATE_TEST_LAND2", substate2->getHomeStateName());
+
+	for (const auto& substate: {substate1, substate2})
+	{
+		const auto& spData = substate->getSourceProvinceData();
+		ASSERT_EQ(2, spData.size());
+		ASSERT_EQ(1, spData[0].first.pops.size());
+		EXPECT_EQ("culture1", spData[0].first.pops[0].getCulture());
+		EXPECT_DOUBLE_EQ(5, spData[0].first.pops[0].getSize());
+		ASSERT_EQ(1, spData[1].first.pops.size());
+		EXPECT_EQ("culture2", spData[1].first.pops[0].getCulture());
+		EXPECT_DOUBLE_EQ(0.5, spData[1].first.pops[0].getSize());
+		EXPECT_DOUBLE_EQ(2.75, *substate->getWeight()); // half of averaged 5.5 chunk weight.
+	}
+
+	// loc09_land maps to x8 (STATE_TEST_LAND4) and x9 which is a lake in no state. All its people go to LAND4.
+	const auto& substate4 = substates[3];
+	ASSERT_EQ("STATE_TEST_LAND4", substate4->getHomeStateName());
+	const auto& spData = substate4->getSourceProvinceData();
+	ASSERT_EQ(2, spData.size()); // loc08_wasteland and loc09_land
+	EXPECT_TRUE(spData[0].first.pops.empty());
+	ASSERT_EQ(1, spData[1].first.pops.size());
+	EXPECT_DOUBLE_EQ(1, spData[1].first.pops[0].getSize());
+}
+
+TEST(V3World_ClayManagerTests, substatesOfUnmappedCountriesAreDitched)
+{
+	auto clayManager = distributeChunks();
+	const mappers::CountryMapper countryMapper; // knows nothing.
+	const std::map<std::string, std::shared_ptr<V3::Country>> countries;
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+
+	clayManager.assignSubStateOwnership(countries, countryMapper);
+
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Substate belonging to EU5 TA2 hasn't been mapped over? Ditching.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Substate belonging to EU5 TA9 hasn't been mapped over? Ditching.)"));
+	EXPECT_TRUE(clayManager.getSubStates().empty());
+}
+
+TEST(V3World_ClayManagerTests, historicalCapitalsCanBePinged)
+{
+	const auto clayManager = distributeChunks();
+
+	EXPECT_EQ("STATE_TEST_LAND1", clayManager.getHistoricalCapitalState("TA2"));
+	EXPECT_EQ("STATE_TEST_LAND1", clayManager.getHistoricalCapitalState("TA3")); // TA3 lost its capital to TA2, but history remembers.
+	EXPECT_FALSE(clayManager.getHistoricalCapitalState("TA9"));
+}
+
+TEST(V3World_ClayManagerTests, regionQueriesWork)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	EXPECT_EQ("region_a", clayManager.getParentRegionName("STATE_TEST_1"));
+	EXPECT_FALSE(clayManager.getParentRegionName("STATE_NONSENSE"));
+	ASSERT_TRUE(clayManager.getParentSuperRegion("STATE_TEST_1"));
+	EXPECT_EQ("test_1_strategic_regions", clayManager.getParentSuperRegion("STATE_TEST_1")->getName());
+	EXPECT_EQ("test_1_strategic_regions", clayManager.getParentSuperRegion("region_a")->getName());
+	EXPECT_FALSE(clayManager.getParentSuperRegion("nonsense"));
+	EXPECT_THAT(clayManager.getStateNamesForRegion("STATE_TEST_1"), testing::UnorderedElementsAre("STATE_TEST_1"));
+	EXPECT_TRUE(clayManager.getStateNamesForRegion("region_a").contains("STATE_TEST_1"));
+	EXPECT_TRUE(clayManager.getStateNamesForRegion("test_1_strategic_regions").contains("STATE_TEST_1"));
+}
+
+TEST(V3World_ClayManagerTests, invalidClaimsCanBeFiltered)
+{
+	auto [clayManager, polManager] = assignSubStateOwnership();
+
+	// GA2 has a claim on STATE_TEST_LAND4 (loc09_land core). X00 (ex-TA3) has claims in LAND1 and LAND2 but owns nothing - dead.
+	const auto& land4 = clayManager.getStates().at("STATE_TEST_LAND4")->getSubStates()[0];
+	const auto& land1 = clayManager.getStates().at("STATE_TEST_LAND1")->getSubStates()[0];
+	EXPECT_THAT(land4->getClaims(), testing::UnorderedElementsAre("GA2"));
+	EXPECT_THAT(land1->getClaims(), testing::UnorderedElementsAre("X00"));
+
+	clayManager.filterInvalidClaims(polManager);
+
+	EXPECT_THAT(land4->getClaims(), testing::UnorderedElementsAre("GA2"));
+	EXPECT_TRUE(land1->getClaims().empty());
+}
+
+TEST(V3World_ClayManagerTests, stateProvinceIDsCanBePinged)
+{
+	auto [clayManager, polManager] = assignSubStateOwnership();
+
+	EXPECT_THAT(clayManager.getStateProvinceIDs("STATE_TEST_LAND3"), testing::UnorderedElementsAre("x000005", "x000006"));
+	EXPECT_TRUE(clayManager.getStateProvinceIDs("STATE_NONSENSE").empty());
+}
+
+TEST(V3World_ClayManagerTests, resourcesAndLandsharesCanBeRedistributed)
+{
+	auto [clayManager, polManager] = assignSubStateOwnership();
+
+	clayManager.redistributeResourcesAndLandshares(5);
+
+	// Every land state here has a single substate holding everything.
+	EXPECT_DOUBLE_EQ(1.0, clayManager.getStates().at("STATE_TEST_LAND1")->getSubStates()[0]->getLandshare());
+	EXPECT_DOUBLE_EQ(1.0, clayManager.getStates().at("STATE_TEST_LAND3")->getSubStates()[0]->getLandshare());
+}
+
+TEST(V3World_ClayManagerTests, unknownLocationsSharingALinkAreObjectedAndSkipped)
+{
+	// atlantis rides along with a real location, but neither the game nor the save know of it. Renamed location, or a removed mod.
+	std::stringstream mappingStream;
+	mappingStream << "0.0.0 = {\n";
+	mappingStream << "\tlink = { eu5 = loc02_land eu5 = atlantis vic3 = x000003 }\n";
+	mappingStream << "}\n";
+	mappers::ProvinceMapper provinceMapper;
+	provinceMapper.loadProvinceMappings(mappingStream);
+
+	const auto provinceManager = prepLocations();
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+
+	clayManager.generateChunks(provinceMapper, provinceManager);
+
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Existing provinceMapper mapping for eu5 location atlantis has no match in the save! Skipping.)"));
+
+	// The chunk survives on loc02_land alone.
+	ASSERT_EQ(1, clayManager.getChunks().size());
+	ASSERT_EQ(1, clayManager.getChunks()[0]->getSourceProvinceData().size());
+	EXPECT_EQ("loc02_land", clayManager.getChunks()[0]->getSourceProvinceData()[0].first.name);
+}

@@ -1,0 +1,246 @@
+#include "ClayManager/ClayManager.h"
+#include "ClayManager/State/State.h"
+#include "ClayManager/State/SubState.h"
+#include "CountryManager/EU5Country.h"
+#include "CountryMapper/CountryMapper.h"
+#include "Loaders/LocLoader/LocalizationLoader.h"
+#include "PoliticalManager/Country/Country.h"
+#include "PoliticalManager/PoliticalManager.h"
+#include "PopManager/PopManager.h"
+#include "ProvinceManager/ProvinceManager.h"
+#include "ProvinceMapper/ProvinceMapper.h"
+#include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
+
+namespace
+{
+const auto modFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", {});
+
+std::map<std::string, std::shared_ptr<EU5::Country>> prepCountries()
+{
+	const auto ta2 = std::make_shared<EU5::Country>("TA2", 2);
+	const auto ta3 = std::make_shared<EU5::Country>("TA3", 3);
+	const auto ta9 = std::make_shared<EU5::Country>("TA9", 9);
+	return {{"TA2", ta2}, {"TA3", ta3}, {"TA9", ta9}};
+}
+
+std::tuple<V3::PoliticalManager, V3::PopManager, V3::ClayManager> prepManagers()
+{
+	EU5::ProvinceManager provinceManager;
+	provinceManager.registerLocation(2, "loc02_land");
+	provinceManager.registerLocation(3, "loc03_land");
+	provinceManager.registerLocation(4, "loc04_wasteland");
+	provinceManager.registerLocation(9, "loc09_land");
+	std::stringstream locationStream;
+	locationStream << "locations = { 2 = {} 3 = {} 4 = {} 9 = {} }\n";
+	provinceManager.loadProvinces(locationStream);
+	const auto& locations = provinceManager.getAllLocations();
+	locations.at("loc02_land")->setOwnerTag("TA2");
+	locations.at("loc02_land")->addPop(EU5::Pop("peasants", "culture1", "catholic", 10));
+	locations.at("loc03_land")->setOwnerTag("TA3");
+	locations.at("loc03_land")->addPop(EU5::Pop("peasants", "culture2", "protestant", 1));
+	locations.at("loc09_land")->setOwnerTag("TA9");
+	locations.at("loc09_land")->addPop(EU5::Pop("peasants", "culture3", "anglican", 1));
+
+	mappers::ProvinceMapper provinceMapper;
+	provinceMapper.loadProvinceMappings("TestFiles/configurables/province_mappings_chunks.txt");
+
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.loadTerrainsIntoProvinces(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+
+	clayManager.generateChunks(provinceMapper, provinceManager);
+	clayManager.unDisputeChunkOwnership(prepCountries());
+	clayManager.splitChunksIntoSubStates();
+
+	auto countryMapper = std::make_shared<mappers::CountryMapper>();
+	countryMapper->loadMappingRules("TestFiles/configurables/country_mappings.txt");
+	V3::PoliticalManager politicalManager;
+	politicalManager.initializeVanillaCountries(modFS, modFS);
+	politicalManager.loadCountryMapper(countryMapper);
+	politicalManager.importEU5Countries(prepCountries());
+	clayManager.assignSubStateOwnership(politicalManager.getCountries(), *countryMapper);
+
+	V3::PopManager popManager;
+	popManager.initializeVanillaPops(modFS, 1.0);
+	popManager.initializeDWPops(modFS, 1.0);
+	popManager.convertDemographics(clayManager);
+
+	return std::tuple{politicalManager, popManager, clayManager};
+}
+} // namespace
+
+TEST(V3World_PoliticalManagerTests, PoliticalManagerCanInitializeVanillaCountries)
+{
+	V3::PoliticalManager politicalManager;
+
+	EXPECT_EQ(0, politicalManager.getCountries().size());
+
+	politicalManager.initializeVanillaCountries(modFS, modFS);
+
+	ASSERT_EQ(4, politicalManager.getCountries().size());
+
+	const auto& country1 = politicalManager.getCountry("TAG");
+	const auto& country2 = politicalManager.getCountry("GAT");
+	const auto& country3 = politicalManager.getCountry("TGA");
+	const auto& country4 = politicalManager.getCountry("CCC");
+
+	EXPECT_EQ("TAG", country1->getTag());
+	EXPECT_EQ("GAT", country2->getTag());
+	EXPECT_EQ("TGA", country3->getTag());
+	EXPECT_EQ("CCC", country4->getTag());
+
+	EXPECT_FALSE(politicalManager.isTagDecentralized("TAG"));
+	EXPECT_FALSE(politicalManager.isTagDecentralized("GAT"));
+	EXPECT_FALSE(politicalManager.isTagDecentralized("TGA"));
+	EXPECT_TRUE(politicalManager.isTagDecentralized("CCC"));
+	EXPECT_FALSE(politicalManager.isTagDecentralized("NON"));
+	EXPECT_FALSE(politicalManager.getCountry("NON"));
+}
+
+TEST(V3World_PoliticalManagerTests, PoliticalManagerCanImportCountries)
+{
+	const auto countryMapper = std::make_shared<mappers::CountryMapper>();
+	countryMapper->loadMappingRules("TestFiles/configurables/country_mappings.txt");
+
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadCountryMapper(countryMapper);
+	politicalManager.importEU5Countries(prepCountries());
+
+	EXPECT_EQ(3, politicalManager.getCountries().size());
+
+	const auto& country1 = politicalManager.getCountries().at("GA2");
+	const auto& country2 = politicalManager.getCountries().at("X00");
+	const auto& country3 = politicalManager.getCountries().at("GA9");
+
+	EXPECT_EQ("TA2", country1->getSourceCountry()->getTag());
+	EXPECT_EQ("TA3", country2->getSourceCountry()->getTag());
+	EXPECT_EQ("TA9", country3->getSourceCountry()->getTag());
+}
+
+TEST(V3World_PoliticalManagerTests, UninitializedEU5CountriesAreNotImported)
+{
+	const auto countryMapper = std::make_shared<mappers::CountryMapper>();
+	countryMapper->loadMappingRules("TestFiles/configurables/country_mappings.txt");
+	std::map<std::string, std::shared_ptr<EU5::Country>> countries = {{"TA2", nullptr}, {"TA9", std::make_shared<EU5::Country>("TA9", 9)}};
+
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadCountryMapper(countryMapper);
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	politicalManager.importEU5Countries(countries);
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] EU5 country TA2 is not initialized. Not importing.)"));
+	EXPECT_EQ(1, politicalManager.getCountries().size());
+	EXPECT_TRUE(politicalManager.getCountries().contains("GA9"));
+}
+
+TEST(V3World_PoliticalManagerTests, PoliticalManagerCanConvertVanillaCountries)
+{
+	const V3::LocalizationLoader v3LocLoader;
+
+	const auto countryMapper = std::make_shared<mappers::CountryMapper>();
+	countryMapper->loadMappingRules("TestFiles/configurables/country_mappings.txt");
+
+	V3::PoliticalManager politicalManager;
+
+	EXPECT_EQ(0, politicalManager.getCountries().size());
+	politicalManager.initializeVanillaCountries(modFS, modFS);
+	EXPECT_EQ(4, politicalManager.getCountries().size()); // we have 4 vanilla vic3 countries, unrelated to eu5.
+	politicalManager.loadCountryMapper(countryMapper);
+	politicalManager.importEU5Countries(prepCountries());
+	EXPECT_EQ(7, politicalManager.getCountries().size()); // we append the 3 imported eu5 countries.
+
+	const auto& country1 = politicalManager.getCountries().at("GA2");
+	const auto& country2 = politicalManager.getCountries().at("X00");
+	const auto& country3 = politicalManager.getCountries().at("GA9");
+	const auto& country4 = politicalManager.getCountries().at("TAG");
+	const auto& country5 = politicalManager.getCountries().at("GAT");
+	const auto& country6 = politicalManager.getCountries().at("TGA");
+	const auto& country7 = politicalManager.getCountries().at("CCC");
+
+	EXPECT_FALSE(country1->getProcessedData().color); // these 3 eu5 countries have no color.
+	EXPECT_FALSE(country2->getProcessedData().color);
+	EXPECT_FALSE(country3->getProcessedData().color);
+	EXPECT_FALSE(country4->getProcessedData().color); // these 4 vanilla ones are also blank.
+	EXPECT_FALSE(country5->getProcessedData().color);
+	EXPECT_FALSE(country6->getProcessedData().color);
+	EXPECT_FALSE(country7->getProcessedData().color);
+
+	politicalManager.convertAllCountries(v3LocLoader); // now we process only the 4 vanilla countries.
+
+	EXPECT_FALSE(country1->getProcessedData().color); // these 3 eu5 countries still have no color.
+	EXPECT_FALSE(country2->getProcessedData().color);
+	EXPECT_FALSE(country3->getProcessedData().color);
+	EXPECT_EQ(commonItems::Color(std::array{147, 130, 110}), country4->getProcessedData().color); // however these 4 vanilla ones have their color copied over.
+	EXPECT_EQ(commonItems::Color(std::array{0.99f, 0.7f, 0.9f}), country5->getProcessedData().color); // since they are processed standalone.
+	EXPECT_EQ(commonItems::Color(std::array{62, 122, 189}), country6->getProcessedData().color);
+	EXPECT_EQ(commonItems::Color(std::array{62, 122, 190}), country7->getProcessedData().color);
+}
+
+TEST(V3World_PoliticalManagerTests, PoliticalManagerCanGenerateDecentralizedCountries)
+{
+	auto [politicalManager, popManager, clayManager] = prepManagers();
+
+	// link = { eu5 = loc04_wasteland vic3 = x000005 } # wasteland -> land
+	// We need to manually create an empty substate for this province so that it can spawn a country.
+	auto state = clayManager.getStates().at("STATE_TEST_LAND3");
+	auto prov5 = state->getProvinces().at("x000005");
+	auto sub5 = std::make_shared<V3::SubState>(state, V3::ProvinceMap({std::pair("x000005", prov5)}));
+	state->addSubState(sub5);
+
+	politicalManager.generateDecentralizedCountries(clayManager, popManager);
+
+	// this link will produce a decentralized state with a single substate containing loc04->x5 province.
+	// name will be X01 as X00 is already taken by TA3 finding no mapping in country_mappings.txt.
+
+	ASSERT_TRUE(politicalManager.getCountries().contains("X01"));
+	const auto& x01 = politicalManager.getCountries().at("X01");
+	EXPECT_FALSE(x01->getSourceCountry()); // this country has no EU5 source.
+
+	ASSERT_EQ(1, x01->getSubStates().size());
+	const auto& substate = x01->getSubStates()[0];
+	EXPECT_TRUE(substate->getProvinces().contains("x000005"));
+	ASSERT_TRUE(substate->getOwnerTag());
+	EXPECT_EQ("X01", *substate->getOwnerTag());
+
+	// culture is based on original population of STATE_TEST_LAND3 in vanilla installation, thus, swedish.
+	EXPECT_TRUE(x01->getProcessedData().cultures.contains("swedish"));
+}
+
+TEST(V3World_PoliticalManagerTests, DecentralizedCountriesCanBeFilled)
+{
+	auto [politicalManager, popManager, clayManager] = prepManagers();
+
+	// link = { eu5 = loc04_wasteland vic3 = x000005 } # wasteland -> land
+	// We need to manually create an empty substate for this province so that it can spawn a country.
+	auto state = clayManager.getStates().at("STATE_TEST_LAND3");
+	auto prov5 = state->getProvinces().at("x000005");
+	auto sub5 = std::make_shared<V3::SubState>(state, V3::ProvinceMap({std::pair("x000005", prov5)}));
+	state->addSubState(sub5);
+
+	politicalManager.generateDecentralizedCountries(clayManager, popManager);
+	politicalManager.convertAllCountries(V3::LocalizationLoader());
+
+	ASSERT_TRUE(politicalManager.getCountries().contains("X01"));
+	const auto& x01 = politicalManager.getCountries().at("X01");
+
+	// Name is "generated". Don't need locmappers for simple capitalization example.
+	EXPECT_EQ("Swedish Federation", x01->getName("english"));
+}
+
+TEST(V3World_PoliticalManagerTests, WorldPopCountSumsCountries)
+{
+	auto [politicalManager, popManager, clayManager] = prepManagers();
+	popManager.generatePops(clayManager, Configuration::POPULATION::Save, 1.0);
+
+	// GA2 holds LAND1 and LAND2 with 11 thousand EU5 people, GA9 holds LAND4 with a thousand.
+	EXPECT_EQ(11000, politicalManager.getCountry("GA2")->getPopCount());
+	EXPECT_EQ(1000, politicalManager.getCountry("GA9")->getPopCount());
+	EXPECT_EQ(12000, politicalManager.getWorldPopCount());
+}

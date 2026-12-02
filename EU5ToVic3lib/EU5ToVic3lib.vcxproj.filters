@@ -1,6 +1,24 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="EU5World\CountryManager">
+      <UniqueIdentifier>{1b5e85df-27b1-48c3-874e-374761484495}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ProvinceMapper">
+      <UniqueIdentifier>{fe54f849-0496-45ef-963b-b925d5c14b0b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\CountryMapper">
+      <UniqueIdentifier>{9d9be350-be24-48aa-8a86-1323c7b3baef}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\PoliticalManager">
+      <UniqueIdentifier>{cca5952a-5dc0-4a1c-93b4-72a871a7418f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\PoliticalManager\Country">
+      <UniqueIdentifier>{5b07817b-d489-4e40-b395-d2fc9865ca4a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\CountryDefinitionLoader">
+      <UniqueIdentifier>{115e74ba-4335-4cb9-ad59-0ed42c00ef00}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5World">
       <UniqueIdentifier>{371d4cb5-643a-4b5e-ba4f-6f177c2dfefa}</UniqueIdentifier>
     </Filter>
@@ -180,6 +198,51 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.cpp">
+      <Filter>EU5World\ProvinceManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CountryManager\EU5Country.cpp">
+      <Filter>EU5World\CountryManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMapper.cpp">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMapping.cpp">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.cpp">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryMapper\CountryMapper.cpp">
+      <Filter>Mappers\CountryMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryMapper\CountryMapping.cpp">
+      <Filter>Mappers\CountryMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapper.cpp">
+      <Filter>Mappers\ColonialRegionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\ClayManager\ClayManager.cpp">
+      <Filter>Vic3World\ClayManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\ClayManager\State\Chunk.cpp">
+      <Filter>Vic3World\ClayManager\State</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\ClayManager\State\SubState.cpp">
+      <Filter>Vic3World\ClayManager\State</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\PopManager\PopManager.cpp">
+      <Filter>Vic3World\PopManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\PoliticalManager\PoliticalManager.cpp">
+      <Filter>Vic3World\PoliticalManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Country\Country.cpp">
+      <Filter>Vic3World\PoliticalManager\Country</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\CountryDefinitionLoader\CountryDefinitionLoader.cpp">
+      <Filter>Vic3World\Loaders\CountryDefinitionLoader</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\World.cpp">
       <Filter>EU5World</Filter>
     </ClCompile>
@@ -486,6 +549,57 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.h">
+      <Filter>EU5World\ProvinceManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CountryManager\EU5Country.h">
+      <Filter>EU5World\CountryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMapper.h">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMapping.h">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.h">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryMapper\CountryMapper.h">
+      <Filter>Mappers\CountryMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryMapper\CountryMapping.h">
+      <Filter>Mappers\CountryMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapper.h">
+      <Filter>Mappers\ColonialRegionMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\ClayManager\ClayManager.h">
+      <Filter>Vic3World\ClayManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\ClayManager\State\Chunk.h">
+      <Filter>Vic3World\ClayManager\State</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\ClayManager\State\SubState.h">
+      <Filter>Vic3World\ClayManager\State</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\PopManager.h">
+      <Filter>Vic3World\PopManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\PoliticalManager.h">
+      <Filter>Vic3World\PoliticalManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Country\Country.h">
+      <Filter>Vic3World\PoliticalManager\Country</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\CountryDefinitionLoader\CountryDefinitionLoader.h">
+      <Filter>Vic3World\Loaders\CountryDefinitionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\ClayManager\State\SourceProvinceData.h">
+      <Filter>Vic3World\ClayManager\State</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\Demographic.h">
+      <Filter>Vic3World\PopManager</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\World.h">
       <Filter>EU5World</Filter>
     </ClInclude>

@@ -18,6 +18,35 @@ option = {
 	}
 }
 option = {
+	name = population
+	displayName = CENSUS
+	tooltip = CENSUSTIP
+	radioSelector = {
+		radioOption = {
+			name = 1
+			displayName = CENSUS1
+			tooltip = CENSUS1TIP
+			default = true
+		}
+		radioOption = {
+			name = 2
+			displayName = CENSUS2
+			tooltip = CENSUS2TIP
+			default = false
+		}
+	}
+}
+option = {
+	name = population_multiplier
+	displayName = POPULATIONMULTIPLIER
+	tooltip = POPULATIONMULTIPLIERTIP
+	textSelector = {	
+		value = "1.0"
+		editable = true
+		tooltip = POPULATIONMULTIPLIERTIP2
+	}
+}
+option = {
 	name = output_name
 	displayName = MODNAME
 	tooltip = MODNAMETIP

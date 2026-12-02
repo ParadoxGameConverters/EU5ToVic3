@@ -1,7 +1,14 @@
+#include "ClayManager/ClayManager.h"
 #include "ClayManager/State/Province.h"
 #include "ClayManager/State/State.h"
+#include "ClayManager/State/SubState.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
+
+namespace
+{
+const auto modFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", {});
+}
 
 TEST(V3World_StateTests, nameCanBeSetAndRetrieved)
 {
@@ -283,4 +290,177 @@ TEST(V3World_StateTests, navalExitFlagsStateAsCoastal)
 	EXPECT_FALSE(state.isCoastal());
 	state.loadState(input);
 	EXPECT_TRUE(state.isCoastal());
+}
+
+
+TEST(V3World_StateTests, landshareAccountsForPrimeAndImpassable)
+{
+	std::stringstream input;
+	input << "id = 3002\n";
+	input << "provinces = { \"x112233\" \"x112234\" \"x112235\" \"x112236\" \"x112237\" \"x445566\"}\n ";
+	input << "prime_land = {\"x112234\"}\n ";
+	input << "impassable = { \"x445566\"}\n ";
+	V3::State state;
+
+	state.loadState(input);
+
+	const auto pm = state.getProvinces();
+
+	const auto zeroth = std::make_shared<V3::SubState>();
+	const auto first = std::make_shared<V3::SubState>();
+	const auto second = std::make_shared<V3::SubState>();
+	zeroth->setProvinces(std::map<std::string, std::shared_ptr<V3::Province>>{{"x112233", pm.at("x112233")}, {"x112234", pm.at("x112234")}});
+	first->setProvinces(std::map<std::string, std::shared_ptr<V3::Province>>{{"x112235", pm.at("x112235")}, {"x112236", pm.at("x112236")}});
+	second->setProvinces(std::map<std::string, std::shared_ptr<V3::Province>>{{"x112237", pm.at("x112237")}, {"x445566", pm.at("x445566")}});
+
+	state.addSubState(zeroth);
+	state.addSubState(first);
+	state.addSubState(second);
+
+	state.distributeLandshares(5);
+
+	const auto& substates = state.getSubStates();
+	EXPECT_DOUBLE_EQ(substates[0]->getLandshare(), 6.0 / 9);
+	EXPECT_DOUBLE_EQ(substates[1]->getLandshare(), 2.0 / 9);
+	EXPECT_DOUBLE_EQ(substates[2]->getLandshare(), 1.0 / 9);
+}
+
+TEST(V3World_StateTests, distributeResourcesTruncatesDoubles)
+{
+	std::stringstream input;
+	input << "id = 3002\n";
+	input << "provinces = { \"x112233\" \"x112234\" \"x112235\" \"x112236\" \"x112237\" \"x445566\"}\n ";
+	input << "prime_land = {\"x112234\"}\n ";
+	input << "impassable = { \"x445566\"}\n ";
+	input << "arable_land = 36\n ";
+	input << "arable_resources = { rice wheat }\n";
+	input << "capped_resources = { iron = 53 }\n ";
+	V3::State state;
+
+	state.loadState(input);
+
+	const auto zeroth = std::make_shared<V3::SubState>();
+	const auto first = std::make_shared<V3::SubState>();
+	const auto second = std::make_shared<V3::SubState>();
+
+	zeroth->setLandshare(5.0 / 10);
+	first->setLandshare(3.0 / 10);
+	second->setLandshare(3.8 / 9);
+
+	state.addSubState(zeroth);
+	state.addSubState(first);
+	state.addSubState(second);
+
+	state.distributeResources();
+
+	const auto& substates = state.getSubStates();
+	EXPECT_EQ(substates[0]->getResource("bg_agriculture"), 18);
+	EXPECT_EQ(substates[1]->getResource("bg_agriculture"), 10);
+	EXPECT_EQ(substates[2]->getResource("bg_agriculture"), 15);
+
+	EXPECT_EQ(substates[0]->getResource("iron"), 26);
+	EXPECT_EQ(substates[1]->getResource("iron"), 15);
+	EXPECT_EQ(substates[2]->getResource("iron"), 22);
+}
+
+TEST(V3World_StateTests, StateSeasCanBePinged)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.loadTerrainsIntoProvinces(modFS);
+
+	const auto& state1 = clayManager.getStates().at("STATE_TEST_OCEAN1");
+	const auto& state2 = clayManager.getStates().at("STATE_TEST_LAND1");
+
+	EXPECT_TRUE(state1->isSea());
+	EXPECT_FALSE(state2->isSea());
+}
+
+TEST(V3World_StateTests, StateLakesCanBePinged)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.loadTerrainsIntoProvinces(modFS);
+
+	const auto& state1 = clayManager.getStates().at("STATE_TEST_OCEAN1");
+	const auto& state2 = clayManager.getStates().at("STATE_TEST_LAKE");
+	const auto& state3 = clayManager.getStates().at("STATE_TEST_LAND1");
+
+	EXPECT_FALSE(state1->isLake());
+	EXPECT_TRUE(state2->isLake());
+	EXPECT_FALSE(state3->isLake());
+}
+
+TEST(V3World_StateTests, stateCanDetectUnassignedProvinces)
+{
+	std::stringstream input;
+	input << "provinces = { x000001 x000002 x000003 }\n ";
+	V3::State state;
+	state.loadState(input);
+
+	// assign some provinces to substates.
+	const auto prov1 = state.getProvinces().at("x000001");
+	const auto prov2 = state.getProvinces().at("x000002");
+
+	const auto sub1 = std::make_shared<V3::SubState>();
+	sub1->setProvinces({std::pair("x000001", prov1)});
+
+	const auto sub2 = std::make_shared<V3::SubState>();
+	sub2->setProvinces({std::pair("x000002", prov2)});
+
+	state.addSubState(sub1);
+	state.addSubState(sub2);
+
+	EXPECT_TRUE(state.hasUnassignedProvinces());
+}
+
+TEST(V3World_StateTests, stateCanReturnUnassignedProvinces)
+{
+	std::stringstream input;
+	input << "provinces = { x000001 x000002 x000003 x000004 }\n ";
+	V3::State state;
+	state.loadState(input);
+
+	// assign some provinces to substates.
+	const auto prov1 = state.getProvinces().at("x000001");
+	const auto prov2 = state.getProvinces().at("x000002");
+
+	const auto sub1 = std::make_shared<V3::SubState>();
+	sub1->setProvinces({std::pair("x000001", prov1)});
+
+	const auto sub2 = std::make_shared<V3::SubState>();
+	sub2->setProvinces({std::pair("x000002", prov2)});
+
+	state.addSubState(sub1);
+	state.addSubState(sub2);
+
+	ASSERT_EQ(2, state.getUnassignedProvinces().size());
+	EXPECT_EQ("x000003", state.getUnassignedProvinces().at("x000003")->getName());
+	EXPECT_EQ("x000004", state.getUnassignedProvinces().at("x000004")->getName());
+}
+
+TEST(V3World_StateTests, stateCanSumItsPops)
+{
+	V3::State state;
+	const auto sub1 = std::make_shared<V3::SubState>();
+	const auto sub2 = std::make_shared<V3::SubState>();
+	V3::SubStatePops somePops;
+	somePops.setPops({V3::Pop("a", "A", "", 10), V3::Pop("a", "A", "", 30)});
+	sub1->setSubStatePops(somePops);
+	state.addSubState(sub1);
+	state.addSubState(sub2);
+
+	EXPECT_EQ(40, state.getStatePopCount());
+}
+
+TEST(V3World_StateTests, stateCanSumItsWeights)
+{
+	V3::State state;
+	const auto sub1 = std::make_shared<V3::SubState>();
+	const auto sub2 = std::make_shared<V3::SubState>();
+	sub1->setWeight(256.0);
+	state.addSubState(sub1);
+	state.addSubState(sub2);
+
+	EXPECT_EQ(256.0, state.getTotalSubStateWeight());
 }

@@ -1,0 +1,249 @@
+#include "PoliticalManager.h"
+#include "ClayManager/ClayManager.h"
+#include "ClayManager/State/State.h"
+#include "ClayManager/State/SubState.h"
+#include "Country/Country.h"
+#include "CountryManager/EU5Country.h"
+#include "Loaders/CountryDefinitionLoader/CountryDefinitionLoader.h"
+#include "Log.h"
+#include "Mappers/CountryMapper/CountryMapper.h"
+#include "PopManager/PopManager.h"
+#include <algorithm>
+#include <numeric>
+#include <ranges>
+
+void V3::PoliticalManager::initializeVanillaCountries(const commonItems::ModFilesystem& modFS, const commonItems::ModFilesystem& vanillaFS)
+{
+	Log(LogLevel::Info) << "-> Loading Vanilla Countries.";
+	CountryDefinitionLoader definitionLoader;
+	definitionLoader.loadCommonCountries(modFS);
+	definitionLoader.reloadCommonCountries(vanillaFS);
+	countries = definitionLoader.getCountries();
+	Log(LogLevel::Info) << "<> " << countries.size() << " vanilla countries loaded.";
+
+	Log(LogLevel::Info) << "-> Loading Vanilla Country Histories.";
+	vanillaCountryHistoryLoader.loadVanillaCountryHistories(modFS);
+	for (const auto& [tag, historyElements]: vanillaCountryHistoryLoader.getCountryHistoryElements())
+		if (countries.contains(tag))
+			countries.at(tag)->setVanillaHistoryElements(historyElements);
+	Log(LogLevel::Info) << "<> " << vanillaCountryHistoryLoader.getCountryHistoryElements().size() << " vanilla country histories loaded.";
+
+	Log(LogLevel::Info) << "-> Loading Vanilla Population Histories.";
+	vanillaPopulationHistoryLoader.loadVanillaPopulationHistories(modFS);
+	for (const auto& [tag, historyElements]: vanillaPopulationHistoryLoader.getPopulationHistoryElements())
+		if (countries.contains(tag))
+			countries.at(tag)->setVanillaPopulationElements(historyElements);
+	Log(LogLevel::Info) << "<> " << vanillaPopulationHistoryLoader.getPopulationHistoryElements().size() << " vanilla population histories loaded.";
+
+	Log(LogLevel::Info) << "-> Loading Vanilla Characters.";
+	vanillaCharacterLoader.loadVanillaCharacters(modFS);
+	for (const auto& [tag, historyElements]: vanillaCharacterLoader.getCharacterElements())
+		if (countries.contains(tag))
+			countries.at(tag)->setVanillaCharacterElements(historyElements);
+	Log(LogLevel::Info) << "<> " << vanillaCharacterLoader.getCharacterElements().size() << " vanilla characters loaded.";
+
+	Log(LogLevel::Info) << "-> Loading Vanilla Diplomacy.";
+	vanillaDiplomacyLoader.loadVanillaDiplomacy(modFS);
+	Log(LogLevel::Info) << "<> Loaded " << vanillaDiplomacyLoader.getAgreementEntries().size() << " vanilla agreements, "
+							  << vanillaDiplomacyLoader.getRelationEntries().size() << " vanilla relations and " << vanillaDiplomacyLoader.getTruceEntries().size()
+							  << " vanilla truces.";
+
+	Log(LogLevel::Info) << "-> Loading Vanilla Diplomatic Plays.";
+	vanillaDiplomaticPlayLoader.loadVanillaDiplomaticPlays(modFS);
+	for (const auto& [tag, historyElements]: vanillaDiplomaticPlayLoader.getDiploPlayElements())
+		if (countries.contains(tag))
+			countries.at(tag)->setVanillaDiplomaticPlayElements(historyElements);
+	Log(LogLevel::Info) << "<> " << vanillaDiplomaticPlayLoader.getDiploPlayElements().size() << " vanilla diplomatic plays loaded.";
+}
+
+void V3::PoliticalManager::loadCountryMapper(const std::shared_ptr<mappers::CountryMapper>& theCountryMapper)
+{
+	countryMapper = theCountryMapper;
+	for (const auto& countryTag: countries | std::views::keys)
+		countryMapper->registerKnownVanillaV3Tag(countryTag);
+}
+
+void V3::PoliticalManager::importEU5Countries(const std::map<std::string, std::shared_ptr<EU5::Country>>& eu5Countries)
+{
+	Log(LogLevel::Info) << "-> Moving over EU5 Countries.";
+
+	if (!countryMapper)
+	{
+		Log(LogLevel::Error) << "Importing EU5 countries without a country mapper? Not importing anything!";
+		return;
+	}
+
+	for (const auto& [eu5Tag, eu5country]: eu5Countries)
+	{
+		if (!eu5country)
+		{
+			Log(LogLevel::Warning) << "EU5 country " << eu5Tag << " is not initialized. Not importing.";
+			continue;
+		}
+
+		auto v3Tag = countryMapper->assignV3TagToEU5Country(eu5country);
+
+		std::shared_ptr<Country> country;
+		if (countries.contains(v3Tag))
+		{
+			country = countries.at(v3Tag);
+		}
+		else
+		{
+			country = std::make_shared<Country>();
+			country->setTag(v3Tag);
+			countries.emplace(v3Tag, country);
+		}
+
+		country->setSourceCountry(eu5country);
+	}
+
+	Log(LogLevel::Info) << "<> Vic3 now has " << countries.size() << " known countries.";
+}
+
+void V3::PoliticalManager::generateDecentralizedCountries(const ClayManager& clayManager, const PopManager& popManager)
+{
+	Log(LogLevel::Info) << "-> Generating decentralized countries.";
+
+	// How do we generate decentralized states? We look at states and their unowned substates.
+	// Those substates with a particular culture are banded together and shoved into a new country.
+	// If there's no demographic available (mapping from a wasteland or out of scope), we load
+	// cultural information (not demographics!) from vanilla sources.
+
+	if (!countryMapper)
+	{
+		Log(LogLevel::Error) << "Generating decentralized countries without a country mapper? Can't hand out tags!";
+		return;
+	}
+
+	auto sortedSubstates = sortSubStatesByCultures(clayManager, popManager);
+
+	for (const auto& [culture, subStates]: sortedSubstates)
+	{
+		generateDecentralizedCountry(culture, subStates);
+	}
+
+	Log(LogLevel::Info) << "<> Generated " << sortedSubstates.size() << " decentralized countries.";
+}
+
+void V3::PoliticalManager::generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates)
+{
+	auto v3tag = countryMapper->requestNewV3Tag();
+	auto newCountry = std::make_shared<Country>();
+	newCountry->setTag(v3tag);
+	newCountry->setSubStates(subStates);
+	ProcessedData data;
+	data.cultures.emplace(culture);
+	data.type = "decentralized";
+	newCountry->setProcessedData(data);
+	for (const auto& subState: newCountry->getSubStates())
+		subState->setOwner(newCountry);
+
+	countries.emplace(v3tag, newCountry);
+	// ... fingers crossed?
+}
+
+V3::PoliticalManager::CulturalSubStates V3::PoliticalManager::sortSubStatesByCultures(const ClayManager& clayManager, const PopManager& popManager)
+{
+	CulturalSubStates culturalSubStates;
+
+	for (const auto& [stateName, state]: clayManager.getStates())
+	{
+		for (const auto& subState: state->getSubStates())
+		{
+			if (subState->getOwner()) // don't need owned substates.
+				continue;
+
+			// Does this substate have a leading demographic? Or any demographic?
+			std::string leadCulture;
+			if (!subState->getDemographics().empty())
+			{
+				leadCulture = getDominantDemographic(subState->getDemographics());
+			}
+			else
+			{
+				// Ask popmanager for something vanillaish for the entire state (can't use our substates for this).
+				leadCulture = popManager.getDominantDWCulture(stateName);
+			}
+			if (!culturalSubStates.contains(leadCulture))
+				culturalSubStates.emplace(leadCulture, std::vector<std::shared_ptr<SubState>>{});
+			culturalSubStates.at(leadCulture).push_back(subState);
+		}
+	}
+
+	return culturalSubStates;
+}
+
+std::string V3::PoliticalManager::getDominantDemographic(const std::vector<Demographic>& demographics)
+{
+	std::map<std::string, double> cultureScores;
+
+	for (const auto& demo: demographics)
+	{
+		if (cultureScores.contains(demo.culture))
+			cultureScores.at(demo.culture) += demo.lowerRatio; // using lower ratio to represent farmers - the majority.
+		else
+			cultureScores.emplace(demo.culture, demo.lowerRatio);
+	}
+
+	const auto highest = std::max_element(std::begin(cultureScores), std::end(cultureScores), [](const auto& p1, const auto& p2) {
+		return p1.second < p2.second;
+	});
+
+	return highest->first;
+}
+
+void V3::PoliticalManager::convertAllCountries(const LocalizationLoader& v3LocLoader) const
+{
+	Log(LogLevel::Info) << "-> Converting countries.";
+
+	for (const auto& [tag, country]: countries)
+	{
+		// this is a freshly-generated decentralized country with no source data whatsoever.
+		if (!country->getVanillaData() && country->getProcessedData().type == "decentralized")
+			country->generateDecentralizedData(v3LocLoader);
+
+		// this is a vic3-only (vanilla) country with no EU5 match. It's likely extinct.
+		else if (country->getVanillaData() && !country->getSourceCountry())
+			country->copyVanillaData(v3LocLoader);
+
+		// otherwise, this is a regular imported EU5 country
+		else if (country->getSourceCountry())
+			continue; // TODO: EU5 - convertFromEU5Country(). Needs culture, religion, tier mappers and the EU5 country itself fleshed out.
+
+		else
+			Log(LogLevel::Warning) << "Country " << tag << " has no known sources! Not importing!";
+	}
+}
+
+bool V3::PoliticalManager::isTagDecentralized(const std::string& v3Tag) const
+{
+	if (!countries.contains(v3Tag))
+		return false;
+	const auto& country = countries.at(v3Tag);
+
+	// this means it's loaded from disk, and it's decentralized.
+	if (country->getVanillaData() && (*country->getVanillaData()).type == "decentralized")
+		return true;
+	return false;
+}
+
+std::shared_ptr<V3::Country> V3::PoliticalManager::getCountry(const std::string& v3Tag) const
+{
+	if (countries.contains(v3Tag))
+		return countries.at(v3Tag);
+	return nullptr;
+}
+
+int V3::PoliticalManager::getWorldPopCount() const
+{
+	auto theCountries = std::views::values(countries);
+	return getCountriesPopCount({theCountries.begin(), theCountries.end()});
+}
+
+int V3::PoliticalManager::getCountriesPopCount(std::vector<std::shared_ptr<Country>> theCountries)
+{
+	return std::accumulate(theCountries.begin(), theCountries.end(), 0, [](int sum, const auto& country) {
+		return sum + country->getPopCount();
+	});
+}

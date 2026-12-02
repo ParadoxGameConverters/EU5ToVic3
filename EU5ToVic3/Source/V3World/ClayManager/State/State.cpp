@@ -3,6 +3,10 @@
 #include "Log.h"
 #include "ParserHelpers.h"
 #include "Province.h"
+#include "SubState.h"
+#include <cmath>
+#include <numeric>
+#include <ranges>
 
 void V3::State::loadState(std::istream& theStream)
 {
@@ -117,6 +121,59 @@ void V3::State::updateProvinces() const
 	}
 }
 
+void V3::State::distributeLandshares(const int splitStatePrimeLandWeight) const
+{
+	const auto [stateTotal, statePrimes, stateImpassables] = countProvinceTypes(provinces);
+	const double weightedStatewideProvinces = getWeightedProvinceTotals(stateTotal, statePrimes, stateImpassables, splitStatePrimeLandWeight);
+
+	for (const auto& subState: substates)
+	{
+		const auto [subStateTotal, subStatePrimes, subStateImpassables] = countProvinceTypes(subState->getProvinces());
+		const double weightedSubStateProvinces = getWeightedProvinceTotals(subStateTotal, subStatePrimes, subStateImpassables, splitStatePrimeLandWeight);
+
+		const double subStateLandshare = weightedSubStateProvinces / weightedStatewideProvinces;
+
+		subState->setLandshare(subStateLandshare);
+	}
+}
+
+void V3::State::distributeResources()
+{
+	for (const auto& subState: substates)
+	{
+		for (const auto& [resource, amount]: cappedResources)
+		{
+			subState->setResource(resource, static_cast<int>(floor(subState->getLandshare() * amount)));
+		}
+	}
+}
+
+int V3::State::getWeightedProvinceTotals(const int total, const int primes, const int impassables, const int splitStatePrimeLandWeight)
+{
+	// prime coefficient is the define SPLIT_STATE_PRIME_LAND_WEIGHT - 1
+	return total + (splitStatePrimeLandWeight - 1) * primes - impassables;
+}
+
+std::tuple<int, int, int> V3::State::countProvinceTypes(ProvinceMap provinces)
+{
+	int primes = 0;
+	int impassables = 0;
+
+	for (const auto& province: std::views::values(provinces))
+	{
+		if (province->isPrime())
+		{
+			++primes;
+		}
+		if (province->isImpassable())
+		{
+			++impassables;
+		}
+	}
+
+	return std::make_tuple(static_cast<int>(provinces.size()), primes, impassables);
+}
+
 std::shared_ptr<V3::Province> V3::State::getProvince(const std::string& provinceName) const
 {
 	if (provinces.contains(provinceName))
@@ -140,4 +197,86 @@ bool V3::State::isLake() const
 	return std::all_of(provinces.begin(), provinces.end(), [](const std::pair<std::string, std::shared_ptr<Province>>& province) {
 		return province.second->isLake();
 	});
+}
+
+V3::ProvinceMap V3::State::getUnassignedProvinces() const
+{
+	ProvinceMap unassignedProvinces;
+	std::set<std::string> seenProvinceIDs;
+
+	for (const auto& subState: substates)
+		for (const auto& provinceID: subState->getProvinces() | std::views::keys)
+			seenProvinceIDs.emplace(provinceID);
+
+	for (const auto& [provinceID, province]: provinces)
+		if (!seenProvinceIDs.contains(provinceID))
+			unassignedProvinces.emplace(provinceID, province);
+
+	return unassignedProvinces;
+}
+
+bool V3::State::hasUnassignedProvinces() const
+{
+	// it's faster to count than to filter.
+	const auto assignedProvinces = std::accumulate(substates.begin(), substates.end(), 0, [](int sum, const auto& subState) {
+		return sum + static_cast<int>(subState->getProvinces().size());
+	});
+	if (provinces.size() - assignedProvinces == 0)
+		return false;
+	return true;
+}
+
+int V3::State::getStatePopCount() const
+{
+	return std::accumulate(substates.begin(), substates.end(), 0, [](int sum, const auto& subState) {
+		return sum + subState->getSubStatePops().getPopCount();
+	});
+}
+
+int V3::State::getStateSlavePopCount() const
+{
+	return std::accumulate(substates.begin(), substates.end(), 0, [](int sum, const auto& subState) {
+		return sum + subState->getSubStatePops().getSlavePopCount();
+	});
+}
+
+double V3::State::getTotalSubStateWeight() const
+{
+	return std::accumulate(substates.begin(), substates.end(), 0.0, [](double sum, const auto& subState) {
+		if (subState->getWeight())
+			return sum + *subState->getWeight();
+		else
+			return sum;
+	});
+}
+
+std::set<std::string> V3::State::getClaims() const
+{
+	std::set<std::string> claims;
+	for (const auto& subState: substates)
+		claims.insert(subState->getClaims().begin(), subState->getClaims().end());
+	return claims;
+}
+
+void V3::State::distributeNonTreatyPortPops(int incomingPops)
+{
+	// We're taking pops from a treaty port in this state and distributing the number to other substates.
+
+	for (const auto& subState: substates)
+	{
+		if (subState->isTreatyPort())
+			continue;
+
+		const auto& landShare = subState->getLandshare();
+		const auto& originalSubStatePopCount = subState->getSubStatePops().getPopCount();
+		if (originalSubStatePopCount <= 0)
+			continue; // Nobody here to multiply. EU4ToVic3 divided by zero here.
+		const double newPopCount = originalSubStatePopCount + static_cast<int>(std::round(landShare * incomingPops));
+		const double modifyFactor = newPopCount / originalSubStatePopCount;
+
+		auto newPops = subState->getSubStatePops();
+		newPops.multiplyPops(modifyFactor);
+
+		subState->setSubStatePops(newPops);
+	}
 }

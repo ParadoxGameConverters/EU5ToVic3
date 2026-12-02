@@ -68,6 +68,21 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="EU5WorldTests\ProvinceManagerTests\EU5PopTests.cpp" />
+    <ClCompile Include="EU5WorldTests\CountryManagerTests\EU5CountryTests.cpp" />
+    <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMapperTests.cpp" />
+    <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMappingTests.cpp" />
+    <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMappingsVersionTests.cpp" />
+    <ClCompile Include="MapperTests\CountryMapperTests\CountryMapperTests.cpp" />
+    <ClCompile Include="MapperTests\CountryMapperTests\CountryMappingTests.cpp" />
+    <ClCompile Include="MapperTests\ColonialRegionMapperTests\ColonialRegionMapperTests.cpp" />
+    <ClCompile Include="V3WorldTests\ClayManagerTests\ClayManagerTests.cpp" />
+    <ClCompile Include="V3WorldTests\ClayManagerTests\StateTests\ChunkTests.cpp" />
+    <ClCompile Include="V3WorldTests\ClayManagerTests\StateTests\SubStateTests.cpp" />
+    <ClCompile Include="V3WorldTests\LoaderTests\CountryDefinitionLoaderTests\CountryDefinitionLoaderTests.cpp" />
+    <ClCompile Include="V3WorldTests\PoliticalManagerTests\PoliticalManagerTests.cpp" />
+    <ClCompile Include="V3WorldTests\PoliticalManagerTests\CountryTests\CountryTests.cpp" />
+    <ClCompile Include="V3WorldTests\PopManagerTests\PopManagerTests.cpp" />
     <ClCompile Include="..\commonItems\external\googletest\googlemock\src\gmock-all.cc" />
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest-all.cc" />
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest_main.cc" />

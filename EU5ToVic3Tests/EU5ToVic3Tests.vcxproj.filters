@@ -1,6 +1,51 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <ClCompile Include="EU5WorldTests\ProvinceManagerTests\EU5PopTests.cpp">
+      <Filter>EU5WorldTests\ProvinceManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\CountryManagerTests\EU5CountryTests.cpp">
+      <Filter>EU5WorldTests\CountryManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMapperTests.cpp">
+      <Filter>MapperTests\ProvinceMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMappingTests.cpp">
+      <Filter>MapperTests\ProvinceMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMappingsVersionTests.cpp">
+      <Filter>MapperTests\ProvinceMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CountryMapperTests\CountryMapperTests.cpp">
+      <Filter>MapperTests\CountryMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CountryMapperTests\CountryMappingTests.cpp">
+      <Filter>MapperTests\CountryMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ColonialRegionMapperTests\ColonialRegionMapperTests.cpp">
+      <Filter>MapperTests\ColonialRegionMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\ClayManagerTests\ClayManagerTests.cpp">
+      <Filter>V3WorldTests\ClayManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\ClayManagerTests\StateTests\ChunkTests.cpp">
+      <Filter>V3WorldTests\ClayManagerTests\StateTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\ClayManagerTests\StateTests\SubStateTests.cpp">
+      <Filter>V3WorldTests\ClayManagerTests\StateTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\CountryDefinitionLoaderTests\CountryDefinitionLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\CountryDefinitionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\PoliticalManagerTests\PoliticalManagerTests.cpp">
+      <Filter>V3WorldTests\PoliticalManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\PoliticalManagerTests\CountryTests\CountryTests.cpp">
+      <Filter>V3WorldTests\PoliticalManagerTests\CountryTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\PopManagerTests\PopManagerTests.cpp">
+      <Filter>V3WorldTests\PopManagerTests</Filter>
+    </ClCompile>
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp">
       <Filter>ConfigurationTests</Filter>
     </ClCompile>
@@ -291,6 +336,24 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <Filter Include="EU5WorldTests\CountryManagerTests">
+      <UniqueIdentifier>{6cca2163-d59d-457b-a354-4d102acb31c8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\ProvinceMapperTests">
+      <UniqueIdentifier>{79dbc148-7bd7-4b49-bdca-ac88e204adf3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\CountryMapperTests">
+      <UniqueIdentifier>{190f61d2-4b49-499b-86f3-f462d362cc9d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\CountryDefinitionLoaderTests">
+      <UniqueIdentifier>{3c95b594-c805-4c0e-ba34-21f8dff5773b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\PoliticalManagerTests">
+      <UniqueIdentifier>{b5a7656a-7ac7-4a95-aa42-2a7915ffd8f4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\PoliticalManagerTests\CountryTests">
+      <UniqueIdentifier>{15ccd0c2-ab18-465d-b13c-b5dfa5d931c1}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests">
       <UniqueIdentifier>{69d5d957-cedc-4e54-ac00-35b57710b4a9}</UniqueIdentifier>
     </Filter>

@@ -23,3 +23,10 @@ void V3::SuperRegion::registerKeys()
 		regions.emplace(regionName, region);
 	});
 }
+
+double V3::SuperRegion::getTotalSubStateWeight() const
+{
+	return std::accumulate(regions.begin(), regions.end(), 0.0, [](double sum, const auto& region) {
+		return sum + region.second->getTotalSubStateWeight();
+	});
+}

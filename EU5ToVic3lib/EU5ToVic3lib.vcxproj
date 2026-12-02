@@ -7,6 +7,21 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CountryManager\EU5Country.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMapping.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryMapper\CountryMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryMapper\CountryMapping.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\ClayManager\ClayManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\ClayManager\State\Chunk.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\ClayManager\State\SubState.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\PopManager\PopManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\PoliticalManager\PoliticalManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Country\Country.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\CountryDefinitionLoader\CountryDefinitionLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Configuration\Configuration.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5ToVic3Converter.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\ModLoader\ModNames.cpp" />
@@ -111,6 +126,23 @@
     <ClCompile Include="..\EU5ToVic3\Source\V3World\V3World.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CountryManager\EU5Country.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMapping.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryMapper\CountryMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryMapper\CountryMapping.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\ClayManager\ClayManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\ClayManager\State\Chunk.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\ClayManager\State\SubState.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\PopManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\PoliticalManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Country\Country.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\CountryDefinitionLoader\CountryDefinitionLoader.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\ClayManager\State\SourceProvinceData.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\Demographic.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Configuration\Configuration.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Configuration\DatingData.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5ToVic3Converter.h" />

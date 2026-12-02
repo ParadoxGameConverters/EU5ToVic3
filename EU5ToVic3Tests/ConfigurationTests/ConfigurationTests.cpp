@@ -1,6 +1,7 @@
 #include "Configuration.h"
 #include "ConverterVersion.h"
 #include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
 #include <sstream>
 #include <stdexcept>
 
@@ -110,4 +111,89 @@ TEST(ConfigurationTests, OutputNameNormalizesItselfFromOverrideName)
 	const auto configuration = Configuration(configurationInput, converterVersion);
 
 	EXPECT_EQ("ddd___something", configuration.getOutputName());
+}
+
+TEST(ConfigurationTests, PopulationOptionsDefaultToSaveAndOne)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	const commonItems::ConverterVersion converterVersion;
+	const auto configuration = Configuration(configurationInput, converterVersion);
+
+	EXPECT_EQ(Configuration::POPULATION::Save, configuration.configBlock.population);
+	EXPECT_DOUBLE_EQ(1.0, configuration.configBlock.populationMultiplier);
+}
+
+TEST(ConfigurationTests, PopulationOptionsCanBeSet)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "population = \"2\"\n";
+	configurationInput << "population_multiplier = \"2.5\"\n";
+	const commonItems::ConverterVersion converterVersion;
+	const auto configuration = Configuration(configurationInput, converterVersion);
+
+	EXPECT_EQ(Configuration::POPULATION::Vanilla, configuration.configBlock.population);
+	EXPECT_DOUBLE_EQ(2.5, configuration.configBlock.populationMultiplier);
+}
+
+TEST(ConfigurationTests, PopulationMultiplierIsClamped)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "population_multiplier = \"100\"\n";
+	const commonItems::ConverterVersion converterVersion;
+	const auto configuration = Configuration(configurationInput, converterVersion);
+
+	EXPECT_DOUBLE_EQ(10.0, configuration.configBlock.populationMultiplier);
+
+	std::stringstream configurationInput2;
+	configurationInput2 << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput2 << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput2 << "population_multiplier = \"0\"\n";
+	const auto configuration2 = Configuration(configurationInput2, converterVersion);
+
+	EXPECT_DOUBLE_EQ(0.1, configuration2.configBlock.populationMultiplier);
+}
+
+TEST(ConfigurationTests, GarbagePopulationOptionsDefaultWithWarnings)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "population = \"7\"\n";
+	configurationInput << "population_multiplier = \"lots\"\n";
+	const commonItems::ConverterVersion converterVersion;
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const auto configuration = Configuration(configurationInput, converterVersion);
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Population option 7 is unknown, defaulting to EU5 save population.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Population multiplier lots is garbage, defaulting to 1.)"));
+	EXPECT_EQ(Configuration::POPULATION::Save, configuration.configBlock.population);
+	EXPECT_DOUBLE_EQ(1.0, configuration.configBlock.populationMultiplier);
+}
+
+TEST(ConfigurationTests, NonNumericPopulationOptionDefaultsWithWarning)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "population = \"vanilla\"\n";
+	const commonItems::ConverterVersion converterVersion;
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const auto configuration = Configuration(configurationInput, converterVersion);
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Population option vanilla is garbage, defaulting to EU5 save population.)"));
+	EXPECT_EQ(Configuration::POPULATION::Save, configuration.configBlock.population);
 }

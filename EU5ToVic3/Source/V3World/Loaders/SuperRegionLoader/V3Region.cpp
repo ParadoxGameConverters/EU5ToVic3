@@ -19,3 +19,12 @@ void V3::Region::registerKeys()
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
+
+double V3::Region::getTotalSubStateWeight() const
+{
+	return std::accumulate(states.begin(), states.end(), 0.0, [](double sum, const auto& state) {
+		if (!state.second) // States not yet loaded into regions are blank.
+			return sum;
+		return sum + state.second->getTotalSubStateWeight();
+	});
+}
