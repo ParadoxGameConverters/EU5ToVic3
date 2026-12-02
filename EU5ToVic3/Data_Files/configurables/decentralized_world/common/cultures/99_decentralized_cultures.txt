@@ -1,76 +1,10 @@
-﻿alan = {
-	color = { 180 120 180 }
-	religion = orthodox
-	traits = { caucasus_group european_heritage }
-	male_common_first_names = {
-		os_Afaeko os_AEkhsar os_AEkhsarbek os_AEkhsaertaeg os_Alan os_Alibeg
-		os_Alimbeg os_Alyksandr os_Amurkhan os_Aslaenbeg os_Asmat os_Astan os_Atsaemaez
-		os_Bakhvae os_Barysbi os_Batyradz os_Baxvae os_Bekyzae os_Besik os_Dauyt
-		os_Dimitr os_Dudar os_Dzakhot os_Dzambeg os_Dzambolat os_Dznkhot os_Dzantemir
-		os_Dzaeuyg os_Elbyzdykho os_Elbrus os_Fedyr os_Gaemaet os_Gayto os_Geuaergi
-		os_Giuaergi os_Irbeg os_Irbek os_Isaq os_Kaurbek os_Kazbek os_Khadzhimurat
-		os_Khazbi os_Khetaeg os_Kuydzaeg os_Lazaer os_Makharbeg os_Mikhal os_Misost
-		os_Mushtaefa os_Nikala os_Phaule os_Qambolat os_Saermaet os_Sakhandzheri
-		os_Sauarmaeg os_Seqa os_Soslaenbeg os_Sozyr os_Sozyryqo os_Taetaerqan
-		os_Taymuraz os_Tamerlan os_Torez os_Totradz os_Tsomak os_Tsotsoko os_Tugan
-		os_Uryzmag os_Vano os_Zhamiraet os_Znaur
-	}
-
-	female_common_first_names = {
-		os_Agunda os_Allae os_Arianae os_Atsyrukhs os_Dzerassae os_Elenae os_Fatimae
-		os_Irinae os_Lira os_Mariae os_Maryamae os_Monikae os_Nataliae os_Olgae
-		os_Roksalana os_Rushana os_Sarae os_Svetlanae os_Veronikae os_Zalinae
-		os_Zarinae os_Zinae
-	}
-
-	noble_last_names = {
-		dyn_os_Abayty dyn_os_AEhuyzarty dyn_os_AElborty dyn_os_Baezzaty dyn_os_Bestauty
-		dyn_os_Bibylty dyn_os_Brythiaty dyn_os_Dudaraty dyn_os_Dudayty dyn_os_Dzhioty
-		dyn_os_Gaebaeraty dyn_os_Gaezzaty dyn_os_Gaezdaenty dyn_os_Kharebaty dyn_os_Lalyty
-		dyn_os_Pilty
-	}
-
-	common_last_names = {
-		dyn_os_Abayty dyn_os_AEhuyzarty dyn_os_AElborty dyn_os_Baezzaty dyn_os_Bestauty
-		dyn_os_Bibylty dyn_os_Brythiaty dyn_os_Dudaraty dyn_os_Dudayty dyn_os_Dzhioty
-		dyn_os_Gaebaeraty dyn_os_Gaezzaty dyn_os_Gaezdaenty dyn_os_Kharebaty dyn_os_Lalyty
-		dyn_os_Pilty
-	}
-	
-	graphics = european
-	ethnicities = {
-		1 = slavic
-	}
-}
-anglo_saxon = {
-	color = { 230 110 60 }
-	religion = catholic
-	traits = { british_culture_group european_heritage }
-	male_common_first_names = {
-		norm_Adelfrid norm_Adelmar norm_Adelstan norm_Aethelstan norm_Alfric norm_Alfwine norm_Ceadda norm_Cenric norm_Cola norm_Cynebald norm_Cynefrith norm_Cyneric norm_Cyneweard norm_Ealhstan norm_Ecgberht norm_Eoforwine norm_Gladwine norm_Hildrad norm_Hrodulf norm_Hrothgar norm_Leofric norm_Leofsige norm_Leofwine norm_Oswine norm_Sawine norm_Wigberht norm_Wigmund norm_Wigstan norm_Wilfrid norm_Wine 
-	}
-
-	female_common_first_names = {
-		norm_Anne norm_Elizabeth 
-	}
-
-	noble_last_names = {
-		norm_Aelfwig norm_Alfstan norm_Athelred norm_Auchenceter norm_Auchterworthy norm_Bloccsham norm_Brownlowe norm_Burgwine norm_Cerdic norm_Coldren norm_Cuthberht norm_Cwmcott norm_Ecgred norm_Estmund norm_Gardyner norm_Glover norm_Godwinsson norm_Gorbold norm_Hrothsige norm_Hwitmann norm_Lea norm_Leofwine norm_Purcell norm_Unred norm_Wolfsige norm_Wulfstan norm_Wyndham norm_Wynstan norm_Wyther 
-	}
-
-	common_last_names = {
-		norm_Aelfwig norm_Alfstan norm_Athelred norm_Auchenceter norm_Auchterworthy norm_Bloccsham norm_Brownlowe norm_Burgwine norm_Cerdic norm_Coldren norm_Cuthberht norm_Cwmcott norm_Ecgred norm_Estmund norm_Gardyner norm_Glover norm_Godwinsson norm_Gorbold norm_Hrothsige norm_Hwitmann norm_Lea norm_Leofwine norm_Purcell norm_Unred norm_Wolfsige norm_Wulfstan norm_Wyndham norm_Wynstan norm_Wyther 
-	}
-
-	graphics = european
-	ethnicities = {
-		1 = caucasian
-	}
-}
-avar={
+﻿avar={
 	color={ 250 120 90 }
 	religion = animist
-	traits = { turkic european_heritage }
+	#traits = { turkic european_heritage }
+	heritage = heritage_tatar
+	language = language_avarian #NOT language_avaric
+	traditions = {  }
 	male_common_first_names = {
 		ce_Andulbek ce_Abdul-Khalim ce_Abdulkhamid ce_Abdulmezhid ce_Abukhadzhi
 		ce_Abukhan ce_Abumuslim ce_Abusaid ce_Abusolt ce_Abusupyan ce_Abuyazid ce_Abuzar
@@ -215,7 +149,10 @@ avar={
 bahnaric={ # Revise Names
 	color={ 189 236 182 }
 	religion = animist
-	traits = { southeast_asian_heritage khmer_language }
+	#traits = { southeast_asian_heritage khmer_language }
+	heritage = heritage_bahnaric
+	language = language_bahnaric
+	traditions = {  }
 	male_common_first_names = {
 		Wùu Brom Núp Duh
 	}
@@ -240,7 +177,10 @@ bahnaric={ # Revise Names
 bear={
 	color={ 255 255 255 }
 	religion = animist
-	traits = { animal_heritage vivaparity }
+	#traits = { animal_heritage vivaparity }
+	heritage = heritage_ursine
+	language = language_ursine
+	traditions = { tradition_vivaparity }
 	
 	obsessions = {
 		sugar
@@ -267,10 +207,13 @@ bear={
 	}
 	graphics = decentralised_americas
 }
-cham={ # Revise Names
+cham={ # Revise Names/ vanilla has "Champa" now, same culture?
 	color={ 61 100 45 }
 	religion = sunni # Most converted to Islam by 1700s
-	traits = { southeast_asian_heritage malay_culture }
+	#traits = { southeast_asian_heritage malay_culture }
+	heritage = heritage_insulindian
+	language = language_cham
+	traditions = {  }
 	male_common_first_names = {
 		Ibrahim Linh Yashya
 		"Ko cheng" "Jaya Sinhavarman" "Maija Vijaya" "Moho Kouei-Lai" "Maha Kui Yu" "Maha P'an-lo-yue" "Po Saktirai" "Po Ganvuh" "Po Thuttirai" "Po Rattirai" "Po Tathun" "Po Tithuntirai" "Chei Krei Brei" "Po Tithun" "Po Lathun" "Po Chong Chan" "Che Anan" "Tra Hoa" "Che Bong Nga" "Ko Cheng" "Jaya Indravarman"
@@ -301,12 +244,15 @@ cham={ # Revise Names
 cuman={
 	color={ 231 192 88 }
 	religion = animist #Tengri
-	traits = { iranian_turanian_culture_group central_asian_heritage }
+	#traits = { iranian_turanian_culture_group central_asian_heritage }
+	heritage = heritage_kipchak
+	language = language_kipchak
+	traditions = {  }
 	male_common_first_names = {
 		crh_Ablaziz crh_Ahmadullah crh_Ahtem crh_Amet crh_Amet-Han crh_Asan crh_Avangard
 		crh_Bekir crh_Fikret crh_Ibraim crh_Ilmi crh_Khaybulla crh_Mamut crh_Memet crh_Redvan
 		crh_Refat crh_Refiyik crh_Remzi crh_Rustem crh_Safter crh_Seit crh_Seitnebi crh_Seitumer
-		crh_Server crh_Sidiyik crh_Sinaver crh_Umer crh_Usein crh_Uzeir crh_Vait
+		crh_Server crh_Sidiyik crhver crh_Umer crh_Usein crh_Uzeir crh_Vait
 	}
 	female_common_first_names = {
 		crh_Adilye crh_Alie crh_Alime crh_Anife crh_Arzi crh_Asine crh_Ayshe crh_Azime
@@ -344,7 +290,10 @@ cuman={
 dragon={
 	color= { 255 0 0 }
 	religion = animist
-	traits = { animal_heritage oviparity }
+	#traits = { animal_heritage oviparity }
+	heritage = heritage_draconic
+	language = language_draconic
+	traditions = { tradition_oviparity }
 	
 	obsessions = {
 		meat
@@ -396,7 +345,10 @@ dragon={
 equine={
 	color= { 151 106 191 }
 	religion = animist
-	traits = { animal_heritage vivaparity }
+	#traits = { animal_heritage vivaparity }
+	heritage = heritage_equine
+	language = language_equine
+	traditions = { tradition_vivaparity }
 	
 	obsessions = {
 		grain
@@ -422,7 +374,10 @@ equine={
 embera={
 	color= { 235 77 77 }
 	religion = animist
-	traits = { indigenous_american_heritage south_american_group }
+	#traits = { indigenous_american_heritage south_american_group }
+	heritage = heritage_embera
+	language = language_embera
+	traditions = {  }
 	
 	#Mostly taken from EU4 Cara
 	male_common_first_names = {
@@ -453,7 +408,10 @@ embera={
 guaicurian={ 
 	color= { 116 115 132 }
 	religion = animist
-	traits = { indigenous_american_heritage native_north_american_culture_group }
+	#traits = { indigenous_american_heritage north_american_group }
+	heritage = heritage_guaycuri
+	language = language_waikuri
+	traditions = {  }
 	#Names taken from Piman in EU4
 	male_common_first_names = {
 		Oacpicagiguya Kaviu Papago Panhop Cajemé
@@ -477,7 +435,10 @@ guaicurian={
 guaicuruan={ 
 	color= { 2 13 54 }
 	religion = animist
-	traits = { indigenous_american_heritage south_american_group }
+	#traits = { indigenous_american_heritage south_american_group }
+	heritage = heritage_guaycuru
+	language = language_guaycuru
+	traditions = {  }
 	#Names taken from Chacoan in EU4
 	male_common_first_names = {
 		Sopa Cayo Topa Coyllas Cusichaca Huachuri Huaypalcon Luyes Marcavilca
@@ -499,7 +460,10 @@ guaicuruan={
 khazar={ 
 	color= { 70 45 10 }
 	religion = animist
-	traits = { iranian_turanian_culture_group central_asian_heritage }
+	#traits = { iranian_turanian_culture_group central_asian_heritage }
+	heritage = heritage_tatar
+	language = language_oghuric
+	traditions = {  }
 	#Names taken from Piman in EU4
 	male_common_first_names = {
 		Alp Araslan_Arslan Bagha Baghatur Bälgiçi Barjik Barsbek Bastu Bashtwa Bihor Böri Bugha Bulan Bulçan Busir Buzer Çat Çat'n Çorpan Ilik Iltäbär Itakh Kamaj Karadakh Kayghalagh Khatir Khuterkin
@@ -522,10 +486,43 @@ khazar={
 		1 = central_asian
 	}
 }
+khitan={ 
+	color= { 204 204 77 }
+	religion = animist
+	#traits = { north_asian_heritage mongol_language }
+	heritage = heritage_mongolian
+	language = language_khitan
+	traditions = {  }
+	
+	#Names taken from CK2
+	male_common_first_names = {
+		Abaoji Abugu Aguo Alian Anduan Axin Baling Bancai Bei Biegute Bishe Chala Chucai Dashi Deguang Dilie Dilu Dinianzhuli Duba Duolubu Duoluo Fuguzhi Gaoqi Gou'er Gou’er Gunai Guozhe Hanshe Hechen Heluwo Helü 
+		Hongji Hougu Hudugu Hudujin Jilujuan Jing Jinshan Julü Juqu Kailuo Keling Ketuyu Kuge Lihu Liuge Loguo Mergan Mohuai Mohuba Mohui Mopei Muyan Nieli Noulisi Nuohebo Nuosi Pidi Pidie Pogu Puhui Qidegui Qinde 
+		Qinu Qizhen Quju Qulü Qushu Rian Rilujuan RuanSuogu Saba Salade Saladi Shancai Shaogu Shefuchen Shegui Shifang Shihuo Shilu Shouguonu Shulü Sibu Sougu Tanmozhe Tiande Tiebu Tongguyu Tuyu Wenshunu Wogan Wolila 
+		Wuge Wuwuchen Wuyu Xian Xibaxiong Xiduguan Xiuge Xi’er Xi’erzhi Xuedu Yali Yaliguo Yanchege Yanxi Yaogu Yaoshinu Yexian Yidougui Yilie Yudu Yudugu Yundeshi Zhengge Zhigu Zhiligu Zhilugu Zhongyuan Zhulie Zongzhen
+	}
+	female_common_first_names = {
+		Bage Boshi Changshou Chaogui Cuiba Dianni Jiuge Kedun Lübugu Noujin Ping Pusuwan Saige Shige Shuge Shuogu Sokhatai Tabuyan Taige Taoge Xiao Xiao-Wen Xingge Yalixin Yange Yanmu Yanyan Yingtian Yueliduo
+	}
+	
+	noble_last_names = {
+		Genden Amar Tserendorj Tomorbaatar Damdinbazar Bodoo Sukhbaatar Jamyan Choibalsan Chagdarjav
+	}
+	common_last_names={
+		Genden Amar Tserendorj Tomorbaatar Damdinbazar Bodoo Sukhbaatar Jamyan Choibalsan Chagdarjav
+	}
+	graphics = east_asian
+	ethnicities = {
+		1 = central_asian
+	}
+}
 lokono={
 	color= { 47 207 132 }
 	religion = animist
-	traits = { indigenous_american_heritage south_american_group }
+	#traits = { indigenous_american_heritage south_american_group }
+	heritage = heritage_amazonian
+	language = language_lokono
+	traditions = {  }
 	male_common_first_names = {
 		Wiwakaleme Haubariria Toratora Amorotahe Haubariria Kaigouchi Shoko Laliwa Arah Pirijá Arata Toruí Mbicy 
 	}
@@ -546,7 +543,10 @@ lokono={
 mascoian={
 	color= { 120 85 181 }
 	religion = animist
-	traits = { indigenous_american_heritage south_american_group }
+	#traits = { indigenous_american_heritage south_american_group }
+	heritage = heritage_mascoian
+	language = language_mascoian
+	traditions = {  }
 	#Names taken from Chacoan in EU4
 	male_common_first_names = {
 		Sopa Cayo Topa Coyllas Cusichaca Huachuri Huaypalcon Luyes Marcavilca
@@ -559,28 +559,6 @@ mascoian={
 	}
 	common_last_names={
 		Atlatl Maskoy Enxet Enlhet Kaskihá Sanapaná Angaité
-	}
-	graphics = decentralised_americas
-	ethnicities = {
-		1 = native_american
-	}
-}
-matacoan={ 
-	color= { 10 237 245 }
-	religion = animist
-	traits = { indigenous_american_heritage south_american_group }
-	#Names taken from Chacoan in EU4
-	male_common_first_names = {
-		Sopa Cayo Topa Coyllas Cusichaca Huachuri Huaypalcon Luyes Marcavilca
-	}
-	female_common_first_names = {
-		Kantuta Nina Ana Maiara
-	}
-	noble_last_names = {
-		Atlatl Wichí Chorote Maká Nivaclé
-	}
-	common_last_names={
-		Atlatl Vejoz Noktén Wiznay Matawayo Manhui Eklenhui Enimaga
 	}
 	graphics = decentralised_americas
 	ethnicities = {
@@ -590,7 +568,10 @@ matacoan={
 norse={
 	color= { 210 210 210 }
 	religion = animist
-	traits = { scandinavian_culture_group european_heritage }
+	#traits = { scandinavian_culture_group european_heritage }
+	heritage = heritage_nordic
+	language = language_scandinavian
+	traditions = {  }
 	male_common_first_names={
 		non_Abjorn non_Adalbrikt non_Adalsteinn non_Aegir non_Aevar non_Agmund non_Agnar
 		non_Alfaster non_Alfgautr non_Alfwald non_Amund non_Andvett non_Ansgar
@@ -728,7 +709,10 @@ norse={
 old_pommeranian={ #Kashubian
 	color= { 210 210 210 }
 	religion = animist
-	traits = { west_slavic european_heritage }
+	#traits = { west_slavic european_heritage }
+	heritage = heritage_west_slavic
+	language = language_west_slavic
+	traditions = {  }
 	male_common_first_names={
 		wen_Alojs wen_Awgust wen_Bartis wen_Beno wen_Bjarnat wen_Bjedrich wen_Blazij
 		wen_Bogumer wen_Bohacesc wen_Bohachwal wen_Bohumer wen_Bohuwer wen_Boscan
@@ -780,7 +764,7 @@ old_pommeranian={ #Kashubian
 		dyn_cs_Burda dyn_cs_Bures dyn_cs_Buresh dyn_cs_Burian dyn_cs_Busa dyn_cs_Busack
 		dyn_cs_Cada dyn_cs_Capek dyn_cs_Cech dyn_cs_Cejka dyn_cs_Ceka dyn_cs_Cermak
 		dyn_cs_Cernoch dyn_cs_Cerny dyn_cs_Cervenka dyn_cs_Cervicek dyn_cs_Check
-		dyn_cs_Chermak dyn_cs_Cherne dyn_cs_Cherney dyn_cs_Chiba dyn_cs_Chizmar
+		dyn_csmak dyn_csne dyn_csney dyn_cs_Chiba dyn_cs_Chizmar
 		dyn_cs_Chladek dyn_cs_Chovanec dyn_cs_Chovanek dyn_cs_Cihlar dyn_cs_Coufal
 		dyn_cs_Cuprik dyn_cs_Danek dyn_cs_Danko dyn_cs_Dec dyn_cs_Demchak dyn_cs_Demko
 		dyn_cs_Divis dyn_cs_Dlouhy dyn_cs_Dobransky dyn_cs_Dolezal dyn_cs_Dominik
@@ -887,7 +871,7 @@ old_pommeranian={ #Kashubian
 		dyn_cs_Burda dyn_cs_Bures dyn_cs_Buresh dyn_cs_Burian dyn_cs_Busa dyn_cs_Busack
 		dyn_cs_Cada dyn_cs_Capek dyn_cs_Cech dyn_cs_Cejka dyn_cs_Ceka dyn_cs_Cermak
 		dyn_cs_Cernoch dyn_cs_Cerny dyn_cs_Cervenka dyn_cs_Cervicek dyn_cs_Check
-		dyn_cs_Chermak dyn_cs_Cherne dyn_cs_Cherney dyn_cs_Chiba dyn_cs_Chizmar
+		dyn_csmak dyn_csne dyn_csney dyn_cs_Chiba dyn_cs_Chizmar
 		dyn_cs_Chladek dyn_cs_Chovanec dyn_cs_Chovanek dyn_cs_Cihlar dyn_cs_Coufal
 		dyn_cs_Cuprik dyn_cs_Danek dyn_cs_Danko dyn_cs_Dec dyn_cs_Demchak dyn_cs_Demko
 		dyn_cs_Divis dyn_cs_Dlouhy dyn_cs_Dobransky dyn_cs_Dolezal dyn_cs_Dominik
@@ -985,7 +969,10 @@ old_pommeranian={ #Kashubian
 otomi={ #Oto-Pamean
 	color= { 147 147 173 }
 	religion = animist
-	traits = { native_mesoamerican_culture_group indigenous_american_heritage }
+	#traits = { native_mesoamerican_culture_group indigenous_american_heritage }
+	heritage = heritage_mesoamerican
+	language = language_otomi
+	traditions = {  }
 	male_common_first_names={
 		nah_Acacitli nah_Acamapichtli nah_Acampichtli nah_Achcauhtli nah_Achitometl
 		nah_Acolmixtli nah_Acxotecatl nah_Ahcamba nah_Ahexotl nah_Ahuaxpitzatzin nah_Ahuiliztli
@@ -1089,7 +1076,10 @@ otomi={ #Oto-Pamean
 pictish = {
 	color = { 51 153 153 }
 	religion = catholic
-	traits = { celtic_people european_heritage }
+	#traits = { celtic_people european_heritage }
+	heritage = heritage_british
+	language = language_brythonic
+	traditions = { }
 	#Mostly taken from CK2
 	male_common_first_names={
 		Achiuir Aethon Aenbecan Allan Allcallorred Allisander Aniel Ardle Auust Bili Bran Breth Bridei Briog Broichan
@@ -1117,10 +1107,94 @@ pictish = {
 		1 = caucasian
 	}
 }
+saka={
+	color= { 102 102 191 }
+	religion = gelugpa
+	obsessions = { tea }
+	#traits = { iranian_turanian_culture_group himalayan middle_eastern_heritage }
+	heritage = heritage_scythian
+	language = language_scythian
+	traditions = { tradition_himalayan }
+	
+	# Mostly taken from CK2
+	male_common_first_names = {
+		Alysanna Arsa Aryamgula Asi Baga Bahudhiva Bamdaka Bhadra Bradaysaa Brika Capastaka Ceguti Chika Daisai Dharma Dum Dzatsi Gostana Gulai Harka 
+		Haskadatta Huyi Hvam Hvarda Hvardamaya Hvimdu Ikam Irasamga Jabgu Jajahasa Kamnai Kayam Kharusa Khina Khuradatta Khvarnarse Kimashana Kimashani 
+		Kimatcuna Kirtti Kriti Kunala Kushtana Mamatti Manohara Murlimin Naganpaka Nipandaka Padatcaina Pakyau Phimduka Presamdha Punarrjam Punekula 
+		Purgula Raghu Samgai Samgaka Samgalaka Sangrama Sayausa Sham Shambhava Shikshananda Shinganca Shiresala Shirvamdai Shribhadra Shtrugize Shudamgula 
+		Shura Sidaka Sihya Siladharma Simhyi Skunkha Sthavira Sudarrjam Sudhana Sumauna Sumtharaka Tayasham Tcusyau Vadhaga Vagiti Vaham Vahana 
+		Vardhana Varman Vasudeva Vidakai Vidaram Vijita Vijitasimha Vikrama Virsha Visaram Vishirapumna Visma Ysambasta Zambasta
+	}
+	female_common_first_names = {
+		Alsamgya Alyonj Armaiti Dharmadasi Khivyaina Maya Nanda Nirmala Praniyata Safali Shandramata Shri Tisyarakshita Vimala Vimalaprabha Yavalac
+    }
+	noble_last_names = {
+		"nava Kashgar" "nava Pamir" "nava Khotan" "nava Kashmir"
+	}
+	common_last_names={
+		"nava Kashgar" "nava Artux" "nava Yopurga" "nava Tashkurgan"
+	}
+	graphics = arabic
+	ethnicities = {
+		1 = arabic
+	}
+}
+sogdian={
+	color= { 102 102 191 }
+	religion = zoroastrian
+	#traits = { iranian_turanian_culture_group middle_eastern_heritage }
+	heritage = heritage_scythian
+	language = language_sogdian
+	traditions = {  }
+	
+	# Mostly taken from CK2
+	male_common_first_names = {
+		Gurak Divashtich Yodkhsetak Tuhun Tarkhun Urak Turghar Lushan Nanaifarn Avyaman Yechi Chaki Mechun Tishifan Wupoyan
+		Tarxun Wanxanak Nawekat Wiyus Uxushukan Bharxuman Skatch Sheshch Chaxren Ramch Shaw Maxak Ramtish Axushfarn Bhurz Chukshak Fudanyan Dishebo Vandak Khudayfarn Sili Tishrat Chunakk Namdar Xutawch Pisak Karz Nijat Chatfaratsaran Dewastich 
+		Varzakk Nanai-thvar Chuzakk Khwatawch Karzh Nizat Nanaikuch Ukhwan Pator Wakhushuvirt Maniakh Watch Shafnoshak 
+		Akhurmaztakk Akhushfarn Anghatnaw Anghatspadh Anushirvan_Anushirvan Ardavan Ardeshir Armatsach Arsach Artikhuvandakh 
+		Artivan Aspandhat Astken Aurang_Aurang Avyaman-yan-yan Avyaman Avyamanchch Avyamanvandak Babak Bahram_Bahram 
+		Banda Barak Bharkhuman_Bharkhuman Bhurz_Bhurz Buddhadasa Chakar Chakhapak Chakhren Cher Chetvandak Dariush 
+		Devadasa Dewashtich Dhakh Dhruwaspvandak Esfandiar Eskander Ewakhsh Faramarz Farhad Farn Farnaghat 
+		Farnch Farnkhund Farroukh_Farroukh Farrukhzad_Farrukhzad Farzad_Farzad Fatmiwach Ferdows_Ferdows Fereedun_Feridun Frikhwataw Ghawtus Ghobad_Ghobad 
+		Ghoshfarn Ghotamsach Godarz Goshtasb Hazarasp_Hazarasp Hormazd Hormoz Induk Irkin Jamshid_Jamshid Jiamut 
+		Jimatvande Kanak Kanakk Kartir Karzhtik Kavoos_Kavoos Kaway Kharstrang Khosrow Khun Khurshid_Khurshid Khwadhawanakk 
+		Khwarmew Khwasaw Khwasawch Kund Kundakk Kurush_Cyrus Kushan Kushanakanak Makhak_Makhak Marti Marzuban Maymarghch Methakan Mew Miren 
+		Muqanna Nanai Nanaidhvar Nanaifarn Nanaikhsay Nanaithvar_Nanaydvar Nanaizanch Nanayakk Nanevante Narisaf Narshakhi Nawchirth 
+		Nibothak_Nibothak Nipak_Nipak Nithan_Nithan Ot-tegin_Ot-tegin Papakk Parsak Parviz_Parviz Pashang_Pashang Patrodhan Pekako Peroz_Peroz Pesakk 
+		Pujman Qishiq Ramtish_Ramtish Rashdhes Razmwanwan Resan Rewdhvar Rokhshan_Rokhshan Rostam Rutha Sagharak Sas Sasan Satasp 
+		Sesh_Sesh Shahbaz Shahin Shahrokh_Sharokh Shans Shapur_Shapur Shaw Shennu Shirch Sina Spadh Spadhkharsh Srawakk 
+		Stayidh Suryakk Tahmasb Takhsich Takhsichvandak Takut Tarkhun_Tarkhun Taw Tir Tishtrya_Tishtrya Tishvandak Turghar_Turghar Ukhushukan_Ukhushukan 
+		Urak Vagh Vaghrew Vahhab Varshasb Varzak Varzirak Vishtasb Viyus Vuvva Wakhunam Wakhushakk Wakhushu Wanenak 
+		Wankaway Wankhanak_Wankhanak Wanrazmak Wanwans Wishaghn Xeykhosrow Y’n Zand Zartosht Zymt
+	}
+	female_common_first_names = {
+		Nana Upach An Kang Aghatzak Anakhit Arghavan_Arghavan Banafsheh Chat_Chat Chatis Chet Chinanch Darya Funa Furuzan_Furuzan Ghamze_Ghamze Ghoncheh_Ghoncheh 
+		Golbahar_Golbahar Golshan_Golshan Khansch Makh Mah_Mah Mahtab_Mahtab Miwnay Nana_Nana Nanai Nanaidhat Navvaba Nazgol 
+		Nazilla Parvaneh Parvin Ranisa Roxana Sanakhram Shahrzad Shahzadeh Shayn Shirinn Touran 
+		Yasaman Yena
+	}
+	noble_last_names = {
+		Kayani Qiepantuo Kashgar Chaghan Khuda Bukhar Afshin
+	}
+	common_last_names={
+		Wakhanshah Muqannid Khuttalanshah Wardana Al-Barm Kumidji Palola Kang
+		Charkliq Aksu Cherchen Qiuzi Maymurg Kesh Varzakk Karzh Khwatawch Namdar
+		Lushan Tuhun Vijaya Amala Asu Phrom Hurod Bugunpan Gahjag Kausal Gank
+		Kasyar Sarikol Jemotwona Narubho Calmandana
+	}
+	graphics = arabic
+	ethnicities = {
+		1 = arabic
+	}
+}
 suebi={
 	color= { 160 160 160 }
 	religion = animist
-	traits = { iberian_culture_group german_speaking european_heritage }
+	#traits = { iberian_culture_group irminophone european_heritage }
+	heritage = heritage_iberian
+	language = language_irminophone
+	traditions = {  }
 	
 	# Mostly taken from CK2
 	male_common_first_names = {
@@ -1159,10 +1233,45 @@ suebi={
 		1 = caucasian
 	}
 }
+sumpa={
+	color= { 204 51 26 }
+	religion = animist #bon
+	#traits = { tibetan_language east_asian_heritage }
+	heritage = heritage_tibetan
+	language = language_tibetan
+	traditions = {  }
+	
+	male_common_first_names = {
+		Dangraskya Datserhim Dirotiga Dudlutsen Krasnetse Kunhritse Litsakra Ljonlji Mangpu Martaskra Molingzan
+		Muba Muguni Mugunpu Murkya Nejini Nerkya Nyagdod Nyilni Pantihritse Pantimatso Rangskya Rangwerro Rawerni
+		Rtseni Sadslungse Sadsrung Shimwerro Skyartse Talsnetse Talwerni Thatseseto Thetsedar Thungni Tigrali
+		Tigratinsho Tigunyiri Timinrang Tisrang Tsakrani Xinuoluo Zarani Zlaririm
+	}
+	female_common_first_names = {
+		Ataklumo_Ataklumo Baninera Bartirkhum Bhardha Brizhalda Delhodshim Delosnyri Dhingtsamed Dhingyose
+		Dudelos Dunshogs Khikhar Khirnyiri Khizhi Necugni Nelnesla Neltunyose Pantitsamed Racugni Shekhonti
+		Sherkya Shethetse Shimdhing Shimyose Smarkangshe Smarshibi Smarshim Smartsamed Smaryose Thathurrtse
+		Thungtsamed Thungyose Tingsho Tiseto Tishekhon Tortseli Tritiga Yutsog Zangsyag Zhamze Zhimzhalsto
+	}
+	noble_last_names = {
+		Samtho Nagchu Qangtang
+	}
+	common_last_names={
+		Tong Nyima Chudmar Rigö Namra Kye Sekhor Belpa Ge Magyal Dongkar Suvarnagotra
+		Supi Sunpo Supiya Sumpa
+	}
+	graphics = east_asian
+	ethnicities = {
+		1 = asian
+	}
+}
 taino={
 	color= { 16 155 194 }
 	religion = animist
-	traits = { indigenous_american_heritage south_american_group }
+	#traits = { indigenous_american_heritage south_american_group }
+	heritage = heritage_caribbean
+	language = language_taino
+	traditions = {  }
 	
 	male_common_first_names = {
 		Áhari Ebedimu Gunfuli Kaigouchi Ilumani Pirijá Semén
@@ -1182,10 +1291,64 @@ taino={
 		1 = native_american
 	}
 }
+tangut={
+	color= { 204 77 0 }
+	religion = animist #bon
+	#traits = { tibetan_language east_asian_heritage }
+	heritage = heritage_tibetan
+	language = language_tibetan
+	traditions = {  }
+	
+	male_common_first_names = {
+		Abaoji Abo Abugu Aguo Aguzhi Ala Dorjee Kalden Karma Lobsang Mingma Nawang Nima Chodak Changyuan 
+		Chucai Chun Chunyou Chuzhi Ci Cite Ciwang Dali Dao Daoyin Dashi Deguang Deming Dewang Deyuan 
+		Di Diela Dilie Dilu Dorlipun Du Duolubu Duoluo Duomi Fangde Fuguzhi Fuliu Fuyi Gan Gang Gaoligu
+		Gongmao Gongzao Guan Guang Guangbi Gui Guochang Guozhe Hao He Hechen Hongben Hongdao Hongfan 
+		Hongji Hongyong Hongzhen Hougu Huaijie Huaixiu Hudujin Hui Huiyuan Hunhe Jie Jin Jing Jingtang 
+		Jinzhong Jiqian Jiuli Jiushao Jiyuan Jue Jun Junshi Kaigu Kailuo Keda Keling Kenagan Ketuyu 
+		Keyong Kuan Kuge Kui Kuo Liangzuo Lihu Lin Linggong Lishan Liuge Loguo Longqing Longxian Longxu 
+		Longyou Louguo Lu Luju Luzhi Mada Mai Maozhen Min Ming Mingyi Mohui Naihe Nieli Nielieji Noulisi 
+		Nu Paolu Pedie Pusuwan Qi Qianshun Qinde Quchulu Quju Qulie Qulu Renxian Renxiao Ruan Sage Salade 
+		Saladi Sha Shao Sheng Shenmi Shi Shihuo Shilu Shinan Shizhong Shu Shulu Si Sicheng Sidao Side Song 
+		Songrui Suogu Tabuyan Tadun Tai Taishan Taishi Taiyi Temei Tianxiang Tingjian Tong Tuguci Tuyu Waihe 
+		Wangrong Wansi Wanxin Wei Wen Wenshunu Wenzao Wolila Wotela Wuge Wujun Wumo Wuyi Wuyu Wuzheng Xi Xian 
+		Xiangwen Xiaozheng Xiaozhong Xiazhen Xidi Xinie Xiu Xiuge Xunning Yali Yan Yangxi Yanxi Yanzhang 
+		Yaogu Yaoshinu Yi Yilie Yiliu Yixinning Yongning Yougui Youqing Youyu Yu Yuanhao Yunching Yundeshi Yuyu 
+		Zanhua Zao Zeduan Zengbo Zhangyuan Zhaosan Zhen Zhengchang Zhengyan Zhibuwu Zhigu Zhilugu Zhixian Zhiyuan 
+		Zhong Zhonggong Zhongji Zhongxuan Zhongyan Zhongyuan Zhulie Zongjiao Zongzhen Zuli Zunxu Zuqian Xjwa Khej 
+		Xwej Thjij-po Changyun Cheng Chengjun Chixin Chonggui Chongrong
+	}
+	female_common_first_names = {
+		Ai Ankang Bage Bai Bohai Boshi Cao Chadan Chang Changshou Changshounu Chen Chonghua Chu Chunqin Chuo
+		Cui Cuiba Cuiluan Cuiping Da Daopo Daosheng Deng Deyao Dezhen Dianni Dong Duan Emei Feishan Fengcheng
+		Fu Fujin Gao Ge Guang Guanyinnu Guo Han Hanyue He Hongdu Hongfu Honghong Hou Hu Hua Huang Huarui Huiming
+		Jianchang Jiang Jin Jinfeng Jinluan Jiuge Lanling Li Liang Liao Liu Luanluan Ma Meizhu Meizi Meng Miaoniang
+		Miaoyin Nalan Neiming Noujin Nuoujin Panpan Ping Pucha Puci Puning Pusage Pusuwan Puwei Qian Qiao Qin Qinai
+		Qingnu Qingzhao Qungu Ren Renyi Ruishun Ruizhi Saige She Shen Shengtang Shi Shige Shiguang Shishi Shizhen
+		Shuge Shuiqiu Shuogu Shuzen Shuzheng Siao Song Su Sun Tabuyan Tabuye Taige Taihe Tangqiao Tao Taoge Tian
+		Tong Tudan Wa Wang Wenji Wu Wulinda Wuniang Xia Xiao Xiaoming Xiaoxiao Xingge Xingguo Xinyue Xu Xuanji 
+		Xuanyi Xueying Xunyang Yan Yange Yaniang Yanmu Yanshounu Yanxiu Yaonian Yaoniang Yaoying Ye Yi Yingtian Yingying 
+		Yongqing Yongxing Yu Yuan Yuanzhen Yuniang Yunying Yushan Zhai Zhang Zhaoyun Zheng Zhenjian Zhong 
+		Zhou Zhu Zhuzhu Zihe Ziye
+	}
+	noble_last_names = {
+		Doendrub Jyekundo Tsongkha Pangong Amdo Fuqi
+	}
+	common_last_names={
+		Tuoba Xifeng Feiting Wangli Pochao Yeci Fangdang Miqin Tangwu Pochou Wumi Qitai
+	}
+	graphics = east_asian
+	ethnicities = {
+		1 = asian
+	}
+}
 tlapanec={
 	color= { 0 112 137 }
 	religion = animist
-	traits = { native_mesoamerican_culture_group indigenous_american_heritage }
+	#traits = { native_mesoamerican_culture_group indigenous_american_heritage }
+	heritage = heritage_mesoamerican
+	language = language_tlapanec
+	traditions = {  }
 	
 	male_common_first_names = {
 		Cocijoeza Cocijopi Xolo Nucano Cocijocza Cocijopi Zaachilla Cocijouza Cocijopi Jzió Pwuix Dao 
@@ -1209,14 +1372,45 @@ tlapanec={
 		1 = native_american
 	}
 }
+tocharian={
+	color= { 191 115 242 }
+	religion = gelugpa
+	#traits = { iranian_turanian_culture_group middle_eastern_heritage }
+	heritage = heritage_iranian
+	language = language_tocharian
+	traditions = {  }
+	
+	male_common_first_names = {
+		Airawanta Ajatasatru Ajite Alp_Alp Ambare_Ambara Amprätasarme Amrätaraksite Amrätodane Anande Anathapindike Aniruddhe Andhave Anktsas Arjune_Arjuna Aranemi Arnyartate Arslam_Arslan Arthadarsi Aryamarg Aryaske Aryatewe Aryawarme Aryottame Asokamitre Asokaraksite Asoke_Ashoka Asärte Astawi Atakke Atidivakare Atyuccagami Atraikatte Bimbasare Caitike Caiytiska Cakravar Cakule Candramukhe Candravasu Candre Caracate Cina Cinatyuti Citre Cittaraksite Cowaske Dandakamal Devarakste Dhanike Dharma_Dharma Dharmacandre Dharmadase Dharmakame Dharmakamiske Dharmaraksite Dharmasome Dharmatrate Dharmawarme Dipankar Dirghanakhe Dravyasvare Durmukhe Ekasrinke Erkätsole Esmiñe Etrise Gayakasyape Gayasirs Gaye_Gaya Gunacamdre Gunasampade Hariscandre Hastake Hetubalike Indradhvaje Indratewe Indre_Indra Indriske Issapake Jatisrone Jetavam Jñanacamndre Jñanaghose Jñanakame Jñanakupte Jñanamokse Jñanasene Jñanasome Jñanasthite Jñanawirye Kadike Kalodaye Kalyanamokse Kalyanavraddhi Kalyanawartane Kanake Kanaske Kanthäke Kapilavarne Kapilavastu Kas Kasyap Katakarni Kaundinye
+		Kauravye Kausal Kemarcune Kentarske Kercampey Kercapiske Kerdipole Kereptaññe Kimñe Klenkarako Klpapatre Klyotiska Kotile Koysam Ksemankare Ksmarjune Ksmawarme Ksmate Ksmateworsa Ksmika Kulkera Kumarapunye Kumpante Kunacamttrakau Kunacamttre Kwirapabhadra Lariska Mahasammate Mahisvare Manisvare Mitrakseme Mitraske Mitre Moksasene Moksasome Moksawarme Molyoke Mukalanti Munkhare Murdhagate Nandabala Nandake Nande_Nanda Nandipale Nasme Ñatte Naradeve Ñirot Nupura Nyagrodhe Padmakesar Padmottare Pakacandre Pañcasikhi Pawaske Pesane Prabhankare Prabhase Pranada Prasamnake
+		Pravare_Pravara Priyadeve Ptompile Puñaiyse Puñakame Puñaraksite Puñicamndre Punyamitre Purtas Rahule_Rahula Raktadewe Ratnacuda Ratnasikhi Rsivadam Rudramukhe Rudrasarme Sagare Samantatir Samcite Samghatrate Sanavasi Sanghasarme Sankene Sanum Saputanase Sarasike Sarmacamdre Sarsire Satuma Satyake Satyaraksite Siddharthe_Siddhartha Sidhasamgha Siladewe Silamitre Silarakite Silaraksi Silasoma Silavande Silawarne Silayase Silopake Simpraye Siñcake Sinke Sinku Skanatatte Skwarle Slacamndre Solarke Some Srestake Sudarse Sudas Suddhodane Sujate Sukase Suklodane Sunaksatre Sunetre Sutasome Sutate Swarnabuspe Swarnatepe Tarmacandre Tarmaraksite Tenare Tohkem Tonke Tukik Tunka_Tunka Tusi Udanalankar Udayi Ulkamukhe Uluke Upage Upagupte Upanande
+		Uposathe Urbilvakasyape Uttaraphalguni Uttare Vaisravane Vaitike Varddhane Vidusake Vimalapuspe Vinaise Visale Wamsok Warwattaske Wäryaruci Wäryasene Wasampile Wasave Wiryadewe Wiryamitre Wiryasanti Wiryasiñi Wisikke Wrauske Yanayase Yarpaläske Yasa Yasawine Yase Yasonaka Yastare Yiswe_Jesus Yonge Yonu Ype Yudhisthire Yugaraje
+	}
+	female_common_first_names = {
+		Amprätasene Amrätasene Arjuna Arunavati Aryakose Aryaraksite Ayardhyame Bhadra Cañca Dhrtirastre Jñati Kolite Kosthile Malika_Malika Maya_Maya Nagasene Priyasarini Punyasene Purike Purnaya Purohite Putere Räknaska Revati Roce Saci Santa Santisene Sari Sthulananda Sudarsane Sumagati Sumaise Sumati Sundari Suwarte Tarma Tarmawirñe Tärtvisara Tati Tisye Upatisye Uppal Uppalavarna Vajrapani Vasisthe Vitasake Yasaraksite Yasodhara
+	}
+	noble_last_names = {
+		"mem Kashgar" "mem Karashar" "mem Kumul" "mem Hvamna" "mem Khotan"
+	}
+	common_last_names={
+		"mem Uchthurpan" "mem Bharuka" "mem Kubera" "mem Kuci" "mem Karashar" "mem Luntai" "mem Gaochang" "mem Yizhou" "mem Kumtag" "mem Loulan" "mem Mingoi" "mem Yuni" "mem Lop Nor" "mem Charkliq" "mem Cherchen" "mem Cadota" "mem Keriya" "mem Hvamna" "mem Suoju" "mem Karghalik"
+	}
+	graphics = arabic
+	ethnicities = {
+		1 = arabic
+	}
+}
 visigothic={
 	color= { 55 55 15 }
 	religion = catholic
-	traits = { iberian_culture_group german_speaking european_heritage }
+	#traits = { iberian_culture_group illevionophone european_heritage }
+	heritage = heritage_iberian
+	language = language_illevionophone
+	traditions = {  }
 	
 	male_common_first_names = {
 		de_Achim de_Adalmund de_Adelbert de_Adelmute de_Adrian de_Albert de_Albrecht
-		de_Alexander de_Alfons de_Alfred de_Alois de_Alwin de_Anatol de_Anders de_Andreas
+		de de_Alfons de_Alfred de_Alois de_Alwin de_Anatol de_Anders de_Andreas
 		de_Aeneas de_Anselm de_Anton de_Aribert de_Arius de_Armin de_Arndt de_Arne
 		de_Arnim de_Arno de_Arnold de_Arnulf de_Artur de_August de_Axel de_Balthasar
 		de_Barnabas de_Bartholomaeus de_Bastian de_Benedikt de_Benjamin de_Bernd
@@ -1302,7 +1496,7 @@ visigothic={
 		de_Regina de_Regula de_Reintraud de_Renate de_Resi de_Ria de_Rita de_Romi de_Ronja
 		de_Rosa de_Rosalinde de_Rosamunde de_Rosemarie de_Roswitha de_Ruth de_Sabine
 		de_Sabrina de_Sandra de_Sara de_Selina de_Senta de_Sibylle de_Sieglinde de_Sigrid
-		de_Silja de_Silke de_Simone de_Sina de_Sinikka de_Sonja de_Sophia de_Stefanie de_Stella
+		de_Silja de_Silke de_Simone de de_Sinikka de_Sonja de_Sophia de_Stefanie de_Stella
 		de_Susanne de_Swenja de_Sylvia de_Tabea de_Tamara de_Tanja de_Tatiana de_Tereza
 		de_Thekla de_Theresa de_Thilde de_Tonja de_Traute de_Trina de_Trixi de_Ulla de_Ulrike
 		de_Ursula de_Usel de_Uta de_Vanessa de_Vera de_Verena de_Veronika de_Viktoria
@@ -1399,7 +1593,10 @@ visigothic={
 waroid={
 	color= { 177 155 194 }
 	religion = animist
-	traits = { indigenous_american_heritage south_american_group }
+	#traits = { indigenous_american_heritage south_american_group }
+	heritage = heritage_caribbean
+	language = language_waroid
+	traditions = {  }
 	
 	male_common_first_names = {
 		Áhari Ebedimu Gunfuli Kaigouchi Ilumani Pirijá Semén
@@ -1422,7 +1619,10 @@ waroid={
 zamucoan={
 	color= { 239 222 205 }
 	religion = animist
-	traits = { indigenous_american_heritage south_american_group }
+	#traits = { indigenous_american_heritage south_american_group }
+	heritage = heritage_zamucoan
+	language = language_zamucoan
+	traditions = {  }
 	
 	#Same as Matacoan
 	male_common_first_names = {
@@ -1440,5 +1640,541 @@ zamucoan={
 	graphics = decentralised_americas
 	ethnicities = {
 		1 = native_american
+	}
+}
+zhangzhung={
+	color= { 255 102 0 }
+	religion = animist #bon
+	#traits = { tibetan_language himalayan east_asian_heritage }
+	heritage = heritage_tibetan
+	language = language_tibetan
+	traditions = { tradition_himalayan }
+	
+	male_common_first_names = {
+		Atimuwer Berkya Bonchung Chimetsukphü Chirum Chunmardang Dakhor Damitheke Damshe Dangwa Demdruk Denpar
+		Dokchen Donla Draktsen Draktsubkye Drenpa Dud Duddul Durshen Dzomar Gawagye Gekhö Gön Göwar Gurser Guwer
+		Gyalwa Gyer Gyerme Gyerpung Gyung Gyungyar Harachipar Hrido Hripa Hrista Jönwa Kalarasa Khyabpa Kuchi
+		Kunla Kyabpai Kyeshe Kyichuk Kyile Labchen Lakring Lampa Langboche Larje Likmigyal Likmikya Likmur
+		Liknyashur Liknyikya Liknyirhya Liwergyer Lokpai Löpo Lopön Ludrub Luje Lurab Lutsen Mabu Mangke Marpo
+		Martang Mebar Meka Meri Merutse Milüsamlek Mikmar Milwo Mra Mrabon Mranyite Mrawa Mucho Mukhö Mukhung
+		Mulakhung Mumar Muné_Muné Muwer Muwernor Namdak Namje Namkha Namse Nangwa Nangzher Naro Nor Norgyi Ökar
+		Ösel Pebon Pholha Pung Pungse Rabtson Rakhuk Salwa Sangjo Sangpo Sangto Sehrigyer Senggetram Shebu Shele
+		Shelgyung Shenlha Shenpa Shenrab Sridpa Takla Takma Tenzin Thenwa Thipang Thokgö Thoktse Thuchen Tobchen
+		Tonggyung Tönpa Traphü Trideiöpo Tridem Tridü Trimen Triwer Troto Tsepo Wal Werya Yangje Yidring Zache
+		Zijid Zingkye Zingpa Zutse
+	}
+	female_common_first_names = {
+		Atak Ataklumo_Ataklumo Atakmo Ba Batsame Bumtsho Cha Changmo Chatsame Chukmo Dangra Dongkar_Dongkar
+		Drangma Drablai Dronglek Duk Duktsuk Dzomo Gyi Gyichangmo Gyilumo Gyitsame Kering Khyungza Kyinam Kyidagi
+		Kyukma Lekyi Lhogyal Liwer Lumo Magyal_Magyal Menchung Mewar Molha Mracham Nangze Neuchung Nyakchikma
+		Ongma Ringtsun Semarkar_Sadmarkar Shenza Silema Takber Takliwer Ting Tingber Tinglumo Tingtsame Trakthung
+		Tsa Tsadagi Tsame Tsatsame Tshogyal Trinyen Wangmo Yid Yidongma Yum Yumtsame Yuyi Zamatok Zangza Zazu
+	}
+	noble_last_names = {
+		Mgar Phug Pung Brusha
+	}
+	common_last_names={
+		Zhangzhung Lig Ngülkhar Gurib Mu Triwer Khyung Tsepang Mra Chakpa Owo Hö Draktsa
+		Dro Namthuk Nganlam Pa Zhu Meu Bru Kong Dak Nyang Tridun Shang Phacho Rawa
+		Chuktshang Namru Se Ra Nang Ngam Rme'u Spa Gotsang
+	}
+	graphics = east_asian
+	ethnicities = {
+		1 = asian
+	}
+}
+sumerian = { #Names from I:R's Bronze Age:Reborn mod
+	color = { 43 13 0 }
+	religion = mardukism #Undefined?
+	#traits = { middle_eastern_heritage }
+	heritage = heritage_sumerian
+	language = language_sumerian
+	traditions = {  }
+	male_common_first_names = {
+		Alulim Alalngar En-men-lu-ana En-men-gal-ana Dumuzid En-sipad-zid-ana En-men-dur-ana Ubra-tutu Mesh-ki-ang-gasher Enmerkar Lugalbanda
+		Dumuzid Dumuzi Gilgamesh Ur-Nungal Udul-klama "La-ba Shum" En-un-tarah-ana Mesh-he Melem-ana Lugal-kitun Mesh-Ane-pada Mesh-ki-ang-Nuna
+		Elulu Balulu Hadanish En-shag-kush-ana Lugal-kinishe-dudu Lugal-ure Agrgandea Nanni Mesh-ki-ang-Nanna Lugal-Ane-mundu Unzi Undalulu Urur
+		Puzur-Nirah Ishu-Il Shu-suen Puzur-Suen Ur-Zababa Zumudar Usi-watar Eshtar-muti Ishme-Shamash Shu-ilishu Nanniya Lugal-zage-si Ur-ningin
+		Ur-gigir Kuda Puzur-ili Ur-Utu Lugal-melem En-hegal Lugal-sha-engur Ur-Nanshe Ur-nina Akurgal Eannatum Enannatum Entemena Enentarzi Lugalanda
+		Urukagina Lugal-ushumgal Puzer-Mama Ur-Utu Ur-Mama Lu-Baba Lugula Kaku Kakug Ur-Baba Gudea Ur-Ningirsu Pirigme Ugme Ur-gar Nam-mahani
+		Utu-hengal Ur-Namma Ur-Nammu Shulgi Amar-Suena Shu-Suen Ibbi-Sue
+	}
+
+	female_common_first_names = {
+		Ashusikildigir Enanatuma En-hedu-anna Ninbanda Puabi Shagshag Suhub-ad Shatu-Murrim Nin-Imma Amurritum Beletum Aea Gamelat En-Hedu-Anna
+ 		Shiptu Habannatum Nammu Nindukugga Mammetum Zimu Elutil Gemekala Urbau Lilith Ahunatum Yadidatum Ninbanda Anunit Gemeshega Sabit
+ 		Ashusikildigir Ahatiwaqrat Lahamu Ninsar Belessunu
+	}
+
+	noble_last_names = {
+		Nanniya-Meskilak Sabit-Nanshe Akurgal-Geshtinanna Lugula-Ningal Udul-Utu Shulgi-Ninhursag Kakug-Ninlil Nanni-Enlil Enmerkar-Ninazu Melem-Ishtaran Pirigme-Ishkur
+ 		Puzur-Nintinugga Lugula-Ereshkigal Zumudar-Nisaba Nanni-Dumuzid Ishu-Enki Gar-Nanna Ishu-Inanna
+	}
+
+	common_last_names = {
+		Nanniya-Meskilak Sabit-Nanshe Akurgal-Geshtinanna Lugula-Ningal Udul-Utu Shulgi-Ninhursag Kakug-Ninlil Nanni-Enlil Enmerkar-Ninazu Melem-Ishtaran Pirigme-Ishkur
+ 		Puzur-Nintinugga Lugula-Ereshkigal Zumudar-Nisaba Nanni-Dumuzid Ishu-Enki Gar-Nanna Ishu-Inanna
+	}
+
+	graphics = arabic
+	ethnicities = {
+		1 = arab
+	}
+}
+
+# --- copied from the EU4ToVic3 converter culture pool because DW pops/definitions use them (gen_dw.py)
+alan = {
+	color = { 180 120 180 }
+	religion = orthodox
+	heritage = heritage_north_caucasian
+	language = language_scythian
+	traditions = { tradition_caucasian }
+	male_common_first_names = {
+		os_Afaeko os_AEkhsar os_AEkhsarbek os_AEkhsaertaeg os_Alan os_Alibeg
+		os_Alimbeg os_Alyksandr os_Amurkhan os_Aslaenbeg os_Asmat os_Astan os_Atsaemaez
+		os_Bakhvae os_Barysbi os_Batyradz os_Baxvae os_Bekyzae os_Besik os_Dauyt
+		os_Dimitr os_Dudar os_Dzakhot os_Dzambeg os_Dzambolat os_Dznkhot os_Dzantemir
+		os_Dzaeuyg os_Elbyzdykho os_Elbrus os_Fedyr os_Gaemaet os_Gayto os_Geuaergi
+		os_Giuaergi os_Irbeg os_Irbek os_Isaq os_Kaurbek os_Kazbek os_Khadzhimurat
+		os_Khazbi os_Khetaeg os_Kuydzaeg os_Lazaer os_Makharbeg os_Mikhal os_Misost
+		os_Mushtaefa os_Nikala os_Phaule os_Qambolat os_Saermaet os_Sakhandzheri
+		os_Sauarmaeg os_Seqa os_Soslaenbeg os_Sozyr os_Sozyryqo os_Taetaerqan
+		os_Taymuraz os_Tamerlan os_Torez os_Totradz os_Tsomak os_Tsotsoko os_Tugan
+		os_Uryzmag os_Vano os_Zhamiraet os_Znaur
+	}
+
+	female_common_first_names = {
+		os_Agunda os_Allae os_Arianae os_Atsyrukhs os_Dzerassae os_Elenae os_Fatimae
+		os_Irinae os_Lira os_Mariae os_Maryamae os_Monikae os_Nataliae os_Olgae
+		os_Roksalana os_Rushana os_Sarae os_Svetlanae os_Veronikae os_Zalinae
+		os_Zarinae os_Zinae
+	}
+
+	noble_last_names = {
+		dyn_os_Abayty dyn_os_AEhuyzarty dyn_os_AElborty dyn_os_Baezzaty dyn_os_Bestauty
+		dyn_os_Bibylty dyn_os_Brythiaty dyn_os_Dudaraty dyn_os_Dudayty dyn_os_Dzhioty
+		dyn_os_Gaebaeraty dyn_os_Gaezzaty dyn_os_Gaezdaenty dyn_os_Kharebaty dyn_os_Lalyty dyn_os_Pilty
+		dyn_os_Abayev dyn_os_Alborov dyn_os_Amagatov dyn_os_Amirbekov dyn_os_Arbakov
+		dyn_os_Ashinov dyn_os_Atayev dyn_os_Aydarov dyn_os_Azizov dyn_os_Badalov
+		dyn_os_Bagaev dyn_os_Bakayev dyn_os_Barzatov dyn_os_Bazaev dyn_os_Bazayev
+		dyn_os_Bekoev dyn_os_Berbetov dyn_os_Chagayev dyn_os_Chasayev dyn_os_Chekanov
+		dyn_os_Dzagurov dyn_os_Dzakhov dyn_os_Dzhabarov dyn_os_Dzherzgov
+		dyn_os_Dzhioyev dyn_os_Dzhonatov dyn_os_Dzutsev dyn_os_Elbakayev
+		dyn_os_Gabayev dyn_os_Gadzhiev dyn_os_Gadzhokov dyn_os_Gamayev
+		dyn_os_Gatagazayev dyn_os_Gergiev dyn_os_Gochiev dyn_os_Ibragimov dyn_os_Idarov
+		dyn_os_Izrailov dyn_os_Kadzayev dyn_os_Kasayev dyn_os_Kekoev dyn_os_Khachirov
+		dyn_os_Khagurov dyn_os_Khambiiev dyn_os_Khanaev dyn_os_Khetagurov
+		dyn_os_Kudzayev dyn_os_Kugushev dyn_os_Kukaev dyn_os_Kumokov dyn_os_Kusayev
+		dyn_os_Kvitsiniya dyn_os_Ladonayev dyn_os_Lamiev dyn_os_Makarov
+		dyn_os_Mamsurov dyn_os_Margiyev dyn_os_Masalov dyn_os_Matsayev dyn_os_Muzayev
+		dyn_os_Nagayev dyn_os_Nartov dyn_os_Nasibov dyn_os_Nudiyev dyn_os_Nugaev
+		dyn_os_Nugzarov dyn_os_Nuzhov dyn_os_Odzigov dyn_os_Oskaev dyn_os_Ozayev
+		dyn_os_Pliev dyn_os_Pliyev dyn_os_Sanakoyev dyn_os_Sasunov dyn_os_Selimov
+		dyn_os_Shanayev dyn_os_Sharmazanov dyn_os_Sharoev dyn_os_Shaukov
+		dyn_os_Shomakhov dyn_os_Shotaev dyn_os_Sikoev dyn_os_Sotov dyn_os_Suanov
+		dyn_os_Syrikatov dyn_os_Tadayev dyn_os_Tambaev dyn_os_Tambov dyn_os_Tarnayev
+		dyn_os_Tedeyev dyn_os_Tedsuyev dyn_os_Tekiyev dyn_os_Tuguyev dyn_os_Tuguz
+		dyn_os_Tumgoev dyn_os_Tuzmukhamedov dyn_os_Udziyev dyn_os_Umarov
+		dyn_os_Usmanov dyn_os_Vazagov dyn_os_Veriyev dyn_os_Vladikayev dyn_os_Vlazagov
+		dyn_os_Yadrikhinskaya dyn_os_Yagniyev dyn_os_Yakubov dyn_os_Yandiyev
+		dyn_os_Yartiyev dyn_os_Yasayev dyn_os_Yasiev dyn_os_Yayloyev dyn_os_Yevseyev
+		dyn_os_Yuzbayev dyn_os_Zabazayev dyn_os_Zadzayev dyn_os_Zadziyev
+		dyn_os_Zakoyev dyn_os_Zalayev dyn_os_Zambatoyev dyn_os_Zangiyev
+		dyn_os_Zarubayev dyn_os_Zasayev dyn_os_Zavzikov dyn_os_Zebekov dyn_os_Zegirov
+		dyn_os_Zemzuzinov dyn_os_Zenkov dyn_os_Zenkovich dyn_os_Zeripov
+		dyn_os_Zhabrailov dyn_os_Zhakoyev dyn_os_Zhankoyev dyn_os_Zhasayev
+		dyn_os_Zhemukhov dyn_os_Zhigayev dyn_os_Zhilayev dyn_os_Zholayev
+		dyn_os_Zholobov dyn_os_Zhomartov dyn_os_Zhukov dyn_os_Zhurikov dyn_os_Zilayev
+		dyn_os_Ziyayev dyn_os_Zuev dyn_os_Zufarov dyn_os_Zunayev dyn_os_Zurgaev
+		dyn_os_Zurikov dyn_os_Zyazikov dyn_os_Zyugayev 
+	}
+
+	common_last_names = {
+		dyn_os_Abayty dyn_os_AEhuyzarty dyn_os_AElborty dyn_os_Baezzaty dyn_os_Bestauty
+		dyn_os_Bibylty dyn_os_Brythiaty dyn_os_Dudaraty dyn_os_Dudayty dyn_os_Dzhioty
+		dyn_os_Gaebaeraty dyn_os_Gaezzaty dyn_os_Gaezdaenty dyn_os_Kharebaty dyn_os_Lalyty dyn_os_Pilty
+		dyn_os_Abayev dyn_os_Alborov dyn_os_Amagatov dyn_os_Amirbekov dyn_os_Arbakov
+		dyn_os_Ashinov dyn_os_Atayev dyn_os_Aydarov dyn_os_Azizov dyn_os_Badalov
+		dyn_os_Bagaev dyn_os_Bakayev dyn_os_Barzatov dyn_os_Bazaev dyn_os_Bazayev
+		dyn_os_Bekoev dyn_os_Berbetov dyn_os_Chagayev dyn_os_Chasayev dyn_os_Chekanov
+		dyn_os_Dzagurov dyn_os_Dzakhov dyn_os_Dzhabarov dyn_os_Dzherzgov
+		dyn_os_Dzhioyev dyn_os_Dzhonatov dyn_os_Dzutsev dyn_os_Elbakayev
+		dyn_os_Gabayev dyn_os_Gadzhiev dyn_os_Gadzhokov dyn_os_Gamayev
+		dyn_os_Gatagazayev dyn_os_Gergiev dyn_os_Gochiev dyn_os_Ibragimov dyn_os_Idarov
+		dyn_os_Izrailov dyn_os_Kadzayev dyn_os_Kasayev dyn_os_Kekoev dyn_os_Khachirov
+		dyn_os_Khagurov dyn_os_Khambiiev dyn_os_Khanaev dyn_os_Khetagurov
+		dyn_os_Kudzayev dyn_os_Kugushev dyn_os_Kukaev dyn_os_Kumokov dyn_os_Kusayev
+		dyn_os_Kvitsiniya dyn_os_Ladonayev dyn_os_Lamiev dyn_os_Makarov
+		dyn_os_Mamsurov dyn_os_Margiyev dyn_os_Masalov dyn_os_Matsayev dyn_os_Muzayev
+		dyn_os_Nagayev dyn_os_Nartov dyn_os_Nasibov dyn_os_Nudiyev dyn_os_Nugaev
+		dyn_os_Nugzarov dyn_os_Nuzhov dyn_os_Odzigov dyn_os_Oskaev dyn_os_Ozayev
+		dyn_os_Pliev dyn_os_Pliyev dyn_os_Sanakoyev dyn_os_Sasunov dyn_os_Selimov
+		dyn_os_Shanayev dyn_os_Sharmazanov dyn_os_Sharoev dyn_os_Shaukov
+		dyn_os_Shomakhov dyn_os_Shotaev dyn_os_Sikoev dyn_os_Sotov dyn_os_Suanov
+		dyn_os_Syrikatov dyn_os_Tadayev dyn_os_Tambaev dyn_os_Tambov dyn_os_Tarnayev
+		dyn_os_Tedeyev dyn_os_Tedsuyev dyn_os_Tekiyev dyn_os_Tuguyev dyn_os_Tuguz
+		dyn_os_Tumgoev dyn_os_Tuzmukhamedov dyn_os_Udziyev dyn_os_Umarov
+		dyn_os_Usmanov dyn_os_Vazagov dyn_os_Veriyev dyn_os_Vladikayev dyn_os_Vlazagov
+		dyn_os_Yadrikhinskaya dyn_os_Yagniyev dyn_os_Yakubov dyn_os_Yandiyev
+		dyn_os_Yartiyev dyn_os_Yasayev dyn_os_Yasiev dyn_os_Yayloyev dyn_os_Yevseyev
+		dyn_os_Yuzbayev dyn_os_Zabazayev dyn_os_Zadzayev dyn_os_Zadziyev
+		dyn_os_Zakoyev dyn_os_Zalayev dyn_os_Zambatoyev dyn_os_Zangiyev
+		dyn_os_Zarubayev dyn_os_Zasayev dyn_os_Zavzikov dyn_os_Zebekov dyn_os_Zegirov
+		dyn_os_Zemzuzinov dyn_os_Zenkov dyn_os_Zenkovich dyn_os_Zeripov
+		dyn_os_Zhabrailov dyn_os_Zhakoyev dyn_os_Zhankoyev dyn_os_Zhasayev
+		dyn_os_Zhemukhov dyn_os_Zhigayev dyn_os_Zhilayev dyn_os_Zholayev
+		dyn_os_Zholobov dyn_os_Zhomartov dyn_os_Zhukov dyn_os_Zhurikov dyn_os_Zilayev
+		dyn_os_Ziyayev dyn_os_Zuev dyn_os_Zufarov dyn_os_Zunayev dyn_os_Zurgaev
+		dyn_os_Zurikov dyn_os_Zyazikov dyn_os_Zyugayev 
+	}
+	
+	graphics = european
+	ethnicities = {
+		1 = slavic
+	}
+}
+anglo_saxon = {
+	color = { 230 110 60 }
+	religion = catholic
+	heritage = heritage_british
+	language = language_ingaevophone
+	traditions = { }
+	male_common_first_names = {
+		norm_Adelfrid norm_Adelmar norm_Adelstan norm_Aethelstan norm_Alfric norm_Alfwine norm_Ceadda norm_Cenric norm_Cola norm_Cynebald norm_Cynefrith norm_Cyneric norm_Cyneweard norm_Ealhstan norm_Ecgberht norm_Eoforwine norm_Gladwine norm_Hildrad norm_Hrodulf norm_Hrothgar norm_Leofric norm_Leofsige norm_Leofwine norm_Oswine norm_Sawine norm_Wigberht norm_Wigmund norm_Wigstan norm_Wilfrid norm_Wine 
+	}
+
+	female_common_first_names = {
+		norm_Anne norm_Elizabeth 
+	}
+
+	noble_last_names = {
+		norm_Aelfwig norm_Alfstan norm_Athelred norm_Auchenceter norm_Auchterworthy norm_Bloccsham norm_Brownlowe norm_Burgwine norm_Cerdic norm_Coldren norm_Cuthberht norm_Cwmcott norm_Ecgred norm_Estmund norm_Gardyner norm_Glover norm_Godwinsson norm_Gorbold norm_Hrothsige norm_Hwitmann norm_Lea norm_Leofwine norm_Purcell norm_Unred norm_Wolfsige norm_Wulfstan norm_Wyndham norm_Wynstan norm_Wyther 
+	}
+
+	common_last_names = {
+		norm_Aelfwig norm_Alfstan norm_Athelred norm_Auchenceter norm_Auchterworthy norm_Bloccsham norm_Brownlowe norm_Burgwine norm_Cerdic norm_Coldren norm_Cuthberht norm_Cwmcott norm_Ecgred norm_Estmund norm_Gardyner norm_Glover norm_Godwinsson norm_Gorbold norm_Hrothsige norm_Hwitmann norm_Lea norm_Leofwine norm_Purcell norm_Unred norm_Wolfsige norm_Wulfstan norm_Wyndham norm_Wynstan norm_Wyther 
+	}
+
+	graphics = european
+	ethnicities = {
+		1 = caucasian
+	}
+}
+charruan = {
+	color = { 32 200 220 }
+	religion = animist
+	heritage = heritage_amazonian
+	language = language_amazonian
+	traditions = { }
+	male_common_first_names = {
+		norm_Abayuba norm_Itanu norm_Jasymimbi norm_Peru norm_Senacua norm_Tabare norm_Tacuabe norm_Vaimaca norm_Vaimaca-Piru norm_Yrupe norm_Zapican 
+	}
+
+	female_common_first_names = {
+		norm_Azelene norm_Bartira norm_Jougousa norm_Porasy norm_Potira 
+	}
+
+	noble_last_names = {
+		norm_Bohane norm_Guenoa norm_Gununusa norm_Igualdad norm_Mataojo norm_Minuan norm_Puyucahua norm_Sira norm_Senaque norm_Yaro 
+	}
+
+	common_last_names = {
+		norm_Bohane norm_Guenoa norm_Gununusa norm_Igualdad norm_Mataojo norm_Minuan norm_Puyucahua norm_Sira norm_Senaque norm_Yaro 
+	}
+
+	graphics = decentralised_americas
+	ethnicities = {
+		1 = native_american
+	}
+}
+frankish = {
+	color = { 200 100 100 }
+	religion = catholic
+	heritage = heritage_germanic
+	language = language_istvaeonophone
+	traditions = { }
+	male_common_first_names = {
+		goh_Adalgis goh_Adaloald goh_Adelchis goh_Adhemar goh_Ado goh_Agenaric goh_Agilulf
+		goh_Agiprand goh_Aistulf goh_Aiulf goh_Alahis goh_Alberic goh_Alboin goh_Ansprand
+		goh_Arduin goh_Arechis goh_Argyrus goh_Arioald goh_Aripert goh_Ariulf goh_Arminius
+		goh_Arnefrit goh_Atenulf goh_Audelais goh_Audoin goh_Authari goh_Bitheridus goh_Boiorix
+		goh_Caesorix goh_Chariomerus goh_Chilperic goh_Chnodomarius goh_Chrocus goh_Chrodobert
+		goh_Claodicus goh_Cleph goh_Cunipert goh_Dattus goh_Desiderius goh_Euin goh_Faroald
+		goh_Ferdulf goh_Flavus goh_Fraomar goh_Garibald goh_Gibuld goh_Giselher goh_Gisulf
+		goh_Godegisel goh_Godepert goh_Godescalc goh_Godomar goh_Gondioc goh_Gotfrid goh_Grasulf
+		goh_Grimoald goh_Guaifer goh_Guaimar goh_Gulfaris goh_Gundobad goh_Gundomadus
+		goh_Gundomar goh_Gunther goh_Gunzo goh_Guy goh_Hariobaudes goh_Helmichis
+		goh_Hildeprand goh_Hilderic goh_Hnabi goh_Hortarius goh_Hrodgaud goh_Humfrid goh_Inguiomer
+		goh_Italicus goh_Kakko goh_Laidulf goh_Landenulf goh_Lando goh_Landulf goh_Lantfrid
+		goh_Leuthari goh_Liutpert goh_Liutprand goh_Lugius goh_Lupus goh_Macrian goh_Maio
+		goh_Manso goh_Mederic goh_Melus goh_Pandenulf goh_Pando goh_Pandulf goh_Pemmo
+		goh_Perctarit goh_Priarius goh_Radelchis goh_Radoald goh_Raginpert goh_Rando goh_Ratchis
+		goh_Rodoald goh_Romuald goh_Rotarit goh_Rothari goh_Segestes goh_Segimer goh_Segimundus
+		goh_Sicard goh_Sico goh_Siconulf goh_Sigismund goh_Suomarius goh_Tasso goh_Tato
+		goh_Theodefrid goh_Theudebald goh_Thumelicus goh_Transamund goh_Uncelen goh_Urius
+		goh_Ursicinus goh_Vadomarius goh_Vestralpus goh_Vithicabius goh_Wacho goh_Walthari
+		goh_Wechtar goh_Willehari goh_Zaban goh_Zotto
+	}
+
+	female_common_first_names = {
+		goh_Adelperga goh_Ageltrude goh_Albsuinda goh_Aloara goh_Anselperga goh_Balthild
+		goh_Bertha goh_Bertrada goh_Bilichild goh_Bissula goh_Brunhild goh_Caretene goh_Clotilde
+		goh_Desiderata goh_Ermenberga goh_Ermengard goh_Ermengarde goh_Gaitelgrima goh_Gambara
+		goh_Grimhild goh_Guilla goh_Luitgard goh_Matilda goh_Menia goh_Nanthild goh_Ostrogotho
+		goh_Suavegotha goh_Teudelinda goh_Thusnelda goh_Wisigard
+	}
+
+	noble_last_names = {
+		goh_Adalgis goh_Adaloald goh_Adelchis goh_Adhemar goh_Ado goh_Agenaric goh_Agilulf
+		goh_Agiprand goh_Aistulf goh_Aiulf goh_Alahis goh_Alberic goh_Alboin goh_Ansprand
+		goh_Arduin goh_Arechis goh_Argyrus goh_Arioald goh_Aripert goh_Ariulf goh_Arminius
+		goh_Arnefrit goh_Atenulf goh_Audelais goh_Audoin goh_Authari goh_Bitheridus goh_Boiorix
+		goh_Caesorix goh_Chariomerus goh_Chilperic goh_Chnodomarius goh_Chrocus goh_Chrodobert
+		goh_Claodicus goh_Cleph goh_Cunipert goh_Dattus goh_Desiderius goh_Euin goh_Faroald
+		goh_Ferdulf goh_Flavus goh_Fraomar goh_Garibald goh_Gibuld goh_Giselher goh_Gisulf
+		goh_Godegisel goh_Godepert goh_Godescalc goh_Godomar goh_Gondioc goh_Gotfrid goh_Grasulf
+		goh_Grimoald goh_Guaifer goh_Guaimar goh_Gulfaris goh_Gundobad goh_Gundomadus
+		goh_Gundomar goh_Gunther goh_Gunzo goh_Guy goh_Hariobaudes goh_Helmichis
+		goh_Hildeprand goh_Hilderic goh_Hnabi goh_Hortarius goh_Hrodgaud goh_Humfrid goh_Inguiomer
+		goh_Italicus goh_Kakko goh_Laidulf goh_Landenulf goh_Lando goh_Landulf goh_Lantfrid
+		goh_Leuthari goh_Liutpert goh_Liutprand goh_Lugius goh_Lupus goh_Macrian goh_Maio
+		goh_Manso goh_Mederic goh_Melus goh_Pandenulf goh_Pando goh_Pandulf goh_Pemmo
+		goh_Perctarit goh_Priarius goh_Radelchis goh_Radoald goh_Raginpert goh_Rando goh_Ratchis
+		goh_Rodoald goh_Romuald goh_Rotarit goh_Rothari goh_Segestes goh_Segimer goh_Segimundus
+		goh_Sicard goh_Sico goh_Siconulf goh_Sigismund goh_Suomarius goh_Tasso goh_Tato
+		goh_Theodefrid goh_Theudebald goh_Thumelicus goh_Transamund goh_Uncelen goh_Urius
+		goh_Ursicinus goh_Vadomarius goh_Vestralpus goh_Vithicabius goh_Wacho goh_Walthari
+		goh_Wechtar goh_Willehari goh_Zaban goh_Zotto
+	}
+
+	common_last_names = {
+		goh_Adalgis goh_Adaloald goh_Adelchis goh_Adhemar goh_Ado goh_Agenaric goh_Agilulf
+		goh_Agiprand goh_Aistulf goh_Aiulf goh_Alahis goh_Alberic goh_Alboin goh_Ansprand
+		goh_Arduin goh_Arechis goh_Argyrus goh_Arioald goh_Aripert goh_Ariulf goh_Arminius
+		goh_Arnefrit goh_Atenulf goh_Audelais goh_Audoin goh_Authari goh_Bitheridus goh_Boiorix
+		goh_Caesorix goh_Chariomerus goh_Chilperic goh_Chnodomarius goh_Chrocus goh_Chrodobert
+		goh_Claodicus goh_Cleph goh_Cunipert goh_Dattus goh_Desiderius goh_Euin goh_Faroald
+		goh_Ferdulf goh_Flavus goh_Fraomar goh_Garibald goh_Gibuld goh_Giselher goh_Gisulf
+		goh_Godegisel goh_Godepert goh_Godescalc goh_Godomar goh_Gondioc goh_Gotfrid goh_Grasulf
+		goh_Grimoald goh_Guaifer goh_Guaimar goh_Gulfaris goh_Gundobad goh_Gundomadus
+		goh_Gundomar goh_Gunther goh_Gunzo goh_Guy goh_Hariobaudes goh_Helmichis
+		goh_Hildeprand goh_Hilderic goh_Hnabi goh_Hortarius goh_Hrodgaud goh_Humfrid goh_Inguiomer
+		goh_Italicus goh_Kakko goh_Laidulf goh_Landenulf goh_Lando goh_Landulf goh_Lantfrid
+		goh_Leuthari goh_Liutpert goh_Liutprand goh_Lugius goh_Lupus goh_Macrian goh_Maio
+		goh_Manso goh_Mederic goh_Melus goh_Pandenulf goh_Pando goh_Pandulf goh_Pemmo
+		goh_Perctarit goh_Priarius goh_Radelchis goh_Radoald goh_Raginpert goh_Rando goh_Ratchis
+		goh_Rodoald goh_Romuald goh_Rotarit goh_Rothari goh_Segestes goh_Segimer goh_Segimundus
+		goh_Sicard goh_Sico goh_Siconulf goh_Sigismund goh_Suomarius goh_Tasso goh_Tato
+		goh_Theodefrid goh_Theudebald goh_Thumelicus goh_Transamund goh_Uncelen goh_Urius
+		goh_Ursicinus goh_Vadomarius goh_Vestralpus goh_Vithicabius goh_Wacho goh_Walthari
+		goh_Wechtar goh_Willehari goh_Zaban goh_Zotto
+	}
+
+	graphics = european
+	ethnicities = {
+		1 = caucasian
+	}
+}
+je = {
+	color = { 43 212 67 }
+	religion = animist
+	heritage = heritage_amazonian
+	language = language_amazonian
+	traditions = { }
+	male_common_first_names = {
+		norm_Caracara norm_Jandui norm_Janduwy norm_Karupoto norm_Kerioukeiou norm_Raoni 
+	}
+
+	female_common_first_names = {
+		norm_Azelene norm_Bartira norm_Jougousa norm_Porasy norm_Potira 
+	}
+
+	noble_last_names = {
+		norm_Aimore norm_Futikrak norm_Gueren norm_Gutucrac norm_Itueto norm_Krekmun norm_Mekmek norm_Minhagiran norm_Naknyanuk norm_Nakrehe norm_Praje norm_Takrukrak 
+	}
+
+	common_last_names = {
+		norm_Aimore norm_Futikrak norm_Gueren norm_Gutucrac norm_Itueto norm_Krekmun norm_Mekmek norm_Minhagiran norm_Naknyanuk norm_Nakrehe norm_Praje norm_Takrukrak 
+	}
+
+	graphics = decentralised_americas
+	ethnicities = {
+		1 = native_american
+	}
+}
+old_lombard = { # Old Lombard
+	color = { 150 130 160 }
+	religion = catholic
+	heritage = heritage_germanic
+	language = language_irminophone
+	traditions = { }
+	male_common_first_names = {
+		goh_Adalgis goh_Adaloald goh_Adelchis goh_Adhemar goh_Ado goh_Agenaric goh_Agilulf
+		goh_Agiprand goh_Aistulf goh_Aiulf goh_Alahis goh_Alberic goh_Alboin goh_Ansprand
+		goh_Arduin goh_Arechis goh_Argyrus goh_Arioald goh_Aripert goh_Ariulf goh_Arminius
+		goh_Arnefrit goh_Atenulf goh_Audelais goh_Audoin goh_Authari goh_Bitheridus goh_Boiorix
+		goh_Caesorix goh_Chariomerus goh_Chilperic goh_Chnodomarius goh_Chrocus goh_Chrodobert
+		goh_Claodicus goh_Cleph goh_Cunipert goh_Dattus goh_Desiderius goh_Euin goh_Faroald
+		goh_Ferdulf goh_Flavus goh_Fraomar goh_Garibald goh_Gibuld goh_Giselher goh_Gisulf
+		goh_Godegisel goh_Godepert goh_Godescalc goh_Godomar goh_Gondioc goh_Gotfrid goh_Grasulf
+		goh_Grimoald goh_Guaifer goh_Guaimar goh_Gulfaris goh_Gundobad goh_Gundomadus
+		goh_Gundomar goh_Gunther goh_Gunzo goh_Guy goh_Hariobaudes goh_Helmichis
+		goh_Hildeprand goh_Hilderic goh_Hnabi goh_Hortarius goh_Hrodgaud goh_Humfrid goh_Inguiomer
+		goh_Italicus goh_Kakko goh_Laidulf goh_Landenulf goh_Lando goh_Landulf goh_Lantfrid
+		goh_Leuthari goh_Liutpert goh_Liutprand goh_Lugius goh_Lupus goh_Macrian goh_Maio
+		goh_Manso goh_Mederic goh_Melus goh_Pandenulf goh_Pando goh_Pandulf goh_Pemmo
+		goh_Perctarit goh_Priarius goh_Radelchis goh_Radoald goh_Raginpert goh_Rando goh_Ratchis
+		goh_Rodoald goh_Romuald goh_Rotarit goh_Rothari goh_Segestes goh_Segimer goh_Segimundus
+		goh_Sicard goh_Sico goh_Siconulf goh_Sigismund goh_Suomarius goh_Tasso goh_Tato
+		goh_Theodefrid goh_Theudebald goh_Thumelicus goh_Transamund goh_Uncelen goh_Urius
+		goh_Ursicinus goh_Vadomarius goh_Vestralpus goh_Vithicabius goh_Wacho goh_Walthari
+		goh_Wechtar goh_Willehari goh_Zaban goh_Zotto
+	}
+
+	female_common_first_names = {
+		goh_Adelperga goh_Ageltrude goh_Albsuinda goh_Aloara goh_Anselperga goh_Balthild
+		goh_Bertha goh_Bertrada goh_Bilichild goh_Bissula goh_Brunhild goh_Caretene goh_Clotilde
+		goh_Desiderata goh_Ermenberga goh_Ermengard goh_Ermengarde goh_Gaitelgrima goh_Gambara
+		goh_Grimhild goh_Guilla goh_Luitgard goh_Matilda goh_Menia goh_Nanthild goh_Ostrogotho
+		goh_Suavegotha goh_Teudelinda goh_Thusnelda goh_Wisigard
+	}
+
+	noble_last_names = {
+		norm_Albhi norm_Aleard norm_Amistada norm_Balda norm_Degan norm_Gadoald norm_Gairulf norm_Gisulph norm_Gotefred norm_Gualenghi norm_Haimon norm_Haistulf norm_Hardman norm_Harjowalda norm_Hauptwolf norm_Nok norm_Ragin norm_Rambold norm_Reginmund norm_Ridbald norm_Rudonis norm_Sala norm_Schirald norm_Schiriwaite norm_Sigebald norm_Teudald norm_Tierwysch norm_Wala norm_Walfrit norm_Zazza 
+	}
+
+	common_last_names = {
+		norm_Albhi norm_Aleard norm_Amistada norm_Balda norm_Degan norm_Gadoald norm_Gairulf norm_Gisulph norm_Gotefred norm_Gualenghi norm_Haimon norm_Haistulf norm_Hardman norm_Harjowalda norm_Hauptwolf norm_Nok norm_Ragin norm_Rambold norm_Reginmund norm_Ridbald norm_Rudonis norm_Sala norm_Schirald norm_Schiriwaite norm_Sigebald norm_Teudald norm_Tierwysch norm_Wala norm_Walfrit norm_Zazza 
+	}
+
+	graphics = european
+	ethnicities = {
+		1 = caucasian
+	}
+}
+matacoan = {
+	color = { 91 211 130 }
+	religion = animist
+	heritage = heritage_wichi
+	language = language_wichi
+	traditions = { }
+	male_common_first_names = {
+		norm_Ana norm_Cayo norm_Coyllas norm_Cusichaca norm_Huachuri norm_Huaypalcon norm_Kantuta norm_Luyes norm_Maiara norm_Marcavilca norm_Nina norm_Sopa norm_Topa 
+	}
+
+	female_common_first_names = {
+		norm_Calfuray norm_Cayfutray norm_Collipal norm_Curipan norm_Cuyen norm_Ilchahueque norm_Ipi norm_Kuyen norm_Lefitray norm_Leflay norm_Llanquipan norm_Llanquiray norm_Manque norm_Millaray norm_Peyeche norm_Piro norm_Pitrel norm_Quetroman norm_Quimey norm_Quintruy norm_Quintuqueo norm_Rayen norm_Saqui norm_Somoche norm_Suyai norm_Yaima 
+	}
+
+	noble_last_names = {
+		norm_Atlatl 
+	}
+
+	common_last_names = {
+		norm_Atlatl 
+	}
+
+	graphics = decentralised_americas
+	ethnicities = {
+		1 = native_american
+	}
+}
+penutian = {
+	color = { 5 128 128 }
+	religion = animist
+	heritage = heritage_californian_indian
+	language = language_penutian
+	traditions = { }
+	male_common_first_names = {
+		norm_Absaquil norm_Anta norm_Belole norm_Cheenlenten norm_Chlahben norm_Chloksuts norm_Chowitshoot norm_Chtsimpt norm_Chulwhiltan norm_Comcomly norm_Cuckamanna norm_D_zololegwamhu norm_Dahtldemin norm_Doqueoosatl norm_Etnama norm_Goliah norm_Hallale norm_Hasehdooan norm_Hatch norm_Hehmahl norm_Helmits norm_Heuhkanam norm_Hoipkenek norm_Hooviltmehtum norm_Hwehuk norm_Hwnlahlakq norm_Injice norm_Kawkama norm_Kelkahltsoot norm_Kiles norm_Klehkentsoot norm_Klemshkanam norm_Klthahlten norm_Kowahtough norm_Kuttakanam norm_Kwallatum norm_Kwentum norm_Kwullethu norm_Kwultseh norm_Kwusskanam norm_Laham norm_Lalbick norm_Luchalkanam norm_Lugsken norm_Mequah norm_Mislotche norm_Moowhahladhu norm_Myneletta norm_Napesa norm_Nasyah norm_Nessick norm_Noohehoos norm_Nowachais norm_Nsskioos norm_Obanahah norm_Patchkanam norm_Patkanam norm_Patsen norm_Pattehus norm_Pehnus norm_Pulican norm_Pulktah norm_Pulkuptima norm_Quiaquatty norm_Quilala norm_Quintioosan norm_S_ahanhu norm_S_dehapkan norm_S_hootkanam norm_S_hootst-hoot norm_Sadziskeh norm_Sallaf norm_Satinvose norm_Satskanam norm_Sdzekdunum norm_Sdzomathl norm_Seattle norm_Seeallapahan norm_Sehlekqu norm_Senegertta norm_Shchehoos norm_Sheahdelthu norm_Shehope norm_Shehtsoolt norm_Shoolkkanam norm_Skeehtum norm_Skwaikwi norm_Slateahkanam norm_Sloonokshtan norm_Smeakanam norm_Smehmaihu norm_Snah-talc norm_Sohnhehovs norm_Squush-um norm_Stehshail norm_Sthauai norm_Stodumkan norm_Talsapeer norm_Tasyah norm_Teapinick norm_Tena norm_Tkwamahan norm_Toolehplan norm_Tophor norm_Towyecolla norm_Tsenahtalc norm_Tsesumten norm_Tshuahntl norm_Tumulth norm_Tumwalth norm_Twooiaskut norm_Wallahpicate norm_Watchano norm_Watskalahtchie norm_Weaipah norm_Whailanhu norm_Yackatee norm_Yalkus norm_Yeptah norm_Yimkadam norm_Yoikum 
+	}
+
+	female_common_first_names = {
+		norm_Kikisoblu norm_Ladalia norm_Olahl norm_Sholeetsa norm_Wewick 
+	}
+
+	noble_last_names = {
+		norm_Aitchelitz norm_Atfalati norm_Calapooya norm_Cathlamet norm_Cathlapotle norm_Chawathil norm_Cheam norm_Chehalis norm_Chelamela norm_Chepenafa norm_Chiluckittequaw norm_Clackamas norm_Clatsop norm_Clowwewalla norm_Katzie norm_Kwantlen norm_Lakmiut norm_Leqamel norm_Matsqui norm_Multnomah norm_Popkum norm_Samish norm_Santiam norm_Sawehamish norm_Semiahmoo norm_Shishalh norm_Shxwowhamel norm_Siletz norm_Skagits norm_Skilloot norm_Skokomish norm_Skowkale norm_Skwah norm_Skway norm_Snohomish norm_Snoqualmie norm_Songhees norm_Soowalhie norm_Squamish norm_Squaxin norm_Stillaguamish norm_Stolo norm_Suiaxbixw norm_Sumas norm_Suquamish norm_Swinomish norm_Tsawassen norm_Tsleil-Waututh norm_Tulalip norm_Tzeatchen norm_Wasco norm_Watlala norm_Wishram norm_Xacuabs norm_Yakweakwioose norm_Yamel norm_Yoncalla 
+	}
+
+	common_last_names = {
+		norm_Aitchelitz norm_Atfalati norm_Calapooya norm_Cathlamet norm_Cathlapotle norm_Chawathil norm_Cheam norm_Chehalis norm_Chelamela norm_Chepenafa norm_Chiluckittequaw norm_Clackamas norm_Clatsop norm_Clowwewalla norm_Katzie norm_Kwantlen norm_Lakmiut norm_Leqamel norm_Matsqui norm_Multnomah norm_Popkum norm_Samish norm_Santiam norm_Sawehamish norm_Semiahmoo norm_Shishalh norm_Shxwowhamel norm_Siletz norm_Skagits norm_Skilloot norm_Skokomish norm_Skowkale norm_Skwah norm_Skway norm_Snohomish norm_Snoqualmie norm_Songhees norm_Soowalhie norm_Squamish norm_Squaxin norm_Stillaguamish norm_Stolo norm_Suiaxbixw norm_Sumas norm_Suquamish norm_Swinomish norm_Tsawassen norm_Tsleil-Waututh norm_Tulalip norm_Tzeatchen norm_Wasco norm_Watlala norm_Wishram norm_Xacuabs norm_Yakweakwioose norm_Yamel norm_Yoncalla 
+	}
+
+	graphics = decentralised_americas
+	ethnicities = {
+		1 = native_american
+	}
+}
+pruthenian = {
+	color = { 126 214 143 }
+	religion = protestant
+	heritage = heritage_baltic
+	language = language_baltic
+	traditions = { }
+	obsessions = {
+		liquor
+	}
+	male_common_first_names = {
+		li_Abraomas li_Adolfas li_Adomas li_Agnius li_Aidas li_Aivaras li_Albertas li_Albinas
+		li_Aleksandras li_Aleksas li_Alfonsas li_Alfredas li_Algimantas li_Algirdas li_Algis li_Aloyzas
+		li_Alvydas li_Andrejus li_Andrius li_Antanas li_Arkadijus li_Arturas li_Arunas li_Arvydas
+		li_Audrius li_Augustinas li_Aurelijus li_Aurimas li_Baltramiejus li_Benediktas li_Benjaminas
+		li_Bernardas li_Bronislovas li_Bronius li_Ceslovas li_Dainius li_Dalius li_Danas li_Danielius
+		li_Darius li_Domas li_Dominykas li_Donaldas li_Donatas li_Dovydas li_Edgaras li_Edmundas
+		li_Eduardas li_Edvinas li_Egidijus li_Eligijus li_Eugenijus li_Evaldas li_Faustas li_Feliksas
+		li_Frederikas li_Gabrielius li_Gediminas li_Gerardas li_Giedrius li_Gintaras li_Gintas
+		li_Gintautas li_Grigalius li_Gytis li_Henrikas li_Ignas li_Izaokas li_Jeremijas li_Jokubas
+		li_Jonas li_Julius li_Juozapas li_Juozas li_Jurgis li_Jurijus li_Justas li_Justinas li_Karolis
+		li_Kastytis li_Kazimieras li_Kazys li_Kestutis li_Klaudijus li_Konstantinas li_Kostas
+		li_Kristijonas li_Kristupas li_Laimis li_Laimutis li_Laurynas li_Leonardas li_Leonas
+		li_Leopoldas li_Linas li_Lionginas li_Liudvikas li_Liutas li_Lozorius li_Lukas li_Mantas
+		li_Marijus li_Marius li_Martynas li_Matas li_Medardas li_Michailas li_Mikalojus
+		li_Mindaugas li_Morkus li_Motiejus li_Moze li_Mykolas li_Naglis li_Nerijus li_Nikolajus
+		li_Nojus li_Osvaldas li_Paulius li_Petras li_Pijus li_Pilypas li_Povilas li_Pranas li_Pranciskus
+		li_Raimondas li_Raimundas li_Ramunas li_Rapolas li_Regimantas li_Remigijus li_Remis
+		li_Renatas li_Ricardas li_Rimantas li_Rimas li_Rimgaudas li_Rimvydas li_Robertas li_Rokas
+		li_Rolandas li_Romanas li_Romas li_Romualdas li_Ruslanas li_Rytas li_Rytis li_Samuelis
+		li_Saulius li_Sergejus li_Sigitas li_Simas li_Simonas li_Skirmantas li_Stanislovas li_Stasys
+		li_Steponas li_Svajunas li_Sarunas li_Tadas li_Tomas li_Tylenis li_Ugnius li_Vaclovas
+		li_Vadimas li_Vaidas li_Vaidotas li_Valdas li_Valentas li_Valentinas li_Valerijonas
+		li_Viaceslavas li_Vidas li_Vidmantas li_Viktoras li_Vilhelmas li_Vilius li_Vincas li_Vincentas
+		li_Virginijus li_Vitalijus li_Vladas li_Vladimiras li_Vladislovas li_Vygandas li_Vygantas
+		li_Vytautas li_Vytenis li_Vytis li_Zacharijas li_Zenonas li_Zigmas li_Zilvinas
+	}
+
+	female_common_first_names = {
+		li_Agne li_Agota li_Aiste li_Akvile li_Albina li_Aldona li_Aleksandra li_Alfreda li_Alina
+		li_Alma li_Alvyra li_Amalija li_Anastazija li_Anele li_Angela li_Antanina li_Arune li_Aspazija
+		li_Asta li_Audra li_Audrone li_Aurelija li_Ausrele li_Austeja li_Ausra li_Ausrine li_Barbora
+		li_Beata li_Birute li_Bronislova li_Daina li_Daiva li_Dalia li_Daliute li_Danguole li_Danute
+		li_Diana li_Doroteja li_Dpvile li_Edita li_Egita li_Egle li_Elena li_Elvyra li_Elzbieta li_Emilija
+		li_Erika li_Eugenija li_Evelina li_Felicija li_Filomena li_Gabija li_Gene li_Genovaite li_Giedre
+		li_Gintare li_Grazina li_Grazute li_Henrika li_Ieva li_Ilona li_Ina li_Indre li_Ineta li_inga
+		li_Ingrida li_Irena li_Irina li_Irma li_Irute li_Izabele li_Jadvyga li_Jane li_Janina li_Jelena
+		li_Joana li_Jolanta li_Jolita li_Jone li_Jovita li_Julija li_Jurate li_Jurga li_Jurgita li_Justina
+		li_Kazimiera li_Konstancija li_Kotryna li_Kristina li_Laima li_Laimute li_Larisa li_Laura
+		li_Lida li_Lidija li_Lilija li_Lina li_Liucija li_Liuda li_Liudvika li_Lolita li_Loreta li_Magdalena
+		li_Margarita li_Marija li_Marijona li_Maryte li_Milda li_Monika li_Natalija li_Neringa
+		li_Nijole li_Nomeda li_Nora li_Ona li_Petronele li_Pranciska li_Prane li_Raimonda
+		li_Raminta li_Ramune li_Ramute li_Rasa li_Reda li_Regina li_Renata li_Rene li_Rima
+		li_Rimante li_Rita li_Romualda li_Ruta li_Salomeja li_Salvinija li_Sandra li_Saule li_Sigita
+		li_Silva li_Skolastika li_Sofija li_Solveiga li_Sonata li_Stanislova li_Stase li_Stefanija
+		li_Suzana li_Terese li_Toma li_Vaida li_Vaidilute li_Vaiva li_Valerija li_Vanda li_Veronika
+		li_Vida li_Viktorija li_Vilija li_Vilma li_Violeta li_Virginija li_Vita li_Vitalija li_Vladislova
+		li_Vytaute li_Zinaida li_Zita li_Zemyna li_Zivile li_Zymante
+	}
+
+	noble_last_names = {
+		norm_Astikas norm_Chartoryski norm_Chodkiewicz norm_Gediminai norm_Giedraiciai norm_Gostautas norm_Kesgaila norm_Oginski norm_Olshanski norm_Ostrogski norm_Pac norm_Plater norm_Radziwill norm_Sapieha norm_Tyzenhaus norm_Ugandi 
+	}
+
+	common_last_names = {
+		norm_Astikas norm_Chartoryski norm_Chodkiewicz norm_Gediminai norm_Giedraiciai norm_Gostautas norm_Kesgaila norm_Oginski norm_Olshanski norm_Ostrogski norm_Pac norm_Plater norm_Radziwill norm_Sapieha norm_Tyzenhaus norm_Ugandi 
+	}
+
+	graphics = european
+	ethnicities = {
+		1 = slavic
 	}
 }
