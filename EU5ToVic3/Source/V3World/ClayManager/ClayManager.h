@@ -45,7 +45,10 @@ class ClayManager
 	void unDisputeChunkOwnership(const SourceOwners& sourceCountries);
 	void splitChunksIntoSubStates();
 	void assignSubStateOwnership(const std::map<std::string, std::shared_ptr<Country>>& countries, const mappers::CountryMapper& countryMapper);
-	void injectVanillaSubStates(const commonItems::ModFilesystem& modFS, const PoliticalManager& politicalManager, const PopManager& popManager);
+	void injectVanillaSubStates(const commonItems::ModFilesystem& vanillaFS,
+		 const commonItems::ModFilesystem& dwFS,
+		 const PoliticalManager& politicalManager,
+		 const PopManager& popManager);
 	void shoveRemainingProvincesIntoSubStates();
 	void squashAllSubStates(const PoliticalManager& politicalManager);
 	void redistributeResourcesAndLandshares(int splitStatePrimeLandWeight);
@@ -79,13 +82,16 @@ class ClayManager
 	[[nodiscard]] std::vector<std::shared_ptr<SubState>> chunkToSubStatesTransferFunction(const std::shared_ptr<Chunk>& chunk) const;
 	[[nodiscard]] StateToProvinceMap sortChunkProvincesIntoStates(const std::shared_ptr<Chunk>& chunk) const;
 	[[nodiscard]] std::vector<std::shared_ptr<SubState>> buildSubStates(const StateToProvinceMap& stateProvinceMap) const;
-	[[nodiscard]] bool importVanillaSubStates(const std::string& stateName,
+	[[nodiscard]] int importVanillaSubStates(const std::string& stateName,
 		 const VanillaStateEntry& entry,
-		 const ProvinceMap& unassignedProvinces,
 		 const PoliticalManager& politicalManager,
-		 const PopManager& popManager);
+		 const PopManager& popManager,
+		 bool fromDW);
 	void makeSubStateFromProvinces(const std::string& stateName, const ProvinceMap& unassignedProvinces);
-	[[nodiscard]] SubStatePops prepareInjectedSubStatePops(const std::shared_ptr<SubState>& subState, double subStateRatio, const PopManager& popManager) const;
+	[[nodiscard]] SubStatePops prepareInjectedSubStatePops(const std::shared_ptr<SubState>& subState,
+		 double subStateRatio,
+		 const PopManager& popManager,
+		 bool fromDW) const;
 	[[nodiscard]] std::shared_ptr<SubState> squashSubStates(const std::vector<std::shared_ptr<SubState>>& subStates) const;
 	void loadStatesIntoGeographicRegions();
 	void catalogueRegionNames();

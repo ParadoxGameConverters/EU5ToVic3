@@ -8,6 +8,7 @@
 #include "Loaders/GeographicRegionLoader/GeographicRegion.h"
 #include "Loaders/SuperRegionLoader/V3Region.h"
 #include "Loaders/SuperRegionLoader/V3SuperRegion.h"
+#include "ModLoader/ModLoader.h"
 #include "PoliticalManager/Country/Country.h"
 #include "PoliticalManager/PoliticalManager.h"
 #include "PopManager/PopManager.h"
@@ -111,7 +112,7 @@ std::tuple<V3::ClayManager, V3::PoliticalManager> assignSubStateOwnership()
 	popManager.initializeVanillaPops(modFS, 1.0);
 	popManager.initializeDWPops(modFS, 1.0);
 
-	clayManager.injectVanillaSubStates(modFS, politicalManager, popManager);
+	clayManager.injectVanillaSubStates(modFS, modFS, politicalManager, popManager);
 
 	return {clayManager, politicalManager};
 }
@@ -1133,4 +1134,54 @@ TEST(V3World_ClayManagerTests, unknownLocationsSharingALinkAreObjectedAndSkipped
 	ASSERT_EQ(1, clayManager.getChunks().size());
 	ASSERT_EQ(1, clayManager.getChunks()[0]->getSourceProvinceData().size());
 	EXPECT_EQ("loc02_land", clayManager.getChunks()[0]->getSourceProvinceData()[0].first.name);
+}
+
+TEST(V3World_ClayManagerTests, unownedLandIsFilledFromVanillaFirstAndDecentralizedWorldSecond)
+{
+	// Vanilla gives STATE_TEST_LAND3 to decentralized CCC, and has nothing for STATE_TEST_1..4.
+	// Decentralized World offers DWB for LAND3 (vanilla wins), DWA for STATE_TEST_1, TGA (taken by EU5) for STATE_TEST_2, and the
+	// real nation TAG for STATE_TEST_3. Only DWA should get in.
+	auto clayManager = distributeChunks();
+	Mods mods;
+	mods.emplace_back("Decentralized World", "TestFiles/configurables/dw_fillorder/");
+	const auto dwFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", mods);
+
+	auto countryMapper = std::make_shared<mappers::CountryMapper>();
+	std::stringstream rules("link = { eu5 = TA2 vic3 = GA2 } link = { eu5 = TA3 vic3 = TGA } link = { eu5 = TA9 vic3 = GA9 }");
+	countryMapper->loadMappingRules(rules);
+	V3::PoliticalManager politicalManager;
+	politicalManager.initializeVanillaCountries(dwFS, modFS);
+	politicalManager.loadCountryMapper(countryMapper);
+	politicalManager.importEU5Countries(prepCountries());
+	clayManager.assignSubStateOwnership(politicalManager.getCountries(), *countryMapper);
+
+	V3::PopManager popManager;
+	popManager.initializeVanillaPops(modFS, 1.0);
+	popManager.initializeDWPops(dwFS, 1.0);
+
+	clayManager.injectVanillaSubStates(modFS, dwFS, politicalManager, popManager);
+
+	const auto& land3 = clayManager.getStates().at("STATE_TEST_LAND3");
+	ASSERT_EQ(1, land3->getSubStates().size());
+	EXPECT_EQ("CCC", land3->getSubStates()[0]->getOwnerTag());
+	EXPECT_TRUE(land3->getSubStates()[0]->isVanillaSubState());
+	EXPECT_EQ(900, land3->getSubStates()[0]->getSubStatePops().getPopCount()); // vanilla's pops, not DW's
+
+	const auto& test1 = clayManager.getStates().at("STATE_TEST_1");
+	ASSERT_EQ(1, test1->getSubStates().size());
+	EXPECT_EQ("DWA", test1->getSubStates()[0]->getOwnerTag());
+	EXPECT_EQ(2, test1->getSubStates()[0]->getProvinces().size());
+	EXPECT_TRUE(test1->hasUnassignedProvinces());										 // x778899, for shoving
+	EXPECT_EQ(3000, test1->getSubStates()[0]->getSubStatePops().getPopCount()); // DW's people, all of them: DW listed 2 provinces, we took 2.
+	EXPECT_TRUE(test1->getHomelands().contains("dwculture"));
+
+	EXPECT_TRUE(clayManager.getStates().at("STATE_TEST_2")->getSubStates().empty()); // TGA is EU5's now
+	EXPECT_TRUE(clayManager.getStates().at("STATE_TEST_3")->getSubStates().empty()); // TAG is a real nation
+
+	EXPECT_EQ("TGA", politicalManager.getCountry("TGA")->getTag());
+	EXPECT_TRUE(politicalManager.getCountry("TGA")->getSubStates().empty());
+	EXPECT_TRUE(politicalManager.isTagDWOnly("DWA"));
+	EXPECT_FALSE(politicalManager.isTagDWOnly("TGA"));
+	EXPECT_FALSE(politicalManager.isTagVanillaDecentralized("DWA"));
+	EXPECT_TRUE(politicalManager.isTagVanillaDecentralized("CCC"));
 }

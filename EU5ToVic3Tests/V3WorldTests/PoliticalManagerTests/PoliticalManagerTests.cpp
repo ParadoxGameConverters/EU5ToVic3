@@ -28,30 +28,44 @@ std::map<std::string, std::shared_ptr<EU5::Country>> prepCountries()
 	return {{"TA2", ta2}, {"TA3", ta3}, {"TA9", ta9}};
 }
 
-void convertDemographics(const V3::PopManager& popManager,
-	 const V3::ClayManager& clayManager,
-	 const std::string& cultureRules = {},
-	 const std::string& religionRules = {})
+struct SourceData
+{
+	EU5::CultureLoader cultureLoader;
+	EU5::ReligionLoader religionLoader;
+	mappers::CultureMapper cultureMapper;
+	mappers::ReligionMapper religionMapper;
+};
+
+SourceData prepSourceData(const V3::ClayManager& clayManager, const std::string& cultureRules = {}, const std::string& religionRules = {})
 {
 	// EU5 knows culture1-4 and catholic/protestant/anglican. Without rules everyone passes through as themselves.
+	SourceData data;
 	const commonItems::Color::Factory colorFactory;
-	EU5::CultureLoader cultureLoader;
 	std::stringstream cultures("culture1 = {} culture2 = {} culture3 = {} culture4 = {}");
-	cultureLoader.loadCultures(cultures, colorFactory);
-	EU5::ReligionLoader religionLoader;
+	data.cultureLoader.loadCultures(cultures, colorFactory);
 	std::stringstream religions("catholic = {} protestant = {} anglican = {}");
-	religionLoader.loadReligions(religions, colorFactory);
+	data.religionLoader.loadReligions(religions, colorFactory);
 
-	mappers::CultureMapper cultureMapper;
 	std::stringstream cultureRuleStream(cultureRules);
-	cultureMapper.loadMappingRules(cultureRuleStream);
-	cultureMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
-	mappers::ReligionMapper religionMapper;
+	data.cultureMapper.loadMappingRules(cultureRuleStream);
+	data.cultureMapper.expandCulturalMappings(clayManager, data.cultureLoader, data.religionLoader);
 	std::stringstream religionRuleStream(religionRules);
-	religionMapper.loadMappingRules(religionRuleStream);
-	religionMapper.expandReligionMappings(religionLoader.getAllReligions());
+	data.religionMapper.loadMappingRules(religionRuleStream);
+	data.religionMapper.expandReligionMappings(data.religionLoader.getAllReligions());
+	return data;
+}
 
-	popManager.convertDemographics(clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader);
+void convertDemographics(const V3::PopManager& popManager, const V3::ClayManager& clayManager)
+{
+	auto data = prepSourceData(clayManager);
+	popManager.convertDemographics(clayManager, data.cultureMapper, data.religionMapper, data.cultureLoader, data.religionLoader);
+}
+
+void convertAllCountries(const V3::PoliticalManager& politicalManager, const V3::ClayManager& clayManager)
+{
+	auto data = prepSourceData(clayManager);
+	politicalManager
+		 .convertAllCountries(clayManager, data.cultureMapper, data.religionMapper, data.cultureLoader, data.religionLoader, V3::LocalizationLoader());
 }
 
 std::tuple<V3::PoliticalManager, V3::PopManager, V3::ClayManager> prepManagers()
@@ -172,8 +186,6 @@ TEST(V3World_PoliticalManagerTests, UninitializedEU5CountriesAreNotImported)
 
 TEST(V3World_PoliticalManagerTests, PoliticalManagerCanConvertVanillaCountries)
 {
-	const V3::LocalizationLoader v3LocLoader;
-
 	const auto countryMapper = std::make_shared<mappers::CountryMapper>();
 	countryMapper->loadMappingRules("TestFiles/configurables/country_mappings.txt");
 
@@ -202,11 +214,11 @@ TEST(V3World_PoliticalManagerTests, PoliticalManagerCanConvertVanillaCountries)
 	EXPECT_FALSE(country6->getProcessedData().color);
 	EXPECT_FALSE(country7->getProcessedData().color);
 
-	politicalManager.convertAllCountries(v3LocLoader); // now we process only the 4 vanilla countries.
+	convertAllCountries(politicalManager, V3::ClayManager()); // now we process all of them.
 
-	EXPECT_FALSE(country1->getProcessedData().color); // these 3 eu5 countries still have no color.
-	EXPECT_FALSE(country2->getProcessedData().color);
-	EXPECT_FALSE(country3->getProcessedData().color);
+	EXPECT_TRUE(country1->getProcessedData().color); // these 3 eu5 countries had no color in EU5, so they got painted.
+	EXPECT_TRUE(country2->getProcessedData().color);
+	EXPECT_TRUE(country3->getProcessedData().color);
 	EXPECT_EQ(commonItems::Color(std::array{147, 130, 110}), country4->getProcessedData().color); // however these 4 vanilla ones have their color copied over.
 	EXPECT_EQ(commonItems::Color(std::array{0.99f, 0.7f, 0.9f}), country5->getProcessedData().color); // since they are processed standalone.
 	EXPECT_EQ(commonItems::Color(std::array{62, 122, 189}), country6->getProcessedData().color);
@@ -255,7 +267,7 @@ TEST(V3World_PoliticalManagerTests, DecentralizedCountriesCanBeFilled)
 	state->addSubState(sub5);
 
 	politicalManager.generateDecentralizedCountries(clayManager, popManager);
-	politicalManager.convertAllCountries(V3::LocalizationLoader());
+	convertAllCountries(politicalManager, clayManager);
 
 	ASSERT_TRUE(politicalManager.getCountries().contains("X01"));
 	const auto& x01 = politicalManager.getCountries().at("X01");

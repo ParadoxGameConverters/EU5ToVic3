@@ -279,17 +279,22 @@ void EU5::World::countHeads() const
 	auto ownedLocations = 0;
 	auto pops = 0;
 	auto population = 0.0;
+	auto ownedPopulation = 0.0;
 	for (const auto& location: provinceManager.getAllLocations() | std::views::values)
 	{
 		if (!location->getOwnerTag().empty())
+		{
 			++ownedLocations;
+			ownedPopulation += location->getPopulation();
+		}
 		pops += static_cast<int>(location->getPops().size());
 		population += location->getPopulation();
 	}
 
 	Log(LogLevel::Info) << ">> " << countryManager.getCountries().size() << " countries hold " << ownedLocations << " of "
 							  << provinceManager.getAllLocations().size() << " locations.";
-	Log(LogLevel::Info) << ">> " << pops << " pops make up " << static_cast<long long>(std::round(population * 1000)) << " people.";
+	Log(LogLevel::Info) << ">> " << pops << " pops make up " << static_cast<long long>(std::round(population * 1000)) << " people, "
+							  << static_cast<long long>(std::round(ownedPopulation * 1000)) << " of them in owned locations.";
 	Log(LogLevel::Info) << ">> " << cultureManager.getDynamicCultures().size() << " dynamic cultures, " << religionManager.getDynamicReligions().size()
 							  << " dynamic religions, " << diplomacyManager.getAgreements().size() << " agreements and " << warManager.getWars().size() << " wars.";
 }

@@ -1,11 +1,15 @@
 #include "Country.h"
+#include "ClayManager/ClayManager.h"
 #include "ClayManager/State/SubState.h"
 #include "CommonRegexes.h"
 #include "CountryManager/EU5Country.h"
+#include "CountryTierMapper/CountryTierMapper.h"
+#include "CultureMapper/CultureMapper.h"
 #include "Loaders/LawLoader/Law.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include "ReligionMapper/ReligionMapper.h"
 #include <algorithm>
 #include <array>
 #include <cctype>
@@ -224,6 +228,11 @@ void V3::Country::registerVanillaTypeKeys()
 			vanillaData = VanillaCommonCountryData();
 		vanillaData->vanillaType = commonItems::getString(theStream);
 	});
+	// ignoreItem knows rgb{} and hsv{}, but not hsv360{}, and vanilla uses all three. A swallowed hsv360 takes the rest of the file
+	// down with it, so colors go through the color factory even though we throw them away.
+	registerRegex("color|primary_unit_color|secondary_unit_color|tertiary_unit_color", [](const std::string& unused, std::istream& theStream) {
+		[[maybe_unused]] const auto discarded = laFabricaDeColor.getColor(theStream);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
@@ -298,6 +307,309 @@ void V3::Country::generateDecentralizedLocs(const LocalizationLoader& v3LocLoade
 	processedData.name += " " + suffixes[selection];
 }
 
+void V3::Country::convertFromEU5Country(const ClayManager& clayManager,
+	 mappers::CultureMapper& cultureMapper,
+	 const mappers::ReligionMapper& religionMapper,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader,
+	 const mappers::CountryTierMapper& countryTierMapper)
+{
+	if (!sourceCountry)
+	{
+		Log(LogLevel::Warning) << "Converting " << tag << " from EU5 without an EU5 country? Nothing to convert from.";
+		return;
+	}
+
+	convertColors();
+	convertLocalizations();
+
+	// Capital goes first. Culture wants to know where we live, in case we're colonists somewhere far away.
+	convertCapital(clayManager);
+	convertReligion(religionMapper);
+	convertCulture(clayManager, cultureMapper, cultureLoader, religionLoader);
+	convertTier(countryTierMapper);
+	convertCountryType(clayManager);
+
+	// namedaftercapital ? Unsure what to do with this.
+	processedData.is_named_from_capital = false;
+
+	// Until techs and laws come from EU5 advances, laws and estates, vanilla's own starting packages keep everyone out of the stone age:
+	// recognized countries start like vanilla's european minors, everyone else like vanilla's unrecognized ones.
+	processedData.effects.clear();
+	if (processedData.type == "recognized")
+		processedData.effects.emplace("effect_starting_technology_tier_2_tech");
+	else
+		processedData.effects.emplace("effect_starting_technology_tier_4_tech");
+	processedData.effects.emplace("effect_starting_politics_traditional");
+
+	// TODO: EU5 - laws, techs, institutions, idea effects (EU5 has no ideas - estates, privileges, reforms and societal values instead),
+	// GP and HRE status, custom colors. EU4ToVic3 seeded slavery, state atheism and colonial laws here.
+}
+
+void V3::Country::convertColors()
+{
+	// EU4ToVic3 went with vanilla colors first ("Red Venice FTW"). EU5's map colors are what the player looked at for the past 500 years,
+	// so they win here, and vanilla only fills in what EU5 doesn't have.
+	if (sourceCountry->getColor())
+		processedData.color = sourceCountry->getColor();
+	else if (vanillaData && vanillaData->color && !isVanillaForcedDecentralized())
+		processedData.color = vanillaData->color;
+	else
+	{
+		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " has no color. Painting " << tag << " ourselves.";
+		processedData.color = generateDecentralizedColors(tag);
+	}
+
+	// Vanilla unit colors are as good as any, EU5 ones don't map onto Vic3 unit colors anyway.
+	if (vanillaData && vanillaData->primaryUnitColor)
+		processedData.primaryUnitColor = vanillaData->primaryUnitColor;
+	if (vanillaData && vanillaData->secondaryUnitColor)
+		processedData.secondaryUnitColor = vanillaData->secondaryUnitColor;
+	if (vanillaData && vanillaData->tertiaryUnitColor)
+		processedData.tertiaryUnitColor = vanillaData->tertiaryUnitColor;
+}
+
+void V3::Country::convertLocalizations()
+{
+	// EU5 locs. These came through country_name, so CHI ruled by the Yuan is Yuan, not China.
+	processedData.name = sourceCountry->getName("english");
+	processedData.adjective = sourceCountry->getAdjective("english");
+	processedData.namesByLanguage = sourceCountry->getAllNameLocalizations();
+	processedData.adjectivesByLanguage = sourceCountry->getAllAdjectiveLocalizations();
+
+	// A patch for localizations containing "'" - vic3 has an issue parsing those in debug mode, better to replace them with ` to avoid this.
+	// Same goes for '"', which would close our quoted strings early.
+	const auto sanitize = [](std::string& text) {
+		std::ranges::replace(text, '\'', '`');
+		std::ranges::replace(text, '"', '`');
+	};
+	sanitize(processedData.name);
+	sanitize(processedData.adjective);
+	for (auto& name: processedData.namesByLanguage | std::views::values)
+		sanitize(name);
+	for (auto& adjective: processedData.adjectivesByLanguage | std::views::values)
+		sanitize(adjective);
+
+	if (processedData.namesByLanguage.empty())
+		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " has no name in any language. " << tag << " will go by its tag.";
+}
+
+void V3::Country::convertCapital(const ClayManager& clayManager)
+{
+	for (const auto& subState: subStates)
+		if (subState->isCapital())
+		{
+			processedData.capitalStateName = subState->getHomeStateName();
+			return;
+		}
+
+	// If that fails (capitals can get lost in transition, dead countries have no substates...), try anything.
+	// maybe historical? EU4ToVic3 took it whoever owned that state now. A capital in someone else's state is no capital, so only if
+	// we hold something there - or nothing at all.
+	const auto& historicalMatch = clayManager.getHistoricalCapitalState(sourceCountry->getTag());
+	const auto ownsState = [this](const std::string& stateName) {
+		return std::ranges::any_of(subStates, [&stateName](const auto& subState) {
+			return subState->getHomeStateName() == stateName;
+		});
+	};
+	if (historicalMatch && (subStates.empty() || ownsState(*historicalMatch)))
+	{
+		processedData.capitalStateName = *historicalMatch;
+		return;
+	}
+
+	// still nothing?
+	if (!subStates.empty())
+	{
+		processedData.capitalStateName = subStates[0]->getHomeStateName();
+		return;
+	}
+
+	// A landless country. It won't exist when the game starts, but its definition still wants a capital, and vanilla's will do.
+	// Even a Decentralized World placeholder's: we're not taking anyone's land, just naming a state in a definition.
+	if (vanillaData && !vanillaData->capitalStateName.empty())
+	{
+		processedData.capitalStateName = vanillaData->capitalStateName;
+		return;
+	}
+
+	// Our cores then. Someone else holds them, but they're the closest thing to home we have.
+	if (!unownedCoreSubStates.empty())
+	{
+		processedData.capitalStateName = unownedCoreSubStates.front()->getHomeStateName();
+		return;
+	}
+
+	// TODO: Try anything harder. At least try to determine the majority of land?
+	Log(LogLevel::Warning) << tag << " (EU5 " << sourceCountry->getTag() << ") has neither land nor a vanilla capital. Its definition will have no capital.";
+}
+
+void V3::Country::convertReligion(const mappers::ReligionMapper& religionMapper)
+{
+	if (!sourceCountry->getReligion().empty())
+	{
+		if (const auto& religionMatch = religionMapper.getV3Religion(sourceCountry->getReligion()); religionMatch)
+			processedData.religion = *religionMatch;
+		else
+			Log(LogLevel::Warning) << "EU5 religion " << sourceCountry->getReligion() << " of " << sourceCountry->getTag() << " has no Vic3 match.";
+	}
+	else
+		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " had no religion!";
+
+	if (!processedData.religion.empty())
+		return;
+
+	// Ask our people what they believe in.
+	std::map<std::string, double> religionCensus;
+	for (const auto& subState: subStates)
+		for (const auto& demographic: subState->getDemographics())
+			if (!demographic.religion.empty())
+				religionCensus[demographic.religion] += demographic.lowerRatio;
+	if (!religionCensus.empty())
+	{
+		processedData.religion = std::ranges::max_element(religionCensus, [](const auto& a, const auto& b) {
+			return a.second < b.second;
+		})->first;
+		Log(LogLevel::Warning) << tag << " takes the religion of its people: " << processedData.religion << ".";
+		return;
+	}
+
+	if (vanillaData && !vanillaData->religion.empty() && !isVanillaForcedDecentralized())
+	{
+		processedData.religion = vanillaData->religion;
+		Log(LogLevel::Warning) << tag << " takes vanilla religion " << processedData.religion << ".";
+		return;
+	}
+
+	// The game will survive a country without a state religion, it just won't like it.
+	Log(LogLevel::Warning) << "Could not determine religion for country: " << tag;
+}
+
+void V3::Country::convertCulture(const ClayManager& clayManager,
+	 mappers::CultureMapper& cultureMapper,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader)
+{
+	// Cultures can be tricky. We may have neocultures generated for our pops, meaning we need to account for being a neoculture country.
+	// We also can easily have a primary culture with 0 actual pops in our country.
+	// EU4ToVic3 ignored accepted cultures completely. EU5 accepted cultures are a deliberate choice of the player though, and Vic3 allows
+	// several primary cultures, so we keep those our people actually belong to (see census below).
+
+	if (!sourceCountry->getPrimaryCulture().empty())
+	{
+		// Is by any chance the capital in some colonial region, where the eu5 primary culture is an invasive species?
+		// We leave such questions to the cultureMapper.
+		const auto& cultureMatch = cultureMapper.suspiciousCultureMatch(clayManager,
+			 cultureLoader,
+			 religionLoader,
+			 sourceCountry->getPrimaryCulture(),
+			 sourceCountry->getReligion(),
+			 processedData.capitalStateName,
+			 tag);
+		if (cultureMatch)
+			processedData.cultures.emplace(*cultureMatch);
+	}
+	else
+		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " had no primary culture!";
+
+	const auto census = getCensus();
+	const auto totalPeople = std::accumulate(census.begin(), census.end(), 0.0, [](double sum, const auto& entry) {
+		return sum + entry.second;
+	});
+
+	// Accepted cultures make the cut when at least 5% of our people belong to them. An accepted culture with no people here
+	// would only invite (and annoy) emigrants from elsewhere.
+	for (const auto& acceptedCulture: sourceCountry->getAcceptedCultures())
+	{
+		const auto& cultureMatch = cultureMapper.cultureMatch(clayManager,
+			 cultureLoader,
+			 religionLoader,
+			 acceptedCulture,
+			 sourceCountry->getReligion(),
+			 processedData.capitalStateName,
+			 tag,
+			 false,
+			 true);
+		if (!cultureMatch || processedData.cultures.contains(*cultureMatch))
+			continue;
+		if (totalPeople > 0 && census.contains(*cultureMatch) && census.at(*cultureMatch) / totalPeople >= 0.05)
+			processedData.cultures.emplace(*cultureMatch);
+	}
+
+	if (!processedData.cultures.empty())
+		return;
+
+	// No primary culture? Our people will tell us who we are.
+	if (!census.empty())
+	{
+		const auto& dominant = std::ranges::max_element(census, [](const auto& a, const auto& b) {
+			return a.second < b.second;
+		})->first;
+		processedData.cultures.emplace(dominant);
+		Log(LogLevel::Warning) << tag << " takes the culture of its people: " << dominant << ".";
+		return;
+	}
+
+	if (vanillaData && !vanillaData->cultures.empty() && !isVanillaForcedDecentralized())
+	{
+		processedData.cultures = vanillaData->cultures;
+		Log(LogLevel::Warning) << tag << " takes vanilla cultures.";
+		return;
+	}
+
+	// if this fails... do nothing for now. Output will have to cope.
+	Log(LogLevel::Warning) << "Could not determine culture for country: " << tag;
+}
+
+void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMapper)
+{
+	const auto& rank = sourceCountry->getCountryRank();
+	if (const auto& match = countryTierMapper.matchCountryTier(rank, subStates.size()); match)
+	{
+		processedData.tier = *match;
+		return;
+	}
+
+	// Over a third of EU5 countries carry no rank whatsoever. Small and humble is the safe bet.
+	processedData.tier = "principality";
+	if (!rank.empty())
+		Log(LogLevel::Warning) << "No match for country rank " << rank << " (size " << subStates.size() << ") in country_tiers.txt! " << tag
+									  << " will be a principality.";
+}
+
+void V3::Country::convertCountryType(const ClayManager& clayManager)
+{
+	// TODO: EU5 - westernization will decide this properly. Until then, a vanilla tag keeps its vanilla type (unless it's decentralized,
+	// as there's a real EU5 country here now), and everyone else is recognized if they live in Europe, and unrecognized otherwise.
+	if (vanillaData && !vanillaData->vanillaType.empty() && vanillaData->vanillaType != "decentralized")
+	{
+		processedData.type = vanillaData->vanillaType;
+		return;
+	}
+
+	if (!processedData.capitalStateName.empty() && clayManager.stateIsInRegion(processedData.capitalStateName, "europe_strategic_regions"))
+		processedData.type = "recognized";
+	else
+		processedData.type = "unrecognized";
+}
+
+bool V3::Country::isVanillaForcedDecentralized() const
+{
+	if (!vanillaData)
+		return false;
+	return vanillaData->type == "decentralized" && !vanillaData->vanillaType.empty() && vanillaData->vanillaType != "decentralized";
+}
+
+std::map<std::string, double> V3::Country::getCensus() const
+{
+	std::map<std::string, double> census;
+	for (const auto& subState: subStates)
+		for (const auto& demographic: subState->getDemographics())
+			if (!demographic.culture.empty())
+				census[demographic.culture] += demographic.lowerRatio; // EU5 sizes, see SubState::convertDemographics.
+	return census;
+}
+
 void V3::Country::copyVanillaData(const LocalizationLoader& v3LocLoader)
 {
 	// this is done when conversion from eu5 source is impossible - likely because this country doesn't exist in eu5.
@@ -311,6 +623,15 @@ void V3::Country::copyVanillaData(const LocalizationLoader& v3LocLoader)
 	processedData.religion = vanillaData->religion;
 	processedData.capitalStateName = vanillaData->capitalStateName;
 	processedData.is_named_from_capital = vanillaData->is_named_from_capital;
+
+	// Vanilla's capital may well have gone to an EU5 country while we kept the rest. A capital we don't own is no capital at all.
+	if (!subStates.empty() && std::ranges::none_of(subStates, [this](const auto& subState) {
+			 return subState->getHomeStateName() == processedData.capitalStateName;
+		 }))
+	{
+		processedData.capitalStateName = subStates.front()->getHomeStateName();
+		processedData.is_named_from_capital = false; // and we're not naming ourselves after someone else's city.
+	}
 
 	// By default we're copying DECENTRALIZED nations. This means their effects should be set as if they were decentralized.
 	// EU4ToVic3 had a VN (Voltaire's Nightmare, an EU4 mod) branch here that imported entire vanilla histories. EU5 has no such thing.

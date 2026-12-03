@@ -252,6 +252,23 @@ void V3::PopManager::generatePops(const ClayManager& clayManager, const Configur
 
 	const auto worldDelta = worldSum - worldTotal;
 	Log(LogLevel::Info) << "<> World now has " << worldSum << " pops (delta: " << worldDelta << " pops).";
+
+	// Where did they come from? EU5 substates carry source pops, imported ones are flagged, and shoved ones are neither.
+	long long eu5Pops = 0;
+	long long importedPops = 0;
+	long long shovedPops = 0;
+	for (const auto& state: clayManager.getStates() | std::views::values)
+		for (const auto& subState: state->getSubStates())
+		{
+			if (subState->isVanillaSubState())
+				importedPops += subState->getSubStatePops().getPopCount();
+			else if (!subState->getSourceProvinceData().empty())
+				eu5Pops += subState->getSubStatePops().getPopCount();
+			else
+				shovedPops += subState->getSubStatePops().getPopCount();
+		}
+	Log(LogLevel::Info) << ">> " << eu5Pops << " pops live on EU5 land, " << importedPops << " came with vanilla and Decentralized World substates, "
+							  << shovedPops << " were generated for shoved land.";
 	if (worldTotal == 0)
 		return;
 	if (population == Configuration::POPULATION::Save)

@@ -337,6 +337,15 @@
     </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>
+    <CopyFileToFolders Include="TestFiles\configurables\dw_fillorder\common\history\states\00_dw_states.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables/dw_fillorder/common/history/states</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\dw_fillorder\common\history\pops\00_dw_pops.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables/dw_fillorder/common/history/pops</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\dw_fillorder\common\country_definitions\99_dw_countries.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables/dw_fillorder/common/country_definitions</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\province_mappings_chunks.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
     </CopyFileToFolders>

@@ -616,68 +616,76 @@ bool V3::ClayManager::stateIsInRegion(const std::string& state, const std::strin
 	return regionStateNames.at(*canonicalName).contains(state);
 }
 
-void V3::ClayManager::injectVanillaSubStates(const commonItems::ModFilesystem& modFS, const PoliticalManager& politicalManager, const PopManager& popManager)
-{
-	Log(LogLevel::Info) << "-> Injecting Vanilla substates into conversion map.";
-	auto subCounter = substates.size();
-
-	VanillaStateLoader loader;
-	loader.loadVanillaStates(modFS);
-
-	for (const auto& [stateName, state]: states)
-	{
-		// do we need to do anything?
-		if (!state->hasUnassignedProvinces())
-			continue;
-
-		// just sanity.
-		auto unassignedProvinces = state->getUnassignedProvinces();
-		if (unassignedProvinces.empty())
-			continue;
-
-		// grab vanilla state.
-		if (!loader.getStates().contains(stateName))
-		{
-			// silently skip seas and lakes.
-			if (state->isSea() || state->isLake())
-				continue;
-
-			Log(LogLevel::Warning) << "ModFS has no state " << stateName << ", not importing substates!";
-			continue;
-		}
-
-		const auto& vanillaStateEntry = loader.getStates().at(stateName);
-		const auto success = importVanillaSubStates(stateName, vanillaStateEntry, unassignedProvinces, politicalManager, popManager);
-
-		// If we imported anything, we should also copy any potential homelands. Unsure whom they belong to, but they surely won't do harm.
-		// What could possibly go wrong?
-		if (success)
-			for (const auto& homeland: vanillaStateEntry.getHomelands())
-				state->addHomeland(homeland);
-	}
-
-	subCounter = substates.size() - subCounter;
-	Log(LogLevel::Info) << "<> Imported " << subCounter << " new substates.";
-}
-
-bool V3::ClayManager::importVanillaSubStates(const std::string& stateName,
-	 const VanillaStateEntry& entry,
-	 const ProvinceMap& unassignedProvinces,
+void V3::ClayManager::injectVanillaSubStates(const commonItems::ModFilesystem& vanillaFS,
+	 const commonItems::ModFilesystem& dwFS,
 	 const PoliticalManager& politicalManager,
 	 const PopManager& popManager)
 {
-	bool action = false;
+	Log(LogLevel::Info) << "-> Injecting Vanilla and Decentralized World substates into conversion map.";
+	auto subCounter = substates.size();
+
+	/* Land EU5 left unowned (uncolonized, wasteland, out of scope) is filled in this order:
+	 * 1. Vanilla Vic3 setup for that land, with vanilla pops, when vanilla gives it to decentralized natives nobody from EU5 took over.
+	 * 2. Decentralized World setup, with DW pops, when vanilla has a real nation there we can't use (there's no USA in 1337).
+	 * 3. Whatever is left after both gets shoved into substates later and handed to generated decentralized countries.
+	 */
+	VanillaStateLoader vanillaLoader;
+	vanillaLoader.loadVanillaStates(vanillaFS);
+	VanillaStateLoader dwLoader;
+	dwLoader.loadVanillaStates(dwFS);
+
+	auto vanillaCounter = 0;
+	auto dwCounter = 0;
+	for (const auto& [stateName, state]: states)
+	{
+		// silently skip seas and lakes.
+		if (state->isSea() || state->isLake())
+			continue;
+
+		if (!state->hasUnassignedProvinces())
+			continue;
+		if (vanillaLoader.getStates().contains(stateName))
+			vanillaCounter += importVanillaSubStates(stateName, vanillaLoader.getStates().at(stateName), politicalManager, popManager, false);
+
+		if (!state->hasUnassignedProvinces())
+			continue;
+		if (dwLoader.getStates().contains(stateName))
+			dwCounter += importVanillaSubStates(stateName, dwLoader.getStates().at(stateName), politicalManager, popManager, true);
+		else
+			Log(LogLevel::Warning) << "Decentralized World has no state " << stateName << ", not importing substates!";
+	}
+
+	subCounter = substates.size() - subCounter;
+	Log(LogLevel::Info) << "<> Imported " << subCounter << " new substates, " << vanillaCounter << " from vanilla and " << dwCounter
+							  << " from Decentralized World.";
+}
+
+int V3::ClayManager::importVanillaSubStates(const std::string& stateName,
+	 const VanillaStateEntry& entry,
+	 const PoliticalManager& politicalManager,
+	 const PopManager& popManager,
+	 const bool fromDW)
+{
+	const auto& homeState = states.at(stateName);
+	auto counter = 0;
 	for (const auto& subStateEntry: entry.getSubStates())
 	{
 		const auto& ownerTag = subStateEntry.getOwnerTag();
 		if (ownerTag.empty())
 			continue;
 
-		// We have a substate owner. Is he not vanilla-decentralized? Then bail.
-		if (!politicalManager.isTagDecentralized(ownerTag))
+		// Is the owner of use? Vanilla is only of use when it's natives, as vanilla's 1836 nations have no business in an EU5 world.
+		// Decentralized World is natives everywhere, but some of them sit on vanilla tags (SWE, HUN...) an EU5 country may have taken.
+		const auto& owner = politicalManager.getCountry(ownerTag);
+		if (!owner || owner->getSourceCountry())
+			continue;
+		if (!fromDW && !politicalManager.isTagVanillaDecentralized(ownerTag))
+			continue;
+		if (fromDW && !politicalManager.isTagDecentralized(ownerTag))
 			continue;
 
-		// Now we have a state we can work with. Not all of its provinces are available!
+		// Now we have a state we can work with. Not all of its provinces are available! Some may have gone to EU5 or an earlier entry.
+		const auto unassignedProvinces = homeState->getUnassignedProvinces();
 		ProvinceMap availableProvinces;
 		for (const auto& provinceID: subStateEntry.getProvinces())
 			if (unassignedProvinces.contains(provinceID))
@@ -685,11 +693,6 @@ bool V3::ClayManager::importVanillaSubStates(const std::string& stateName,
 		// Anything to work with?
 		if (availableProvinces.empty())
 			continue;
-
-		const auto& owner = politicalManager.getCountry(ownerTag);
-		if (!owner) // isTagDecentralized() vouched for it, but let's not dereference hopes and dreams.
-			continue;
-		const auto& homeState = states.at(stateName);
 
 		// form new substate.
 		auto newSubState = std::make_shared<SubState>();
@@ -703,7 +706,7 @@ bool V3::ClayManager::importVanillaSubStates(const std::string& stateName,
 		// We can use this ratio to cut our popcount. Or we could use any other more involved function.
 		// TODO: Use any other more involved function.
 		const double subStateRatio = static_cast<double>(availableProvinces.size()) / static_cast<double>(subStateEntry.getProvinces().size());
-		auto newPops = prepareInjectedSubStatePops(newSubState, subStateRatio, popManager);
+		auto newPops = prepareInjectedSubStatePops(newSubState, subStateRatio, popManager, fromDW);
 
 		// and shove.
 		newSubState->setSubStatePops(newPops);
@@ -713,20 +716,30 @@ bool V3::ClayManager::importVanillaSubStates(const std::string& stateName,
 		owner->addSubState(newSubState);
 
 		substates.emplace_back(newSubState);
-		action = true;
+		++counter;
 	}
-	return action;
+
+	// If we imported anything, we should also copy any potential homelands. Unsure whom they belong to, but they surely won't do harm.
+	// What could possibly go wrong?
+	if (counter > 0)
+		for (const auto& homeland: entry.getHomelands())
+			homeState->addHomeland(homeland);
+
+	return counter;
 }
 
 V3::SubStatePops V3::ClayManager::prepareInjectedSubStatePops(const std::shared_ptr<SubState>& subState,
 	 double subStateRatio,
-	 const PopManager& popManager) const
+	 const PopManager& popManager,
+	 const bool fromDW) const
 {
-	// get its existing pops from vanilla
-	auto subStatePops = popManager.getDWSubStatePops(subState->getHomeStateName(), *subState->getOwnerTag());
+	// get its existing pops from wherever the substate came from.
+	auto subStatePops = fromDW ? popManager.getDWSubStatePops(subState->getHomeStateName(), *subState->getOwnerTag())
+										: popManager.getVanillaSubStatePops(subState->getHomeStateName(), *subState->getOwnerTag());
 	if (!subStatePops)
 	{
-		Log(LogLevel::Warning) << "Substate for " << *subState->getOwnerTag() << " in " << subState->getHomeStateName() << " had no DW pops! Not importing!";
+		Log(LogLevel::Warning) << "Substate for " << *subState->getOwnerTag() << " in " << subState->getHomeStateName() << " had no "
+									  << (fromDW ? "DW" : "vanilla") << " pops! Leaving it to pop generation.";
 		return SubStatePops();
 	}
 

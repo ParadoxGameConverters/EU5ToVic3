@@ -1,18 +1,96 @@
+#include "ClayManager/ClayManager.h"
 #include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
 #include "CommonFunctions.h"
 #include "CountryManager/EU5Country.h"
+#include "CountryTierMapper/CountryTierMapper.h"
+#include "CultureLoader/CultureLoader.h"
+#include "CultureMapper/CultureMapper.h"
 #include "Loaders/LawLoader/LawLoader.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
 #include "Loaders/TechLoader/TechLoader.h"
 #include "PoliticalManager/Country/Country.h"
+#include "ReligionLoader/ReligionLoader.h"
+#include "ReligionMapper/ReligionMapper.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
 
 namespace
 {
 const auto modFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", {});
+
+// Everything convertFromEU5Country asks of the rest of the world. EU5 knows culture1-3 and catholic/protestant, and we map
+// culture3 to vic3culture and protestant to vic3protestant. Everything else passes through as itself.
+struct EU5Conversion
+{
+	V3::ClayManager clayManager;
+	EU5::CultureLoader cultureLoader;
+	EU5::ReligionLoader religionLoader;
+	mappers::CultureMapper cultureMapper;
+	mappers::ReligionMapper religionMapper;
+	mappers::CountryTierMapper tierMapper;
+};
+
+EU5Conversion prepConversion()
+{
+	EU5Conversion conversion;
+	conversion.clayManager.initializeVanillaStates(modFS);
+	conversion.clayManager.initializeSuperRegions(modFS);
+	conversion.clayManager.loadStatesIntoSuperRegions();
+
+	const commonItems::Color::Factory colorFactory;
+	std::stringstream cultures("culture1 = {} culture2 = {} culture3 = {}");
+	conversion.cultureLoader.loadCultures(cultures, colorFactory);
+	std::stringstream religions("catholic = {} protestant = {}");
+	conversion.religionLoader.loadReligions(religions, colorFactory);
+
+	std::stringstream cultureRules("link = { vic3 = vic3culture eu5 = culture3 }");
+	conversion.cultureMapper.loadMappingRules(cultureRules);
+	conversion.cultureMapper.expandCulturalMappings(conversion.clayManager, conversion.cultureLoader, conversion.religionLoader);
+	std::stringstream religionRules("link = { vic3 = vic3protestant eu5 = protestant }");
+	conversion.religionMapper.loadMappingRules(religionRules);
+	conversion.religionMapper.expandReligionMappings(conversion.religionLoader.getAllReligions());
+
+	std::stringstream tiers("city_state = { rank = rank_county size = 1 } kingdom = { rank = rank_kingdom }");
+	conversion.tierMapper.loadMappingRules(tiers);
+	return conversion;
 }
+
+void convert(V3::Country& country, EU5Conversion& conversion)
+{
+	country.convertFromEU5Country(conversion.clayManager,
+		 conversion.cultureMapper,
+		 conversion.religionMapper,
+		 conversion.cultureLoader,
+		 conversion.religionLoader,
+		 conversion.tierMapper);
+}
+
+std::shared_ptr<V3::SubState> makeSubState(const std::string& stateName, const std::vector<V3::Demographic>& demographics, const bool capital = false)
+{
+	const auto state = std::make_shared<V3::State>();
+	state->setStateName(stateName);
+	auto subState = std::make_shared<V3::SubState>(state, V3::ProvinceMap{});
+	subState->setDemographics(demographics);
+	if (capital)
+		subState->setCapital();
+	return subState;
+}
+
+V3::Demographic people(const std::string& culture, const std::string& religion, const double size)
+{
+	return V3::Demographic{culture, religion, size, size, size};
+}
+
+std::shared_ptr<EU5::Country> prepEU5Country(const std::string& tag, const std::string& script)
+{
+	std::stringstream input(script);
+	auto eu5Country = std::make_shared<EU5::Country>(input, 1);
+	eu5Country->setTag(tag);
+	return eu5Country;
+}
+} // namespace
+
 
 TEST(V3World_CountryTests, DefaultsDefaultToDefaults)
 {
@@ -480,4 +558,197 @@ TEST(V3World_CountryTests, TopPercentileStatesByPopPicksLargestIncorporatedState
 
 	const V3::Country emptyCountry;
 	EXPECT_TRUE(emptyCountry.topPercentileStatesByPop(0.5).empty());
+}
+
+TEST(V3World_CountryTests, EU5CountryCanBeConverted)
+{
+	auto conversion = prepConversion();
+	const auto eu5Country =
+		 prepEU5Country("SWE", "color = rgb { 10 20 30 } country_rank_history = { { country_rank = rank_duchy } { country_rank = rank_kingdom } }");
+	eu5Country->setPrimaryCulture("culture3");
+	eu5Country->setReligion("protestant");
+	eu5Country->setLocalizationName("english", "Sweden");
+	eu5Country->setLocalizationName("german", "Schweden");
+	eu5Country->setLocalizationAdjective("english", "Swedish");
+
+	V3::Country country;
+	country.setTag("SWE");
+	country.setSourceCountry(eu5Country);
+	country.addSubState(makeSubState("STATE_TEST_1", {people("vic3culture", "vic3protestant", 10)}));
+	country.addSubState(makeSubState("STATE_TEST_2", {people("vic3culture", "vic3protestant", 5)}, true)); // our capital
+
+	convert(country, conversion);
+
+	const auto& data = country.getProcessedData();
+	EXPECT_EQ(commonItems::Color(std::array{10, 20, 30}), data.color); // EU5 colors win.
+	EXPECT_EQ("Sweden", country.getName("english"));
+	EXPECT_EQ("Schweden", country.getName("german"));
+	EXPECT_EQ("Sweden", country.getName("french")); // english stands in.
+	EXPECT_EQ("Swedish", country.getAdjective("english"));
+	EXPECT_EQ("STATE_TEST_2", data.capitalStateName);
+	EXPECT_EQ("vic3protestant", data.religion);
+	EXPECT_THAT(data.cultures, testing::UnorderedElementsAre("vic3culture"));
+	EXPECT_EQ("kingdom", data.tier);		  // the last rank in history counts.
+	EXPECT_EQ("unrecognized", data.type); // no Europe in test files.
+	EXPECT_FALSE(data.is_named_from_capital);
+	EXPECT_THAT(data.effects, testing::UnorderedElementsAre("effect_starting_technology_tier_4_tech", "effect_starting_politics_traditional"));
+}
+
+TEST(V3World_CountryTests, ApostrophesAndQuotesInEU5NamesAreDefused)
+{
+	auto conversion = prepConversion();
+	const auto eu5Country = prepEU5Country("KAU", "");
+	eu5Country->setLocalizationName("english", "Kaua'i");
+	eu5Country->setLocalizationAdjective("english", "\"Kauaian\"");
+
+	V3::Country country;
+	country.setTag("KAU");
+	country.setSourceCountry(eu5Country);
+	convert(country, conversion);
+
+	EXPECT_EQ("Kaua`i", country.getName("english"));
+	EXPECT_EQ("`Kauaian`", country.getAdjective("english"));
+}
+
+TEST(V3World_CountryTests, AcceptedCulturesNeedPeopleToMatter)
+{
+	auto conversion = prepConversion();
+	const auto eu5Country = prepEU5Country("SWE", "");
+	eu5Country->setPrimaryCulture("culture1");
+	eu5Country->addAcceptedCulture("culture2"); // 10% of our people
+	eu5Country->addAcceptedCulture("culture3"); // 2% of our people (as vic3culture)
+
+	V3::Country country;
+	country.setTag("SWE");
+	country.setSourceCountry(eu5Country);
+	country.addSubState(
+		 makeSubState("STATE_TEST_1", {people("culture1", "catholic", 88), people("culture2", "catholic", 10), people("vic3culture", "catholic", 2)}));
+	convert(country, conversion);
+
+	EXPECT_THAT(country.getProcessedData().cultures, testing::UnorderedElementsAre("culture1", "culture2"));
+}
+
+TEST(V3World_CountryTests, EU5CountryWithNothingFallsBackOnItsPeople)
+{
+	// No color, no rank, no culture, no religion, no name. A modded save through three converters can look like this.
+	auto conversion = prepConversion();
+	const auto eu5Country = prepEU5Country("ZZZ", "color = garbage country_rank_history = 7");
+
+	V3::Country country;
+	country.setTag("X01");
+	country.setSourceCountry(eu5Country);
+	country.addSubState(makeSubState("STATE_TEST_1", {people("culture2", "catholic", 3), people("culture1", "protestant", 7)}));
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	convert(country, conversion);
+	std::cout.rdbuf(stdOutBuf);
+
+	const auto& data = country.getProcessedData();
+	EXPECT_TRUE(data.color); // painted by us
+	EXPECT_EQ("principality", data.tier);
+	EXPECT_THAT(data.cultures, testing::UnorderedElementsAre("culture1")); // the dominant one
+	EXPECT_EQ("protestant", data.religion);										  // the dominant one
+	EXPECT_EQ("STATE_TEST_1", data.capitalStateName);
+	EXPECT_EQ("X01", country.getName("english"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] EU5 ZZZ had no primary culture!"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] X01 takes the culture of its people: culture1."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] X01 takes the religion of its people: protestant."));
+}
+
+TEST(V3World_CountryTests, EU5CountryIgnoresForcedDecentralizedVanillaData)
+{
+	// Decentralized World turned vanilla SWE into a decentralized placeholder somewhere far away. EU5 Sweden wants none of that.
+	auto conversion = prepConversion();
+	std::stringstream dwDefinition("country_type = decentralized tier = city_state cultures = { saami } religion = animist capital = STATE_TEST_4");
+	std::stringstream vanillaDefinition("color = hsv360{ 20 80 80 } country_type = recognized");
+	V3::Country country;
+	country.setTag("SWE");
+	country.initializeCountry(dwDefinition);
+	country.storeVanillaCountryType(vanillaDefinition);
+	ASSERT_TRUE(country.isVanillaForcedDecentralized());
+
+	const auto eu5Country = prepEU5Country("SWE", "");
+	country.setSourceCountry(eu5Country); // a landless EU5 Sweden without culture or religion
+
+	convert(country, conversion);
+
+	const auto& data = country.getProcessedData();
+	EXPECT_TRUE(data.cultures.empty());					  // not saami
+	EXPECT_TRUE(data.religion.empty());					  // not animist
+	EXPECT_EQ("recognized", data.type);					  // vanilla's own type, not DW's
+	EXPECT_EQ("principality", data.tier);				  // not DW's city_state
+	EXPECT_EQ("STATE_TEST_4", data.capitalStateName); // a landless definition may borrow a capital, it takes nobody's land.
+}
+
+TEST(V3World_CountryTests, VanillaTypeSurvivesHsv360Colors)
+{
+	// ignoreItem stumbles over hsv360{}, and took every later country_type in the file with it.
+	std::stringstream input;
+	input << "color = hsv360{ 20 80 80 }\n";
+	input << "secondary_unit_color = hsv360 { 20 80 80 }\n";
+	input << "country_type = unrecognized\n";
+	V3::Country country;
+	country.storeVanillaCountryType(input);
+
+	ASSERT_TRUE(country.getVanillaData());
+	EXPECT_EQ("unrecognized", country.getVanillaData()->vanillaType);
+}
+
+TEST(V3World_CountryTests, CapitalFallsBackOnLandWeHold)
+{
+	auto conversion = prepConversion();
+	const auto eu5Country = prepEU5Country("SWE", "");
+	V3::Country country;
+	country.setTag("SWE");
+	country.setSourceCountry(eu5Country);
+	country.addSubState(makeSubState("STATE_TEST_3", {people("culture1", "catholic", 1)})); // no capital flag anywhere
+	convert(country, conversion);
+
+	EXPECT_EQ("STATE_TEST_3", country.getProcessedData().capitalStateName);
+}
+
+TEST(V3World_CountryTests, VanillaCapitalWeLostMovesToStateWeHold)
+{
+	std::stringstream input;
+	input << "country_type = decentralized capital = STATE_TEST_1 is_named_from_capital = yes";
+	V3::Country country;
+	country.setTag("AAA");
+	country.initializeCountry(input);
+	country.addSubState(makeSubState("STATE_TEST_2", {}));
+
+	country.copyVanillaData(V3::LocalizationLoader());
+
+	EXPECT_EQ("STATE_TEST_2", country.getProcessedData().capitalStateName);
+	EXPECT_FALSE(country.getProcessedData().is_named_from_capital);
+}
+
+TEST(V3World_CountryTests, ConvertingWithoutEU5CountryDoesNothing)
+{
+	auto conversion = prepConversion();
+	V3::Country country;
+	country.setTag("AAA");
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	convert(country, conversion);
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_TRUE(country.getProcessedData().cultures.empty());
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Converting AAA from EU5 without an EU5 country? Nothing to convert from."));
+}
+
+TEST(V3World_CountryTests, CensusSumsSubStateDemographics)
+{
+	V3::Country country;
+	country.addSubState(makeSubState("STATE_TEST_1", {people("culture1", "catholic", 3), people("culture2", "catholic", 1)}));
+	country.addSubState(makeSubState("STATE_TEST_2", {people("culture1", "protestant", 2), people("", "catholic", 9)})); // nameless don't count
+
+	const auto census = country.getCensus();
+
+	EXPECT_EQ(2, census.size());
+	EXPECT_DOUBLE_EQ(5, census.at("culture1"));
+	EXPECT_DOUBLE_EQ(1, census.at("culture2"));
 }

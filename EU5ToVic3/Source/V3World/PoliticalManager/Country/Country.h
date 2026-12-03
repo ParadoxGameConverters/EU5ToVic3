@@ -13,12 +13,13 @@
 
 extern commonItems::Color::Factory laFabricaDeColor;
 
-/* V3 Country, ported from EU4ToVic3 only as far as the clay and pop pipeline needs it: vanilla definitions, the source country,
- * substates, pop counts, and the V3-side tech/law queries substates use for infrastructure and buildings.
+/* V3 Country, ported from EU4ToVic3 as far as a first playable conversion needs it: vanilla definitions, the source country,
+ * substates, pop counts, the V3-side tech/law queries substates use for infrastructure and buildings, and the minimal
+ * convertFromEU5Country (color, names, capital, cultures, religion, tier, type).
  *
  * TODO: EU5 - deferred until their mappers and the EU5 source side exist:
- *  - convertFromEU5Country (tier, culture, religion, capital, colors, names from EU5 - EU4ToVic3's convertFromEU4Country)
- *  - westernization, literacy and wealth (determineWesternizationWealthAndLiteracy and friends)
+ *  - westernization, literacy and wealth (determineWesternizationWealthAndLiteracy and friends). Until then country type is
+ *    a stand-in: the vanilla tag's own type if it has one, recognized in Europe, unrecognized elsewhere.
  *  - techs from tech_setup.txt (setTechs), laws, institutions, isolationism
  *  - characters, relations, rivals, truces, overlords, AI strategies and secret goals
  *  - flags, custom colors, discrimination levels, IG ideologies, idea effects
@@ -28,9 +29,18 @@ extern commonItems::Color::Factory laFabricaDeColor;
 namespace EU5
 {
 class Country;
+class CultureLoader;
+class ReligionLoader;
 } // namespace EU5
+namespace mappers
+{
+class CountryTierMapper;
+class CultureMapper;
+class ReligionMapper;
+} // namespace mappers
 namespace V3
 {
+class ClayManager;
 class LocalizationLoader;
 class SubState;
 struct Law;
@@ -96,8 +106,19 @@ class Country: commonItems::parser
 	void setSourceCountry(const std::shared_ptr<EU5::Country>& theCountry) { sourceCountry = theCountry; }
 	void setReligion(const std::string& religion) { processedData.religion = religion; }
 
+	void convertFromEU5Country(const ClayManager& clayManager,
+		 mappers::CultureMapper& cultureMapper,
+		 const mappers::ReligionMapper& religionMapper,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader,
+		 const mappers::CountryTierMapper& countryTierMapper);
 	void copyVanillaData(const LocalizationLoader& v3LocLoader);
 	void generateDecentralizedData(const LocalizationLoader& v3LocLoader);
+
+	// Decentralized World turns some vanilla nations (SWE, FRA, HUN...) into decentralized placeholders with DW capitals and cultures.
+	// An EU5 country landing on such a tag must not inherit any of that.
+	[[nodiscard]] bool isVanillaForcedDecentralized() const;
+	[[nodiscard]] std::map<std::string, double> getCensus() const; // culture -> people, from substate demographics before pops exist.
 
 	[[nodiscard]] const auto& getTag() const { return tag; }
 	[[nodiscard]] const auto& getVanillaData() const { return vanillaData; }
@@ -151,6 +172,17 @@ class Country: commonItems::parser
 
 	void generateDecentralizedLocs(const LocalizationLoader& v3LocLoader);
 	void setDecentralizedEffects();
+
+	void convertColors();
+	void convertLocalizations();
+	void convertCapital(const ClayManager& clayManager);
+	void convertReligion(const mappers::ReligionMapper& religionMapper);
+	void convertCulture(const ClayManager& clayManager,
+		 mappers::CultureMapper& cultureMapper,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader);
+	void convertTier(const mappers::CountryTierMapper& countryTierMapper);
+	void convertCountryType(const ClayManager& clayManager);
 	[[nodiscard]] std::optional<Tech> getTechFromMap(const std::string& techName, const std::map<std::string, Tech>& techMap) const;
 
 	std::string tag;

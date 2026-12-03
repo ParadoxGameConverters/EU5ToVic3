@@ -1,0 +1,18 @@
+﻿DWA = {
+	country_type = decentralized
+	tier = principality
+	cultures = { dwculture }
+	capital = STATE_TEST_1
+}
+DWB = {
+	country_type = decentralized
+	tier = principality
+	cultures = { dwculture }
+	capital = STATE_TEST_LAND3
+}
+TGA = {
+	country_type = decentralized
+	tier = principality
+	cultures = { dwculture }
+	capital = STATE_TEST_2
+}

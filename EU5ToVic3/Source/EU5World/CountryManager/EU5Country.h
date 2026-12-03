@@ -66,6 +66,8 @@ class Country: commonItems::parser
 	// linked data
 	[[nodiscard]] std::string getName(const std::string& language) const;
 	[[nodiscard]] std::string getAdjective(const std::string& language) const;
+	[[nodiscard]] const auto& getAllNameLocalizations() const { return namesByLanguage; }
+	[[nodiscard]] const auto& getAllAdjectiveLocalizations() const { return adjectivesByLanguage; }
 	[[nodiscard]] const auto& getPrimaryCulture() const { return primaryCulture; }
 	[[nodiscard]] const auto& getAcceptedCultures() const { return acceptedCultures; }
 	[[nodiscard]] const auto& getToleratedCultures() const { return toleratedCultures; }

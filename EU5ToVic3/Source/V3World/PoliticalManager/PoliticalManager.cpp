@@ -19,6 +19,7 @@ void V3::PoliticalManager::initializeVanillaCountries(const commonItems::ModFile
 	definitionLoader.loadCommonCountries(modFS);
 	definitionLoader.reloadCommonCountries(vanillaFS);
 	countries = definitionLoader.getCountries();
+	dynamicTags = definitionLoader.getDynamicTags();
 	Log(LogLevel::Info) << "<> " << countries.size() << " vanilla countries loaded.";
 
 	Log(LogLevel::Info) << "-> Loading Vanilla Country Histories.";
@@ -56,11 +57,23 @@ void V3::PoliticalManager::initializeVanillaCountries(const commonItems::ModFile
 	Log(LogLevel::Info) << "<> " << vanillaDiplomaticPlayLoader.getDiploPlayElements().size() << " vanilla diplomatic plays loaded.";
 }
 
+void V3::PoliticalManager::loadCountryTierMapperRules(const std::filesystem::path& filePath)
+{
+	countryTierMapper.loadMappingRules(filePath);
+}
+
 void V3::PoliticalManager::loadCountryMapper(const std::shared_ptr<mappers::CountryMapper>& theCountryMapper)
 {
 	countryMapper = theCountryMapper;
 	for (const auto& countryTag: countries | std::views::keys)
+	{
 		countryMapper->registerKnownVanillaV3Tag(countryTag);
+		// Decentralized World tags fill land nobody converted. An EU5 country walking in on one would inherit DW's clay and pops.
+		if (isTagDWOnly(countryTag))
+			countryMapper->registerReservedV3Tag(countryTag);
+	}
+	for (const auto& dynamicTag: dynamicTags)
+		countryMapper->registerReservedV3Tag(dynamicTag);
 }
 
 void V3::PoliticalManager::importEU5Countries(const std::map<std::string, std::shared_ptr<EU5::Country>>& eu5Countries)
@@ -193,27 +206,47 @@ std::string V3::PoliticalManager::getDominantDemographic(const std::vector<Demog
 	return highest->first;
 }
 
-void V3::PoliticalManager::convertAllCountries(const LocalizationLoader& v3LocLoader) const
+void V3::PoliticalManager::convertAllCountries(const ClayManager& clayManager,
+	 mappers::CultureMapper& cultureMapper,
+	 const mappers::ReligionMapper& religionMapper,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader,
+	 const LocalizationLoader& v3LocLoader) const
 {
 	Log(LogLevel::Info) << "-> Converting countries.";
+	auto decentralizedCounter = 0;
+	auto vanillaCounter = 0;
+	auto eu5Counter = 0;
 
 	for (const auto& [tag, country]: countries)
 	{
 		// this is a freshly-generated decentralized country with no source data whatsoever.
-		if (!country->getVanillaData() && country->getProcessedData().type == "decentralized")
+		if (!country->getVanillaData() && !country->getSourceCountry() && country->getProcessedData().type == "decentralized")
+		{
 			country->generateDecentralizedData(v3LocLoader);
+			++decentralizedCounter;
+		}
 
 		// this is a vic3-only (vanilla) country with no EU5 match. It's likely extinct.
 		else if (country->getVanillaData() && !country->getSourceCountry())
+		{
 			country->copyVanillaData(v3LocLoader);
+			++vanillaCounter;
+		}
 
 		// otherwise, this is a regular imported EU5 country
 		else if (country->getSourceCountry())
-			continue; // TODO: EU5 - convertFromEU5Country(). Needs culture, religion, tier mappers and the EU5 country itself fleshed out.
+		{
+			country->convertFromEU5Country(clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, countryTierMapper);
+			++eu5Counter;
+		}
 
 		else
 			Log(LogLevel::Warning) << "Country " << tag << " has no known sources! Not importing!";
 	}
+
+	Log(LogLevel::Info) << "<> Converted " << eu5Counter << " EU5 countries, " << vanillaCounter << " vanilla-only countries and " << decentralizedCounter
+							  << " generated decentralized countries.";
 }
 
 bool V3::PoliticalManager::isTagDecentralized(const std::string& v3Tag) const
@@ -226,6 +259,23 @@ bool V3::PoliticalManager::isTagDecentralized(const std::string& v3Tag) const
 	if (country->getVanillaData() && (*country->getVanillaData()).type == "decentralized")
 		return true;
 	return false;
+}
+
+bool V3::PoliticalManager::isTagVanillaDecentralized(const std::string& v3Tag) const
+{
+	if (!countries.contains(v3Tag))
+		return false;
+	const auto& vanillaData = countries.at(v3Tag)->getVanillaData();
+	return vanillaData && vanillaData->vanillaType == "decentralized";
+}
+
+bool V3::PoliticalManager::isTagDWOnly(const std::string& v3Tag) const
+{
+	if (!countries.contains(v3Tag))
+		return false;
+	// vanillaType comes from vanilla's own definitions. Loaded but untouched by vanilla means Decentralized World made it up.
+	const auto& vanillaData = countries.at(v3Tag)->getVanillaData();
+	return vanillaData && vanillaData->vanillaType.empty();
 }
 
 std::shared_ptr<V3::Country> V3::PoliticalManager::getCountry(const std::string& v3Tag) const
