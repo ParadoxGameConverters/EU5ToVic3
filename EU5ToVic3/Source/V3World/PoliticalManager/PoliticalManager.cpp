@@ -343,7 +343,8 @@ void V3::PoliticalManager::convertAllCountries(const ClayManager& clayManager,
 	 const mappers::ReligionMapper& religionMapper,
 	 const EU5::CultureLoader& cultureLoader,
 	 const EU5::ReligionLoader& religionLoader,
-	 const LocalizationLoader& v3LocLoader) const
+	 const LocalizationLoader& v3LocLoader,
+	 const bool downTiers) const
 {
 	Log(LogLevel::Info) << "-> Converting countries.";
 	auto decentralizedCounter = 0;
@@ -369,7 +370,8 @@ void V3::PoliticalManager::convertAllCountries(const ClayManager& clayManager,
 		// otherwise, this is a regular imported EU5 country
 		else if (country->getSourceCountry())
 		{
-			country->convertFromEU5Country(clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, ideaEffectMapper, countryTierMapper);
+			country
+				 ->convertFromEU5Country(clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, ideaEffectMapper, countryTierMapper, downTiers);
 			++eu5Counter;
 		}
 

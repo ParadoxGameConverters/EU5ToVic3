@@ -187,7 +187,7 @@ void V3::EconomyManager::integrateHardcodedBuildings(const Country& country,
 	}
 }
 
-void V3::EconomyManager::assignCountryCPBudgets(const PoliticalManager& politicalManager) const
+void V3::EconomyManager::assignCountryCPBudgets(const PoliticalManager& politicalManager, const Configuration::ECONOMY economyType) const
 {
 	Log(LogLevel::Info) << "-> Assigning CP Budgets to Countries.";
 
@@ -206,10 +206,21 @@ void V3::EconomyManager::assignCountryCPBudgets(const PoliticalManager& politica
 							  << "% centralized by population.";
 
 	double totalCP = 0;
+	std::vector<double> perCapitaDevs;
 	for (const auto& country: centralizedCountries)
 	{
 		const double techFactor = (std::min(0.5, country->getProcessedData().productionTechPercentile) + 0.2) / 0.7;
-		const double civFactor = std::clamp(country->getProcessedData().civLevel / 100.0, 0.1, 1.0);
+		// How industrial a country is: its westernization, or (EU4ToVic3's second way) how built-up it is for its people.
+		double civFactor = std::clamp(country->getProcessedData().civLevel / 100.0, 0.1, 1.0);
+		if (economyType != Configuration::ECONOMY::CivLevel)
+		{
+			const auto people = economyType == Configuration::ECONOMY::DevPopVanilla ? country->getVanillaPopCount() : country->getPopCount();
+			if (people <= 0)
+				continue;
+			country->setPerCapitaDev(country->getTotalDev() / people);
+			perCapitaDevs.emplace_back(country->getProcessedData().perCapitaDev);
+			civFactor = getDensityFactor(country->getProcessedData().perCapitaDev);
+		}
 		const double wealthFactor = 1 + econDefines.getWealthTaxStep() * getWealthTier(*country);
 		const double weight = country->getPopCount() * civFactor * techFactor * wealthFactor;
 
@@ -217,10 +228,17 @@ void V3::EconomyManager::assignCountryCPBudgets(const PoliticalManager& politica
 		country->setCPBudget(static_cast<int>(std::round(cpPerCapita * weight)));
 		totalCP += country->getCPBudget();
 	}
+	if (!perCapitaDevs.empty())
+	{
+		// For tuning min_dev_per_pop and max_dev_per_pop in econ_defines.txt.
+		std::ranges::sort(perCapitaDevs);
+		Log(LogLevel::Info) << std::scientific << std::setprecision(2) << "<> Development per person runs from " << perCapitaDevs.front() << " through "
+								  << perCapitaDevs[perCapitaDevs.size() / 2] << " (median) to " << perCapitaDevs.back() << ".";
+	}
 	Log(LogLevel::Info) << std::fixed << std::setprecision(0) << "<> The world has " << totalCP << " CP to spend on industry.";
 }
 
-void V3::EconomyManager::assignSubStateCPBudgets() const
+void V3::EconomyManager::assignSubStateCPBudgets(const Configuration::ECONOMY economyType) const
 {
 	Log(LogLevel::Info) << "-> Distributing Economy Budgets to Substates.";
 	auto counter = 0;
@@ -235,7 +253,7 @@ void V3::EconomyManager::assignSubStateCPBudgets() const
 			if (subState->getProvinces().empty())
 				continue;
 
-			const double base = getBaseSubStateWeight(subState);
+			const double base = getBaseSubStateWeight(subState, economyType);
 
 			// Adjust for terrain, incorporation status & state traits
 			const double terrainMultiplier = calculateTerrainMultiplier(subState);
@@ -494,13 +512,37 @@ void V3::EconomyManager::capWorkforce(const Country& country, const Vic3DefinesL
 	}
 }
 
-double V3::EconomyManager::getBaseSubStateWeight(const std::shared_ptr<SubState>& subState) const
+double V3::EconomyManager::getBaseSubStateWeight(const std::shared_ptr<SubState>& subState, const Configuration::ECONOMY economyType) const
 {
 	// EU5 development is the best measure of how built-up a place is. Substates without any (vanilla imports, broken saves) fall
 	// back to their people, at roughly the same scale - an EU5 location of 5000 people runs about 5 development.
-	if (const auto dev = subState->getTotalDev(); dev > 0)
+	const auto dev = subState->getTotalDev();
+	if (dev <= 0)
+		return subState->getSubStatePops().getPopCount() / 1000.0;
+	if (economyType == Configuration::ECONOMY::CivLevel)
 		return dev;
-	return subState->getSubStatePops().getPopCount() / 1000.0;
+
+	// The per capita ways penalize development spread thin over many people.
+	const auto people = economyType == Configuration::ECONOMY::DevPopVanilla ? subState->getVanillaPopCount() : subState->getSubStatePops().getPopCount();
+	if (people <= 0)
+		return dev;
+	return dev * getDensityFactor(dev / people);
+}
+
+double V3::EconomyManager::getDensityFactor(const double perCapitaDev) const
+{
+	// Plot a line between min and max per capita dev. Return a factor between minFactor and 1 based on % position on that line.
+	// EU4ToVic3 lost a pair of parentheses here and always got 1. We keep them.
+	constexpr double minFactor = 0.3;
+	const auto span = econDefines.getMaxDevPerPop() - econDefines.getMinDevPerPop();
+	if (span <= 0)
+		return 1;
+	const auto p = (perCapitaDev - econDefines.getMinDevPerPop()) / span;
+	if (p < 0)
+		return minFactor;
+	if (p > 1)
+		return 1;
+	return p + (1 - p) * minFactor;
 }
 
 std::string V3::EconomyManager::pickBureaucracyPM(const Country& country) const

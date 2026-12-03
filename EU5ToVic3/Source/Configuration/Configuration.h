@@ -29,6 +29,13 @@ class Configuration: commonItems::parser
 		HREOnly = 3
 	};
 
+	enum class ECONOMY
+	{
+		CivLevel = 1,		 // Westernization (civ level) says how industrial a country is.
+		DevPopVanilla = 2, // EU5 development per vanilla Vic3 person says it.
+		DevPopActual = 3	 // EU5 development per converted person says it.
+	};
+
 	enum class POPULATION
 	{
 		Save = 1,	// EU5 pops as they are in the save, summed into Vic3 states.
@@ -41,6 +48,8 @@ class Configuration: commonItems::parser
 		POPULATION population = POPULATION::Save;
 		EUROCENTRISM euroCentric = EUROCENTRISM::VanillaImport;
 		FORMBLOCS formBlocs = FORMBLOCS::Enabled;
+		ECONOMY economy = ECONOMY::CivLevel;
+		bool downTiers = true;
 		double populationMultiplier = 1.0;
 	} configBlock;
 

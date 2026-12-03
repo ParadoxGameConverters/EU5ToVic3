@@ -329,7 +329,8 @@ void V3::Country::convertFromEU5Country(const ClayManager& clayManager,
 	 const EU5::CultureLoader& cultureLoader,
 	 const EU5::ReligionLoader& religionLoader,
 	 const mappers::IdeaEffectsMapper& ideaEffectMapper,
-	 const mappers::CountryTierMapper& countryTierMapper)
+	 const mappers::CountryTierMapper& countryTierMapper,
+	 const bool downTiers)
 {
 	if (!sourceCountry)
 	{
@@ -344,7 +345,7 @@ void V3::Country::convertFromEU5Country(const ClayManager& clayManager,
 	convertCapital(clayManager);
 	convertReligion(religionMapper);
 	convertCulture(clayManager, cultureMapper, cultureLoader, religionLoader);
-	convertTier(countryTierMapper);
+	convertTier(countryTierMapper, downTiers);
 
 	// country type is determined after westernization is set.
 
@@ -617,9 +618,19 @@ void V3::Country::convertCulture(const ClayManager& clayManager,
 	Log(LogLevel::Warning) << "Could not determine culture for country: " << tag;
 }
 
-void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMapper)
+void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMapper, const bool downTiers)
 {
-	const auto& rank = sourceCountry->getCountryRank();
+	// Downtiering, as EU4ToVic3 did it: a country Vic3 knows keeps Vic3's tier, and an empire is but a kingdom. Both make them eligible to
+	// form something.
+	if (downTiers && vanillaData && !vanillaData->tier.empty())
+	{
+		processedData.tier = vanillaData->tier;
+		return;
+	}
+
+	auto rank = sourceCountry->getCountryRank();
+	if (downTiers && rank == "rank_empire")
+		rank = "rank_kingdom";
 	if (const auto& match = countryTierMapper.matchCountryTier(rank, subStates.size()); match)
 	{
 		processedData.tier = *match;

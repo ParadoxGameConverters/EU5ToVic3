@@ -28,13 +28,14 @@ unincorporated_penalty = -0.3
 
 
 ## Only used in dev-based econ distribution settings
+# EU5 development per person (1828 save) runs ~0.0002 to ~0.013, median ~0.0009.
 # (0 <-> max)
 # At and below this point, per capita development CP penalties flatten
-min_dev_per_pop = 0.00001
+min_dev_per_pop = 0.0002
 
 # (min <-> 0.1)
 # At and above this point, there are no CP penalties based on per capita development
-max_dev_per_pop = 0.0001
+max_dev_per_pop = 0.003
 
 ## EU5ToVic3 stability defines. EU4ToVic3's starting economies went bankrupt and couldn't staff their factories; these are the brakes.
 

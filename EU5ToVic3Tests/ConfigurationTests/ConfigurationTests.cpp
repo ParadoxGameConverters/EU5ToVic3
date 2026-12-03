@@ -329,3 +329,24 @@ TEST(ConfigurationTests, GarbageFormBlocsDefaultsWithWarnings)
 	EXPECT_EQ(Configuration::FORMBLOCS::Enabled, configuration.configBlock.formBlocs);
 	EXPECT_EQ(Configuration::FORMBLOCS::Enabled, configuration2.configBlock.formBlocs);
 }
+
+TEST(ConfigurationTests, EconomyAndDownTiersDefaultToWesternizationAndYesAndCanBeSet)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	const commonItems::ConverterVersion converterVersion;
+	const auto configuration = Configuration(configurationInput, converterVersion);
+
+	std::stringstream configurationInput2;
+	configurationInput2 << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput2 << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput2 << "economy = \"3\"\n";
+	configurationInput2 << "downtiers = \"no\"\n";
+	const auto configuration2 = Configuration(configurationInput2, converterVersion);
+
+	EXPECT_EQ(Configuration::ECONOMY::CivLevel, configuration.configBlock.economy);
+	EXPECT_TRUE(configuration.configBlock.downTiers);
+	EXPECT_EQ(Configuration::ECONOMY::DevPopActual, configuration2.configBlock.economy);
+	EXPECT_FALSE(configuration2.configBlock.downTiers);
+}

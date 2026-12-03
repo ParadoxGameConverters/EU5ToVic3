@@ -76,8 +76,8 @@ class EconomyManager
 	void loadCentralizedStates(const std::map<std::string, std::shared_ptr<Country>>& countries);
 	void loadMappersAndConfigs(const commonItems::ModFilesystem& modFS, const std::filesystem::path& filePath = "");
 
-	void assignCountryCPBudgets(const PoliticalManager& politicalManager) const;
-	void assignSubStateCPBudgets() const;
+	void assignCountryCPBudgets(const PoliticalManager& politicalManager, Configuration::ECONOMY economyType = Configuration::ECONOMY::CivLevel) const;
+	void assignSubStateCPBudgets(Configuration::ECONOMY economyType = Configuration::ECONOMY::CivLevel) const;
 	void balanceNationalBudgets() const;
 	void buildBuildings(const std::map<std::string, Law>& lawsMap,
 		 const std::map<std::string, mappers::CultureDef>& cultures,
@@ -95,7 +95,8 @@ class EconomyManager
   private:
 	static std::map<std::string, double> calcInvestorFractions(const std::map<std::string, OwnershipData>& buildingOwnershipMap, const Country& country);
 
-	[[nodiscard]] double getBaseSubStateWeight(const std::shared_ptr<SubState>& subState) const;
+	[[nodiscard]] double getBaseSubStateWeight(const std::shared_ptr<SubState>& subState, Configuration::ECONOMY economyType) const;
+	[[nodiscard]] double getDensityFactor(double perCapitaDev) const;
 	[[nodiscard]] std::string pickBureaucracyPM(const Country& country) const;
 	[[nodiscard]] double calculateTerrainMultiplier(const std::shared_ptr<SubState>& subState) const;
 	[[nodiscard]] double calculateStateTraitMultiplier(const std::shared_ptr<SubState>& subState) const;

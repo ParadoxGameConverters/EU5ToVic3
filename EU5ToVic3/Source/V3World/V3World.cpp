@@ -108,8 +108,13 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 
 	Log(LogLevel::Progress) << "52 %";
 	// converting all 3 types of countries - generated decentralized, extinct vanilla-only, and EU5 imports.
-	politicalManager
-		 .convertAllCountries(clayManager, cultureMapper, religionMapper, sourceWorld.getCultureLoader(), sourceWorld.getReligionLoader(), localizationLoader);
+	politicalManager.convertAllCountries(clayManager,
+		 cultureMapper,
+		 religionMapper,
+		 sourceWorld.getCultureLoader(),
+		 sourceWorld.getReligionLoader(),
+		 localizationLoader,
+		 configBlock.downTiers);
 
 	Log(LogLevel::Progress) << "53 %";
 	politicalManager.attemptColonialTagReplacement(cultureMapper.getColonialRegionMapper(), clayManager);
@@ -201,11 +206,11 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	Log(LogLevel::Progress) << "71 %";
 	economyManager.loadCentralizedStates(politicalManager.getCountries());
 	Log(LogLevel::Progress) << "72 %";
-	economyManager.assignCountryCPBudgets(politicalManager);
+	economyManager.assignCountryCPBudgets(politicalManager, configBlock.economy);
 	Log(LogLevel::Progress) << "73 %";
 	economyManager.balanceNationalBudgets();
 	Log(LogLevel::Progress) << "74 %";
-	economyManager.assignSubStateCPBudgets();
+	economyManager.assignSubStateCPBudgets(configBlock.economy);
 	Log(LogLevel::Progress) << "75 %";
 	economyManager.buildBuildings(politicalManager.getLawsMap(),
 		 cultureMapper.getV3CultureDefinitions(),

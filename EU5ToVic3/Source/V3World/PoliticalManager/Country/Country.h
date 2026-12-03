@@ -159,7 +159,8 @@ class Country: commonItems::parser
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::ReligionLoader& religionLoader,
 		 const mappers::IdeaEffectsMapper& ideaEffectMapper,
-		 const mappers::CountryTierMapper& countryTierMapper);
+		 const mappers::CountryTierMapper& countryTierMapper,
+		 bool downTiers = false);
 	void determineWesternizationWealthAndLiteracy(double topTech,
 		 double topInstitutions,
 		 const mappers::CultureMapper& cultureMapper,
@@ -285,7 +286,7 @@ class Country: commonItems::parser
 		 mappers::CultureMapper& cultureMapper,
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::ReligionLoader& religionLoader);
-	void convertTier(const mappers::CountryTierMapper& countryTierMapper);
+	void convertTier(const mappers::CountryTierMapper& countryTierMapper, bool downTiers);
 	void calculateBaseLiteracy();
 	void calculateWesternization(double topTech, double topInstitutions, const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
 	void adjustLiteracy(const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);

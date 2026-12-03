@@ -81,6 +81,49 @@ option = {
 	}
 }
 option = {
+	name = economy
+	displayName = ECONOMY
+	tooltip = ECONOMYTIP
+	radioSelector = {
+		radioOption = {
+			name = 1
+			displayName = ECONOMY1
+			tooltip = ECONOMY1TIP
+			default = true
+		}
+		radioOption = {
+			name = 2
+			displayName = ECONOMY2
+			tooltip = ECONOMY2TIP
+			default = false
+		}
+		radioOption = {
+			name = 3
+			displayName = ECONOMY3
+			tooltip = ECONOMY3TIP
+			default = false
+		}
+	}
+}
+	name = downtiers
+	displayName = DOWNTIERS
+	tooltip = DOWNTIERSTIP
+	radioSelector = {
+		radioOption = {
+			name = yes
+			displayName = DOWNTIERS1
+			tooltip = DOWNTIERS1TIP
+			default = true
+		}
+		radioOption = {
+			name = no
+			displayName = DOWNTIERS2
+			tooltip = DOWNTIERS2TIP
+			default = false
+		}
+	}
+}
+option = {
 	name = population_multiplier
 	displayName = POPULATIONMULTIPLIER
 	tooltip = POPULATIONMULTIPLIERTIP

@@ -69,6 +69,18 @@ void convert(V3::Country& country, EU5Conversion& conversion)
 		 conversion.tierMapper);
 }
 
+void convertDownTiered(V3::Country& country, EU5Conversion& conversion)
+{
+	country.convertFromEU5Country(conversion.clayManager,
+		 conversion.cultureMapper,
+		 conversion.religionMapper,
+		 conversion.cultureLoader,
+		 conversion.religionLoader,
+		 conversion.ideaEffectsMapper,
+		 conversion.tierMapper,
+		 true);
+}
+
 std::shared_ptr<V3::SubState> makeSubState(const std::string& stateName, const std::vector<V3::Demographic>& demographics, const bool capital = false)
 {
 	const auto state = std::make_shared<V3::State>();
@@ -937,4 +949,37 @@ TEST(V3World_CountryTests, citizenshipLawDecidesWhoIsDiscriminated)
 	EXPECT_FALSE(discriminated(LEVEL::Multicultural, "sami"));
 	EXPECT_TRUE(discriminated(LEVEL::Unknown, "danish"));				  // no law, no mercy.
 	EXPECT_TRUE(discriminated(LEVEL::Racial_Segregation, "aliens")); // cultures we've never heard of share nothing.
+}
+
+TEST(V3World_CountryTests, DownTieringTurnsEmpiresIntoKingdomsAndKeepsVanillaTiers)
+{
+	auto conversion = prepConversion();
+
+	// The Holy Roman Empire, which Vic3 never heard of, is an empire in EU5. Downtiered, it maps as a kingdom.
+	V3::Country hre;
+	hre.setTag("HRE");
+	hre.setSourceCountry(prepEU5Country("HRE", "country_rank_history = { { country_rank = rank_empire } }"));
+	hre.addSubState(makeSubState("STATE_TEST_1", {people("vic3culture", "vic3protestant", 10)}, true));
+	convertDownTiered(hre, conversion);
+	EXPECT_EQ("kingdom", hre.getProcessedData().tier);
+
+	// Sweden is a kingdom in EU5 but Vic3 has it as a grand principality. Downtiered, Vic3's word counts.
+	V3::Country swe;
+	swe.setTag("SWE");
+	std::stringstream vanillaDefinition("tier = grand_principality");
+	swe.initializeCountry(vanillaDefinition);
+	swe.setSourceCountry(prepEU5Country("SWE", "country_rank_history = { { country_rank = rank_kingdom } }"));
+	swe.addSubState(makeSubState("STATE_TEST_1", {people("vic3culture", "vic3protestant", 10)}, true));
+	convertDownTiered(swe, conversion);
+	EXPECT_EQ("grand_principality", swe.getProcessedData().tier);
+
+	// Not downtiered, Sweden is the kingdom EU5 says.
+	V3::Country swe2;
+	swe2.setTag("SWE");
+	std::stringstream vanillaDefinition2("tier = grand_principality");
+	swe2.initializeCountry(vanillaDefinition2);
+	swe2.setSourceCountry(prepEU5Country("SWE", "country_rank_history = { { country_rank = rank_kingdom } }"));
+	swe2.addSubState(makeSubState("STATE_TEST_1", {people("vic3culture", "vic3protestant", 10)}, true));
+	convert(swe2, conversion);
+	EXPECT_EQ("kingdom", swe2.getProcessedData().tier);
 }

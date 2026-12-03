@@ -127,6 +127,27 @@ void Configuration::registerKeys()
 		}
 		Log(LogLevel::Info) << "Form Blocs: " << static_cast<int>(configBlock.formBlocs);
 	});
+	registerKeyword("economy", [this](std::istream& theStream) {
+		const auto economyString = commonItems::getString(theStream);
+		try
+		{
+			const auto economy = std::stoi(economyString);
+			if (economy >= static_cast<int>(ECONOMY::CivLevel) && economy <= static_cast<int>(ECONOMY::DevPopActual))
+				configBlock.economy = static_cast<ECONOMY>(economy);
+			else
+				Log(LogLevel::Warning) << "Economy option " << economyString << " is unknown, defaulting to westernization.";
+		}
+		catch (const std::exception&)
+		{
+			Log(LogLevel::Warning) << "Economy option " << economyString << " is garbage, defaulting to westernization.";
+		}
+		Log(LogLevel::Info) << "Economy: " << static_cast<int>(configBlock.economy);
+	});
+	registerKeyword("downtiers", [this](std::istream& theStream) {
+		const auto downTiersString = commonItems::getString(theStream);
+		configBlock.downTiers = downTiersString != "no";
+		Log(LogLevel::Info) << "Downgrade Tiers: " << (configBlock.downTiers ? "yes" : "no");
+	});
 	registerKeyword("population_multiplier", [this](std::istream& theStream) {
 		const auto populationMultiplierString = commonItems::getString(theStream);
 		try
