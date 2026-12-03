@@ -22,7 +22,7 @@ std::shared_ptr<EU5::Country> eu5Country(const std::string& tag, const std::stri
 }
 
 // Every EU5 country maps onto the Vic3 tag of the same name. Landed ones get a substate, and everyone is a recognized country with the
-// diplomatic tech to sign treaties, unless the test says otherwise.
+// diplomatic tech, unless the test says otherwise.
 V3::PoliticalManager prepPoliticalManager(const std::map<std::string, std::shared_ptr<EU5::Country>>& eu5Countries, const std::set<std::string>& landless = {})
 {
 	std::stringstream rules;
@@ -203,21 +203,29 @@ TEST(V3World_PoliticalManagerTests, TheStrongerArticleWins)
 	EXPECT_THAT(treaties[1].articles, testing::ElementsAre(V3::TreatyArticle{"defensive_pact", "", ""}));
 }
 
-TEST(V3World_PoliticalManagerTests, SubjectsAndTheIgnorantSignNoTreaties)
+TEST(V3World_PoliticalManagerTests, SubjectsSignNoTreaties)
 {
-	auto politicalManager =
-		 prepPoliticalManager({{"SWE", eu5Country("SWE", "")}, {"FIN", eu5Country("FIN", "")}, {"DAN", eu5Country("DAN", "")}, {"SAM", eu5Country("SAM", "")}});
-	auto data = politicalManager.getCountry("SAM")->getProcessedData();
-	data.techs.clear();
-	politicalManager.getCountry("SAM")->setProcessedData(data);
+	auto politicalManager = prepPoliticalManager({{"SWE", eu5Country("SWE", "")}, {"FIN", eu5Country("FIN", "")}, {"DAN", eu5Country("DAN", "")}});
 
 	politicalManager.convertDiplomacy({agreement("alliance", "DAN", "FIN"), // FIN is Sweden's subject. The vassalage goes first, whatever the order.
-													  agreement("vassal", "SWE", "FIN"),
-													  agreement("military_access", "SAM", "SWE")}, // SAM knows nothing of international relations.
+													  agreement("vassal", "SWE", "FIN")},
 		 conversionDate);
 
 	EXPECT_TRUE(politicalManager.getTreaties().empty());
 	EXPECT_EQ(1, politicalManager.getAgreements().size());
+}
+
+TEST(V3World_PoliticalManagerTests, TreatiesFromTheSaveNeedNoDiplomaticTech)
+{
+	auto politicalManager = prepPoliticalManager({{"SWE", eu5Country("SWE", "")}, {"SAM", eu5Country("SAM", "")}});
+	auto data = politicalManager.getCountry("SAM")->getProcessedData();
+	data.techs.clear(); // SAM knows nothing of international relations. Vic3 may dissolve the treaty later, and that's fine.
+	politicalManager.getCountry("SAM")->setProcessedData(data);
+
+	politicalManager.convertDiplomacy({agreement("military_access", "SAM", "SWE")}, conversionDate);
+
+	ASSERT_EQ(1, politicalManager.getTreaties().size());
+	EXPECT_THAT(politicalManager.getTreaties()[0].articles, testing::ElementsAre(V3::TreatyArticle{"military_access", "SAM", "SWE"}));
 }
 
 TEST(V3World_PoliticalManagerTests, GreatPowersWithSubjectsFormPowerBlocs)

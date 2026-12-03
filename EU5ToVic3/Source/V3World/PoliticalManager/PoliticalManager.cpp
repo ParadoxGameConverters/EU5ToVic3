@@ -694,9 +694,8 @@ bool V3::PoliticalManager::addTreatyArticle(const Agreement& agreement)
 	if (!country1->getOverlord().empty() || !country2->getOverlord().empty())
 		return false;
 
-	// If anyone doesn't have required diplotech, bail. Same as EU4ToVic3's defensive pacts.
-	if (!country1->getProcessedData().techs.contains("international_relations") || !country2->getProcessedData().techs.contains("international_relations"))
-		return false;
+	// Unlike EU4ToVic3's defensive pacts we don't ask for international_relations. Whatever was signed in EU5 stands, and if the
+	// game thinks the signatories are too backward for it, it'll dissolve the treaty on its own. Adds a bit of dynamism.
 
 	TreatyArticle newArticle;
 	newArticle.article = agreement.type;
