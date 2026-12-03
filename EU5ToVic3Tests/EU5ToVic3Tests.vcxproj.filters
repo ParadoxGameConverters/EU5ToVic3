@@ -499,6 +499,9 @@
     <ClCompile Include="OutputTests\outStrategiesTests.cpp">
       <Filter>OutputTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\DLCLoaderTests\DLCLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\DLCLoaderTests</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="EU5WorldTests\BuildingManagerTests">
@@ -974,6 +977,9 @@
     </Filter>
     <Filter Include="MapperTests\CharacterTraitMapperTests">
       <UniqueIdentifier>{6ffa111a-3dfa-4454-b2e6-c98a0e659eb0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\DLCLoaderTests">
+      <UniqueIdentifier>{636927f2-17dc-43d2-b746-ddd4c8d69f43}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

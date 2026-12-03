@@ -41,8 +41,13 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	Log(LogLevel::Progress) << "\t* Import Complete. *";
 	Log(LogLevel::Progress) << "15 %";
 
-	// With mods loaded we can init stuff that requires them.
-	modFS = commonItems::ModFilesystem(EU5Path, mods);
+	// With mods loaded we can init stuff that requires them. Installed DLCs go in first, under the mods, as the game itself treats them as
+	// part of the base game.
+	Log(LogLevel::Info) << "-> Unpacking DLCs.";
+	dlcLoader.loadDLCs(EU5Path);
+	auto layers = dlcLoader.getDLCs();
+	layers.insert(layers.end(), mods.begin(), mods.end());
+	modFS = commonItems::ModFilesystem(EU5Path, layers);
 
 	Log(LogLevel::Info) << "-> Booting Loaders:";
 	Log(LogLevel::Info) << "\t\tRegions";

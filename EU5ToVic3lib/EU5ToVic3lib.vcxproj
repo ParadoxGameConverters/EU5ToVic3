@@ -191,6 +191,7 @@
     <ClCompile Include="..\EU5ToVic3\Source\Output\outCharacters\outCharacters.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outStrategies\outStrategies.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outSecretGoals\outSecretGoals.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\DLCLoader\DLCLoader.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.h" />
@@ -393,6 +394,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\Output\outCharacters\outCharacters.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outStrategies\outStrategies.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outSecretGoals\outSecretGoals.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\DLCLoader\DLCLoader.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

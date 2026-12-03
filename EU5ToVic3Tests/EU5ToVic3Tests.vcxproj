@@ -236,6 +236,7 @@
     <ClCompile Include="MapperTests\CharacterTraitMapperTests\AssignmentMappingTests.cpp" />
     <ClCompile Include="V3WorldTests\PoliticalManagerTests\CountryTests\CharacterTests.cpp" />
     <ClCompile Include="OutputTests\outStrategiesTests.cpp" />
+    <ClCompile Include="EU5WorldTests\LoaderTests\DLCLoaderTests\DLCLoaderTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\mod\themod.mod">
@@ -824,6 +825,18 @@
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\configurables\world_supergroups.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
+    </CopyFileToFolders>
+  </ItemGroup>
+  <ItemGroup>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\dlc\D001_test_dlc\in_game\common\advances\dlc_advances.txt">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/game/dlc/D001_test_dlc/in_game/common/advances</DestinationFolders>
+    </CopyFileToFolders>
+  </ItemGroup>
+  <ItemGroup>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\dlc\D002_music_only\music\readme.txt">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/game/dlc/D002_music_only/music</DestinationFolders>
     </CopyFileToFolders>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

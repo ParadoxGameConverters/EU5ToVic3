@@ -298,6 +298,9 @@
     <Filter Include="Output\outSecretGoals">
       <UniqueIdentifier>{fbb66f8e-92a6-4d3f-ae13-9fae9119ab7d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5World\Loaders\DLCLoader">
+      <UniqueIdentifier>{952fa3e5-4243-499c-934e-1d5622cdbedb}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.cpp">
@@ -849,6 +852,9 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Output\outSecretGoals\outSecretGoals.cpp">
       <Filter>Output\outSecretGoals</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\DLCLoader\DLCLoader.cpp">
+      <Filter>EU5World\Loaders\DLCLoader</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1449,6 +1455,9 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Output\outSecretGoals\outSecretGoals.h">
       <Filter>Output\outSecretGoals</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\DLCLoader\DLCLoader.h">
+      <Filter>EU5World\Loaders\DLCLoader</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -10,6 +10,7 @@
 #include "CountrySetupLoader/CountrySetupLoader.h"
 #include "CultureLoader/CultureLoader.h"
 #include "CultureManager/CultureManager.h"
+#include "DLCLoader/DLCLoader.h"
 #include "DatingData.h"
 #include "DefaultMapParser/DefaultMapParser.h"
 #include "DiplomacyManager/DiplomacyManager.h"
@@ -72,6 +73,7 @@ class World: commonItems::parser
 	} saveGame;
 
 	std::filesystem::path EU5Path;
+	DLCLoader dlcLoader;
 	Mods mods;
 	commonItems::ModFilesystem modFS;
 
