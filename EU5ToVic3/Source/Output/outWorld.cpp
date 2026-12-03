@@ -7,9 +7,11 @@
 #include "OSCompatibilityLayer.h"
 #include "V3World/V3World.h"
 #include "outCharacters/outCharacters.h"
+#include "outCoAs/outCoAs.h"
 #include "outCountries/outCountries.h"
 #include "outCultures/outCultures.h"
 #include "outDiplomacy/outDiplomacy.h"
+#include "outFlagDefinitions/outFlagDefinitions.h"
 #include "outLocalizations/outLocalizations.h"
 #include "outMetadataFile/outMetadataFile.h"
 #include "outPops/outPops.h"
@@ -68,10 +70,16 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	exportCommonHistoryStates(outputName, world.getClayManager().getStates());
 	Log(LogLevel::Progress) << "87 %";
 
-	// TODO: EU5 - copyCustomFlags, exportCustomCoAs, exportFlagDefinitions, once FlagCrafter is ported.
-	Log(LogLevel::Info) << "><  Flags are not crafted yet, skipping custom flags, CoAs and flag definitions.";
+	Log(LogLevel::Info) << "<- Copying Coat of Arms Textures";
+	copyCoATextures(outputName, world.getFlagCrafter().getTexturesToCopy());
 	Log(LogLevel::Progress) << "88 %";
+
+	Log(LogLevel::Info) << "<- Writing Coats of Arms";
+	exportCoAs(outputName, world.getFlagCrafter().getCoatsOfArms());
 	Log(LogLevel::Progress) << "89 %";
+
+	Log(LogLevel::Info) << "<- Writing Flag Definitions";
+	exportFlagDefinitions(outputName, world.getPoliticalManager().getCountries());
 	Log(LogLevel::Progress) << "90 %";
 
 	Log(LogLevel::Info) << "<- Writing Localizations";
@@ -150,23 +158,4 @@ void OUT::exportBookmark(const std::filesystem::path& outputName, const Configur
 		throw std::runtime_error("Error writing defines file! Is the output folder writable?");
 	outBookmark(output, configuration.configBlock.startDate, datingData);
 	output.close();
-}
-
-void OUT::copyCustomFlags(const std::filesystem::path& outputName)
-{
-	auto counter = 0;
-	if (!commonItems::DoesFolderExist("flags.tmp"))
-	{
-		Log(LogLevel::Warning) << "Flag folder flags.tmp not found!";
-		return;
-	}
-	std::filesystem::create_directories("output" / outputName / "gfx/coat_of_arms/textured_emblems/custom_export");
-	for (const auto& filename: commonItems::GetAllFilesInFolder("flags.tmp"))
-	{
-		if (std::filesystem::copy_file("flags.tmp" / filename,
-				  "output" / outputName / "gfx/coat_of_arms/textured_emblems/custom_export" / filename,
-				  std::filesystem::copy_options::overwrite_existing))
-			++counter;
-	}
-	Log(LogLevel::Info) << "<< " << counter << " flags copied.";
 }

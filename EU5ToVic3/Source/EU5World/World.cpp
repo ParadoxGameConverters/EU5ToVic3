@@ -66,6 +66,14 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	localizationLoader.loadLocalizations(modFS);
 	Log(LogLevel::Info) << "\t\tAdvances";
 	advanceLoader.loadAdvances(modFS);
+	Log(LogLevel::Info) << "\t\tHeraldry";
+	coatOfArmsLoader.loadCoatsOfArms(modFS);
+	flagDefinitionLoader.loadFlagDefinitions(modFS);
+	if (!saveGame.coatsOfArms.empty())
+	{
+		auto dynamicStream = std::stringstream(saveGame.coatsOfArms);
+		coatOfArmsLoader.loadDynamicCoatsOfArms(dynamicStream); // After the installation's, so the save's own coats win.
+	}
 	// TODO: EU5 - unit types, once we know what armies look like in the save.
 	Log(LogLevel::Progress) << "16 %";
 
@@ -191,6 +199,13 @@ void EU5::World::registerKeys(const std::shared_ptr<Configuration>& theConfigura
 		Log(LogLevel::Info) << "\t-> Importing Locations";
 		provinceManager.loadProvinces(theStream);
 		Log(LogLevel::Info) << "\t<> Imported " << provinceManager.getAllLocations().size() << " provinces.";
+	});
+	registerKeyword("current_age", [this](std::istream& theStream) {
+		currentAge = commonItems::getString(theStream);
+		Log(LogLevel::Info) << "\t-> Current age: " << currentAge;
+	});
+	registerRegex("coat_of_arms|coat_of_arms_manager", [this](const std::string& unused, std::istream& theStream) {
+		saveGame.coatsOfArms = commonItems::stringOfItem(theStream).getString();
 	});
 	registerKeyword("countries", [this](std::istream& theStream) {
 		Log(LogLevel::Info) << "\t-> Importing Countries";

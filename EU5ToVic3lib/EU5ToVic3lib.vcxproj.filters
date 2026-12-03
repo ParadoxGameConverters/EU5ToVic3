@@ -4,6 +4,21 @@
     <Filter Include="EU5World\BuildingManager">
       <UniqueIdentifier>{05f34d5c-bcc8-41dc-825d-1eb7268d4520}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Output\outFlagDefinitions">
+      <UniqueIdentifier>{72ab49cf-6562-4304-aa65-81ebcb1a7fa2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outCoAs">
+      <UniqueIdentifier>{3980aa45-0f88-42de-8146-3e3515ce70b6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\FlagCrafter\FlagNameLoader">
+      <UniqueIdentifier>{2cbb06d3-1018-4895-9190-28ecba049eea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\FlagCrafter">
+      <UniqueIdentifier>{cdb8cb11-aa7d-42d0-9025-07f8a1a9f87d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\CoatOfArmsLoader">
+      <UniqueIdentifier>{3594739d-9085-42ea-b88e-6e6939dc0076}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5World\CultureManager">
       <UniqueIdentifier>{563612f1-97af-4ed9-89ae-458ffa5c99d5}</UniqueIdentifier>
     </Filter>
@@ -317,6 +332,39 @@
   <ItemGroup>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.cpp">
       <Filter>EU5World\ProvinceManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outFlagDefinitions\outFlagDefinitions.cpp">
+      <Filter>Output\outFlagDefinitions</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outCoAs\outCoAs.cpp">
+      <Filter>Output\outCoAs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\FlagCrafter\FlagNameLoader\FlagNameLoader.cpp">
+      <Filter>Vic3World\FlagCrafter\FlagNameLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\FlagCrafter\FlagCrafter.cpp">
+      <Filter>Vic3World\FlagCrafter</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\FlagDefinitionLoader.cpp">
+      <Filter>EU5World\Loaders\CoatOfArmsLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\FlagDefinition.cpp">
+      <Filter>EU5World\Loaders\CoatOfArmsLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\CoatOfArmsLoader.cpp">
+      <Filter>EU5World\Loaders\CoatOfArmsLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\CoatOfArms.cpp">
+      <Filter>EU5World\Loaders\CoatOfArmsLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\Emblem.cpp">
+      <Filter>EU5World\Loaders\CoatOfArmsLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\EmblemInstance.cpp">
+      <Filter>EU5World\Loaders\CoatOfArmsLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\ScriptedVariables.cpp">
+      <Filter>EU5World\Loaders\CoatOfArmsLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\CountryManager\EU5Country.cpp">
       <Filter>EU5World\CountryManager</Filter>
@@ -884,6 +932,42 @@
   <ItemGroup>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.h">
       <Filter>EU5World\ProvinceManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outFlagDefinitions\outFlagDefinitions.h">
+      <Filter>Output\outFlagDefinitions</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outCoAs\outCoAs.h">
+      <Filter>Output\outCoAs</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\FlagCrafter\FlagNameLoader\FlagNameLoader.h">
+      <Filter>Vic3World\FlagCrafter\FlagNameLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\FlagCrafter\CoatOfArms.h">
+      <Filter>Vic3World\FlagCrafter</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\FlagCrafter\FlagCrafter.h">
+      <Filter>Vic3World\FlagCrafter</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\FlagDefinitionLoader.h">
+      <Filter>EU5World\Loaders\CoatOfArmsLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\FlagDefinition.h">
+      <Filter>EU5World\Loaders\CoatOfArmsLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\CoatOfArmsLoader.h">
+      <Filter>EU5World\Loaders\CoatOfArmsLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\CoatOfArms.h">
+      <Filter>EU5World\Loaders\CoatOfArmsLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\Emblem.h">
+      <Filter>EU5World\Loaders\CoatOfArmsLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\EmblemInstance.h">
+      <Filter>EU5World\Loaders\CoatOfArmsLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\ScriptedVariables.h">
+      <Filter>EU5World\Loaders\CoatOfArmsLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\CountryManager\EU5Country.h">
       <Filter>EU5World\CountryManager</Filter>

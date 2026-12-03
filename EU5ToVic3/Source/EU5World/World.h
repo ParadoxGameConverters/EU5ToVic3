@@ -4,6 +4,8 @@
 #include "BuildingManager/BuildingManager.h"
 #include "CharacterManager/CharacterManager.h"
 #include "CharacterManager/DynastyManager.h"
+#include "CoatOfArmsLoader/CoatOfArmsLoader.h"
+#include "CoatOfArmsLoader/FlagDefinitionLoader.h"
 #include "Configuration.h"
 #include "ConverterVersion.h"
 #include "CountryManager/CountryManager.h"
@@ -55,6 +57,10 @@ class World: commonItems::parser
 	[[nodiscard]] const auto& getCountrySetupLoader() const { return countrySetupLoader; }
 	[[nodiscard]] const auto& getLocalizationLoader() const { return localizationLoader; }
 	[[nodiscard]] const auto& getAdvanceLoader() const { return advanceLoader; }
+	[[nodiscard]] const auto& getNamedColorLoader() const { return namedColorLoader; }
+	[[nodiscard]] const auto& getCoatOfArmsLoader() const { return coatOfArmsLoader; }
+	[[nodiscard]] const auto& getFlagDefinitionLoader() const { return flagDefinitionLoader; }
+	[[nodiscard]] const auto& getCurrentAge() const { return currentAge; } // age_1_traditions .. age_6_revolutions
 	[[nodiscard]] std::string getHREmperor() const;
 	// The Empire is a loose bunch until the emperor's crown is made hereditary (erbkaisertum). EU4ToVic3 asked the same of reichskrieg.
 	[[nodiscard]] bool isHREDecentralized() const;
@@ -75,6 +81,7 @@ class World: commonItems::parser
 		bool parsedMeta = false;
 		std::string metadata;
 		std::string gamestate;
+		std::string coatsOfArms; // the save's own coat_of_arms block, held until the installation's coats are in.
 		std::filesystem::path path;
 	} saveGame;
 
@@ -85,6 +92,7 @@ class World: commonItems::parser
 
 	DatingData datingData;
 	GameVersion version;
+	std::string currentAge;
 
 	ProvinceManager provinceManager;
 	RegionManager regionManager;
@@ -106,6 +114,8 @@ class World: commonItems::parser
 	CountrySetupLoader countrySetupLoader;
 	EU5LocalizationLoader localizationLoader;
 	AdvanceLoader advanceLoader;
+	CoatOfArmsLoader coatOfArmsLoader;
+	FlagDefinitionLoader flagDefinitionLoader;
 };
 } // namespace EU5
 

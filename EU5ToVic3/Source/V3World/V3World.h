@@ -5,6 +5,7 @@
 #include "CountryMapper/CountryMapper.h"
 #include "CultureMapper/CultureMapper.h"
 #include "DatingData.h"
+#include "FlagCrafter/FlagCrafter.h"
 #include "Loaders/DefinesLoader/Vic3DefinesLoader.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
 #include "NamedColors/NamedColors.h"
@@ -13,8 +14,8 @@
 #include "ProvinceMapper/ProvinceMapper.h"
 #include "ReligionMapper/ReligionMapper.h"
 
-/* EU4ToVic3 also carried an EconomyManager and a FlagCrafter here. Both wait on EU5 mappers that don't exist yet (buildings, flags),
- * so they'll join when there's something to feed them. */
+/* EU4ToVic3 also carried an EconomyManager here. It waits on EU5 mappers that don't exist yet (buildings), so it'll join when there's
+ * something to feed it. */
 
 namespace EU5
 {
@@ -34,6 +35,7 @@ class World
 	[[nodiscard]] const auto& getReligionMapper() const { return religionMapper; }
 	[[nodiscard]] const auto& getDatingData() const { return datingData; }
 	[[nodiscard]] const auto& getVanillaLocalizations() const { return vanillaLocalizationLoader; }
+	[[nodiscard]] const auto& getFlagCrafter() const { return flagCrafter; }
 
   private:
 	void primeLaFabricaDeColor(const Configuration& configuration);
@@ -45,6 +47,7 @@ class World
 	ClayManager clayManager;
 	PoliticalManager politicalManager;
 	PopManager popManager;
+	FlagCrafter flagCrafter;
 	LocalizationLoader localizationLoader;
 	LocalizationLoader vanillaLocalizationLoader;
 	Vic3DefinesLoader definesLoader;

@@ -1,0 +1,23 @@
+@coa_width = 768
+@canton_scale_cross_x = @[ ( 333 / coa_width ) + 0.001 ]
+
+DEFAULT = {
+	flag_definition = {
+		coa = list "template_british_colonial_early_list"
+		overlord_canton_scale = { @canton_scale_cross_x 0.5 }
+		priority = 500
+		trigger = { coa_def_colonial_nation_trigger = yes }
+	}
+}
+
+BJA = {
+	flag_definition = {
+		coa = BJA
+		priority = 1
+	}
+	flag_definition = {
+		coa = BJA_republic
+		priority = 10
+		trigger = { coa_def_republic_trigger = yes }
+	}
+}

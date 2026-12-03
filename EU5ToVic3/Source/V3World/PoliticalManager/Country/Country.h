@@ -4,6 +4,7 @@
 #include "Color.h"
 #include "Configuration.h"
 #include "Date.h"
+#include "FlagCrafter/FlagCrafter.h"
 #include "IGIdeologiesMapper/IGIdeologiesMapping.h"
 #include "IdeaEffectsMapper/IdeaEffectsMapper.h"
 #include "Loaders/TechLoader/Tech.h"
@@ -23,7 +24,7 @@ extern commonItems::Color::Factory laFabricaDeColor;
  * infrastructure and buildings.
  *
  * TODO: EU5 - deferred until their mappers and the EU5 source side exist:
- *  - flags, custom colors
+ *  - custom colors
  *  - economy: sectors, bureaucracy usage, distributeGovAdmins
  */
 
@@ -130,6 +131,8 @@ struct ProcessedData
 	std::map<std::string, std::string> targetSecretGoals;
 
 	DISCRIMINATION_LEVEL discriminationLevel = DISCRIMINATION_LEVEL::Unknown;
+
+	std::map<FlagCrafter::FLAGTYPE, std::string> flags; // flag type -> coat of arms key. Empty for those keeping their vanilla flags.
 };
 
 class Country: commonItems::parser
@@ -217,6 +220,10 @@ class Country: commonItems::parser
 	void setOverlord(const std::string& overlordTag) { processedData.overlordTag = overlordTag; }
 	[[nodiscard]] const auto& getOverlord() const { return processedData.overlordTag; }
 	void setDeleteRulerFlag() { deleteRuler = true; }
+
+	void setFlags(const std::map<FlagCrafter::FLAGTYPE, std::string>& flags) { processedData.flags = flags; }
+	void addFlag(const FlagCrafter::FLAGTYPE flagType, const std::string& flag) { processedData.flags.emplace(flagType, flag); }
+	[[nodiscard]] const auto& getFlags() const { return processedData.flags; }
 	[[nodiscard]] auto isRulerDeleted() const { return deleteRuler; }
 	void leaveIsolationism();
 	void determineSocialHierarchy(const mappers::CultureMapper& cultureMapper);

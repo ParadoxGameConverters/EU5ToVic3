@@ -4,6 +4,30 @@
     <ClCompile Include="EU5WorldTests\ProvinceManagerTests\EU5PopTests.cpp">
       <Filter>EU5WorldTests\ProvinceManagerTests</Filter>
     </ClCompile>
+    <ClCompile Include="OutputTests\outFlagDefinitionsTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outCoAsTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\FlagCrafterTests\FlagNameLoaderTests.cpp">
+      <Filter>V3WorldTests\FlagCrafterTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\FlagCrafterTests\FlagCrafterTests.cpp">
+      <Filter>V3WorldTests\FlagCrafterTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\CoatOfArmsLoaderTests\FlagDefinitionLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\CoatOfArmsLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\CoatOfArmsLoaderTests\CoatOfArmsLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\CoatOfArmsLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\CoatOfArmsLoaderTests\CoatOfArmsTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\CoatOfArmsLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\CoatOfArmsLoaderTests\ScriptedVariablesTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\CoatOfArmsLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="EU5WorldTests\CountryManagerTests\EU5CountryTests.cpp">
       <Filter>EU5WorldTests\CountryManagerTests</Filter>
     </ClCompile>
@@ -519,6 +543,57 @@
     <Filter Include="EU5WorldTests\BuildingManagerTests">
       <UniqueIdentifier>{6ba3534f-b9d8-413c-93b4-84b263efef7a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\textured_emblems">
+      <UniqueIdentifier>{f184ff74-d288-421e-adbd-3db0b58195e1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns">
+      <UniqueIdentifier>{c1f08407-2d07-4def-b1cd-97a3e26532b2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems">
+      <UniqueIdentifier>{434fc729-0638-4d4e-b366-6f244f5e9227}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms">
+      <UniqueIdentifier>{eab46591-9f35-4742-b407-85dc747cf13a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\gfx">
+      <UniqueIdentifier>{09908286-f784-445c-8b74-fd966deceffd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\common\flag_definitions">
+      <UniqueIdentifier>{601acfdc-777b-49ea-84d5-9f4fa782d113}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\common\coat_of_arms\coat_of_arms">
+      <UniqueIdentifier>{02e372a1-5b6c-492b-b1ee-72d561babe2a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\main_menu\common\coat_of_arms">
+      <UniqueIdentifier>{f25377d3-db24-462d-b1c3-104c95b3634d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\vic3installation\game\gfx\coat_of_arms\textured_emblems">
+      <UniqueIdentifier>{9aeb33b2-6980-4740-a927-e9813aeb616d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\vic3installation\game\gfx\coat_of_arms\patterns">
+      <UniqueIdentifier>{d43d7ebb-2144-4e26-acfa-f2c48895c95b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\vic3installation\game\gfx\coat_of_arms\colored_emblems">
+      <UniqueIdentifier>{e4e5c8bf-c46d-43f1-8338-0e4a528f3413}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\vic3installation\game\gfx\coat_of_arms">
+      <UniqueIdentifier>{57989cef-d55d-4bc5-9c8c-a95ba8354dc8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\vic3installation\game\gfx">
+      <UniqueIdentifier>{f59de608-04c5-4a95-b4c8-5123d7323923}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\vic3installation\game\common\coat_of_arms\coat_of_arms">
+      <UniqueIdentifier>{5255240b-ad9c-443f-b7af-031620cddadd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\vic3installation\game\common\coat_of_arms">
+      <UniqueIdentifier>{6f551cb5-f051-4ff7-8f63-36e7e9f04189}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\FlagCrafterTests">
+      <UniqueIdentifier>{79350f6e-56d9-4007-954c-106917ce341c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\CoatOfArmsLoaderTests">
+      <UniqueIdentifier>{c45b0028-371a-48fc-b9d9-eb17afd9a3b4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests\CultureManagerTests">
       <UniqueIdentifier>{438342f4-b6c4-4fc3-a84d-a72f0c721d33}</UniqueIdentifier>
     </Filter>
@@ -1003,6 +1078,45 @@
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\mod\themod.mod">
       <Filter>TestFiles\mod</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\textured_emblems\te_eu5_only.dds">
+      <Filter>TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\textured_emblems</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns\pattern_solid.dds">
+      <Filter>TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns\pattern_eu5_only.dds">
+      <Filter>TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems\ce_lion.dds">
+      <Filter>TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems\ce_eu5_only.dds">
+      <Filter>TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\common\flag_definitions\00_test_flag_definitions.txt">
+      <Filter>TestFiles\eu5installation\game\main_menu\common\flag_definitions</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\common\coat_of_arms\coat_of_arms\00_test_coas.txt">
+      <Filter>TestFiles\eu5installation\game\main_menu\common\coat_of_arms\coat_of_arms</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\gfx\coat_of_arms\textured_emblems\te_vic3_only.dds">
+      <Filter>TestFiles\vic3installation\game\gfx\coat_of_arms\textured_emblems</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\gfx\coat_of_arms\patterns\pattern_vertical_split_01.tga">
+      <Filter>TestFiles\vic3installation\game\gfx\coat_of_arms\patterns</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\gfx\coat_of_arms\patterns\pattern_solid.tga">
+      <Filter>TestFiles\vic3installation\game\gfx\coat_of_arms\patterns</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\gfx\coat_of_arms\colored_emblems\ce_lion.dds">
+      <Filter>TestFiles\vic3installation\game\gfx\coat_of_arms\colored_emblems</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\gfx\coat_of_arms\colored_emblems\ce_circle.dds">
+      <Filter>TestFiles\vic3installation\game\gfx\coat_of_arms\colored_emblems</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\coat_of_arms\coat_of_arms\00_test_coas.txt">
+      <Filter>TestFiles\vic3installation\game\common\coat_of_arms\coat_of_arms</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\mod\themod\common\countries\Ccccountry.txt">
       <Filter>TestFiles\mod\themod\common\countries</Filter>

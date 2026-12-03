@@ -166,10 +166,15 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 		 sourceWorld.getLocalizationLoader());
 
 	Log(LogLevel::Progress) << "63 %";
-	// TODO: EU5 - flagCrafter.loadCustomColors, loadAvailableFlags
-	Log(LogLevel::Info) << "><  Flag crafting is not ported yet. Vic3 will hand out its own flags.";
+	flagCrafter.loadAvailableFlags(allFS); // Decentralized World's coats go into the mod with ours.
 	Log(LogLevel::Progress) << "64 %";
-	// TODO: EU5 - flagCrafter.distributeAvailableFlags
+	flagCrafter.distributeAvailableFlags(politicalManager.getCountries(),
+		 *countryMapper,
+		 sourceWorld.getCoatOfArmsLoader(),
+		 sourceWorld.getFlagDefinitionLoader(),
+		 sourceWorld.getNamedColorLoader().getColorFactory(),
+		 sourceWorld.getCurrentAge(),
+		 datingData.lastEU5Date);
 
 	Log(LogLevel::Progress) << "65 %";
 	// TODO: EU5 - injectDynamicCulturesIntoFormables
