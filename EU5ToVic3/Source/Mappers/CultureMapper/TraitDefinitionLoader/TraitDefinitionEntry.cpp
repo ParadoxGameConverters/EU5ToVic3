@@ -18,6 +18,9 @@ void mappers::TraitDefinitionEntry::registerKeys()
 		traitDef.isLanguage = type == "language";
 		traitDef.isTradition = type == "tradition";
 	});
+	registerKeyword("trait_group", [this](std::istream& theStream) {
+		traitDef.traitGroup = commonItems::getString(theStream);
+	});
 	registerKeyword("tradition", [this](std::istream& theStream) {
 		traitDef.isTradition = commonItems::getString(theStream) == "yes";
 	});

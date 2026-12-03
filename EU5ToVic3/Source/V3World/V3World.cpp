@@ -45,6 +45,8 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.loadPopulationSetupMapperRules("configurables/population_setup.txt");
 	politicalManager.loadIdeaEffectMapperRules("configurables/idea_effects.txt");
 	politicalManager.loadTechSetupMapperRules("configurables/tech_setup.txt");
+	politicalManager.loadLawMapperRules("configurables/law_map.txt");
+	politicalManager.loadLawDefinitions(allFS);
 	// TODO: EU5 - diplomacy, colonial tags and major formables wait for their phases.
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
 	popManager.loadMinorityPopRules("configurables/minority_pops.txt");
@@ -128,8 +130,9 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	Log(LogLevel::Progress) << "57 %";
 	politicalManager.setupTech();
 	Log(LogLevel::Progress) << "58 %";
-	// TODO: EU5 - setupLaws, convertDiplomacy, power blocs, rivals, truces
-	Log(LogLevel::Info) << "><  Laws, diplomacy, power blocs, rivals and truces are not ported yet.";
+	politicalManager.setupLaws(cultureMapper);
+	// TODO: EU5 - convertDiplomacy, power blocs, rivals, truces (diplomacy phase).
+	Log(LogLevel::Info) << "><  Diplomacy, power blocs, rivals and truces are not ported yet.";
 
 	Log(LogLevel::Progress) << "59 %";
 	clayManager.squashAllSubStates(politicalManager);

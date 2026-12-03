@@ -175,6 +175,9 @@
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\PoliticalManager\TechValues\TechValues.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\LawMapper\LawMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\LawMapper\LawGroup.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\LawMapper\LawMapping.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.h" />
@@ -361,6 +364,9 @@
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\TechValues\TechValues.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\LawMapper\LawMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\LawMapper\LawGroup.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\LawMapper\LawMapping.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

@@ -226,6 +226,7 @@
     <ClCompile Include="EU5WorldTests\LoaderTests\AdvanceLoaderTests\AdvanceLoaderTests.cpp" />
     <ClCompile Include="MapperTests\IdeaEffectsMapperTests\IdeaEffectsMapperTests.cpp" />
     <ClCompile Include="MapperTests\IdeaEffectsMapperTests\IdeaEffectsMappingTests.cpp" />
+    <ClCompile Include="MapperTests\LawMapperTests\LawMapperTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\mod\themod.mod">
@@ -483,6 +484,12 @@
     </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>
+    <CopyFileToFolders Include="TestFiles\configurables\laws_mod\common\laws\00_test_laws.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables/laws_mod/common/laws</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\laws_mod\common\discrimination_traits\00_test_traits.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables/laws_mod/common/discrimination_traits</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\tech_setup.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
     </CopyFileToFolders>

@@ -34,8 +34,10 @@ TEST(Mappers_IdeaEffectsMapperTests, effectCanBeCalculatedFromEU5GovernmentEleme
 	EXPECT_EQ(6, effect.adm);
 	EXPECT_EQ(-2, effect.dip);
 	EXPECT_EQ(-2, effect.mil);
-	EXPECT_THAT(effect.boostedInterestGroups, testing::UnorderedElementsAre("iggroup2", "iggroup3"));
-	EXPECT_THAT(effect.suppressedInterestGroups, testing::UnorderedElementsAre("noiggroup1", "noiggroup2"));
+	// iggroup2 and iggroup3 are liked once each, the first one wins. noiggroup2 is disliked twice, noiggroup1 once. Bolstering and
+	// suppression cost authority, so one of each.
+	EXPECT_THAT(effect.boostedInterestGroups, testing::UnorderedElementsAre("iggroup2"));
+	EXPECT_THAT(effect.suppressedInterestGroups, testing::UnorderedElementsAre("noiggroup2"));
 	EXPECT_TRUE(effect.rulingInterestGroups.empty());
 }
 

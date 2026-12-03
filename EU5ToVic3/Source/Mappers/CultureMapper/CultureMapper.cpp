@@ -660,6 +660,14 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 	return newDef;
 }
 
+bool mappers::CultureMapper::isCultureInHeritageGroup(const std::string& culture, const std::string& heritageGroup) const
+{
+	if (!v3CultureDefinitions.contains(culture))
+		return false;
+	const auto& heritage = v3CultureDefinitions.at(culture).heritage;
+	return v3TraitDefinitions.contains(heritage) && v3TraitDefinitions.at(heritage).traitGroup == heritageGroup;
+}
+
 std::optional<bool> mappers::CultureMapper::doCulturesShareHeritage(const std::string& cultureA, const std::string& cultureB) const
 {
 	if (!v3CultureDefinitions.contains(cultureA))

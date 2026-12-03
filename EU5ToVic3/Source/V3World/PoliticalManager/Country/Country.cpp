@@ -724,6 +724,34 @@ std::optional<V3::Tech> V3::Country::getTechFromMap(const std::string& techName,
 	return techMap.at(techName);
 }
 
+void V3::Country::determineSocialHierarchy(const mappers::CultureMapper& cultureMapper)
+{
+	// Vic3 1.15 social hierarchies come with their own law groups (caste hegemony, edo social system). Vanilla gives the caste system to
+	// India and the edo system to Japan. Their pop criteria say who they're really about: hindu South Asians, and Japanese and Ryukyuans.
+	// A country gets one when its state religion and a primary culture fit.
+	processedData.socialHierarchy.clear();
+	for (const auto& culture: processedData.cultures)
+	{
+		if (processedData.religion == "hindu" && cultureMapper.isCultureInHeritageGroup(culture, "heritage_group_south_asian"))
+		{
+			processedData.socialHierarchy = "british_indian_caste_system";
+			return;
+		}
+		if (culture == "japanese" || culture == "ryukyuan")
+		{
+			processedData.socialHierarchy = "edo_system";
+			return;
+		}
+	}
+}
+
+bool V3::Country::isCoastal() const
+{
+	return std::ranges::any_of(subStates, [](const auto& subState) {
+		return subState->isCoastal();
+	});
+}
+
 double V3::Country::getTotalTechs() const
 {
 	if (!sourceCountry)

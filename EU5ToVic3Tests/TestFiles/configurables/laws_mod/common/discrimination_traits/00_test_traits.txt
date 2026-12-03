@@ -1,0 +1,2 @@
+heritage_bengali = { type = heritage trait_group = heritage_group_south_asian }
+heritage_japanese = { type = heritage trait_group = heritage_group_east_asian }

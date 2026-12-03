@@ -70,6 +70,16 @@ struct UnprocessedData
 
 struct ProcessedData
 {
+	enum class DISCRIMINATION_LEVEL
+	{
+		Ethnostate = 1,
+		National_Supremacy = 2,
+		Racial_Segregation = 3,
+		Cultural_Exclusion = 4,
+		Multicultural = 5,
+		Unknown = 6
+	};
+
 	std::string type;
 	std::string tier;
 	std::set<std::string> cultures;
@@ -83,6 +93,8 @@ struct ProcessedData
 	std::set<std::string> effects;
 	std::set<std::string> populationEffects;
 	std::set<std::string> laws;
+	std::map<std::string, int> institutions;
+	std::string socialHierarchy; // british_indian_caste_system, edo_system, or nothing for vanilla's default.
 	bool wasGP = false;
 	double literacy = 0;
 	double civLevel = 0;
@@ -99,6 +111,8 @@ struct ProcessedData
 	std::string adjective;
 	std::map<std::string, std::string> namesByLanguage;		// language, name
 	std::map<std::string, std::string> adjectivesByLanguage; // language, adj
+
+	DISCRIMINATION_LEVEL discriminationLevel = DISCRIMINATION_LEVEL::Unknown;
 };
 
 class Country: commonItems::parser
@@ -160,6 +174,10 @@ class Country: commonItems::parser
 
 	void addTech(const std::string& tech) { processedData.techs.emplace(tech); }
 	void addLaw(const auto& lawName) { processedData.laws.emplace(lawName); }
+	void addInstitution(const std::string& institution, const int level) { processedData.institutions[institution] = level; }
+	void setDiscriminationLevel(const ProcessedData::DISCRIMINATION_LEVEL level) { processedData.discriminationLevel = level; }
+	void determineSocialHierarchy(const mappers::CultureMapper& cultureMapper);
+	[[nodiscard]] bool isCoastal() const;
 	[[nodiscard]] bool hasLaw(const auto& lawName) const { return processedData.laws.contains(lawName); }
 	void setVanillaHistoryElements(const std::vector<std::string>& elements) { unprocessedData.vanillaHistoryElements = elements; }
 	void setVanillaPopulationElements(const std::vector<std::string>& elements) { unprocessedData.vanillaPopulationElements = elements; }

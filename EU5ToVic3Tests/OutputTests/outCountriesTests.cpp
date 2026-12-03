@@ -78,3 +78,42 @@ TEST(Output_OutCountriesTests, PopulationHistoryIsGuardedAndWritten)
 
 	EXPECT_EQ("\tc:SWE ?= {\n\t\teffect_starting_pop_wealth_low = yes\n\t}\n", output.str());
 }
+
+TEST(Output_OutCountriesTests, SocialHierarchyIsWrittenIntoTheDefinition)
+{
+	V3::Country country;
+	country.setTag("BNG");
+	V3::ProcessedData data;
+	data.socialHierarchy = "british_indian_caste_system";
+	country.setProcessedData(data);
+
+	std::stringstream output;
+	OUT::outCommonCountry(output, country);
+
+	EXPECT_EQ("REPLACE_OR_CREATE:BNG ?= {\n\tsocial_hierarchy = british_indian_caste_system\n}\n\n", output.str());
+}
+
+TEST(Output_OutCountriesTests, InterestGroupsAndInstitutionsAreWritten)
+{
+	auto country = prepCountry();
+	auto data = country.getProcessedData();
+	data.ideaEffect.rulingInterestGroups = {"ig_landowners", "ig_devout"};
+	data.ideaEffect.boostedInterestGroups = {"ig_landowners"};
+	data.ideaEffect.suppressedInterestGroups = {"ig_intelligentsia"};
+	data.institutions = {{"institution_schools", 1}};
+	country.setProcessedData(data);
+
+	std::stringstream output;
+	OUT::outHistoryCountry(output, country);
+
+	std::stringstream expected;
+	expected << "\tc:SWE ?= {\n";
+	expected << "\t\teffect_starting_politics_traditional = yes\n";
+	expected << "\t\tactivate_law = law_type:law_monarchy\n";
+	expected << "\t\tset_ruling_interest_groups = {\n\t\t\tig_devout ig_landowners \n\t\t}\n";
+	expected << "\t\tig:ig_landowners ?= {\n\t\t\tset_bolstering = yes\n\t\t}\n"; // not set_ig_bolstering, that's pre-1.15.
+	expected << "\t\tig:ig_intelligentsia ?= {\n\t\t\tset_suppression = yes\n\t\t}\n";
+	expected << "\t\tset_institution_investment_level = {\n\t\t\tinstitution = institution_schools\n\t\t\tlevel = 1\n\t\t}\n";
+	expected << "\t}\n";
+	EXPECT_EQ(expected.str(), output.str());
+}

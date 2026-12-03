@@ -469,6 +469,9 @@
     <ClCompile Include="MapperTests\IdeaEffectsMapperTests\IdeaEffectsMappingTests.cpp">
       <Filter>MapperTests\IdeaEffectsMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\LawMapperTests\LawMapperTests.cpp">
+      <Filter>MapperTests\LawMapperTests</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="EU5WorldTests\BuildingManagerTests">
@@ -929,6 +932,9 @@
     </Filter>
     <Filter Include="MapperTests\IdeaEffectsMapperTests">
       <UniqueIdentifier>{8b482376-254d-47cf-b16d-2ee7d00ab9b5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\LawMapperTests">
+      <UniqueIdentifier>{b45565ba-0973-45dd-bca0-91e3ac46e064}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

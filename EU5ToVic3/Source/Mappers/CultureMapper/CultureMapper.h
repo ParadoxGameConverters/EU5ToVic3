@@ -104,6 +104,7 @@ class CultureMapper: commonItems::parser
 	[[nodiscard]] int getLiteracyScoreForCulture(const std::string& cultureName) const;
 	[[nodiscard]] int getIndustryScoreForCulture(const std::string& cultureName) const;
 
+	[[nodiscard]] bool isCultureInHeritageGroup(const std::string& culture, const std::string& heritageGroup) const;
 	[[nodiscard]] std::optional<bool> doCulturesShareHeritage(const std::string& cultureA, const std::string& cultureB) const;
 	[[nodiscard]] std::optional<bool> doCulturesShareLanguage(const std::string& cultureA, const std::string& cultureB) const;
 	[[nodiscard]] std::optional<bool> doCulturesShareTradition(const std::string& cultureA, const std::string& cultureB) const;

@@ -47,3 +47,18 @@ TEST(V3World_LawEntryTests, LawCanBeLoaded)
 	EXPECT_DOUBLE_EQ(0.05, law.workingAdultRatioAdd);
 	EXPECT_EQ(30, law.maxBuildingLevels.at("building_barracks"));
 }
+
+TEST(V3World_LawEntryTests, FlavoredLawsKnowTheirParentsAndAlternativeRequirements)
+{
+	// Vic3 1.15's people of the book is a flavor of state religion, and needs one of three governance laws.
+	std::stringstream input;
+	input << "group = lawgroup_church_and_state\n";
+	input << "parent = law_state_religion\n";
+	input << "requires_law_or = { law_theocracy law_monarchy law_chiefdom }\n";
+	const V3::LawEntry entry(input);
+	const auto& law = entry.getLaw();
+
+	EXPECT_EQ("law_state_religion", law.parent);
+	EXPECT_THAT(law.requiredLawsOr, testing::UnorderedElementsAre("law_theocracy", "law_monarchy", "law_chiefdom"));
+	EXPECT_TRUE(law.requiredLaws.empty());
+}

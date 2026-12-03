@@ -5,6 +5,7 @@
 #include "Country/Country.h"
 #include "CountryManager/EU5Country.h"
 #include "Loaders/CountryDefinitionLoader/CountryDefinitionLoader.h"
+#include "Loaders/LawLoader/LawLoader.h"
 #include "Log.h"
 #include "Mappers/CountryMapper/CountryMapper.h"
 #include "PoliticalManager/TechValues/TechValues.h"
@@ -76,6 +77,18 @@ void V3::PoliticalManager::loadIdeaEffectMapperRules(const std::filesystem::path
 void V3::PoliticalManager::loadTechSetupMapperRules(const std::filesystem::path& filePath)
 {
 	techSetupMapper.loadMappingRules(filePath);
+}
+
+void V3::PoliticalManager::loadLawMapperRules(const std::filesystem::path& filePath)
+{
+	lawMapper.loadMappingRules(filePath);
+}
+
+void V3::PoliticalManager::loadLawDefinitions(const commonItems::ModFilesystem& modFS)
+{
+	LawLoader lawLoader;
+	lawLoader.loadLaws(modFS);
+	lawMapper.loadLawDefinitions(lawLoader.getLaws());
 }
 
 void V3::PoliticalManager::loadCountryMapper(const std::shared_ptr<mappers::CountryMapper>& theCountryMapper)
@@ -331,6 +344,107 @@ void V3::PoliticalManager::setupTech()
 	}
 
 	Log(LogLevel::Info) << "<> " << counter << " countries initialized.";
+}
+
+void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper)
+{
+	Log(LogLevel::Info) << "-> Setting up laws for landed EU5 countries.";
+	auto counter = 0;
+	std::map<std::string, int> lawCounter; // for the forums.
+	for (const auto& country: countries | std::views::values)
+	{
+		if (!TechValues::isValidCountryForTechConversion(*country))
+			continue;
+
+		// Who we are decides whether we have castes or an edo system, and with them, law groups for them.
+		country->determineSocialHierarchy(cultureMapper);
+
+		// ORDER matters! We can set some laws without having other blocking them if we set them first.
+		// We go by what's *important*. Political first!
+		grantLawFromGroup("lawgroup_governance_principles", country);
+		grantLawFromGroup("lawgroup_distribution_of_power", country);
+		grantLawFromGroup("lawgroup_slavery", country);
+		grantLawFromGroup("lawgroup_citizenship", country);
+		if (country->getProcessedData().socialHierarchy == "british_indian_caste_system")
+			grantLawFromGroup("lawgroup_caste_hegemony", country);
+		if (country->getProcessedData().socialHierarchy == "edo_system")
+			grantLawFromGroup("lawgroup_edo_social_system", country);
+		grantLawFromGroup("lawgroup_education_system", country); // exception to the rule, education is important to block serfdoms and other problematic reforms.
+		grantLawFromGroup("lawgroup_land_reform", country);
+		grantLawFromGroup("lawgroup_colonization", country);
+		grantLawFromGroup("lawgroup_church_and_state", country);
+		grantLawFromGroup("lawgroup_economic_system", country);
+		grantLawFromGroup("lawgroup_bureaucracy", country);
+		grantLawFromGroup("lawgroup_army_model", country);
+		if (country->isCoastal()) // the game hides this group from the landlocked.
+			grantLawFromGroup("lawgroup_navy_model", country);
+		grantLawFromGroup("lawgroup_taxation", country);
+		grantLawFromGroup("lawgroup_trade_policy", country);
+		grantLawFromGroup("lawgroup_internal_security", country);
+		grantLawFromGroup("lawgroup_migration", country);
+		grantLawFromGroup("lawgroup_policing", country);
+		grantLawFromGroup("lawgroup_rights_of_women", country);
+		// Social LAST.
+		grantLawFromGroup("lawgroup_labor_rights", country);
+		grantLawFromGroup("lawgroup_labour_associations", country);
+		grantLawFromGroup("lawgroup_childrens_rights", country);
+		grantLawFromGroup("lawgroup_free_speech", country);
+		grantLawFromGroup("lawgroup_health_system", country);
+		grantLawFromGroup("lawgroup_welfare", country);
+		++counter;
+
+		// Laws are set, figure out which institutions our laws have
+		setupInstitutions(country);
+
+		for (const auto& law: country->getProcessedData().laws)
+			++lawCounter[law];
+	}
+	Log(LogLevel::Info) << "<> " << counter << " countries codified.";
+	for (const auto& [law, count]: lawCounter)
+		Log(LogLevel::Debug) << "<> " << law << ": " << count;
+}
+
+void V3::PoliticalManager::setupInstitutions(const std::shared_ptr<Country>& country) const
+{
+	for (const auto& law: country->getProcessedData().laws)
+	{
+		if (!lawMapper.getLaws().contains(law))
+			continue; // A law someone set without a definition. We warned about it when mapping.
+		if (const auto& institution = lawMapper.getLaws().at(law).institution; !institution.empty())
+		{
+			// EU4ToVic3 boosted schools to 3 to generate starting literacy. Our literacy is EU5's, and investment costs money every week,
+			// so everyone starts at 1.
+			country->addInstitution(institution, 1);
+		}
+	}
+}
+
+void V3::PoliticalManager::grantLawFromGroup(const std::string& lawGroup, const std::shared_ptr<Country>& country) const
+{
+	if (const auto law = lawMapper.grantLawFromGroup(lawGroup, *country); law)
+	{
+		country->addLaw(*law);
+
+		// Knowing what's discrimination level in a country is relevant when incorporating or not incorporating states.
+		if (lawGroup == "lawgroup_citizenship")
+		{
+			ProcessedData::DISCRIMINATION_LEVEL discrimination;
+			if (*law == "law_ethnostate")
+				discrimination = ProcessedData::DISCRIMINATION_LEVEL::Ethnostate;
+			else if (*law == "law_national_supremacy")
+				discrimination = ProcessedData::DISCRIMINATION_LEVEL::National_Supremacy;
+			else if (*law == "law_racial_segregation")
+				discrimination = ProcessedData::DISCRIMINATION_LEVEL::Racial_Segregation;
+			else if (*law == "law_cultural_exclusion")
+				discrimination = ProcessedData::DISCRIMINATION_LEVEL::Cultural_Exclusion;
+			else if (*law == "law_multicultural")
+				discrimination = ProcessedData::DISCRIMINATION_LEVEL::Multicultural;
+			else
+				discrimination = ProcessedData::DISCRIMINATION_LEVEL::Unknown;
+
+			country->setDiscriminationLevel(discrimination);
+		}
+	}
 }
 
 bool V3::PoliticalManager::isTagDecentralized(const std::string& v3Tag) const

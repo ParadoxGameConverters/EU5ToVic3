@@ -3,6 +3,7 @@
 #include "Configuration.h"
 #include "CountryTierMapper/CountryTierMapper.h"
 #include "IdeaEffectsMapper/IdeaEffectsMapper.h"
+#include "LawMapper/LawMapper.h"
 #include "Loaders/VanillaCharacterLoader/VanillaCharacterLoader.h"
 #include "Loaders/VanillaCountryHistoryLoader/VanillaCountryHistoryLoader.h"
 #include "Loaders/VanillaDiplomacyLoader/VanillaDiplomacyLoader.h"
@@ -57,6 +58,8 @@ class PoliticalManager
 	void loadPopulationSetupMapperRules(const std::filesystem::path& filePath);
 	void loadIdeaEffectMapperRules(const std::filesystem::path& filePath);
 	void loadTechSetupMapperRules(const std::filesystem::path& filePath);
+	void loadLawMapperRules(const std::filesystem::path& filePath);
+	void loadLawDefinitions(const commonItems::ModFilesystem& modFS);
 	void loadCountryMapper(const std::shared_ptr<mappers::CountryMapper>& theCountryMapper);
 	void importEU5Countries(const std::map<std::string, std::shared_ptr<EU5::Country>>& eu5Countries);
 	void generateDecentralizedCountries(const ClayManager& clayManager, const PopManager& popManager);
@@ -68,6 +71,8 @@ class PoliticalManager
 		 const LocalizationLoader& v3LocLoader) const;
 	void determineAndApplyWesternization(const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
 	void setupTech();
+	void setupLaws(const mappers::CultureMapper& cultureMapper);
+	[[nodiscard]] const auto& getLawsMap() const { return lawMapper.getLaws(); }
 	void addCountry(const std::pair<std::string, std::shared_ptr<Country>>& country) { countries.emplace(country); }
 
 	[[nodiscard]] const auto& getCountries() const { return countries; }
@@ -82,6 +87,8 @@ class PoliticalManager
 	void generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates);
 	static CulturalSubStates sortSubStatesByCultures(const ClayManager& clayManager, const PopManager& popManager);
 	static std::string getDominantDemographic(const std::vector<Demographic>& demographics);
+	void setupInstitutions(const std::shared_ptr<Country>& country) const;
+	void grantLawFromGroup(const std::string& lawGroup, const std::shared_ptr<Country>& country) const;
 
 	std::map<std::string, std::shared_ptr<Country>> countries;
 
@@ -92,6 +99,7 @@ class PoliticalManager
 	mappers::PopulationSetupMapper populationSetupMapper;
 	mappers::IdeaEffectsMapper ideaEffectMapper;
 	mappers::TechSetupMapper techSetupMapper;
+	mappers::LawMapper lawMapper;
 	VanillaDiplomacyLoader vanillaDiplomacyLoader;
 	VanillaCountryHistoryLoader vanillaCountryHistoryLoader;
 	VanillaPopulationHistoryLoader vanillaPopulationHistoryLoader;

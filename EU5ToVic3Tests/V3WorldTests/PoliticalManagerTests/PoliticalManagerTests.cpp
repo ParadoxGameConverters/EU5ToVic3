@@ -1,4 +1,5 @@
 #include "ClayManager/ClayManager.h"
+#include "ClayManager/State/Province.h"
 #include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
 #include "CountryManager/EU5Country.h"
@@ -403,4 +404,68 @@ TEST(V3World_PoliticalManagerTests, EurocentrismOverridesTechWithCulture)
 
 	EXPECT_EQ("recognized", politicalManager.getCountry("CCC")->getProcessedData().type);
 	EXPECT_DOUBLE_EQ(2.0, politicalManager.getCountry("CCC")->getProcessedData().industryFactor);
+}
+
+namespace
+{
+std::shared_ptr<V3::Country> prepLawCountry(const std::string& tag, const std::string& culture, const std::string& religion, const bool coastal)
+{
+	std::stringstream input("government={ type=monarchy }");
+	const auto eu5Country = std::make_shared<EU5::Country>(input, 1);
+	eu5Country->setTag(tag);
+
+	const auto country = std::make_shared<V3::Country>();
+	country->setTag(tag);
+	country->setSourceCountry(eu5Country);
+	V3::ProcessedData data;
+	data.cultures = {culture};
+	data.religion = religion;
+	country->setProcessedData(data);
+
+	const auto province = std::make_shared<V3::Province>();
+	if (coastal)
+		province->setCoastal();
+	const auto state = std::make_shared<V3::State>();
+	state->setStateName("STATE_" + tag);
+	country->addSubState(std::make_shared<V3::SubState>(state, V3::ProvinceMap{{"x" + tag, province}}));
+	return country;
+}
+} // namespace
+
+TEST(V3World_PoliticalManagerTests, LawGroupsGoOnlyToThoseTheyAreFor)
+{
+	Mods mods;
+	mods.emplace_back("Laws", "TestFiles/configurables/laws_mod/");
+	const auto lawFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", mods);
+
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadLawMapperRules("TestFiles/configurables/law_map.txt");
+	politicalManager.loadLawDefinitions(lawFS);
+	politicalManager.addCountry({"IND", prepLawCountry("IND", "bengali", "hindu", true)});
+	politicalManager.addCountry({"BIH", prepLawCountry("BIH", "bengali", "sunni", false)});
+	politicalManager.addCountry({"JAP", prepLawCountry("JAP", "japanese", "shinto", true)});
+
+	mappers::CultureMapper cultureMapper;
+	mappers::CultureDef bengali;
+	bengali.name = "bengali";
+	bengali.heritage = "heritage_bengali";
+	mappers::CultureDef japanese;
+	japanese.name = "japanese";
+	japanese.heritage = "heritage_japanese";
+	cultureMapper.setV3CultureDefinitions({{"bengali", bengali}, {"japanese", japanese}});
+	cultureMapper.loadTraitDefinitions(lawFS); // heritage_bengali is South Asian, heritage_japanese East Asian.
+
+	politicalManager.setupLaws(cultureMapper);
+
+	// Hindu South Asians get castes, Japanese get the edo system, muslim Bengalis neither. The landlocked get no navy.
+	const auto& ind = politicalManager.getCountry("IND")->getProcessedData();
+	EXPECT_EQ("british_indian_caste_system", ind.socialHierarchy);
+	EXPECT_THAT(ind.laws, testing::UnorderedElementsAre("law_monarchy", "law_merchant_navy", "law_hindu_caste_codified", "law_religious_schools"));
+	EXPECT_EQ(1, ind.institutions.at("institution_schools")); // never more, it costs money.
+	const auto& bih = politicalManager.getCountry("BIH")->getProcessedData();
+	EXPECT_TRUE(bih.socialHierarchy.empty());
+	EXPECT_THAT(bih.laws, testing::UnorderedElementsAre("law_monarchy", "law_religious_schools"));
+	const auto& jap = politicalManager.getCountry("JAP")->getProcessedData();
+	EXPECT_EQ("edo_system", jap.socialHierarchy);
+	EXPECT_THAT(jap.laws, testing::UnorderedElementsAre("law_monarchy", "law_merchant_navy", "law_intermediate_edo_system", "law_religious_schools"));
 }
