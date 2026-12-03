@@ -20,7 +20,7 @@ class BuildingManager: commonItems::parser
 
 	parser databaseParser;
 
-	std::map<int, std::shared_ptr<Building>> buildings;
+	std::map<long long, std::shared_ptr<Building>> buildings; // Same generational IDs as pops.
 };
 } // namespace EU5
 

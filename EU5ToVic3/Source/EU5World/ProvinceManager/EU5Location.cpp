@@ -75,7 +75,7 @@ void EU5::Location::registerKeys()
 		// population={ pop_stats={...} last_culture={...} pops={ 0 1 2 } } - we only want the IDs, the stats are derived from pops.
 		parser populationParser;
 		populationParser.registerKeyword("pops", [this](std::istream& theStream) {
-			const auto& popList = commonItems::getInts(theStream);
+			const auto& popList = commonItems::getLlongs(theStream);
 			popIDs.insert(popIDs.end(), popList.begin(), popList.end());
 		});
 		populationParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);

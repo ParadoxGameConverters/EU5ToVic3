@@ -11,7 +11,7 @@ class Building: commonItems::parser
 {
   public:
 	Building() = default;
-	Building(std::istream& theStream, int theID);
+	Building(std::istream& theStream, long long theID);
 
 	[[nodiscard]] auto getID() const { return buildingID; }
 	[[nodiscard]] const auto& getType() const { return type; }
@@ -22,7 +22,7 @@ class Building: commonItems::parser
   private:
 	void registerKeys();
 
-	int buildingID = 0;
+	long long buildingID = 0;
 	std::string type;
 	int level = 1;
 	std::optional<int> locationID;

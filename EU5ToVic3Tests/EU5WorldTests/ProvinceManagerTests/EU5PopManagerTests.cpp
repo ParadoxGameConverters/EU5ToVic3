@@ -65,6 +65,17 @@ TEST(EU5World_PopManagerTests, popsCanBeLoadedAndDeadOnesAreSkipped)
 	EXPECT_NEAR(18.70808, popManager.getTotalSize(), 0.00001);
 }
 
+TEST(EU5World_PopManagerTests, popIDsLargerThanIntAreFine)
+{
+	std::stringstream input;
+	input << "database={ 2315255808={ type=peasants size=1 } }\n"; // Generation 0x8A in the high byte. Seen in the wild.
+	EU5::PopManager popManager;
+	popManager.loadPops(input);
+
+	ASSERT_NE(nullptr, popManager.getPop(2315255808));
+	EXPECT_EQ("peasants", popManager.getPop(2315255808)->getType());
+}
+
 TEST(EU5World_PopManagerTests, culturesAndReligionsCanBeLinked)
 {
 	const auto popManager = prepPops();

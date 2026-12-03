@@ -749,11 +749,24 @@ void V3::SubState::convertDemographics(const ClayManager& clayManager,
 
 	std::vector<EU5::Pop> newSourcePops;
 	std::map<std::pair<std::string, std::string>, double> demoSizes; // culture/religion -> size
+
+	// A substate easily holds hundreds of pops but only a handful of culture/religion pairs. State and owner are the same for all
+	// of them, so is the mapping, and we don't need to ask (and warn) more than once.
+	std::map<std::pair<std::string, std::string>, std::pair<std::string, std::string>> theCache; // eu5 culture/religion -> vic3 culture/religion
+
 	for (const auto& sourceData: weightedSourceProvinceData | std::views::keys)
 	{
 		for (const auto& pop: sterilizeSourcePops(sourceData, defaultCulture, defaultReligion))
 		{
-			const auto& mappedPop = mapSourcePop(pop, clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, defaultCulture, defaultReligion);
+			const auto eu5Pair = std::pair(pop.getCulture(), pop.getReligion());
+			if (!theCache.contains(eu5Pair))
+			{
+				const auto& match = mapSourcePop(pop, clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, defaultCulture, defaultReligion);
+				theCache.emplace(eu5Pair, std::pair(match.getCulture(), match.getReligion()));
+			}
+			auto mappedPop = pop;
+			mappedPop.setCulture(theCache.at(eu5Pair).first);
+			mappedPop.setReligion(theCache.at(eu5Pair).second);
 			newSourcePops.emplace_back(mappedPop);
 			demoSizes[std::pair(mappedPop.getCulture(), mappedPop.getReligion())] += mappedPop.getSize();
 		}

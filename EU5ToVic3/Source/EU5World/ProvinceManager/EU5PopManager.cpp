@@ -29,7 +29,7 @@ void EU5::PopManager::registerKeys()
 		if (suspiciousItem.find('{') == std::string::npos)
 			return;
 		auto popStream = std::stringstream(suspiciousItem);
-		pops.emplace(std::stoi(popID), std::make_shared<Pop>(popStream));
+		pops.emplace(std::stoll(popID), std::make_shared<Pop>(popStream));
 	});
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
@@ -85,7 +85,7 @@ void EU5::PopManager::linkReligions(const ReligionManager& religionManager) cons
 	Log(LogLevel::Info) << "<> " << counter << " pops updated.";
 }
 
-std::shared_ptr<EU5::Pop> EU5::PopManager::getPop(const int theID) const
+std::shared_ptr<EU5::Pop> EU5::PopManager::getPop(const long long theID) const
 {
 	if (const auto& popItr = pops.find(theID); popItr != pops.end())
 		return popItr->second;

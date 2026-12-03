@@ -94,7 +94,7 @@ class Location: commonItems::parser
 	std::set<int> coreIDs;
 	std::optional<int> cultureID;	 // dominant culture of the location
 	std::optional<int> religionID; // dominant religion of the location
-	std::vector<int> popIDs;
+	std::vector<long long> popIDs;
 
 	// linked data
 	std::string ownerTag;

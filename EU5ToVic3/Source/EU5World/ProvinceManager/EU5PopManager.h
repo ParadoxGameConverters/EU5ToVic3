@@ -23,7 +23,7 @@ class PopManager: commonItems::parser
 	void linkReligions(const ReligionManager& religionManager) const;
 
 	[[nodiscard]] const auto& getPops() const { return pops; }
-	[[nodiscard]] std::shared_ptr<Pop> getPop(int theID) const;
+	[[nodiscard]] std::shared_ptr<Pop> getPop(long long theID) const;
 	[[nodiscard]] double getTotalSize() const;
 
   private:
@@ -31,7 +31,7 @@ class PopManager: commonItems::parser
 
 	parser databaseParser;
 
-	std::map<int, std::shared_ptr<Pop>> pops;
+	std::map<long long, std::shared_ptr<Pop>> pops; // Pop IDs carry a generation in their high byte and outgrow int in long games.
 };
 } // namespace EU5
 

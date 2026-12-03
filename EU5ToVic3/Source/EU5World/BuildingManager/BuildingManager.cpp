@@ -24,7 +24,7 @@ void EU5::BuildingManager::registerKeys()
 		if (suspiciousItem.find('{') == std::string::npos)
 			return;
 		auto buildingStream = std::stringstream(suspiciousItem);
-		const auto newBuilding = std::make_shared<Building>(buildingStream, std::stoi(buildingID));
+		const auto newBuilding = std::make_shared<Building>(buildingStream, std::stoll(buildingID));
 		if (newBuilding->getType().empty())
 		{
 			Log(LogLevel::Warning) << "Building " << buildingID << " has no type. Dropping it.";

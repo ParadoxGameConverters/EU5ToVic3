@@ -2,7 +2,7 @@
 #include "CommonRegexes.h"
 #include "ParserHelpers.h"
 
-EU5::Building::Building(std::istream& theStream, const int theID): buildingID(theID)
+EU5::Building::Building(std::istream& theStream, const long long theID): buildingID(theID)
 {
 	registerKeys();
 	parseStream(theStream);
