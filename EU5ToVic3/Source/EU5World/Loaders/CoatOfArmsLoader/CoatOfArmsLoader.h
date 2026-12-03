@@ -9,7 +9,7 @@
 
 /* EU5's coats of arms come from two places:
  *  - the installation and mods: main_menu/common/coat_of_arms/coat_of_arms/*.txt (countries, subs, dynasties, random templates), keyed by
- *    name, with the textures they draw in main_menu/gfx/coat_of_arms/{patterns, colored_emblems, textured_emblems}.
+ *    name. The textures they draw (main_menu/gfx/coat_of_arms/...) we leave alone: Vic3 gets its own, see coa_substitutions.txt.
  *  - the save, for coats the game made up on the spot (create_country_coa and friends). The token table knows coat_of_arms_manager with a
  *    name map and a database, same as CK3's, so that's what we read. The 1337 observer save has none, so this is unverified until a save
  *    with a dynamic coat shows up. A save-made coat overrides an installation one of the same name.
@@ -30,10 +30,6 @@ class CoatOfArmsLoader: commonItems::parser
 	[[nodiscard]] const auto& getCoatsOfArms() const { return coatsOfArms; }
 	[[nodiscard]] std::shared_ptr<CoatOfArms> getCoatOfArms(const std::string& key) const;
 
-	// folder is patterns, colored_emblems or textured_emblems. Returns where EU5 keeps that texture, if it has it at all.
-	[[nodiscard]] std::optional<std::filesystem::path> getTexturePath(const std::string& folder, const std::string& texture) const;
-	void registerTexture(const std::string& folder, const std::string& texture, const std::filesystem::path& path) { textures[folder][texture] = path; }
-
   private:
 	void registerKeys();
 	void registerDynamicKeys();
@@ -42,7 +38,6 @@ class CoatOfArmsLoader: commonItems::parser
 	parser nameMapParser;
 
 	std::map<std::string, std::shared_ptr<CoatOfArms>> coatsOfArms;
-	std::map<std::string, std::map<std::string, std::filesystem::path>> textures; // folder -> texture file name -> full path
 
 	std::map<long long, std::shared_ptr<CoatOfArms>> dynamicCoatsOfArms; // save's coat_of_arms_manager_database
 	std::map<std::string, long long> dynamicNames;								// save's coat_of_arms_manager_name_map

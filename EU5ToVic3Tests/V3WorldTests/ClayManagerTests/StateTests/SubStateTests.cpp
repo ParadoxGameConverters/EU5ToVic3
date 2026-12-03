@@ -1,3 +1,4 @@
+#include "BuildingMapper/BuildingMapper.h"
 #include "ClayManager/ClayManager.h"
 #include "ClayManager/State/Province.h"
 #include "ClayManager/State/State.h"
@@ -6,11 +7,13 @@
 #include "CountryManager/EU5Country.h"
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMapper/CultureMapper.h"
+#include "EconomyManager/Building/BuildingGroup.h"
 #include "Loaders/TechLoader/TechLoader.h"
 #include "PoliticalManager/Country/Country.h"
 #include "ReligionLoader/ReligionLoader.h"
 #include "ReligionMapper/ReligionMapper.h"
 #include "gtest/gtest.h"
+#include <climits>
 #include <cmath>
 #include <gmock/gmock-matchers.h>
 
@@ -689,4 +692,107 @@ TEST(V3World_SubStateTests, ColonistsInColoniesBecomeNeoCultures)
 	ASSERT_EQ(2, subState.getSourcePops().size());
 	EXPECT_EQ("neo-usa_north_colony-castilian", subState.getSourcePops()[0].getCulture());
 	EXPECT_EQ("yoruba", subState.getSourcePops()[1].getCulture());
+}
+
+TEST(V3World_SubStateTests, WorkforceCapsBuildingCapacity)
+{
+	V3::SubState subState;
+	subState.setWorkforceCap(3500);
+	V3::Building factory;
+	factory.setWorkersPerLevel(1000);
+	V3::Building robots; // employs nobody, so people never cap it.
+
+	EXPECT_EQ(3, subState.getBuildingCapacity(factory, {}, {}, {}, {}));
+	EXPECT_EQ(INT_MAX, subState.getBuildingCapacity(robots, {}, {}, {}, {}));
+
+	subState.addEmployment(1000);
+	factory.setLevel(1); // levels we already have don't count against what's left.
+	EXPECT_EQ(3, subState.getBuildingCapacity(factory, {}, {}, {}, {}));
+	EXPECT_DOUBLE_EQ(2500, subState.getAvailableWorkforce());
+
+	subState.addEmployment(9000); // somebody overdid it. We don't go negative, we just stop.
+	EXPECT_DOUBLE_EQ(0, subState.getAvailableWorkforce());
+	EXPECT_EQ(1, subState.getBuildingCapacity(factory, {}, {}, {}, {}));
+}
+
+TEST(V3World_SubStateTests, TreasuryCapsGovernmentFundedCapacity)
+{
+	const auto country = std::make_shared<V3::Country>();
+	country->setTreasuryHeadroom(130);
+	V3::SubState subState;
+	subState.setOwner(country);
+	V3::Building barracks;
+	barracks.setUpkeepPerLevel(60); // GBP a week, every week.
+
+	EXPECT_EQ(2, subState.getBuildingCapacity(barracks, {}, {}, {}, {}));
+
+	country->spendTreasury(150);
+	EXPECT_EQ(0, subState.getBuildingCapacity(barracks, {}, {}, {}, {}));
+}
+
+TEST(V3World_SubStateTests, TotalDevSumsEU5DevelopmentAndIgnoresGarbage)
+{
+	V3::SourceProvinceData good;
+	good.development = 10.5;
+	V3::SourceProvinceData broken;
+	broken.development = std::nan("");
+	V3::SourceProvinceData negative;
+	negative.development = -5;
+
+	V3::SubState subState;
+	subState.setSourceProvinceData({{good, 0.5}, {broken, 0.3}, {negative, 0.2}, {good, 0.1}});
+
+	EXPECT_DOUBLE_EQ(21, subState.getTotalDev());
+}
+
+TEST(V3World_SubStateTests, EU5BuildingsAndCitiesNudgeBuildingWeights)
+{
+	// bg_light_industry is urban by its parent.
+	std::stringstream manufacturingInput;
+	manufacturingInput << "category = urban";
+	const auto manufacturing = std::make_shared<V3::BuildingGroup>();
+	manufacturing->loadBuildingGroup(manufacturingInput);
+	manufacturing->setName("bg_manufacturing");
+	std::stringstream lightInput;
+	lightInput << "parent_group = bg_manufacturing";
+	const auto light = std::make_shared<V3::BuildingGroup>();
+	light->loadBuildingGroup(lightInput);
+	light->setName("bg_light_industry");
+	V3::BuildingGroups buildingGroups;
+	buildingGroups.addBuildingGroup(manufacturing);
+	buildingGroups.addBuildingGroup(light);
+
+	std::stringstream mapperInput;
+	mapperInput << "link = { eu5 = brewery vic3 = { building_food_industry } }";
+	mappers::BuildingMapper buildingMapper;
+	buildingMapper.loadBuildingMappings(mapperInput);
+
+	std::stringstream buildingInput;
+	buildingInput << "building_group = bg_light_industry";
+	V3::Building foodIndustry;
+	foodIndustry.loadBuilding(buildingInput, {});
+	foodIndustry.setName("building_food_industry");
+
+	const auto country = std::make_shared<V3::Country>();
+	V3::ProcessedData data;
+	data.civLevel = 50; // industrial enough for urban buildings.
+	country->setProcessedData(data);
+
+	auto makeSubState = [&country](const V3::SourceProvinceData& source) {
+		const auto subState = std::make_shared<V3::SubState>(std::make_shared<V3::State>(), V3::ProvinceMap{});
+		subState->setOwner(country);
+		subState->setCPBudget(1000);
+		subState->setSourceProvinceData({{source, 1.0}});
+		return subState;
+	};
+	const auto village = makeSubState(V3::SourceProvinceData{});
+	V3::SourceProvinceData breweryTown;
+	breweryTown.buildingLevels = {{"brewery", 2}, {"temple", 3}}; // the temple maps to nothing.
+	breweryTown.rank = "city";
+	const auto city = makeSubState(breweryTown);
+
+	// No arable land means everything non-farming weighs 10x for overpopulation, equally in both.
+	EXPECT_DOUBLE_EQ(10, village->calcBuildingWeight(foodIndustry, buildingGroups, {}, buildingMapper, {}, {}, {}, 0.5));
+	// 2 brewery levels at 0.1 each, and 0.1 for a city.
+	EXPECT_DOUBLE_EQ(13, city->calcBuildingWeight(foodIndustry, buildingGroups, {}, buildingMapper, {}, {}, {}, 0.5));
 }

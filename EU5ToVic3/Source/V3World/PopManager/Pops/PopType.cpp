@@ -15,6 +15,9 @@ void V3::PopType::registerKeys()
 	registerKeyword("working_adult_ratio", [this](std::istream& theStream) {
 		dependentRatio = commonItems::getDouble(theStream);
 	});
+	registerKeyword("wage_weight", [this](std::istream& theStream) {
+		wageWeight = commonItems::getDouble(theStream);
+	});
 	registerKeyword("consumption_mult", [this](std::istream& theStream) {
 		consumptionRate = commonItems::getDouble(theStream);
 	});

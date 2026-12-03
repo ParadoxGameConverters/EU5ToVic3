@@ -6,6 +6,7 @@
 #include "CountryTierMapper/CountryTierMapper.h"
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMapper/CultureMapper.h"
+#include "EconomyManager/Building/Building.h"
 #include "Loaders/LawLoader/LawLoader.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
 #include "Loaders/TechLoader/TechLoader.h"
@@ -828,4 +829,68 @@ TEST(V3World_CountryTests, CensusSumsSubStateDemographics)
 	EXPECT_EQ(2, census.size());
 	EXPECT_DOUBLE_EQ(5, census.at("culture1"));
 	EXPECT_DOUBLE_EQ(1, census.at("culture2"));
+}
+
+namespace
+{
+std::shared_ptr<V3::SubState> makeAdminSubState(const std::shared_ptr<V3::Country>& country, const int population, const double workforceCap)
+{
+	const auto state = std::make_shared<V3::State>();
+	state->setStateName("STATE_ADMIN");
+	const auto subState = std::make_shared<V3::SubState>(state, V3::ProvinceMap{});
+	V3::SubStatePops pops;
+	pops.addPop(V3::Pop("swedish", "catholic", "peasants", population));
+	subState->setSubStatePops(pops);
+	subState->setWorkforceCap(workforceCap);
+	subState->setOwner(country);
+	country->addSubState(subState);
+	return subState;
+}
+
+V3::Building makeAdminBlueprint()
+{
+	V3::Building blueprint;
+	blueprint.setName("building_government_administration");
+	blueprint.setWorkersPerLevel(500);
+	return blueprint;
+}
+} // namespace
+
+TEST(V3World_CountryTests, govAdminsNeverGenerateMoreThanTheTarget)
+{
+	const auto country = std::make_shared<V3::Country>();
+	const auto subState = makeAdminSubState(country, 1000000, 100000);
+
+	// 95 bureaucracy wanted, 10 a level plus 1% throughput per level. 8 levels make 86.4, a 9th would make 97.2 - clerks nobody needs.
+	country->distributeGovAdmins(95, 10, {}, makeAdminBlueprint());
+
+	ASSERT_EQ(1, subState->getBuildings().size());
+	EXPECT_EQ(8, subState->getBuildings()[0]->getLevel());
+	EXPECT_DOUBLE_EQ(4000, subState->getEmployment());
+}
+
+TEST(V3World_CountryTests, govAdminsNeverEmployMoreThanTheWorkforceAllows)
+{
+	const auto country = std::make_shared<V3::Country>();
+	const auto subState = makeAdminSubState(country, 1000000, 2600);
+
+	country->distributeGovAdmins(95, 10, {}, makeAdminBlueprint());
+
+	ASSERT_EQ(1, subState->getBuildings().size());
+	EXPECT_EQ(5, subState->getBuildings()[0]->getLevel()); // 2600 people, 500 clerks a level.
+	EXPECT_LE(subState->getEmployment(), subState->getWorkforceCap());
+}
+
+TEST(V3World_CountryTests, noTargetNoGovAdmins)
+{
+	const auto country = std::make_shared<V3::Country>();
+	const auto subState = makeAdminSubState(country, 1000000, 100000);
+	const auto empty = makeAdminSubState(country, 1000000, 0); // nobody to hire here.
+
+	country->distributeGovAdmins(0, 10, {}, makeAdminBlueprint());
+	country->distributeGovAdmins(-50, 10, {}, makeAdminBlueprint()); // garbage target.
+	country->distributeGovAdmins(95, 0, {}, makeAdminBlueprint());	  // garbage PM.
+
+	EXPECT_TRUE(subState->getBuildings().empty());
+	EXPECT_TRUE(empty->getBuildings().empty());
 }

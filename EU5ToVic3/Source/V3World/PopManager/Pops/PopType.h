@@ -17,6 +17,7 @@ class PopType: commonItems::parser
 	[[nodiscard]] const auto& getConsumptionRate() const { return consumptionRate; }
 	[[nodiscard]] const auto& getDependentRatio() const { return dependentRatio; }
 	[[nodiscard]] const auto& getStartingQOL() const { return startingQOL; }
+	[[nodiscard]] const auto& getWageWeight() const { return wageWeight; }
 
   private:
 	void registerKeys();
@@ -24,6 +25,7 @@ class PopType: commonItems::parser
 	std::string type;
 	double consumptionRate = 1;			  // What % of buy packages a Pop buys.
 	std::optional<double> dependentRatio; // The % of working adults in a Pop. Undefined ratios use a Vic3 define.
+	double wageWeight = 1;					  // How many laborer wages this profession earns.
 	int startingQOL = 7;						  // Hardcoding to 7 for unresolved types.
 };
 } // namespace V3

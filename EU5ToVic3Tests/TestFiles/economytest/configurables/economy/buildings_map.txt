@@ -1,0 +1,1 @@
+link = { eu5 = brewery vic3 = { building_food_industry } }

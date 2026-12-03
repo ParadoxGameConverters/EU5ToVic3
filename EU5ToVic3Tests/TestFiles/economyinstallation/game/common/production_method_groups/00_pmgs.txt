@@ -1,0 +1,18 @@
+pmg_base_building_government_administration = {
+	production_methods = { pm_simple_organization pm_horizontal_drawer_cabinets }
+}
+pmg_training = {
+	production_methods = { pm_general_training }
+}
+pmg_food = {
+	production_methods = { pm_bakery pm_canneries }
+}
+pmg_ownership_food = {
+	production_methods = { pm_merchant_guilds_food pm_privately_owned_food }
+}
+pmg_urban = {
+	production_methods = { pm_market_stalls }
+}
+pmg_base_building_port = {
+	production_methods = { pm_anchorage pm_basic_port }
+}

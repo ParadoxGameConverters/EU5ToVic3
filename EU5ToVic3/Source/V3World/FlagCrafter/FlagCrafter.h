@@ -1,5 +1,6 @@
 #ifndef V3_FLAG_CRAFTER_H
 #define V3_FLAG_CRAFTER_H
+#include "CoASubstitutionMapper/CoASubstitutionMapper.h"
 #include "CoatOfArms.h"
 #include "Color.h"
 #include "Date.h"
@@ -23,9 +24,10 @@
  *  4. Anyone still flagless (generated decentralized nations, broken saves) gets a plain coat made from their map color. Never nothing.
  *
  * Translating a coat: patterns and emblems Vic3 has by name stay. If Vic3 has it under another extension (pattern_solid.dds vs .tga) we
- * use Vic3's. Otherwise we copy EU5's own .dds into the mod's gfx. Only when EU5 doesn't have it either (a removed mod) do we fall back:
- * pattern_solid for patterns, and emblems get dropped. Named colors Vic3 knows stay named, the rest become rgb literals of EU5's values.
- * Our coats are prefixed eu5_ so they never collide with Vic3's own.
+ * use Vic3's. Otherwise configurables/coa_substitutions.txt names a Vic3 stand-in (a lion for a lion holding an axe). We never copy EU5's
+ * own textures into the mod - not ours to hand around, and they'd weigh over a hundred megabytes. Only when nobody has a stand-in (a
+ * removed mod's texture) do we fall back: pattern_solid for patterns, a plain roundel for emblems. Named colors Vic3 knows stay named, the
+ * rest become rgb literals of EU5's values. Our coats are prefixed eu5_ so they never collide with Vic3's own.
  */
 
 namespace EU5
@@ -56,6 +58,8 @@ class FlagCrafter
 	FlagCrafter() = default;
 
 	void loadAvailableFlags(const commonItems::ModFilesystem& modFS);
+	void loadSubstitutionRules(const std::filesystem::path& filePath);
+	void loadSubstitutionRules(std::istream& theStream);
 	void distributeAvailableFlags(const std::map<std::string, std::shared_ptr<Country>>& countries,
 		 const mappers::CountryMapper& countryMapper,
 		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
@@ -65,7 +69,6 @@ class FlagCrafter
 		 const date& currentDate);
 
 	[[nodiscard]] const auto& getCoatsOfArms() const { return coatsOfArms; }
-	[[nodiscard]] const auto& getTexturesToCopy() const { return texturesToCopy; } // gfx/coat_of_arms/... in our mod -> EU5 file
 
   private:
 	[[nodiscard]] bool tryAssigningFlagViaValue(const std::shared_ptr<Country>& country, const std::string& value) const;
@@ -83,24 +86,27 @@ class FlagCrafter
 		 const std::string& eu5Key,
 		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
 		 const commonItems::Color::Factory& eu5ColorFactory);
-	[[nodiscard]] std::optional<std::string> translateTexture(const std::string& folder,
-		 const std::string& texture,
-		 const EU5::CoatOfArmsLoader& coatOfArmsLoader);
+	[[nodiscard]] std::optional<std::string> translateTexture(const std::string& folder, const std::string& texture);
+	[[nodiscard]] std::optional<std::string> findKnownTexture(const std::string& folder, const std::string& texture) const;
 	[[nodiscard]] std::optional<std::string> translateColor(const std::string& color, const commonItems::Color::Factory& eu5ColorFactory);
 	[[nodiscard]] std::string getFallbackPattern() const;
+	[[nodiscard]] std::optional<std::string> getFallbackEmblem() const;
+
+	mappers::CoASubstitutionMapper coaSubstitutionMapper;
 
 	std::set<std::string> knownFlags;									// Vic3 coats of arms
 	std::set<std::string> knownFlagLists;								// Vic3 flag definition lists, by tag
-	std::map<std::string, std::set<std::string>> knownTextures; // folder -> texture file names, Vic3's and those we copied over
+	std::map<std::string, std::set<std::string>> knownTextures; // folder -> texture file names, Vic3's (and the blankMod's)
 
-	std::map<std::string, CoatOfArms> coatsOfArms;								  // eu5_SWE -> the coat we'll write
-	std::set<std::string> failedCoAs;												  // EU5 keys we couldn't carry over, so we don't try twice.
-	std::set<std::string> coAsInProgress;											  // guards against coats that are each other's parents.
-	std::map<std::filesystem::path, std::filesystem::path> texturesToCopy; // gfx/coat_of_arms/colored_emblems/ce_x.dds -> EU5 file
+	std::map<std::string, CoatOfArms> coatsOfArms;															 // eu5_SWE -> the coat we'll write
+	std::set<std::string> failedCoAs;																			 // EU5 keys we couldn't carry over, so we don't try twice.
+	std::set<std::string> coAsInProgress;																		 // guards against coats that are each other's parents.
+	std::map<std::string, std::map<std::string, std::optional<std::string>>> resolvedTextures; // folder -> EU5 texture -> Vic3's, or none
 
-	int copiedTextures = 0;
+	// Distinct EU5 textures, by how we got them a Vic3 one.
 	int renamedTextures = 0;
-	int droppedTextures = 0;
+	int substitutedTextures = 0;
+	int fallbackTextures = 0;
 	int convertedColors = 0;
 };
 } // namespace V3

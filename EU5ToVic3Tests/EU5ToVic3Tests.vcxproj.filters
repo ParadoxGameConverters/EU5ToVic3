@@ -409,6 +409,12 @@
     <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMappingTests.cpp">
       <Filter>MapperTests\CountryTierMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\CoASubstitutionMapperTests\CoASubstitutionMapperTests.cpp">
+      <Filter>MapperTests\CoASubstitutionMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CoASubstitutionMapperTests\CoASubstitutionMappingTests.cpp">
+      <Filter>MapperTests\CoASubstitutionMapperTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\TechSetupMapperTests\TechSetupMapperTests.cpp">
       <Filter>MapperTests\TechSetupMapperTests</Filter>
     </ClCompile>
@@ -538,25 +544,46 @@
     <ClCompile Include="OutputTests\outDiplomacyTests.cpp">
       <Filter>OutputTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\BuildingMapperTests\BuildingMapperTests.cpp">
+      <Filter>MapperTests\BuildingMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\BuildingMapperTests\BuildingMappingTests.cpp">
+      <Filter>MapperTests\BuildingMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\BuildingMapperTests\ProductionMethodMapperTests.cpp">
+      <Filter>MapperTests\BuildingMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\EconomyManagerTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\PacketTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\BuildingTests\BuildingResourcesTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests\BuildingTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\DemandTests\MarketJobsTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests\DemandTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\DemandTests\MarketTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests\DemandTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\NationalBudgetTests\SectorTests.cpp">
+      <Filter>V3WorldTests\EconomyManagerTests\NationalBudgetTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\NationalBudgetLoaderTests\MathScriptTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\NationalBudgetLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\NationalBudgetLoaderTests\NationalBudgetLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\NationalBudgetLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\NationalBudgetLoaderTests\SectorLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\NationalBudgetLoaderTests</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="EU5WorldTests\BuildingManagerTests">
       <UniqueIdentifier>{6ba3534f-b9d8-413c-93b4-84b263efef7a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\textured_emblems">
-      <UniqueIdentifier>{f184ff74-d288-421e-adbd-3db0b58195e1}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns">
-      <UniqueIdentifier>{c1f08407-2d07-4def-b1cd-97a3e26532b2}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems">
-      <UniqueIdentifier>{434fc729-0638-4d4e-b366-6f244f5e9227}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms">
-      <UniqueIdentifier>{eab46591-9f35-4742-b407-85dc747cf13a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="TestFiles\eu5installation\game\main_menu\gfx">
-      <UniqueIdentifier>{09908286-f784-445c-8b74-fd966deceffd}</UniqueIdentifier>
     </Filter>
     <Filter Include="TestFiles\eu5installation\game\main_menu\common\flag_definitions">
       <UniqueIdentifier>{601acfdc-777b-49ea-84d5-9f4fa782d113}</UniqueIdentifier>
@@ -915,6 +942,9 @@
     <Filter Include="MapperTests\CountryTierMapperTests">
       <UniqueIdentifier>{915497d0-8091-40ed-b17f-73c31d97b30f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests\CoASubstitutionMapperTests">
+      <UniqueIdentifier>{6e5dce6b-e156-4745-8eae-a04830a39bd3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="MapperTests\CultureMapperTests">
       <UniqueIdentifier>{c281e033-efcf-441e-89bd-8b35fec9c2b4}</UniqueIdentifier>
     </Filter>
@@ -1074,25 +1104,55 @@
     <Filter Include="MapperTests\DiplomaticMapperTests">
       <UniqueIdentifier>{452ce6d2-991d-4585-a3a4-eb97f3577a84}</UniqueIdentifier>
     </Filter>
+    <Filter Include="V3WorldTests\EconomyManagerTests\NationalBudgetTests">
+      <UniqueIdentifier>{9fb8016d-2d26-4284-a3c5-719b6bff4677}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\NationalBudgetLoaderTests">
+      <UniqueIdentifier>{0e4a7b90-6de7-4b81-94d0-6015a01af5c1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\economyinstallation">
+      <UniqueIdentifier>{f7500e3d-3747-4912-8f61-e9b2ed176c4c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\economyinstallation\game">
+      <UniqueIdentifier>{c657eb8a-5a21-49bc-a699-5386090bc39f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\economyinstallation\game\common">
+      <UniqueIdentifier>{9c651848-3f59-4817-8d84-9abc10059ae8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\economyinstallation\game\common\building_groups">
+      <UniqueIdentifier>{b2ebc1c5-9b3d-4ebc-a2f4-ba60d18f8c22}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\economyinstallation\game\common\buildings">
+      <UniqueIdentifier>{a84fcdac-62f7-4a8a-88e4-5c2c7afd6dfe}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\economyinstallation\game\common\goods">
+      <UniqueIdentifier>{9d1197c6-b6c0-42a7-9f21-77f55d13db11}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\economyinstallation\game\common\pop_types">
+      <UniqueIdentifier>{263cc83f-3fe7-471b-be21-71502ed7381c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\economyinstallation\game\common\production_method_groups">
+      <UniqueIdentifier>{baed0453-7049-47ad-a650-6d85958b2b3e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\economyinstallation\game\common\production_methods">
+      <UniqueIdentifier>{8fa90052-5ee9-478a-b0ae-6e4654392948}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\economyinstallation\game\common\script_values">
+      <UniqueIdentifier>{2d04a73f-7f5b-4ffc-85c4-8f588952a7af}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\economytest">
+      <UniqueIdentifier>{c53cae4d-0ac0-4a0e-9991-0e78d421ab81}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\economytest\configurables">
+      <UniqueIdentifier>{c9e2a95b-43e2-48ac-87cd-19b42f5e0e44}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\economytest\configurables\economy">
+      <UniqueIdentifier>{109127aa-f090-43bb-8800-878cc187e36a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\mod\themod.mod">
       <Filter>TestFiles\mod</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\textured_emblems\te_eu5_only.dds">
-      <Filter>TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\textured_emblems</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns\pattern_solid.dds">
-      <Filter>TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns\pattern_eu5_only.dds">
-      <Filter>TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems\ce_lion.dds">
-      <Filter>TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems\ce_eu5_only.dds">
-      <Filter>TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\common\flag_definitions\00_test_flag_definitions.txt">
       <Filter>TestFiles\eu5installation\game\main_menu\common\flag_definitions</Filter>
@@ -1352,6 +1412,9 @@
     <CopyFileToFolders Include="TestFiles\configurables\country_tiers.txt">
       <Filter>TestFiles\configurables</Filter>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\coa_substitutions.txt">
+      <Filter>TestFiles\configurables</Filter>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\technology\technologies\test_tech.txt">
       <Filter>TestFiles\vic3installation\game\common\technology\technologies</Filter>
     </CopyFileToFolders>
@@ -1483,6 +1546,48 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\pop_types\peasants.txt">
       <Filter>TestFiles\vic3installation\game\common\pop_types</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economyinstallation\game\common\building_groups\00_building_groups.txt">
+      <Filter>TestFiles\economyinstallation\game\common\building_groups</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economyinstallation\game\common\buildings\00_buildings.txt">
+      <Filter>TestFiles\economyinstallation\game\common\buildings</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economyinstallation\game\common\goods\00_goods.txt">
+      <Filter>TestFiles\economyinstallation\game\common\goods</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economyinstallation\game\common\pop_types\00_pop_types.txt">
+      <Filter>TestFiles\economyinstallation\game\common\pop_types</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economyinstallation\game\common\production_method_groups\00_pmgs.txt">
+      <Filter>TestFiles\economyinstallation\game\common\production_method_groups</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economyinstallation\game\common\production_methods\00_pms.txt">
+      <Filter>TestFiles\economyinstallation\game\common\production_methods</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economyinstallation\game\common\script_values\building_values.txt">
+      <Filter>TestFiles\economyinstallation\game\common\script_values</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\configurables\economy\buildings_map.txt">
+      <Filter>TestFiles\economytest\configurables\economy</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\configurables\economy\econ_defines.txt">
+      <Filter>TestFiles\economytest\configurables\economy</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\configurables\economy\national_budget.txt">
+      <Filter>TestFiles\economytest\configurables\economy</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\configurables\economy\ownership.txt">
+      <Filter>TestFiles\economytest\configurables\economy</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\configurables\economy\production_method_rules.txt">
+      <Filter>TestFiles\economytest\configurables\economy</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\configurables\economy\terrain_econ_modifiers.txt">
+      <Filter>TestFiles\economytest\configurables\economy</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\port_adjacencies.txt">
+      <Filter>TestFiles\economytest</Filter>
     </CopyFileToFolders>
   </ItemGroup>
 </Project>

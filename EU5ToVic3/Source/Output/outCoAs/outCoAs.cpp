@@ -103,23 +103,3 @@ void OUT::exportCoAs(const std::filesystem::path& outputName, const std::map<std
 				 "output" / outputName / "common/coat_of_arms/coat_of_arms" / file,
 				 std::filesystem::copy_options::overwrite_existing);
 }
-
-void OUT::copyCoATextures(const std::filesystem::path& outputName, const std::map<std::filesystem::path, std::filesystem::path>& textures)
-{
-	auto counter = 0;
-	for (const auto& [target, source]: textures)
-	{
-		const auto targetPath = "output" / outputName / target;
-		std::filesystem::create_directories(targetPath.parent_path());
-		try
-		{
-			if (std::filesystem::copy_file(source, targetPath, std::filesystem::copy_options::overwrite_existing))
-				++counter;
-		}
-		catch (const std::exception& e)
-		{
-			Log(LogLevel::Warning) << "Could not copy " << source.string() << " to " << targetPath.string() << ": " << e.what();
-		}
-	}
-	Log(LogLevel::Info) << "<< " << counter << " coat of arms textures copied from EU5.";
-}

@@ -33,6 +33,11 @@ sub_quartered = {
 	pattern = "pattern_solid.dds"
 	colored_emblem = {
 		texture = "ce_missing_everywhere.dds"
+		color1 = "white"
+	}
+	textured_emblem = {
+		texture = "te_missing_everywhere.dds"
+		instance = { position = { 0.25 0.25 } }
 	}
 }
 

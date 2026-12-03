@@ -13,6 +13,8 @@ class Building: commonItems::parser
 	void setName(const std::string& theName) { name = theName; }
 	void setLevel(const int theLevel) { level = theLevel; }
 	void setWeight(const double theWeight) { weight = theWeight; }
+	void setWorkersPerLevel(const double theWorkers) { workersPerLevel = theWorkers; }
+	void setUpkeepPerLevel(const double theUpkeep) { upkeepPerLevel = theUpkeep; }
 	void addPM(const std::string& pm) { PMs.emplace(pm); }
 	void setPMGroups(const std::set<std::string>& pmgs) { PMGroups = pmgs; }
 	void addInvestor(int theLevel, const std::string& type, const std::string& theState, const std::string& theNation);
@@ -34,6 +36,8 @@ class Building: commonItems::parser
 	[[nodiscard]] const auto& getLevel() const { return level; }
 	[[nodiscard]] const auto& getShareholders() const { return shareholders; }
 	[[nodiscard]] const auto& getWeight() const { return weight; }
+	[[nodiscard]] const auto& getWorkersPerLevel() const { return workersPerLevel; }
+	[[nodiscard]] const auto& getUpkeepPerLevel() const { return upkeepPerLevel; }
 
   private:
 	void registerKeys(const std::map<std::string, int>& costTiers);
@@ -56,6 +60,8 @@ class Building: commonItems::parser
 	int level = 0;
 	std::vector<V3::Shareholders> shareholders;
 	double weight = 0;
+	double workersPerLevel = 0; // working adults one level employs with the PMs its owner would run, its urban centers included.
+	double upkeepPerLevel = 0;	 // GBP a week the treasury pays for one level. 0 for buildings that pay their own way.
 };
 } // namespace V3
 

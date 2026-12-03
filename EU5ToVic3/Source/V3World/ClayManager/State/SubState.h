@@ -24,6 +24,7 @@ class ReligionLoader;
 } // namespace EU5
 namespace mappers
 {
+class BuildingMapper;
 class CultureMapper;
 class ReligionMapper;
 } // namespace mappers
@@ -57,6 +58,7 @@ class SubState
 	void setSourceProvinceData(const std::vector<std::pair<SourceProvinceData, double>>& theData) { weightedSourceProvinceData = theData; }
 
 	void setMarketCapital() { marketCapital = true; }
+	void setPortSite() { portSite = true; }
 	void setVanillaSubState() { vanillaSubState = true; }
 	void setLandshare(const double theLandshare) { landshare = theLandshare; }
 	void setResource(const std::string& theResource, const int theAmount) { resources[theResource] = theAmount; }
@@ -75,19 +77,22 @@ class SubState
 	void spendCPBudget(const int theCPExpense) { CPBudget -= theCPExpense; }
 	void addBuilding(const std::shared_ptr<Building>& building) { buildings.push_back(building); }
 	void addUrbanCenters(const double theUrbanCenters) { urbanCenters += theUrbanCenters; }
+	void setWorkforceCap(const double theCap) { workforceCap = theCap; }
+	void addEmployment(const double theWorkers) { employment += theWorkers; }
 	void setVanillaBuildingElements(const std::vector<std::string>& elements) { vanillaBuildingElements = elements; }
 	void calculateInfrastructure(const StateModifiers& theStateModifiers, const std::map<std::string, Tech>& techMap, int popPerInfrastructure);
 
-	// TODO: EU5 - these took a BuildingMapper to weigh in EU4 buildings. Plug EU5 buildings back in once BuildingMapper is ported.
 	void gatherPossibleBuildings(const std::map<std::string, Building>& templateBuildings,
 		 const BuildingGroups& buildingGroups,
 		 const std::map<std::string, std::map<std::string, double>>& buildingTerrainModifiers,
+		 const mappers::BuildingMapper& buildingMapper,
 		 const std::map<std::string, Law>& lawsMap,
 		 const std::map<std::string, Tech>& techMap,
 		 const std::map<std::string, StateModifier>& traitMap,
 		 double traitStrength);
 	void weightBuildings(const BuildingGroups& buildingGroups,
 		 const std::map<std::string, std::map<std::string, double>>& buildingTerrainModifiers,
+		 const mappers::BuildingMapper& buildingMapper,
 		 const std::map<std::string, Law>& lawsMap,
 		 const std::map<std::string, Tech>& techMap,
 		 const std::map<std::string, StateModifier>& traitMap,
@@ -140,6 +145,7 @@ class SubState
 	[[nodiscard]] double calcBuildingWeight(const Building& building,
 		 const BuildingGroups& buildingGroups,
 		 const std::map<std::string, std::map<std::string, double>>& buildingTerrainModifiers,
+		 const mappers::BuildingMapper& buildingMapper,
 		 const std::map<std::string, Law>& lawsMap,
 		 const std::map<std::string, Tech>& techMap,
 		 const std::map<std::string, StateModifier>& traitMap,
@@ -156,9 +162,14 @@ class SubState
 	[[nodiscard]] double getTotalDev() const;
 
 	[[nodiscard]] auto isVanillaSubState() const { return vanillaSubState; }
-	[[nodiscard]] auto isIncorporated() const { return subStateTypes.contains("incorporated"); }
+	// Vic3 incorporates every state history doesn't say otherwise about, and until we incorporate states ourselves, so do we.
+	[[nodiscard]] auto isIncorporated() const { return !subStateTypes.contains("unincorporated"); }
 	[[nodiscard]] auto isTreatyPort() const { return subStateTypes.contains("treaty_port"); }
 	[[nodiscard]] auto isMarketCapital() const { return marketCapital; }
+	[[nodiscard]] auto isPortSite() const { return portSite; }
+	[[nodiscard]] const auto& getWorkforceCap() const { return workforceCap; }
+	[[nodiscard]] const auto& getEmployment() const { return employment; }
+	[[nodiscard]] double getAvailableWorkforce() const { return std::max(0.0, workforceCap - employment); }
 	[[nodiscard]] bool isCoastal() const;
 
 	[[nodiscard]] std::optional<std::string> getOwnerTag() const;
@@ -195,6 +206,9 @@ class SubState
 
 	[[nodiscard]] double calcBuildingTerrainWeight(const std::string& building,
 		 const std::map<std::string, std::map<std::string, double>>& buildingTerrainModifiers) const;
+	[[nodiscard]] double calcBuildingEU5Weight(const Building& building,
+		 const mappers::BuildingMapper& buildingMapper,
+		 const BuildingGroups& buildingGroups) const;
 	[[nodiscard]] double calcBuildingTraitWeight(const Building& building, const std::map<std::string, StateModifier>& traitMap, double traitStrength) const;
 	[[nodiscard]] double calcBuildingInvestmentWeight(const Building& building) const;
 	[[nodiscard]] double calcBuildingIndustrialWeight(const Building& building, const BuildingGroups& buildingGroups) const;
@@ -230,6 +244,7 @@ class SubState
 
 	bool vanillaSubState = false; // Is this substate imported from vanilla?
 	bool marketCapital = false;
+	bool portSite = false;									// Does this substate get a hardcoded port? See ClayManager::designatePortSites.
 	double landshare = 0.0;									// % of State's resources that are substate's
 	double infrastructure = 0.0;							// limits the amount of industry a substate can support
 	std::map<std::string, int> resources;				// potential for a given resource based on landshare. {building_group -> #}
@@ -244,6 +259,8 @@ class SubState
 	int CPBudget = 0;											  // Construction Points for a substate to spend on its development
 	int originalCPBudget = 0;								  // Used in Building Weight calculations
 	std::vector<std::shared_ptr<Building>> buildings; // buildings available to build in the subState
+	double workforceCap = 0;								  // working adults our buildings may employ here, see EconomyManager::capWorkforce.
+	double employment = 0;									  // working adults our buildings (and their urban centers) already employ here.
 	double urbanCenters = 0;								  // Accumulated levels of Urban Centers
 
 	std::vector<std::string> vanillaBuildingElements; // vanilla buildings for this substate, ready for direct dump.

@@ -1261,3 +1261,117 @@ TEST(V3World_ClayManagerTests, shovedUnownedLandKeepsItsEU5People)
 	ASSERT_EQ(1, shoved->getSourceProvinceData()[0].first.pops.size());
 	EXPECT_DOUBLE_EQ(3, shoved->getSourceProvinceData()[0].first.pops[0].getSize());
 }
+
+namespace
+{
+// Port fixtures: provinces x01-x02 and x03 touch, x05 is an island, x07-x08 another island, x09 sits inland. See port_adjacencies.txt.
+std::shared_ptr<V3::SubState> makePortSubState(const std::string& stateName, const std::set<std::string>& provinces, const int population, const bool coastal)
+{
+	const auto state = std::make_shared<V3::State>();
+	state->setStateName(stateName);
+	V3::ProvinceMap provinceMap;
+	for (const auto& provinceID: provinces)
+	{
+		const auto province = std::make_shared<V3::Province>();
+		province->setName(provinceID);
+		if (coastal)
+			province->setCoastal();
+		provinceMap.emplace(provinceID, province);
+	}
+	const auto subState = std::make_shared<V3::SubState>(state, provinceMap);
+	V3::SubStatePops pops;
+	pops.addPop(V3::Pop("swedish", "catholic", "peasants", population));
+	subState->setSubStatePops(pops);
+	return subState;
+}
+
+std::shared_ptr<V3::Country> makePortCountry(const std::string& tag, const std::vector<std::shared_ptr<V3::SubState>>& subStates)
+{
+	const auto country = std::make_shared<V3::Country>();
+	country->setTag(tag);
+	country->setSourceCountry(std::make_shared<EU5::Country>(tag, 1));
+	for (const auto& subState: subStates)
+	{
+		country->addSubState(subState);
+		subState->setOwner(country);
+	}
+	return country;
+}
+} // namespace
+
+TEST(V3World_ClayManagerTests, landmassesAreSubStatesTouchingOverLand)
+{
+	V3::ClayManager clayManager;
+	clayManager.loadAdjacencies("TestFiles/economytest/port_adjacencies.txt");
+	const auto capital = makePortSubState("STATE_CAPITAL", {"x01", "x02"}, 1000, true);
+	const auto neighbor = makePortSubState("STATE_NEIGHBOR", {"x03"}, 5000, true); // touches the capital over x02-x03.
+	const auto island = makePortSubState("STATE_ISLAND", {"x05"}, 1000, true);
+
+	const auto landmasses = clayManager.getLandmasses({capital, island, neighbor});
+
+	ASSERT_EQ(2, landmasses.size());
+	EXPECT_THAT(landmasses[0], testing::ElementsAre(capital, neighbor));
+	EXPECT_THAT(landmasses[1], testing::ElementsAre(island));
+}
+
+TEST(V3World_ClayManagerTests, onePortPerLandmassInItsMostPopulousCoastalSubState)
+{
+	V3::ClayManager clayManager;
+	clayManager.loadAdjacencies("TestFiles/economytest/port_adjacencies.txt");
+	const auto capital = makePortSubState("STATE_CAPITAL", {"x01", "x02"}, 1000, true);
+	capital->setCapital();
+	const auto bigNeighbor = makePortSubState("STATE_NEIGHBOR", {"x03"}, 5000, true); // bigger, but the capital is on the coast too.
+	const auto island = makePortSubState("STATE_ISLAND", {"x05"}, 1000, true);
+	const auto smallTown = makePortSubState("STATE_SMALL", {"x07"}, 1000, true);
+	const auto bigTown = makePortSubState("STATE_BIG", {"x08"}, 3000, true);
+	const auto country = makePortCountry("AAA", {capital, bigNeighbor, island, smallTown, bigTown});
+
+	clayManager.designatePortSites({{"AAA", country}});
+
+	EXPECT_TRUE(capital->isPortSite());
+	EXPECT_FALSE(bigNeighbor->isPortSite()); // EU4ToVic3 would have built here too.
+	EXPECT_TRUE(island->isPortSite());
+	EXPECT_FALSE(smallTown->isPortSite());
+	EXPECT_TRUE(bigTown->isPortSite());
+}
+
+TEST(V3World_ClayManagerTests, coastalCountriesTradeEvenWithoutOverseasHoldings)
+{
+	V3::ClayManager clayManager;
+	clayManager.loadAdjacencies("TestFiles/economytest/port_adjacencies.txt");
+	const auto inland = makePortSubState("STATE_CAPITAL", {"x02"}, 9000, false);
+	inland->setCapital();
+	const auto coast = makePortSubState("STATE_COAST", {"x01"}, 1000, true);
+	const auto otherCoast = makePortSubState("STATE_OTHER_COAST", {"x03"}, 2000, true);
+	const auto country = makePortCountry("AAA", {inland, coast, otherCoast});
+
+	clayManager.designatePortSites({{"AAA", country}});
+
+	// Capital landlocked, one landmass: the best coastal substate gets the port.
+	EXPECT_FALSE(inland->isPortSite());
+	EXPECT_FALSE(coast->isPortSite());
+	EXPECT_TRUE(otherCoast->isPortSite());
+}
+
+TEST(V3World_ClayManagerTests, landlockedAndDecentralizedCountriesGetNoPorts)
+{
+	V3::ClayManager clayManager;
+	clayManager.loadAdjacencies("TestFiles/economytest/port_adjacencies.txt");
+	const auto landlocked = makePortSubState("STATE_INLAND", {"x09"}, 9000, false);
+	const auto tribal = makePortSubState("STATE_TRIBAL", {"x05"}, 9000, true);
+	const auto vanillaImport = makePortSubState("STATE_VANILLA", {"x07"}, 9000, true);
+	vanillaImport->setVanillaBuildingElements({"create_building = { building = building_port }"}); // brings its own.
+	const auto tribes = makePortCountry("BBB", {tribal});
+	V3::ProcessedData data;
+	data.type = "decentralized";
+	tribes->setProcessedData(data);
+	const auto vanillaOwner = makePortCountry("CCC", {vanillaImport});
+	const auto noSource = std::make_shared<V3::Country>(); // a vanilla country with no EU5 counterpart
+	noSource->setTag("DDD");
+
+	clayManager.designatePortSites({{"AAA", makePortCountry("AAA", {landlocked})}, {"BBB", tribes}, {"CCC", vanillaOwner}, {"DDD", noSource}});
+
+	EXPECT_FALSE(landlocked->isPortSite());
+	EXPECT_FALSE(tribal->isPortSite());
+	EXPECT_FALSE(vanillaImport->isPortSite());
+}

@@ -1087,6 +1087,88 @@ void V3::ClayManager::loadAdjacencies(const std::filesystem::path& filePath)
 	coastalMapper.loadAdjacencies(filePath);
 }
 
+std::vector<std::vector<std::shared_ptr<V3::SubState>>> V3::ClayManager::getLandmasses(const std::vector<std::shared_ptr<SubState>>& subStates) const
+{
+	// Plain union-find over substate indices, joined whenever a province of one touches a province of another. Seas are never part
+	// of a substate, so two substates across a strait stay apart - they do need a port to trade.
+	std::map<std::string, size_t> provinceToSubState;
+	for (size_t index = 0; index < subStates.size(); ++index)
+		for (const auto& provinceID: subStates[index]->getProvinceIDs())
+			provinceToSubState.emplace(provinceID, index);
+
+	std::vector<size_t> parent(subStates.size());
+	std::iota(parent.begin(), parent.end(), 0);
+	auto findRoot = [&parent](size_t index) {
+		while (parent[index] != index)
+			index = parent[index] = parent[parent[index]];
+		return index;
+	};
+
+	for (size_t index = 0; index < subStates.size(); ++index)
+		for (const auto& provinceID: subStates[index]->getProvinceIDs())
+			for (const auto& neighbor: coastalMapper.getAdjacencies(provinceID))
+				if (const auto& match = provinceToSubState.find(neighbor); match != provinceToSubState.end())
+					parent[findRoot(match->second)] = findRoot(index);
+
+	// Landmasses keep the order of their first substate, so results are stable.
+	std::vector<std::vector<std::shared_ptr<SubState>>> landmasses;
+	std::map<size_t, size_t> rootToLandmass;
+	for (size_t index = 0; index < subStates.size(); ++index)
+	{
+		const auto root = findRoot(index);
+		if (!rootToLandmass.contains(root))
+		{
+			rootToLandmass.emplace(root, landmasses.size());
+			landmasses.emplace_back();
+		}
+		landmasses[rootToLandmass.at(root)].push_back(subStates[index]);
+	}
+	return landmasses;
+}
+
+void V3::ClayManager::designatePortSites(const std::map<std::string, std::shared_ptr<Country>>& countries) const
+{
+	Log(LogLevel::Info) << "-> Designating port sites.";
+
+	// EU4ToVic3 gave every coastal state a port. Ports are expensive to staff and feed, and a market only needs one where its land
+	// breaks: one port per landmass a country holds, in its most populous coastal substate. The capital's landmass gets its port
+	// regardless of overseas holdings - every coastal country needs one to trade - in the capital itself if that's on the coast.
+	auto counter = 0;
+	auto eu4Counter = 0; // what the old way would have built, for the log.
+	for (const auto& country: countries | std::views::values)
+	{
+		if (!country->getSourceCountry() || country->getProcessedData().type == "decentralized")
+			continue; // Decentralized nations get no buildings at all.
+
+		for (const auto& landmass: getLandmasses(country->getSubStates()))
+		{
+			std::shared_ptr<SubState> site;
+			for (const auto& subState: landmass)
+			{
+				if (!subState->isCoastal() || !subState->getVanillaBuildingElements().empty())
+					continue; // vanilla imports bring their own buildings.
+				++eu4Counter;
+				if (subState->isCapital())
+				{
+					site = subState; // capital first.
+					continue;
+				}
+				if (site && site->isCapital())
+					continue;
+				if (!site || subState->getSubStatePops().getPopCount() > site->getSubStatePops().getPopCount())
+					site = subState; // otherwise the most populous coastal substate.
+			}
+			if (site)
+			{
+				site->setPortSite();
+				++counter;
+			}
+		}
+	}
+
+	Log(LogLevel::Info) << "<> " << counter << " port sites designated, where a port in every coastal substate would make " << eu4Counter << ".";
+}
+
 std::shared_ptr<V3::SuperRegion> V3::ClayManager::getParentSuperRegion(const std::string& regionName) const
 {
 	const auto& canonicalName = resolveRegionName(regionName);

@@ -89,6 +89,8 @@
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapping.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureTraitMapper\CultureTraitMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureTraitMapper\CultureTraitMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\NameListLoader\NameListEntry.cpp" />
@@ -207,6 +209,22 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\InternationalOrganizationManager\InternationalOrganizationManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\DiplomaticMapper\DiplomaticMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outDiplomacy\outDiplomacy.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\EconomyManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Packet.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\BuildingResources.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\Market.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\MarketJobs.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\MarketTracker.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\NationalBudget\Sector.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\NationalBudgetLoader.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\SectorLoader.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\Script\MathScript.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\Script\AddScript.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\Script\MultiplyScript.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\BuildingMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\BuildingMapping.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outBuildings\outBuildings.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.h" />
@@ -300,6 +318,8 @@
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapping.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureDefinitionLoader\CultureDef.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureTraitMapper\CultureTraitMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureTraitMapper\CultureTraitMapping.h" />
@@ -430,6 +450,22 @@
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Relation.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Treaty.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outDiplomacy\outDiplomacy.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\EconomyManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Packet.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\BuildingResources.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\Market.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\MarketJobs.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\MarketTracker.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\NationalBudget\Sector.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\NationalBudgetLoader.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\SectorLoader.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\Script\MathScript.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\Script\AddScript.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\Script\MultiplyScript.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\BuildingMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\BuildingMapping.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outBuildings\outBuildings.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

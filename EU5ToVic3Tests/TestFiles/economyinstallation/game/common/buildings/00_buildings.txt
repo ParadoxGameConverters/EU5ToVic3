@@ -1,0 +1,29 @@
+building_government_administration = {
+	building_group = bg_bureaucracy
+	unlocking_technologies = { tech_bureaucracy }
+	production_method_groups = { pmg_base_building_government_administration }
+	required_construction = construction_cost_very_low
+}
+building_barrack = {
+	building_group = bg_army
+	has_max_level = yes
+	production_method_groups = { pmg_training }
+	required_construction = construction_cost_very_low
+}
+building_food_industry = {
+	building_group = bg_light_industry
+	production_method_groups = { pmg_food pmg_ownership_food }
+	required_construction = construction_cost_low
+}
+building_urban_center = {
+	building_group = bg_urban_facilities
+	production_method_groups = { pmg_urban }
+	buildable = no
+}
+building_port = {
+	building_group = bg_private_infrastructure
+	city_type = port
+	unlocking_technologies = { navigation }
+	production_method_groups = { pmg_base_building_port }
+	required_construction = construction_cost_low
+}

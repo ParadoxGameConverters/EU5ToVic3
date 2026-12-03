@@ -143,6 +143,8 @@
     <ClCompile Include="MapperTests\ColonialRegionMapperTests\ColonialRegionMappingTests.cpp" />
     <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMapperTests.cpp" />
     <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMappingTests.cpp" />
+    <ClCompile Include="MapperTests\CoASubstitutionMapperTests\CoASubstitutionMapperTests.cpp" />
+    <ClCompile Include="MapperTests\CoASubstitutionMapperTests\CoASubstitutionMappingTests.cpp" />
     <ClCompile Include="MapperTests\CultureMapperTests\CultureTraitMapperTests\CultureTraitMapperTests.cpp" />
     <ClCompile Include="MapperTests\CultureMapperTests\CultureTraitMapperTests\CultureTraitMappingTests.cpp" />
     <ClCompile Include="MapperTests\CultureMapperTests\NameListLoaderTests\NameListEntryTests.cpp" />
@@ -249,26 +251,23 @@
     <ClCompile Include="MapperTests\DiplomaticMapperTests\DiplomaticMapperTests.cpp" />
     <ClCompile Include="V3WorldTests\PoliticalManagerTests\PoliticalManagerDiplomacyTests.cpp" />
     <ClCompile Include="OutputTests\outDiplomacyTests.cpp" />
+    <ClCompile Include="MapperTests\BuildingMapperTests\BuildingMapperTests.cpp" />
+    <ClCompile Include="MapperTests\BuildingMapperTests\BuildingMappingTests.cpp" />
+    <ClCompile Include="MapperTests\BuildingMapperTests\ProductionMethodMapperTests.cpp" />
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\EconomyManagerTests.cpp" />
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\PacketTests.cpp" />
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\BuildingTests\BuildingResourcesTests.cpp" />
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\DemandTests\MarketJobsTests.cpp" />
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\DemandTests\MarketTests.cpp" />
+    <ClCompile Include="V3WorldTests\EconomyManagerTests\NationalBudgetTests\SectorTests.cpp" />
+    <ClCompile Include="V3WorldTests\LoaderTests\NationalBudgetLoaderTests\MathScriptTests.cpp" />
+    <ClCompile Include="V3WorldTests\LoaderTests\NationalBudgetLoaderTests\NationalBudgetLoaderTests.cpp" />
+    <ClCompile Include="V3WorldTests\LoaderTests\NationalBudgetLoaderTests\SectorLoaderTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\mod\themod.mod">
       <FileType>Document</FileType>
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/mod</DestinationFolders>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\textured_emblems\te_eu5_only.dds">
-      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/game/main_menu/gfx/coat_of_arms/textured_emblems</DestinationFolders>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns\pattern_solid.dds">
-      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/game/main_menu/gfx/coat_of_arms/patterns</DestinationFolders>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns\pattern_eu5_only.dds">
-      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/game/main_menu/gfx/coat_of_arms/patterns</DestinationFolders>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems\ce_lion.dds">
-      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/game/main_menu/gfx/coat_of_arms/colored_emblems</DestinationFolders>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems\ce_eu5_only.dds">
-      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/game/main_menu/gfx/coat_of_arms/colored_emblems</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\common\flag_definitions\00_test_flag_definitions.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/game/main_menu/common/flag_definitions</DestinationFolders>
@@ -689,6 +688,9 @@
     <CopyFileToFolders Include="TestFiles\configurables\country_tiers.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\coa_substitutions.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
+    </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\technology\technologies\test_tech.txt">
@@ -888,6 +890,48 @@
     <CopyFileToFolders Include="TestFiles\eu5installation\game\dlc\D002_music_only\music\readme.txt">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/game/dlc/D002_music_only/music</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economyinstallation\game\common\building_groups\00_building_groups.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economyinstallation/game/common/building_groups</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economyinstallation\game\common\buildings\00_buildings.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economyinstallation/game/common/buildings</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economyinstallation\game\common\goods\00_goods.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economyinstallation/game/common/goods</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economyinstallation\game\common\pop_types\00_pop_types.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economyinstallation/game/common/pop_types</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economyinstallation\game\common\production_method_groups\00_pmgs.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economyinstallation/game/common/production_method_groups</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economyinstallation\game\common\production_methods\00_pms.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economyinstallation/game/common/production_methods</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economyinstallation\game\common\script_values\building_values.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economyinstallation/game/common/script_values</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\configurables\economy\buildings_map.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economytest/configurables/economy</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\configurables\economy\econ_defines.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economytest/configurables/economy</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\configurables\economy\national_budget.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economytest/configurables/economy</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\configurables\economy\ownership.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economytest/configurables/economy</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\configurables\economy\production_method_rules.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economytest/configurables/economy</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\configurables\economy\terrain_econ_modifiers.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economytest/configurables/economy</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\port_adjacencies.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economytest</DestinationFolders>
     </CopyFileToFolders>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -121,9 +121,19 @@ void V3::FlagCrafter::distributeAvailableFlags(const std::map<std::string, std::
 							  << " via flag codes, " << eu5Counter << " carry their EU5 coat of arms (plus " << variantCounter << " government variants), "
 							  << generatedEU5Counter + generatedCounter << " got a generated one (" << generatedEU5Counter
 							  << " of them EU5 countries without a usable coat).";
-	Log(LogLevel::Info) << "<> Wrote up " << coatsOfArms.size() << " coats of arms. Textures: " << copiedTextures << " copied from EU5, " << renamedTextures
-							  << " swapped for Vic3's own under another extension, " << droppedTextures << " missing and replaced or dropped. " << convertedColors
-							  << " colors spelled out as rgb.";
+	Log(LogLevel::Info) << "<> Wrote up " << coatsOfArms.size() << " coats of arms. EU5 textures Vic3 lacks: " << renamedTextures
+							  << " are Vic3's own under another extension, " << substitutedTextures << " got a stand-in from coa_substitutions.txt, "
+							  << fallbackTextures << " had none and fell back to a plain one. " << convertedColors << " colors spelled out as rgb.";
+}
+
+void V3::FlagCrafter::loadSubstitutionRules(const std::filesystem::path& filePath)
+{
+	coaSubstitutionMapper.loadMappingRules(filePath);
+}
+
+void V3::FlagCrafter::loadSubstitutionRules(std::istream& theStream)
+{
+	coaSubstitutionMapper.loadMappingRules(theStream);
 }
 
 bool V3::FlagCrafter::tryAssigningFlagViaValue(const std::shared_ptr<Country>& country, const std::string& value) const
@@ -286,14 +296,14 @@ V3::CoatOfArms V3::FlagCrafter::translateCoA(const EU5::CoatOfArms& eu5CoA,
 
 	if (!eu5CoA.getPattern().empty())
 	{
-		if (const auto& pattern = translateTexture("patterns", eu5CoA.getPattern(), coatOfArmsLoader); pattern)
+		if (const auto& pattern = translateTexture("patterns", eu5CoA.getPattern()); pattern)
 		{
 			coa.pattern = *pattern;
 		}
 		else
 		{
-			Log(LogLevel::Warning) << "EU5 coat of arms " << eu5Key << " has pattern " << eu5CoA.getPattern() << " that exists nowhere. Using "
-										  << getFallbackPattern() << ".";
+			Log(LogLevel::Warning) << "EU5 coat of arms " << eu5Key << " has pattern " << eu5CoA.getPattern()
+										  << " that Vic3 lacks and coa_substitutions.txt doesn't know. Using " << getFallbackPattern() << ".";
 			coa.pattern = getFallbackPattern();
 		}
 	}
@@ -304,32 +314,53 @@ V3::CoatOfArms V3::FlagCrafter::translateCoA(const EU5::CoatOfArms& eu5CoA,
 		else
 			Log(LogLevel::Warning) << "EU5 coat of arms " << eu5Key << " has " << colorKey << " " << color << " that's no color we know. Leaving it to Vic3.";
 
-	// Emblems whose textures exist nowhere are dropped. A coat with a hole is better than a coat with an error.
-	auto translateEmblems = [this, &eu5Key, &coatOfArmsLoader, &eu5ColorFactory](const std::vector<EU5::Emblem>& eu5Emblems, const std::string& folder) {
-		std::vector<Emblem> emblems;
-		for (const auto& eu5Emblem: eu5Emblems)
+	// Emblems nobody has a stand-in for (a removed mod's, usually) become a plain Vic3 charge in the same spot - a textured one too, as a colored
+	// charge in color2 so it stands out from the field. Only if Vic3 has no plain charge either does the emblem go. A coat with a hole is
+	// better than a coat with an error.
+	auto translateEmblem = [this, &eu5Key, &eu5ColorFactory, &coa](const EU5::Emblem& eu5Emblem, const std::string& folder) {
+		if (eu5Emblem.getTexture().empty())
+			return;
+		Emblem emblem;
+		auto* target = folder == "textured_emblems" ? &coa.texturedEmblems : &coa.coloredEmblems;
+		if (const auto& texture = translateTexture(folder, eu5Emblem.getTexture()); texture)
 		{
-			const auto& texture = translateTexture(folder, eu5Emblem.getTexture(), coatOfArmsLoader);
-			if (!texture)
-			{
-				if (!eu5Emblem.getTexture().empty())
-					Log(LogLevel::Warning) << "EU5 coat of arms " << eu5Key << " has emblem " << eu5Emblem.getTexture() << " that exists nowhere. Dropping it.";
-				continue;
-			}
-			Emblem emblem;
 			emblem.texture = *texture;
 			for (const auto& [colorKey, color]: eu5Emblem.getColors())
 				if (const auto& v3Color = translateColor(color, eu5ColorFactory); v3Color)
 					emblem.colors.emplace(colorKey, *v3Color);
-			emblem.mask = eu5Emblem.getMask();
-			for (const auto& instance: eu5Emblem.getInstances())
-				emblem.instances.emplace_back(translateInstance(instance));
-			emblems.emplace_back(emblem);
 		}
-		return emblems;
+		else if (const auto& fallbackEmblem = getFallbackEmblem(); fallbackEmblem)
+		{
+			Log(LogLevel::Warning) << "EU5 coat of arms " << eu5Key << " has emblem " << eu5Emblem.getTexture()
+										  << " that Vic3 lacks and coa_substitutions.txt doesn't know. Drawing " << *fallbackEmblem << " instead.";
+			emblem.texture = *fallbackEmblem;
+			if (folder == "textured_emblems")
+			{
+				emblem.colors.emplace("color1", "color2");
+				target = &coa.coloredEmblems;
+			}
+			else
+			{
+				for (const auto& [colorKey, color]: eu5Emblem.getColors())
+					if (const auto& v3Color = translateColor(color, eu5ColorFactory); v3Color)
+						emblem.colors.emplace(colorKey, *v3Color);
+			}
+		}
+		else
+		{
+			Log(LogLevel::Warning) << "EU5 coat of arms " << eu5Key << " has emblem " << eu5Emblem.getTexture()
+										  << " that Vic3 lacks, and Vic3 has no plain emblem to draw instead. Dropping it.";
+			return;
+		}
+		emblem.mask = eu5Emblem.getMask();
+		for (const auto& instance: eu5Emblem.getInstances())
+			emblem.instances.emplace_back(translateInstance(instance));
+		target->emplace_back(emblem);
 	};
-	coa.texturedEmblems = translateEmblems(eu5CoA.getTexturedEmblems(), "textured_emblems");
-	coa.coloredEmblems = translateEmblems(eu5CoA.getColoredEmblems(), "colored_emblems");
+	for (const auto& eu5Emblem: eu5CoA.getTexturedEmblems())
+		translateEmblem(eu5Emblem, "textured_emblems");
+	for (const auto& eu5Emblem: eu5CoA.getColoredEmblems())
+		translateEmblem(eu5Emblem, "colored_emblems");
 
 	for (const auto& eu5Sub: eu5CoA.getSubs())
 	{
@@ -354,37 +385,54 @@ V3::CoatOfArms V3::FlagCrafter::translateCoA(const EU5::CoatOfArms& eu5CoA,
 	return coa;
 }
 
-std::optional<std::string> V3::FlagCrafter::translateTexture(const std::string& folder,
-	 const std::string& texture,
-	 const EU5::CoatOfArmsLoader& coatOfArmsLoader)
+std::optional<std::string> V3::FlagCrafter::findKnownTexture(const std::string& folder, const std::string& texture) const
+{
+	const auto& folderItr = knownTextures.find(folder);
+	if (folderItr == knownTextures.end())
+		return std::nullopt;
+	if (folderItr->second.contains(texture))
+		return texture;
+	const auto stem = std::filesystem::path(texture).stem().string();
+	for (const auto& knownTexture: folderItr->second)
+		if (std::filesystem::path(knownTexture).stem().string() == stem)
+			return knownTexture;
+	return std::nullopt;
+}
+
+std::optional<std::string> V3::FlagCrafter::translateTexture(const std::string& folder, const std::string& texture)
 {
 	if (texture.empty())
 		return std::nullopt;
+	if (const auto& folderItr = resolvedTextures.find(folder); folderItr != resolvedTextures.end())
+		if (const auto& textureItr = folderItr->second.find(texture); textureItr != folderItr->second.end())
+			return textureItr->second;
 
-	// Vic3 has it? Lovely.
-	auto& textures = knownTextures[folder];
-	if (textures.contains(texture))
-		return texture;
+	// We never bring EU5's own pictures along. Vic3 has it, or a stand-in, or nothing.
+	auto& resolved = resolvedTextures[folder][texture];
 
-	// Same texture, other format?
-	const auto stem = std::filesystem::path(texture).stem().string();
-	for (const auto& knownTexture: textures)
-		if (std::filesystem::path(knownTexture).stem().string() == stem)
-		{
-			++renamedTextures;
-			return knownTexture;
-		}
-
-	// Bring EU5's own. It's the player's game, and the player's mod we're making.
-	if (const auto& eu5Path = coatOfArmsLoader.getTexturePath(folder, texture); eu5Path)
+	// Vic3 has it? Lovely. Same texture in another format (EU5's pattern_solid.dds is Vic3's pattern_solid.tga) is just as lovely.
+	if (const auto& known = findKnownTexture(folder, texture); known)
 	{
-		texturesToCopy.emplace(std::filesystem::path("gfx/coat_of_arms") / folder / texture, *eu5Path);
-		textures.emplace(texture);
-		++copiedTextures;
-		return texture;
+		if (*known != texture)
+			++renamedTextures;
+		resolved = known;
+		return resolved;
 	}
 
-	++droppedTextures;
+	// Someone picked a Vic3 stand-in for it.
+	if (const auto& substitute = coaSubstitutionMapper.getVic3Texture(folder, texture); substitute)
+	{
+		if (const auto& known = findKnownTexture(folder, *substitute); known)
+		{
+			++substitutedTextures;
+			resolved = known;
+			return resolved;
+		}
+		Log(LogLevel::Warning) << "coa_substitutions.txt swaps " << folder << " " << texture << " for " << *substitute
+									  << ", which Vic3 doesn't have. Check the file, ignoring that line.";
+	}
+
+	++fallbackTextures;
 	return std::nullopt;
 }
 
@@ -416,4 +464,13 @@ std::string V3::FlagCrafter::getFallbackPattern() const
 		return *patterns->second.begin();
 	}
 	return "pattern_solid.tga"; // Vic3 without patterns is not a Vic3 we can help.
+}
+
+std::optional<std::string> V3::FlagCrafter::getFallbackEmblem() const
+{
+	// A roundel says nothing about anyone, which is what we want from a stand-in for a stand-in.
+	for (const auto& emblem: {"ce_circle.dds", "ce_shield_heater.dds", "ce_star_05.dds"})
+		if (const auto& known = findKnownTexture("colored_emblems", emblem); known)
+			return known;
+	return std::nullopt;
 }

@@ -176,6 +176,25 @@ std::optional<bool> V3::BuildingGroups::tryGetIsCapped(const std::optional<std::
 	return std::nullopt;
 }
 
+bool V3::BuildingGroups::isGovernmentFunded(const std::string& theGroupName) const
+{
+	// bg_government and bg_military say so, their children (bg_bureaucracy, bg_army...) just inherit it.
+	auto possibleGroup = buildingGroups.find(theGroupName);
+	auto generation = 0;
+	while (possibleGroup != buildingGroups.end() && generation++ < maxGenerations)
+	{
+		if (const auto& funded = possibleGroup->second->possibleIsGovernmentFunded(); funded)
+			return *funded;
+
+		const auto& parentName = possibleGroup->second->getParentName();
+		if (!parentName)
+			break;
+		possibleGroup = buildingGroups.find(*parentName);
+	}
+
+	return false;
+}
+
 int V3::BuildingGroups::getUrbanization(const std::string& theGroupName) const
 {
 	auto name = theGroupName;

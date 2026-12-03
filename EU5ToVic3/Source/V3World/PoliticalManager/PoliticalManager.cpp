@@ -407,6 +407,7 @@ void V3::PoliticalManager::setupTech()
 		const auto militaryScore = techValues.getMilitaryTechPercentile(tag) * ageFactor;
 		const auto societyScore = techValues.getSocietyTechPercentile(tag) * ageFactor;
 		country->setTechs(techSetupMapper, productionScore, militaryScore, societyScore);
+		country->setProductionTechPercentile(productionScore); // the economy sizes industry by it.
 		++counter;
 	}
 

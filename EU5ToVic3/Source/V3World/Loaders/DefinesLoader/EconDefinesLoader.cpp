@@ -38,5 +38,26 @@ void V3::EconDefinesLoader::registerKeys()
 	registerKeyword("max_dev_per_pop", [this](std::istream& theStream) {
 		maxDevPerPop = commonItems::getDouble(theStream);
 	});
+	registerKeyword("reference_population", [this](std::istream& theStream) {
+		referencePopulation = commonItems::getDouble(theStream);
+	});
+	registerKeyword("max_employment_ratio", [this](std::istream& theStream) {
+		maxEmploymentRatio = commonItems::getDouble(theStream);
+	});
+	registerKeyword("weekly_wage_rate", [this](std::istream& theStream) {
+		weeklyWageRate = commonItems::getDouble(theStream);
+	});
+	registerKeyword("tax_per_thousand", [this](std::istream& theStream) {
+		taxPerThousand = commonItems::getDouble(theStream);
+	});
+	registerKeyword("unincorporated_tax_factor", [this](std::istream& theStream) {
+		unincorporatedTaxFactor = commonItems::getDouble(theStream);
+	});
+	registerKeyword("wealth_tax_step", [this](std::istream& theStream) {
+		wealthTaxStep = commonItems::getDouble(theStream);
+	});
+	registerKeyword("budget_margin", [this](std::istream& theStream) {
+		budgetMargin = commonItems::getDouble(theStream);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

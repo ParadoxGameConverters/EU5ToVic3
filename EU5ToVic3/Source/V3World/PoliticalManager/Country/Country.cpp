@@ -6,6 +6,8 @@
 #include "CountryManager/EU5Country.h"
 #include "CountryTierMapper/CountryTierMapper.h"
 #include "CultureMapper/CultureMapper.h"
+#include "EconomyManager/Building/Building.h"
+#include "Loaders/DefinesLoader/Vic3DefinesLoader.h"
 #include "Loaders/LawLoader/Law.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
 #include "Log.h"
@@ -1065,4 +1067,172 @@ int V3::Country::getVanillaPopCount() const
 	return std::accumulate(subStates.begin(), subStates.end(), 0, [](int sum, const auto& substate) {
 		return sum + substate->getVanillaPopCount();
 	});
+}
+
+double V3::Country::calculateBureaucracyUsage(const std::map<std::string, Law>& lawsMap, const Vic3DefinesLoader& defines) const
+{
+	double usage = 0.0;
+
+	usage += calcSubStateBureaucracy(lawsMap, defines);
+	usage += calcInstitutionBureaucracy(defines);
+	usage += calcCharacterBureaucracy();
+
+	return usage;
+}
+
+double V3::Country::calcSubStateBureaucracy(const std::map<std::string, Law>& lawsMap, const Vic3DefinesLoader& defines) const
+{
+	double lawsMult = 0;
+	for (const auto& law: processedData.laws)
+	{
+		if (!lawsMap.contains(law))
+		{
+			Log(LogLevel::Warning) << "Finding bureaucracy multiplier of law: " << law << " that has no definition! Skipping.";
+			continue;
+		}
+
+		lawsMult += lawsMap.at(law).bureaucracyCostMult;
+	}
+	lawsMult = std::max(lawsMult + 1.0, 0.0);
+
+	double usage = 0;
+	for (const auto& subState: subStates)
+	{
+		// All States - 1 per level of state owned industry (excluding barracks, universities, etc.)
+		for (const auto& building: subState->getBuildings())
+			for (const auto& owner: building->getShareholders())
+				if (owner.type == "national")
+					usage += owner.level;
+
+		if (!subState->isIncorporated())
+			continue;
+
+		// Incorporated States - STATE_BUREAUCRACY_BASE_COST per incorporated state
+		usage += defines.getStateBureaucracyBaseCost();
+
+		// Pops - only pops in incorporated states count
+		// Divisor = STATE_BUREAUCRACY_POP_MULTIPLE / STATE_BUREAUCRACY_POP_BASE_COST
+		// Modified by laws - game caps this at 0
+		if (defines.getStateBureaucracyPopMultiple() > 0 && defines.getStateBureaucracyPopBaseCost() > 0)
+			usage += subState->getSubStatePops().getPopCount() / (defines.getStateBureaucracyPopMultiple() / defines.getStateBureaucracyPopBaseCost()) * lawsMult;
+	}
+	return usage;
+}
+
+double V3::Country::calcInstitutionBureaucracy(const Vic3DefinesLoader& defines) const
+{
+	if (defines.getStateBureaucracyPopMultiple() <= 0)
+		return 0;
+
+	double usage = 0;
+	double cost = getIncorporatedPopCount() / defines.getStateBureaucracyPopMultiple();
+	cost = std::max(cost, defines.getMinimumInvestmentCost());
+
+	for (const auto& level: processedData.institutions | std::views::values)
+		usage += cost * level;
+
+	return usage;
+}
+
+double V3::Country::calcCharacterBureaucracy() const
+{
+	double usage = 0;
+
+	for (const auto& character: processedData.characters)
+	{
+		if (!character.admiral && !character.general)
+			continue;
+
+		// Defaulted commanders & rulers
+		if (character.commanderRank.empty() || character.commanderRank.find("ruler") != std::string::npos)
+		{
+			usage += 10;
+			continue;
+		}
+
+		// Commanders with ranks 1->5
+		try
+		{
+			const int rank = std::stoi(character.commanderRank.substr(character.commanderRank.length() - 1));
+			usage += 5 * (rank + 1);
+		}
+		catch (std::exception& e)
+		{
+			Log(LogLevel::Error) << "Broken military leader rank: " << character.commanderRank << " - " << e.what();
+		}
+	}
+
+	return usage;
+}
+
+void V3::Country::distributeGovAdmins(const double target, const int PMGeneration, const std::map<std::string, Tech>& techMap, const Building& blueprint) const
+{
+	if (target <= 0 || PMGeneration <= 0)
+		return;
+	const auto topSubstates = topPercentileStatesByPop(0.3);
+	if (topSubstates.empty())
+		return;
+	const auto topPop = getPopCount(topSubstates);
+	if (topPop <= 0)
+		return;
+
+	// Pass out buildings by pop proportion of this subset of States. Generate production targets and account for throughput bonuses.
+	// EU4ToVic3 aimed a bit over the need, and those clerks then stood idle on the payroll. We round down instead: a sliver of
+	// missing bureaucracy is a nuisance, a surplus is money burned every week from day one.
+	const int throughputMax = getThroughputMax(techMap);
+	std::map<std::shared_ptr<SubState>, std::shared_ptr<Building>> govAdmins;
+	double generated = 0;
+	for (const auto& substate: topSubstates)
+	{
+		const double popProportion = static_cast<double>(substate->getSubStatePops().getPopCount()) / topPop;
+		const double stateTarget = target * popProportion;
+
+		// Calc levels for generation
+		const double scaledLevels = (-1 + std::sqrt(1 + 0.04 * stateTarget / PMGeneration)) * 50;
+		int levels = static_cast<int>(std::floor(scaledLevels));
+		double bonus = 1 + 0.01 * levels;
+		if (scaledLevels > throughputMax)
+		{
+			bonus = 1 + 0.01 * throughputMax; // Max 20% (base) scaling bonus from levels.
+			levels = static_cast<int>(stateTarget / (PMGeneration * bonus));
+		}
+
+		// No more clerks than the substate can spare.
+		if (blueprint.getWorkersPerLevel() > 0)
+			levels = std::min(levels, static_cast<int>(substate->getAvailableWorkforce() / blueprint.getWorkersPerLevel()));
+		if (levels <= 0)
+			continue;
+
+		const auto govAdmin = std::make_shared<Building>(blueprint);
+		govAdmin->setLevel(levels);
+		substate->addBuilding(govAdmin);
+		substate->addEmployment(levels * blueprint.getWorkersPerLevel());
+		govAdmins.emplace(substate, govAdmin);
+
+		generated += levels * PMGeneration * bonus;
+	}
+
+	// Handing out remainders, should be less than # of topSubstates. Only while a whole level still fits under the target.
+	// Treating throughput bonuses as negligible here
+	for (const auto& substate: topSubstates)
+	{
+		if (generated + PMGeneration > target)
+			break;
+		if (substate->getAvailableWorkforce() < blueprint.getWorkersPerLevel())
+			continue;
+
+		if (const auto& govAdmin = govAdmins.find(substate); govAdmin != govAdmins.end())
+		{
+			govAdmin->second->setLevel(govAdmin->second->getLevel() + 1);
+		}
+		else
+		{
+			const auto newAdmin = std::make_shared<Building>(blueprint);
+			newAdmin->setLevel(1);
+			substate->addBuilding(newAdmin);
+			govAdmins.emplace(substate, newAdmin);
+		}
+		substate->addEmployment(blueprint.getWorkersPerLevel());
+		generated += PMGeneration;
+	}
 }

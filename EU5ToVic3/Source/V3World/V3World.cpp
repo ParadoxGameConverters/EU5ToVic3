@@ -61,7 +61,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	vanillaLocalizationLoader.scrapeLocalizations(blankModFS);
 	cultureMapper.loadCultureDefinitions(allFS);
 	cultureMapper.loadTraitDefinitions(allFS);
-	// TODO: EU5 - economyManager.loadMappersAndConfigs(allFS), once there's an economy to speak of.
+	economyManager.loadMappersAndConfigs(allFS);
 	definesLoader.loadDefines(allFS);
 
 
@@ -167,6 +167,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 
 	Log(LogLevel::Progress) << "63 %";
 	flagCrafter.loadAvailableFlags(allFS); // Decentralized World's coats go into the mod with ours.
+	flagCrafter.loadSubstitutionRules("configurables/coa_substitutions.txt");
 	Log(LogLevel::Progress) << "64 %";
 	flagCrafter.distributeAvailableFlags(politicalManager.getCountries(),
 		 *countryMapper,
@@ -192,16 +193,26 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	Log(LogLevel::Progress) << "70 %";
 	// TODO: EU5 - liberateSlaves, alterSlaveCultures, incorporateStates, designateTreatyPorts, distributeColonialClaims
 	Log(LogLevel::Info) << "><  Slavery, incorporation, treaty ports and colonial claims are not ported yet.";
+	clayManager.designatePortSites(politicalManager.getCountries());
 
 	// Place starting buildings for all centralized countries
 	Log(LogLevel::Progress) << "71 %";
-	// TODO: EU5 - the whole economy: centralized states, CP budgets, balancing, substate budgets, buildings, investment, PMs.
-	Log(LogLevel::Info) << "><  Economy is not ported yet. Vic3 will start everyone with nothing built.";
+	economyManager.loadCentralizedStates(politicalManager.getCountries());
 	Log(LogLevel::Progress) << "72 %";
+	economyManager.assignCountryCPBudgets(politicalManager);
 	Log(LogLevel::Progress) << "73 %";
+	economyManager.balanceNationalBudgets();
 	Log(LogLevel::Progress) << "74 %";
+	economyManager.assignSubStateCPBudgets();
 	Log(LogLevel::Progress) << "75 %";
+	economyManager.buildBuildings(politicalManager.getLawsMap(),
+		 cultureMapper.getV3CultureDefinitions(),
+		 religionMapper.getV3ReligionDefinitions(),
+		 definesLoader);
 	Log(LogLevel::Progress) << "76 %";
+	economyManager.setPMs();
+	economyManager.balanceTreasuries(); // after PMs, they decide what a level costs; before investment, which needs final levels.
+	economyManager.investCapital(politicalManager.getCountries());
 
 	Log(LogLevel::Info) << "*** Goodbye, Vicky 3, and godspeed. ***";
 }

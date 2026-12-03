@@ -6,6 +6,7 @@
 #include "Log.h"
 #include "OSCompatibilityLayer.h"
 #include "V3World/V3World.h"
+#include "outBuildings/outBuildings.h"
 #include "outCharacters/outCharacters.h"
 #include "outCoAs/outCoAs.h"
 #include "outCountries/outCountries.h"
@@ -70,10 +71,6 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	exportCommonHistoryStates(outputName, world.getClayManager().getStates());
 	Log(LogLevel::Progress) << "87 %";
 
-	Log(LogLevel::Info) << "<- Copying Coat of Arms Textures";
-	copyCoATextures(outputName, world.getFlagCrafter().getTexturesToCopy());
-	Log(LogLevel::Progress) << "88 %";
-
 	Log(LogLevel::Info) << "<- Writing Coats of Arms";
 	exportCoAs(outputName, world.getFlagCrafter().getCoatsOfArms());
 	Log(LogLevel::Progress) << "89 %";
@@ -125,8 +122,8 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	exportPops(outputName, world.getClayManager().getStates());
 	Log(LogLevel::Progress) << "98 %";
 
-	// TODO: EU5 - exportBuildings.
-	Log(LogLevel::Info) << "><  Buildings are not converted yet.";
+	Log(LogLevel::Info) << "<- Writing Buildings";
+	exportBuildings(outputName, world.getClayManager().getStates());
 	Log(LogLevel::Progress) << "99 %";
 }
 

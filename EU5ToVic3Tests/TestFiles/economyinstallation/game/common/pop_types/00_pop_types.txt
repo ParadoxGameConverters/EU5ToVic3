@@ -1,0 +1,15 @@
+laborers = {
+	wage_weight = 1
+}
+clerks = {
+	wage_weight = 1.5
+}
+soldiers = {
+	wage_weight = 1.5
+}
+shopkeepers = {
+	wage_weight = 3
+}
+capitalists = {
+	wage_weight = 5
+}

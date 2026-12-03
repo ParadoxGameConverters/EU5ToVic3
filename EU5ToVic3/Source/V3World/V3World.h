@@ -5,6 +5,7 @@
 #include "CountryMapper/CountryMapper.h"
 #include "CultureMapper/CultureMapper.h"
 #include "DatingData.h"
+#include "EconomyManager/EconomyManager.h"
 #include "FlagCrafter/FlagCrafter.h"
 #include "Loaders/DefinesLoader/Vic3DefinesLoader.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
@@ -13,9 +14,6 @@
 #include "PopManager/PopManager.h"
 #include "ProvinceMapper/ProvinceMapper.h"
 #include "ReligionMapper/ReligionMapper.h"
-
-/* EU4ToVic3 also carried an EconomyManager here. It waits on EU5 mappers that don't exist yet (buildings), so it'll join when there's
- * something to feed it. */
 
 namespace EU5
 {
@@ -47,6 +45,7 @@ class World
 	ClayManager clayManager;
 	PoliticalManager politicalManager;
 	PopManager popManager;
+	EconomyManager economyManager;
 	FlagCrafter flagCrafter;
 	LocalizationLoader localizationLoader;
 	LocalizationLoader vanillaLocalizationLoader;

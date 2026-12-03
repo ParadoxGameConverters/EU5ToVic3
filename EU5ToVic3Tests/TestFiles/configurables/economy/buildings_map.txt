@@ -1,22 +1,12 @@
-# NOTE: These do not make more buildings appear, they just adjust State level CP spending priority.
+# EU5 Building (or location raw material) -> V3 building(s) it boosts.
 
-# EU4 Building -> V3 building(s) it boosts.
-# Ex. 1 link = { eu4 = building vic3 = { building } }
-# Ex. 2 link = {
-#   eu4 = building
-#    vic3 = { 
-#        building_1 
-#        building_2 
-#    } 
-#}
+link = { eu5 = fishing_village eu5 = wharf raw = fish vic3 = { building_fishing_wharf } }
 
-link = { eu4 = wharf vic3 = { building_fishing_wharf } }
-
-link = { 
-    eu4 = mills 
-    vic3 = { 
-        building_glassworks
-        building_paper_mills
-        building_logging_camp
-    } 
+link = {
+	eu5 = paper_guild
+	vic3 = {
+		building_glassworks
+		building_paper_mill
+		building_logging_camp
+	}
 }

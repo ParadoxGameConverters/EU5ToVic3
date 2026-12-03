@@ -4,7 +4,6 @@
 #include "ParserHelpers.h"
 #include "ScriptedVariables.h"
 #include <fstream>
-#include <ranges>
 #include <sstream>
 
 void EU5::CoatOfArmsLoader::loadCoatsOfArms(const commonItems::ModFilesystem& modFS)
@@ -24,15 +23,8 @@ void EU5::CoatOfArmsLoader::loadCoatsOfArms(const commonItems::ModFilesystem& mo
 		}
 	clearRegisteredKeywords();
 
-	for (const auto& root: {"main_menu", "in_game"})
-		for (const auto& folder: {"patterns", "colored_emblems", "textured_emblems"})
-			for (const auto& file: modFS.GetAllFilesInFolder(std::string(root) + "/gfx/coat_of_arms/" + folder))
-				textures[folder][file.filename().string()] = file;
-
-	auto textureCount = 0;
-	for (const auto& folderTextures: textures | std::views::values)
-		textureCount += static_cast<int>(folderTextures.size());
-	Log(LogLevel::Info) << "<> " << coatsOfArms.size() << " coats of arms and " << textureCount << " textures for them loaded.";
+	// EU5's textures stay where they are. Vic3 draws with its own, see FlagCrafter.
+	Log(LogLevel::Info) << "<> " << coatsOfArms.size() << " coats of arms loaded.";
 }
 
 void EU5::CoatOfArmsLoader::loadCoatsOfArms(std::istream& theStream)
@@ -74,14 +66,6 @@ std::shared_ptr<EU5::CoatOfArms> EU5::CoatOfArmsLoader::getCoatOfArms(const std:
 	if (const auto& coaItr = coatsOfArms.find(key); coaItr != coatsOfArms.end())
 		return coaItr->second;
 	return nullptr;
-}
-
-std::optional<std::filesystem::path> EU5::CoatOfArmsLoader::getTexturePath(const std::string& folder, const std::string& texture) const
-{
-	if (const auto& folderItr = textures.find(folder); folderItr != textures.end())
-		if (const auto& textureItr = folderItr->second.find(texture); textureItr != folderItr->second.end())
-			return textureItr->second;
-	return std::nullopt;
 }
 
 void EU5::CoatOfArmsLoader::registerKeys()

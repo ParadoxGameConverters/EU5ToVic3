@@ -30,6 +30,9 @@ void V3::BuildingGroup::registerKeys()
 	registerKeyword("parent_group", [this](std::istream& theStream) {
 		parent = commonItems::getString(theStream);
 	});
+	registerKeyword("is_government_funded", [this](std::istream& theStream) {
+		governmentFunded = (commonItems::getString(theStream) == "yes");
+	});
 	registerKeyword("category", [this](std::istream& theStream) {
 		category = commonItems::getString(theStream);
 	});

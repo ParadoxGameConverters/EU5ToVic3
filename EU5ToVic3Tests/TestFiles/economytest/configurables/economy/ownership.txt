@@ -1,0 +1,9 @@
+industry = {
+	ownership = {
+		local = {
+			weight = 1
+		}
+	}
+
+	building_food_industry
+}

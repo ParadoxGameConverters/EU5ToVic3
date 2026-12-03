@@ -133,6 +133,9 @@
     <Filter Include="Mappers\CountryTierMapper">
       <UniqueIdentifier>{f8033d95-0ad7-4b36-a78d-388cc93246c1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\CoASubstitutionMapper">
+      <UniqueIdentifier>{afade4fe-e737-41e5-88e4-6f5ac53c76de}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\CultureMapper">
       <UniqueIdentifier>{bb40b25e-2d56-4371-9171-0af4f5347637}</UniqueIdentifier>
     </Filter>
@@ -327,6 +330,18 @@
     </Filter>
     <Filter Include="Output\outDiplomacy">
       <UniqueIdentifier>{63c135d5-cf71-4ed3-a8db-dea4accb7654}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\EconomyManager\NationalBudget">
+      <UniqueIdentifier>{d954c73a-ec6e-4a23-b66b-2bee303bf7cf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\NationalBudgetLoader">
+      <UniqueIdentifier>{e34d0081-06d7-46b4-9cce-9922b7eb669b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\NationalBudgetLoader\Script">
+      <UniqueIdentifier>{2e6e958b-35d5-47d5-b078-1ddd431210fd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outBuildings">
+      <UniqueIdentifier>{46ac726b-90ab-4849-ad5e-ca29e0791d68}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -781,6 +796,12 @@
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapping.cpp">
       <Filter>Mappers\CountryTierMapper</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapper.cpp">
+      <Filter>Mappers\CoASubstitutionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapping.cpp">
+      <Filter>Mappers\CoASubstitutionMapper</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapper.cpp">
       <Filter>Mappers\TechSetupMapper</Filter>
     </ClCompile>
@@ -927,6 +948,54 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Output\outDiplomacy\outDiplomacy.cpp">
       <Filter>Output\outDiplomacy</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\EconomyManager.cpp">
+      <Filter>Vic3World\EconomyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Packet.cpp">
+      <Filter>Vic3World\EconomyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\BuildingResources.cpp">
+      <Filter>Vic3World\EconomyManager\Building</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\Market.cpp">
+      <Filter>Vic3World\EconomyManager\Demand</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\MarketJobs.cpp">
+      <Filter>Vic3World\EconomyManager\Demand</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\MarketTracker.cpp">
+      <Filter>Vic3World\EconomyManager\Demand</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\EconomyManager\NationalBudget\Sector.cpp">
+      <Filter>Vic3World\EconomyManager\NationalBudget</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\NationalBudgetLoader.cpp">
+      <Filter>Vic3World\Loaders\NationalBudgetLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\SectorLoader.cpp">
+      <Filter>Vic3World\Loaders\NationalBudgetLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\Script\MathScript.cpp">
+      <Filter>Vic3World\Loaders\NationalBudgetLoader\Script</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\Script\AddScript.cpp">
+      <Filter>Vic3World\Loaders\NationalBudgetLoader\Script</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\Script\MultiplyScript.cpp">
+      <Filter>Vic3World\Loaders\NationalBudgetLoader\Script</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\BuildingMapper.cpp">
+      <Filter>Mappers\BuildingMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\BuildingMapping.cpp">
+      <Filter>Mappers\BuildingMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodMapper.cpp">
+      <Filter>Mappers\BuildingMapper\ProductionMethodMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outBuildings\outBuildings.cpp">
+      <Filter>Output\outBuildings</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1432,6 +1501,12 @@
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapping.h">
       <Filter>Mappers\CountryTierMapper</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapper.h">
+      <Filter>Mappers\CoASubstitutionMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapping.h">
+      <Filter>Mappers\CoASubstitutionMapper</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapper.h">
       <Filter>Mappers\TechSetupMapper</Filter>
     </ClInclude>
@@ -1590,6 +1665,54 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Output\outDiplomacy\outDiplomacy.h">
       <Filter>Output\outDiplomacy</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\EconomyManager.h">
+      <Filter>Vic3World\EconomyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Packet.h">
+      <Filter>Vic3World\EconomyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Building\BuildingResources.h">
+      <Filter>Vic3World\EconomyManager\Building</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\Market.h">
+      <Filter>Vic3World\EconomyManager\Demand</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\MarketJobs.h">
+      <Filter>Vic3World\EconomyManager\Demand</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\Demand\MarketTracker.h">
+      <Filter>Vic3World\EconomyManager\Demand</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\EconomyManager\NationalBudget\Sector.h">
+      <Filter>Vic3World\EconomyManager\NationalBudget</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\NationalBudgetLoader.h">
+      <Filter>Vic3World\Loaders\NationalBudgetLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\SectorLoader.h">
+      <Filter>Vic3World\Loaders\NationalBudgetLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\Script\MathScript.h">
+      <Filter>Vic3World\Loaders\NationalBudgetLoader\Script</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\Script\AddScript.h">
+      <Filter>Vic3World\Loaders\NationalBudgetLoader\Script</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\NationalBudgetLoader\Script\MultiplyScript.h">
+      <Filter>Vic3World\Loaders\NationalBudgetLoader\Script</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\BuildingMapper.h">
+      <Filter>Mappers\BuildingMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\BuildingMapping.h">
+      <Filter>Mappers\BuildingMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodMapper.h">
+      <Filter>Mappers\BuildingMapper\ProductionMethodMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outBuildings\outBuildings.h">
+      <Filter>Output\outBuildings</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

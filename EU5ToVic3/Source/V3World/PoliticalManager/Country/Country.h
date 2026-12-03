@@ -4,6 +4,7 @@
 #include "Color.h"
 #include "Configuration.h"
 #include "Date.h"
+#include "EconomyManager/NationalBudget/Sector.h"
 #include "FlagCrafter/FlagCrafter.h"
 #include "IGIdeologiesMapper/IGIdeologiesMapping.h"
 #include "IdeaEffectsMapper/IdeaEffectsMapper.h"
@@ -21,11 +22,10 @@ extern commonItems::Color::Factory laFabricaDeColor;
 
 /* V3 Country, ported from EU4ToVic3: vanilla definitions, the source country, substates, pop counts, conversion from EU5 (color, names,
  * capital, cultures, religion, tier), westernization, literacy, wealth and techs, and the V3-side tech/law queries substates use for
- * infrastructure and buildings.
+ * infrastructure and buildings, and the economy's sectors, budgets and bureaucracy.
  *
  * TODO: EU5 - deferred until their mappers and the EU5 source side exist:
  *  - custom colors
- *  - economy: sectors, bureaucracy usage, distributeGovAdmins
  */
 
 namespace EU5
@@ -48,7 +48,9 @@ namespace V3
 {
 class ClayManager;
 class LocalizationLoader;
+class Building;
 class SubState;
+class Vic3DefinesLoader;
 struct Law;
 struct VanillaCommonCountryData
 {
@@ -105,6 +107,12 @@ struct ProcessedData
 	double civLevel = 0;
 	bool westernized = false;
 	double industryFactor = 1.0; // Modifier changed if EuroCentrism enabled
+	double industryWeight = 0;	  // share of global industry a country should get, not normalized
+	int CPBudget = 0;				  // Construction Points for a country to spend on it's development
+	std::map<std::string, std::shared_ptr<Sector>> industrySectors;
+	double productionTechPercentile = 0;
+	double perCapitaDev = 0;
+	double treasuryHeadroom = 0; // GBP a week of projected income not yet spoken for by government-funded buildings.
 	mappers::IdeaEffect ideaEffect;
 	std::map<std::string, mappers::IGIdeologyMod> igIdeologyModifiers;
 	std::set<std::string> techs;
@@ -180,6 +188,16 @@ class Country: commonItems::parser
 	[[nodiscard]] const auto& getVanillaData() const { return vanillaData; }
 	[[nodiscard]] const auto& getProcessedData() const { return processedData; }
 	[[nodiscard]] const auto& getIndustryFactor() const { return processedData.industryFactor; }
+	[[nodiscard]] const auto& getIndustryWeight() const { return processedData.industryWeight; }
+	[[nodiscard]] const auto& getCPBudget() const { return processedData.CPBudget; }
+	void setIndustryWeight(const double theIndustryWeight) { processedData.industryWeight = theIndustryWeight; }
+	void setCPBudget(const int theBudget) { processedData.CPBudget = theBudget; }
+	void setProductionTechPercentile(const double productionScore) { processedData.productionTechPercentile = productionScore; }
+	void setPerCapitaDev(const double pDev) { processedData.perCapitaDev = pDev; }
+	void setTreasuryHeadroom(const double theHeadroom) { processedData.treasuryHeadroom = theHeadroom; }
+	void spendTreasury(const double theUpkeep) { processedData.treasuryHeadroom -= theUpkeep; }
+	[[nodiscard]] const auto& getTreasuryHeadroom() const { return processedData.treasuryHeadroom; }
+	void addSector(const std::string& sectorName, const std::shared_ptr<Sector>& sector) { processedData.industrySectors.emplace(sectorName, sector); }
 	[[nodiscard]] const auto& getSourceCountry() const { return sourceCountry; }
 	[[nodiscard]] const auto& getSubStates() const { return subStates; }
 	[[nodiscard]] const auto& getUnownedCoreSubStates() const { return unownedCoreSubStates; }
@@ -247,6 +265,10 @@ class Country: commonItems::parser
 
 	[[nodiscard]] bool isCountryDynamic() const { return dynamicCountry; }
 
+	[[nodiscard]] double calculateBureaucracyUsage(const std::map<std::string, Law>& lawsMap, const Vic3DefinesLoader& defines) const;
+	// Hands out government administrations generating at most target bureaucracy, never employing more people than a substate has to spare.
+	void distributeGovAdmins(double target, int PMGeneration, const std::map<std::string, Tech>& techMap, const Building& blueprint) const;
+
   private:
 	void registerKeys();
 	void registerVanillaTypeKeys();
@@ -268,6 +290,9 @@ class Country: commonItems::parser
 	void adjustLiteracy(const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
 	void applyLiteracyAndWealthEffects(const mappers::PopulationSetupMapper& populationSetupMapper);
 	void determineCountryType();
+	[[nodiscard]] double calcSubStateBureaucracy(const std::map<std::string, Law>& lawsMap, const Vic3DefinesLoader& defines) const;
+	[[nodiscard]] double calcInstitutionBureaucracy(const Vic3DefinesLoader& defines) const;
+	[[nodiscard]] double calcCharacterBureaucracy() const;
 	[[nodiscard]] std::optional<Tech> getTechFromMap(const std::string& techName, const std::map<std::string, Tech>& techMap) const;
 
 	std::string tag;

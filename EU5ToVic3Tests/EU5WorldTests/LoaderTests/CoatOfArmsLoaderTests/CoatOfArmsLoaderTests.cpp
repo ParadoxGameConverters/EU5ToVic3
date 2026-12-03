@@ -13,7 +13,6 @@ TEST(EU5World_CoatOfArmsLoaderTests, loaderDefaultsToEmpty)
 
 	EXPECT_TRUE(loader.getCoatsOfArms().empty());
 	EXPECT_EQ(nullptr, loader.getCoatOfArms("SWE"));
-	EXPECT_FALSE(loader.getTexturePath("patterns", "pattern_solid.dds"));
 }
 
 TEST(EU5World_CoatOfArmsLoaderTests, coatsOfArmsCanBeLoadedFromStream)
@@ -63,7 +62,7 @@ TEST(EU5World_CoatOfArmsLoaderTests, junkInsteadOfCoatsIsIgnoredWithWarning)
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Coat of arms SWE is not a block (= none). Ignoring."));
 }
 
-TEST(EU5World_CoatOfArmsLoaderTests, coatsAndTexturesCanBeLoadedFromInstallation)
+TEST(EU5World_CoatOfArmsLoaderTests, coatsCanBeLoadedFromInstallation)
 {
 	EU5::CoatOfArmsLoader loader;
 	loader.loadCoatsOfArms(modFS);
@@ -72,13 +71,6 @@ TEST(EU5World_CoatOfArmsLoaderTests, coatsAndTexturesCanBeLoadedFromInstallation
 	ASSERT_EQ(1, loader.getCoatOfArms("BJA")->getColoredEmblems().size());
 	ASSERT_EQ(1, loader.getCoatOfArms("BJA")->getColoredEmblems()[0].getInstances().size());
 	EXPECT_THAT(loader.getCoatOfArms("BJA")->getColoredEmblems()[0].getInstances()[0].getPosition(), testing::ElementsAre(0.5, 0.25));
-
-	ASSERT_TRUE(loader.getTexturePath("colored_emblems", "ce_eu5_only.dds"));
-	EXPECT_EQ("ce_eu5_only.dds", loader.getTexturePath("colored_emblems", "ce_eu5_only.dds")->filename().string());
-	EXPECT_TRUE(loader.getTexturePath("patterns", "pattern_eu5_only.dds"));
-	EXPECT_TRUE(loader.getTexturePath("textured_emblems", "te_eu5_only.dds"));
-	EXPECT_FALSE(loader.getTexturePath("patterns", "ce_eu5_only.dds")); // wrong folder.
-	EXPECT_FALSE(loader.getTexturePath("colored_emblems", "ce_missing_everywhere.dds"));
 }
 
 TEST(EU5World_CoatOfArmsLoaderTests, saveMadeCoatsComeThroughTheNameMapAndOverrideInstallation)

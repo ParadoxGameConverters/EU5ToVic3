@@ -1,4 +1,5 @@
 #include "SubState.h"
+#include "BuildingMapper/BuildingMapper.h"
 #include "CountryManager/EU5Country.h"
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMapper/CultureMapper.h"
@@ -113,6 +114,7 @@ double V3::SubState::getOverPopulation() const
 void V3::SubState::gatherPossibleBuildings(const std::map<std::string, Building>& templateBuildings,
 	 const BuildingGroups& buildingGroups,
 	 const std::map<std::string, std::map<std::string, double>>& buildingTerrainModifiers,
+	 const mappers::BuildingMapper& buildingMapper,
 	 const std::map<std::string, Law>& lawsMap,
 	 const std::map<std::string, Tech>& techMap,
 	 const std::map<std::string, StateModifier>& traitMap,
@@ -128,7 +130,7 @@ void V3::SubState::gatherPossibleBuildings(const std::map<std::string, Building>
 		// New building from template. Initialize weight and add to substate
 		const auto building = std::make_shared<Building>(templateBuilding);
 
-		building->setWeight(calcBuildingWeight(*building, buildingGroups, buildingTerrainModifiers, lawsMap, techMap, traitMap, traitStrength));
+		building->setWeight(calcBuildingWeight(*building, buildingGroups, buildingTerrainModifiers, buildingMapper, lawsMap, techMap, traitMap, traitStrength));
 		buildings.push_back(building);
 	}
 	sortBuildingsByWeight();
@@ -136,6 +138,7 @@ void V3::SubState::gatherPossibleBuildings(const std::map<std::string, Building>
 
 void V3::SubState::weightBuildings(const BuildingGroups& buildingGroups,
 	 const std::map<std::string, std::map<std::string, double>>& buildingTerrainModifiers,
+	 const mappers::BuildingMapper& buildingMapper,
 	 const std::map<std::string, Law>& lawsMap,
 	 const std::map<std::string, Tech>& techMap,
 	 const std::map<std::string, StateModifier>& traitMap,
@@ -143,7 +146,7 @@ void V3::SubState::weightBuildings(const BuildingGroups& buildingGroups,
 {
 	for (const auto& building: buildings)
 	{
-		building->setWeight(calcBuildingWeight(*building, buildingGroups, buildingTerrainModifiers, lawsMap, techMap, traitMap, traitStrength));
+		building->setWeight(calcBuildingWeight(*building, buildingGroups, buildingTerrainModifiers, buildingMapper, lawsMap, techMap, traitMap, traitStrength));
 	}
 
 	sortBuildingsByWeight();
@@ -257,6 +260,36 @@ double V3::SubState::calcBuildingTerrainWeight(const std::string& building,
 		theWeight += frequency * buildingTerrainModifiers.at(terrain).at(building);
 	}
 	return theWeight;
+}
+
+double V3::SubState::calcBuildingEU5Weight(const Building& building, const mappers::BuildingMapper& buildingMapper, const BuildingGroups& buildingGroups) const
+{
+	// Weight from EU5 buildings and raw materials that map to this VIC3 building, in the substate's weighted data.
+	// A substate made from 5 full chunks each holding a brewery weighs 0.5 for building_food_industry, as EU4ToVic3 did with
+	// EU4 buildings. EU5 buildings have levels, so a level 3 brewery counts thrice, and a location producing wheat counts as one.
+	// Towns, cities and megalopolises lean towards urban buildings, as that's where EU5 kept its workshops.
+	const auto& category = buildingGroups.getAncestralCategory(building.getBuildingGroup());
+	const bool urban = category && *category == "urban";
+
+	double totalWeight = 0;
+	for (const auto& [weightedData, dataWeight]: weightedSourceProvinceData)
+	{
+		for (const auto& [eu5Building, levels]: weightedData.buildingLevels)
+			if (buildingMapper.getVic3Buildings(eu5Building).contains(building.getName()))
+				totalWeight += dataWeight * std::max(levels, 1) / 10;
+		if (buildingMapper.getVic3BuildingsForRawMaterial(weightedData.rawMaterial).contains(building.getName()))
+			totalWeight += dataWeight / 10;
+		if (urban && (weightedData.rank == "town" || weightedData.rank == "city" || weightedData.rank == "megalopolis"))
+			totalWeight += dataWeight / (weightedData.rank == "town" ? 20.0 : 10.0);
+	}
+
+	// Diminishing returns past 5 buildings
+	if (totalWeight <= 0.5)
+		return totalWeight;
+
+	// The lower this coefficient the more powerful the diminishing effect
+	constexpr double diminishingCoefficient = 0.8;
+	return 0.5 + diminishingCoefficient * (totalWeight - 0.5) / log10(1 + totalWeight);
 }
 
 double V3::SubState::calcBuildingTraitWeight(const Building& building, const std::map<std::string, StateModifier>& traitMap, const double traitStrength) const
@@ -376,6 +409,16 @@ bool V3::SubState::isBuildingValid(const Building& building,
 	{
 		return false;
 	}
+	// Nobody to work it, nobody to build it. Starting economies that can't staff their factories don't stay economies for long.
+	if (building.getWorkersPerLevel() > getAvailableWorkforce())
+	{
+		return false;
+	}
+	// Nor can we build what the treasury can't pay for every week. Factories pay their own way, barracks and universities don't.
+	if (building.getUpkeepPerLevel() > 0 && building.getUpkeepPerLevel() > owner->getTreasuryHeadroom())
+	{
+		return false;
+	}
 	if (building.isCoastalOnly() && !isCoastal())
 	{
 		return false;
@@ -431,23 +474,34 @@ int V3::SubState::getBuildingCapacity(const Building& building,
 	 const std::map<std::string, Tech>& techMap,
 	 const std::map<std::string, StateModifier>& traitMap) const
 {
+	// Whatever else caps us, we can't grow past the people available to work here.
+	int workforceCapacity = INT_MAX;
+	if (building.getWorkersPerLevel() > 0)
+		workforceCapacity = building.getLevel() + static_cast<int>(getAvailableWorkforce() / building.getWorkersPerLevel());
+	if (building.getUpkeepPerLevel() > 0)
+		workforceCapacity =
+			 std::min(workforceCapacity, building.getLevel() + static_cast<int>(std::max(0.0, owner->getTreasuryHeadroom()) / building.getUpkeepPerLevel()));
+
 	if (building.isCappedByGov())
 	{
-		return getGovCapacity(building.getName(), lawsMap, techMap, traitMap);
+		return std::min(getGovCapacity(building.getName(), lawsMap, techMap, traitMap), workforceCapacity);
 	}
 
 	if (const auto& isCapped = buildingGroups.tryGetIsCapped(building.getBuildingGroup()); isCapped && isCapped.value())
 	{
-		return getRGOCapacity(building);
+		return std::min(getRGOCapacity(building), workforceCapacity);
 	}
 
-	return INT_MAX;
+	return workforceCapacity;
 }
 
 double V3::SubState::getTotalDev() const
 {
+	// EU5 development of our source locations. Garbage (NaN, negatives) counts for nothing.
 	return std::accumulate(weightedSourceProvinceData.begin(), weightedSourceProvinceData.end(), 0.0, [](double sum, const auto& sourceProv) {
-		return sum + sourceProv.first.weight;
+		if (!std::isfinite(sourceProv.first.development) || sourceProv.first.development <= 0)
+			return sum;
+		return sum + sourceProv.first.development;
 	});
 }
 
@@ -549,6 +603,7 @@ bool V3::SubState::hasRGO(const Building& building, const BuildingGroups& buildi
 double V3::SubState::calcBuildingWeight(const Building& building,
 	 const BuildingGroups& buildingGroups,
 	 const std::map<std::string, std::map<std::string, double>>& buildingTerrainModifiers,
+	 const mappers::BuildingMapper& buildingMapper,
 	 const std::map<std::string, Law>& lawsMap,
 	 const std::map<std::string, Tech>& techMap,
 	 const std::map<std::string, StateModifier>& traitMap,
@@ -560,9 +615,7 @@ double V3::SubState::calcBuildingWeight(const Building& building,
 	}
 
 	const double terrainWeight = calcBuildingTerrainWeight(building.getName(), buildingTerrainModifiers);
-	// TODO: EU5 - EU4ToVic3 added calcBuildingEU4Weight() here: source buildings mapped through BuildingMapper, with diminishing returns.
-	// Bring back an EU5 equivalent over SourceProvinceData::buildings once BuildingMapper is ported.
-	const double sourceBuildingWeight = 0.0;
+	const double sourceBuildingWeight = calcBuildingEU5Weight(building, buildingMapper, buildingGroups);
 	const double traitWeight = calcBuildingTraitWeight(building, traitMap, traitStrength);
 	const double investmentWeight = calcBuildingInvestmentWeight(building);
 	const double industrialWeight = calcBuildingIndustrialWeight(building, buildingGroups);
