@@ -157,8 +157,6 @@
     <ClCompile Include="MapperTests\MinorityPopMapperTests\MinorityPopTests.cpp" />
     <ClCompile Include="MapperTests\PopulationSetupMapperTests\PopulationSetupMapperTests.cpp" />
     <ClCompile Include="MapperTests\PopulationSetupMapperTests\PopulationSetupMappingTests.cpp" />
-    <ClCompile Include="MapperTests\SlaveCultureMapperTests\SlaveCultureMapperTests.cpp" />
-    <ClCompile Include="MapperTests\SlaveCultureMapperTests\SlaveCultureMappingTests.cpp" />
     <ClCompile Include="MapperTests\SuperGroupMapperTests\SuperGroupMapperTests.cpp" />
     <ClCompile Include="MapperTests\SuperGroupMapperTests\SuperGroupParserTests.cpp" />
     <ClCompile Include="MapperTests\TechSetupMapperTests\TechSetupMapperTests.cpp" />
@@ -704,11 +702,6 @@
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\configurables\ig_ideologies.txt">
-      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
-    </CopyFileToFolders>
-  </ItemGroup>
-  <ItemGroup>
-    <CopyFileToFolders Include="TestFiles\configurables\slave_culture_map.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
     </CopyFileToFolders>
   </ItemGroup>

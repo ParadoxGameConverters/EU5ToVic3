@@ -4,7 +4,6 @@
 #include "MinorityPopMapper/MinorityPopMapper.h"
 #include "ModLoader/ModFilesystem.h"
 #include "Pops/StatePops.h"
-#include "SlaveCultureMapper/SlaveCultureMapper.h"
 #include <map>
 #include <memory>
 #include <string>
@@ -51,13 +50,9 @@ class PopManager
 	void generatePops(const ClayManager& clayManager, Configuration::POPULATION population, double populationMultiplier);
 	void applyHomeLands(const ClayManager& clayManager) const;
 	void loadMinorityPopRules(const std::filesystem::path& filePath);
-	void loadSlaveCultureRules(const std::filesystem::path& filePath);
 	void injectReligionsIntoVanillaPops(const std::map<std::string, mappers::CultureDef>& cultureDefs);
 	void injectReligionsIntoDWPops(const std::map<std::string, mappers::CultureDef>& cultureDefs);
 	void liberateSlaves(const PoliticalManager& politicalManager) const;
-	void alterSlaveCultures(const PoliticalManager& politicalManager,
-		 const ClayManager& clayManager,
-		 const std::map<std::string, mappers::CultureDef>& cultureDefs) const;
 
 	[[nodiscard]] std::string getDominantVanillaCulture(const std::string& stateName) const;
 	[[nodiscard]] std::string getDominantVanillaReligion(const std::string& stateName) const;
@@ -89,7 +84,6 @@ class PopManager
 	std::map<std::string, StatePops> dwStatePops;				  // decentralized world - used for shoved and imported states only!
 
 	mappers::MinorityPopMapper minorityPopMapper;
-	mappers::SlaveCultureMapper slaveCultureMapper;
 };
 } // namespace V3
 #endif // POP_MANAGER_H

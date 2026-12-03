@@ -163,9 +163,6 @@
     <Filter Include="Mappers\PopulationSetupMapper">
       <UniqueIdentifier>{1aca59f9-a047-495d-83e7-a78f030e3683}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Mappers\SlaveCultureMapper">
-      <UniqueIdentifier>{3ff53292-8872-4f27-b763-8fae79be5ba9}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Mappers\TechSetupMapper">
       <UniqueIdentifier>{478d05ca-712e-4a62-baaa-7f486dec767c}</UniqueIdentifier>
     </Filter>
@@ -825,12 +822,6 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CoastalMapper\CoastalMapper.cpp">
       <Filter>Mappers\CoastalMapper</Filter>
-    </ClCompile>
-    <ClCompile Include="..\EU5ToVic3\Source\Mappers\SlaveCultureMapper\SlaveCultureMapper.cpp">
-      <Filter>Mappers\SlaveCultureMapper</Filter>
-    </ClCompile>
-    <ClCompile Include="..\EU5ToVic3\Source\Mappers\SlaveCultureMapper\SlaveCultureMapping.cpp">
-      <Filter>Mappers\SlaveCultureMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\WesternizationMapper\WesternizationMapper.cpp">
       <Filter>Mappers\CultureMapper\WesternizationMapper</Filter>
@@ -1530,12 +1521,6 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CoastalMapper\CoastalMapper.h">
       <Filter>Mappers\CoastalMapper</Filter>
-    </ClInclude>
-    <ClInclude Include="..\EU5ToVic3\Source\Mappers\SlaveCultureMapper\SlaveCultureMapper.h">
-      <Filter>Mappers\SlaveCultureMapper</Filter>
-    </ClInclude>
-    <ClInclude Include="..\EU5ToVic3\Source\Mappers\SlaveCultureMapper\SlaveCultureMapping.h">
-      <Filter>Mappers\SlaveCultureMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\WesternizationMapper\WesternizationMapper.h">
       <Filter>Mappers\CultureMapper\WesternizationMapper</Filter>

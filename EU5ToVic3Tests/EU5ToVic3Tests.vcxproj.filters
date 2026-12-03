@@ -439,12 +439,6 @@
     <ClCompile Include="MapperTests\NamedColorsTests\NamedColorsTests.cpp">
       <Filter>MapperTests\NamedColorsTests</Filter>
     </ClCompile>
-    <ClCompile Include="MapperTests\SlaveCultureMapperTests\SlaveCultureMapperTests.cpp">
-      <Filter>MapperTests\SlaveCultureMapperTests</Filter>
-    </ClCompile>
-    <ClCompile Include="MapperTests\SlaveCultureMapperTests\SlaveCultureMappingTests.cpp">
-      <Filter>MapperTests\SlaveCultureMapperTests</Filter>
-    </ClCompile>
     <ClCompile Include="MapperTests\CultureMapperTests\WesternizationMapperTests\WesternizationMapperTests.cpp">
       <Filter>MapperTests\CultureMapperTests\WesternizationMapperTests</Filter>
     </ClCompile>
@@ -966,9 +960,6 @@
     <Filter Include="MapperTests\PopulationSetupMapperTests">
       <UniqueIdentifier>{691c173e-87a9-4006-8760-f61e6943d19c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="MapperTests\SlaveCultureMapperTests">
-      <UniqueIdentifier>{81d64d41-8073-4105-a2e6-15107884eb19}</UniqueIdentifier>
-    </Filter>
     <Filter Include="MapperTests\TechSetupMapperTests">
       <UniqueIdentifier>{8879c215-cdd5-4594-bcd1-ec17813d49c4}</UniqueIdentifier>
     </Filter>
@@ -1422,9 +1413,6 @@
       <Filter>TestFiles\vic3installation\game\common\country_formation</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\ig_ideologies.txt">
-      <Filter>TestFiles\configurables</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\configurables\slave_culture_map.txt">
       <Filter>TestFiles\configurables</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\province_adjacencies.txt">

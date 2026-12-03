@@ -609,11 +609,6 @@ std::map<std::string, V3::StatePops> V3::PopManager::injectReligionsIntoPops(con
 	return newVanillaPops;
 }
 
-void V3::PopManager::loadSlaveCultureRules(const std::filesystem::path& filePath)
-{
-	slaveCultureMapper.loadMappingRules(filePath);
-}
-
 void V3::PopManager::liberateSlaves(const PoliticalManager& politicalManager) const
 {
 	Log(LogLevel::Info) << "-> Liberating slaves where it is banned.";
@@ -648,80 +643,4 @@ void V3::PopManager::liberateSlaves(const PoliticalManager& politicalManager) co
 		}
 	}
 	Log(LogLevel::Info) << "<> Liberated " << counter << " Slave Pops.";
-}
-
-void V3::PopManager::alterSlaveCultures(const PoliticalManager& politicalManager,
-	 const ClayManager& clayManager,
-	 const std::map<std::string, mappers::CultureDef>& cultureDefs) const
-{
-	Log(LogLevel::Info) << "-> Updating Slave Pop Cultures.";
-	auto counter = 0;
-
-	for (const auto& country: politicalManager.getCountries() | std::views::values)
-	{
-		std::set<std::string> cultureLanguages;
-		std::set<std::string> cultureHeritages;
-		for (const auto& culture: country->getProcessedData().cultures)
-		{
-			if (!cultureDefs.contains(culture))
-				continue;
-			const auto& heritage = cultureDefs.at(culture).heritage;
-			cultureHeritages.insert(heritage);
-			const auto& language = cultureDefs.at(culture).language;
-			cultureLanguages.insert(language);
-		}
-		std::optional<std::string> newSlaveCulture;
-		for (const auto& language: cultureLanguages) // try to use language to match a slave culture name.
-		{
-			if (slaveCultureMapper.getSlaveCulture(language))
-			{
-				newSlaveCulture = *slaveCultureMapper.getSlaveCulture(language);
-				break;
-			}
-		}
-		if (!newSlaveCulture)
-		{
-			for (const auto& heritage: cultureHeritages) // let's try heritages.
-			{
-				if (slaveCultureMapper.getSlaveCulture(heritage))
-				{
-					newSlaveCulture = *slaveCultureMapper.getSlaveCulture(heritage);
-					break;
-				}
-			}
-		}
-
-		if (!newSlaveCulture)
-			continue;
-
-		for (const auto& subState: country->getSubStates())
-		{
-			if (subState->getSubStatePops().getSlavePopCount() == 0)
-				continue;
-			const auto& stateName = subState->getHomeStateName();
-			if (!clayManager.stateIsInRegion(stateName, "north_america_strategic_regions") &&
-				 !clayManager.stateIsInRegion(stateName, "south_america_strategic_regions"))
-				continue;
-
-			auto newSubStatePops = subState->getSubStatePops();
-			std::vector<Pop> newPops;
-			for (const auto& pop: subState->getSubStatePops().getPops())
-			{
-				if (pop.getType() == "slaves")
-				{
-					Pop newPop = pop;
-					newPop.setCulture(*newSlaveCulture);
-					newPops.emplace_back(newPop);
-					++counter;
-				}
-				else
-				{
-					newPops.emplace_back(pop);
-				}
-			}
-			newSubStatePops.setPops(newPops);
-			subState->setSubStatePops(newSubStatePops);
-		}
-	}
-	Log(LogLevel::Info) << "<> Updated " << counter << " Slave Pops.";
 }

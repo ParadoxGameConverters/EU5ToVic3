@@ -55,7 +55,6 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	// TODO: EU5 - colonial tags and major formables wait for their phases.
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
 	popManager.loadMinorityPopRules("configurables/minority_pops.txt");
-	// TODO: EU5 - slave_culture_map.txt, once EU5 slaves are understood.
 	cultureMapper.expandCulturalMappings(clayManager, sourceWorld.getCultureLoader(), sourceWorld.getReligionLoader());
 	localizationLoader.scrapeLocalizations(dwFS);
 	vanillaLocalizationLoader.scrapeLocalizations(blankModFS);
@@ -192,8 +191,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.generateAISecretGoals(clayManager);
 	Log(LogLevel::Progress) << "70 %";
 	popManager.liberateSlaves(politicalManager);
-	// TODO: EU5 - alterSlaveCultures. EU4ToVic3 made its slaves out of their masters' cultures and had to rename them. EU5's slaves come
-	// with their own cultures, which we keep until we know better.
+	// EU5 pops bring their own cultures, slaves included. Unlike EU4ToVic3, we keep them.
 	politicalManager.incorporateStates(cultureMapper, clayManager);
 	politicalManager.designateTreatyPorts(clayManager);
 	politicalManager.distributeColonialClaims(clayManager);

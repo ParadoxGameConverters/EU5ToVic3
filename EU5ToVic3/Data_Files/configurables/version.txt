@@ -3,7 +3,7 @@
 version = "0.0A"
 name = "Aardwark"
 source = "EU5"
-minSource = "0.0"
+minSource = "1.4"
 maxSource = "1.4"
 target = "Vic3"
 minTarget = "1.15"
