@@ -16,6 +16,7 @@ class ReligionManager;
 class ProvinceManager;
 class CharacterManager;
 class DiplomacyManager;
+class InternationalOrganizationManager;
 class EU5LocalizationLoader;
 class AdvanceLoader;
 class CountryManager: commonItems::parser
@@ -36,6 +37,7 @@ class CountryManager: commonItems::parser
 	void linkLocations(const ProvinceManager& provinceManager) const;
 	void linkCharacters(const CharacterManager& characterManager) const;
 	void linkDiplomacy(const DiplomacyManager& diplomacyManager) const;
+	void linkInternationalOrganizations(const InternationalOrganizationManager& organizationManager) const;
 	void linkAdvances(const AdvanceLoader& advanceLoader) const;
 	void injectLocalizations(const EU5LocalizationLoader& localizationLoader) const;
 	void filterDeadNations();

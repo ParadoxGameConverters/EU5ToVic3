@@ -237,6 +237,7 @@
     <ClCompile Include="V3WorldTests\PoliticalManagerTests\CountryTests\CharacterTests.cpp" />
     <ClCompile Include="OutputTests\outStrategiesTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\DLCLoaderTests\DLCLoaderTests.cpp" />
+    <ClCompile Include="EU5WorldTests\InternationalOrganizationManagerTests\InternationalOrganizationManagerTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\mod\themod.mod">

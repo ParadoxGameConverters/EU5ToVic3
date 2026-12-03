@@ -146,6 +146,10 @@ void EU5::Country::registerKeys()
 	registerKeyword("great_power_rank", [this](std::istream& theStream) {
 		greatPowerRank = commonItems::getInt(theStream);
 	});
+	registerKeyword("liberty_desire", [this](std::istream& theStream) {
+		// The game knows the token, but a 1337 start save has no subject with any. We take it if it's there.
+		libertyDesire = commonItems::getDouble(theStream);
+	});
 	registerKeyword("score", [this](std::istream& theStream) {
 		parser scoreParser;
 		scoreParser.registerKeyword("score_place", [this](std::istream& theStream) {

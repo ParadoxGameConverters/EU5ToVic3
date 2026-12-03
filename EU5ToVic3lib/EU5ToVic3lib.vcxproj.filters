@@ -301,6 +301,9 @@
     <Filter Include="EU5World\Loaders\DLCLoader">
       <UniqueIdentifier>{952fa3e5-4243-499c-934e-1d5622cdbedb}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5World\InternationalOrganizationManager">
+      <UniqueIdentifier>{e0849de3-e7d3-41db-8345-b1dce62608ef}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.cpp">
@@ -855,6 +858,12 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\DLCLoader\DLCLoader.cpp">
       <Filter>EU5World\Loaders\DLCLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\InternationalOrganizationManager\InternationalOrganization.cpp">
+      <Filter>EU5World\InternationalOrganizationManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\InternationalOrganizationManager\InternationalOrganizationManager.cpp">
+      <Filter>EU5World\InternationalOrganizationManager</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1458,6 +1467,12 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\DLCLoader\DLCLoader.h">
       <Filter>EU5World\Loaders\DLCLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\InternationalOrganizationManager\InternationalOrganization.h">
+      <Filter>EU5World\InternationalOrganizationManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\InternationalOrganizationManager\InternationalOrganizationManager.h">
+      <Filter>EU5World\InternationalOrganizationManager</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

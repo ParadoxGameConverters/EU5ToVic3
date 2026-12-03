@@ -15,6 +15,7 @@
 #include "DefaultMapParser/DefaultMapParser.h"
 #include "DiplomacyManager/DiplomacyManager.h"
 #include "GameVersion.h"
+#include "InternationalOrganizationManager/InternationalOrganizationManager.h"
 #include "LocalizationLoader/EU5LocalizationLoader.h"
 #include "ModLoader/ModFilesystem.h"
 #include "ModLoader/ModLoader.h"
@@ -45,6 +46,7 @@ class World: commonItems::parser
 	[[nodiscard]] const auto& getReligionManager() const { return religionManager; }
 	[[nodiscard]] const auto& getCharacterManager() const { return characterManager; }
 	[[nodiscard]] const auto& getDiplomacyManager() const { return diplomacyManager; }
+	[[nodiscard]] const auto& getInternationalOrganizationManager() const { return organizationManager; }
 	[[nodiscard]] const auto& getWarManager() const { return warManager; }
 	[[nodiscard]] const auto& getRegionManager() const { return regionManager; }
 	[[nodiscard]] const auto& getDefaultMapParser() const { return defaultMapParser; }
@@ -53,6 +55,10 @@ class World: commonItems::parser
 	[[nodiscard]] const auto& getCountrySetupLoader() const { return countrySetupLoader; }
 	[[nodiscard]] const auto& getLocalizationLoader() const { return localizationLoader; }
 	[[nodiscard]] const auto& getAdvanceLoader() const { return advanceLoader; }
+	[[nodiscard]] std::string getHREmperor() const;
+	// The Empire is a loose bunch until the emperor's crown is made hereditary (erbkaisertum). EU4ToVic3 asked the same of reichskrieg.
+	[[nodiscard]] bool isHREDecentralized() const;
+	[[nodiscard]] std::map<std::string, std::string> getHRELocalizations() const; // language -> what EU5 calls the Empire there
 
   private:
 	void registerKeys(const std::shared_ptr<Configuration>& theConfiguration, const commonItems::ConverterVersion& converterVersion);
@@ -90,6 +96,7 @@ class World: commonItems::parser
 	CharacterManager characterManager;
 	DynastyManager dynastyManager;
 	DiplomacyManager diplomacyManager;
+	InternationalOrganizationManager organizationManager;
 	WarManager warManager;
 
 	DefaultMapParser defaultMapParser;

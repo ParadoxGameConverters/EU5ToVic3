@@ -232,6 +232,11 @@ void EU5::World::registerKeys(const std::shared_ptr<Configuration>& theConfigura
 		diplomacyManager.loadDiplomacy(theStream);
 		Log(LogLevel::Info) << "\t<> Imported " << diplomacyManager.getAgreements().size() << " agreements.";
 	});
+	registerKeyword("international_organization_manager", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "\t-> Importing International Organizations";
+		organizationManager.loadOrganizations(theStream);
+		Log(LogLevel::Info) << "\t<> Imported " << organizationManager.getOrganizations().size() << " international organizations.";
+	});
 	registerKeyword("war_manager", [this](std::istream& theStream) {
 		Log(LogLevel::Info) << "\t-> Importing Wars";
 		warManager.loadWars(theStream);
@@ -273,14 +278,41 @@ void EU5::World::crosslinkDatabases()
 	characterManager.linkDynasties(dynastyManager);
 	Log(LogLevel::Info) << "-> Loading Characters into Countries.";
 	countryManager.linkCharacters(characterManager);
+	Log(LogLevel::Info) << "-> Loading Countries into International Organizations.";
+	organizationManager.linkCountries(countryManager); // after the rulers, who tell us who's senior in a union.
 	Log(LogLevel::Info) << "-> Loading Countries into Agreements.";
 	diplomacyManager.linkCountries(countryManager);
+	Log(LogLevel::Info) << "-> Loading Personal Unions into Agreements.";
+	diplomacyManager.importUnions(organizationManager);
 	Log(LogLevel::Info) << "-> Loading Agreements into Countries.";
 	countryManager.linkDiplomacy(diplomacyManager);
+	Log(LogLevel::Info) << "-> Loading International Organizations into Countries.";
+	countryManager.linkInternationalOrganizations(organizationManager);
 	Log(LogLevel::Info) << "-> Loading Countries into Wars.";
 	warManager.linkCountries(countryManager);
 	Log(LogLevel::Info) << "-> Loading Advances into Countries.";
 	countryManager.linkAdvances(advanceLoader);
+}
+
+std::string EU5::World::getHREmperor() const
+{
+	for (const auto& [tag, country]: countryManager.getCountries())
+		if (country->isHREmperor())
+			return tag;
+	return {};
+}
+
+bool EU5::World::isHREDecentralized() const
+{
+	const auto& hre = organizationManager.getOrganization("hre");
+	return !hre || !hre->hasPolicy("erbkaisertum_policy");
+}
+
+std::map<std::string, std::string> EU5::World::getHRELocalizations() const
+{
+	if (const auto& locs = localizationLoader.getTextInEachLanguage("hre"); locs)
+		return *locs;
+	return {};
 }
 
 void EU5::World::countHeads() const

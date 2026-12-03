@@ -4,6 +4,7 @@
 #include "CommonRegexes.h"
 #include "CultureManager/CultureManager.h"
 #include "DiplomacyManager/DiplomacyManager.h"
+#include "InternationalOrganizationManager/InternationalOrganizationManager.h"
 #include "LocalizationLoader/EU5LocalizationLoader.h"
 #include "Log.h"
 #include "ParserHelpers.h"
@@ -255,7 +256,69 @@ void EU5::CountryManager::linkDiplomacy(const DiplomacyManager& diplomacyManager
 				++rivalCounter;
 			}
 
-	Log(LogLevel::Info) << "<> " << subjectCounter << " subjects, " << allianceCounter << " alliances and " << rivalCounter << " rivalries updated.";
+	auto truceCounter = 0;
+	for (const auto& [tag, truces]: diplomacyManager.getTruces())
+		if (const auto& country = getCountry(tag); country)
+			for (const auto& [target, truceEnd]: truces)
+			{
+				country->addTruce(target, truceEnd);
+				++truceCounter;
+			}
+
+	Log(LogLevel::Info) << "<> " << subjectCounter << " subjects, " << allianceCounter << " alliances, " << rivalCounter << " rivalries and " << truceCounter
+							  << " truces updated.";
+}
+
+void EU5::CountryManager::linkInternationalOrganizations(const InternationalOrganizationManager& organizationManager) const
+{
+	// The Holy Roman Empire. Its leader is the emperor, and everyone in all_members is in it, the emperor included.
+	if (const auto& hre = organizationManager.getOrganization("hre"); hre)
+	{
+		auto emperor = hre->getLeader();
+		if (emperor.empty())
+			if (const auto& emperors = hre->getCountriesWithStatus("emperor"); !emperors.empty())
+				emperor = *emperors.begin();
+
+		auto memberCounter = 0;
+		for (const auto& member: hre->getMembers())
+			if (const auto& country = getCountry(member); country)
+			{
+				country->setInHRE();
+				++memberCounter;
+			}
+
+		auto electorCounter = 0;
+		for (const auto& status: {"elector", "archbishop_elector"})
+			for (const auto& elector: hre->getCountriesWithStatus(status))
+				if (const auto& country = getCountry(elector); country)
+				{
+					country->setHREElector();
+					++electorCounter;
+				}
+
+		if (const auto& country = getCountry(emperor); country)
+		{
+			country->setHREmperor();
+			country->setInHRE();
+			Log(LogLevel::Info) << "<> The Holy Roman Emperor is " << emperor << ", over " << memberCounter << " members and " << electorCounter << " electors.";
+		}
+		else
+			Log(LogLevel::Warning) << "The Holy Roman Empire has " << memberCounter << " members but no emperor we know of.";
+	}
+	else
+		Log(LogLevel::Info) << "<> There is no Holy Roman Empire. Voltaire would be pleased.";
+
+	// The Middle Kingdom is led by the Celestial Emperor, whoever holds the mandate.
+	if (const auto& middleKingdom = organizationManager.getOrganization("middle_kingdom"); middleKingdom)
+	{
+		if (const auto& country = getCountry(middleKingdom->getLeader()); country)
+		{
+			country->setCelestialEmperor();
+			Log(LogLevel::Info) << "<> The Celestial Emperor is " << country->getTag() << ".";
+		}
+		else
+			Log(LogLevel::Warning) << "The Middle Kingdom has no emperor we know of.";
+	}
 }
 
 void EU5::CountryManager::linkAdvances(const AdvanceLoader& advanceLoader) const

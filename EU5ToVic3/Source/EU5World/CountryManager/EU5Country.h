@@ -62,6 +62,7 @@ class Country: commonItems::parser
 	[[nodiscard]] auto getGold() const { return gold; }
 	[[nodiscard]] auto getPopulation() const { return population; } // last month's, in thousands.
 	[[nodiscard]] auto getStartingTechLevel() const { return startingTechLevel; }
+	[[nodiscard]] const auto& getLibertyDesire() const { return libertyDesire; } // 0-100, only subjects have one, if that.
 
 	// linked data
 	[[nodiscard]] std::string getName(const std::string& language) const;
@@ -84,6 +85,11 @@ class Country: commonItems::parser
 	[[nodiscard]] const auto& getSubjects() const { return subjects; }
 	[[nodiscard]] const auto& getAllies() const { return allies; }
 	[[nodiscard]] const auto& getRivals() const { return rivals; }
+	[[nodiscard]] const auto& getTruces() const { return truces; } // target tag -> expiry date
+	[[nodiscard]] auto isHREmperor() const { return hreEmperor; }
+	[[nodiscard]] auto isInHRE() const { return inHRE; } // the emperor too.
+	[[nodiscard]] auto isHREElector() const { return hreElector; }
+	[[nodiscard]] auto isCelestialEmperor() const { return celestialEmperor; } // leads the Middle Kingdom
 	[[nodiscard]] bool hasCores() const { return !coreLocationIDs.empty(); }
 	[[nodiscard]] auto getAdmTech() const { return admTech; } // age-weighted advances, see AdvanceLoader.
 	[[nodiscard]] auto getDipTech() const { return dipTech; }
@@ -119,6 +125,11 @@ class Country: commonItems::parser
 	void addSubject(const std::string& theSubject) { subjects.emplace(theSubject); }
 	void addAlly(const std::string& theAlly) { allies.emplace(theAlly); }
 	void addRival(const std::string& theRival) { rivals.emplace(theRival); }
+	void addTruce(const std::string& theTarget, const date& theExpiry) { truces[theTarget] = theExpiry; }
+	void setHREmperor() { hreEmperor = true; }
+	void setInHRE() { inHRE = true; }
+	void setHREElector() { hreElector = true; }
+	void setCelestialEmperor() { celestialEmperor = true; }
 	void setAge(const int theAge) { age = theAge; }
 	void setTechs(const double theAdmTech, const double theDipTech, const double theMilTech)
 	{
@@ -168,6 +179,7 @@ class Country: commonItems::parser
 	double gold = 0;
 	double population = 0;
 	int startingTechLevel = 0;
+	std::optional<double> libertyDesire;
 
 	// linked data
 	std::map<std::string, std::string> namesByLanguage;		// language, name
@@ -186,6 +198,11 @@ class Country: commonItems::parser
 	std::set<std::string> subjects;
 	std::set<std::string> allies;
 	std::set<std::string> rivals;
+	std::map<std::string, date> truces;
+	bool hreEmperor = false;
+	bool inHRE = false;
+	bool hreElector = false;
+	bool celestialEmperor = false;
 	double admTech = 0;
 	double dipTech = 0;
 	double milTech = 0;
