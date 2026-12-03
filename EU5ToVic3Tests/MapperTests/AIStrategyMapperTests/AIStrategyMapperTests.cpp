@@ -76,3 +76,21 @@ TEST(Mappers_AIStrategyMapperTests, StrategiesFallBackOnDefaultsAndOverridesWin)
 	EXPECT_THAT(mapper.getPolStrategies(country, clayManager),
 		 testing::UnorderedElementsAre(std::pair<const std::string, int>("ai_strategy_reactionary_agenda", 0)));
 }
+
+TEST(Mappers_AIStrategyMappingTests, EmperorsAddUpToo)
+{
+	const auto clayManager = prepClayManager();
+	std::stringstream input;
+	input << "hremperor = 100 cemperor = 50\n";
+	const mappers::AIStrategyMapping mapping(input);
+
+	const auto bohemia = prepCountry("");
+	bohemia.getSourceCountry()->setHREmperor();
+	const auto yuan = prepCountry("");
+	yuan.getSourceCountry()->setCelestialEmperor();
+	const auto nobody = prepCountry("");
+
+	EXPECT_EQ(100, mapping.matchStrategy(bohemia, clayManager));
+	EXPECT_EQ(50, mapping.matchStrategy(yuan, clayManager));
+	EXPECT_EQ(0, mapping.matchStrategy(nobody, clayManager));
+}

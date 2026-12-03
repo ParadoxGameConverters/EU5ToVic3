@@ -8,7 +8,8 @@
 #  		values = { some_leaning = value } -> EU5 societal value leanings (serfdom, free_subjects, belligerent...) add their value.
 #  		gp = value -> is eu5 gp (top 8 of the great power ranking)? add value.
 #  		not_gp = value -> is not eu5 gp? add value.
-#  		(cemperor and hremperor wait until the Middle Kingdom and the HRE are parsed from EU5.)
+#  		cemperor = value -> is celestial emperor (leads EU5's Middle Kingdom)? add value
+#  		hremperor = value -> is hre emperor? add value
 #		override = yes -> if this rule matches, ignore all others and use only this.
 #  }
 #  default = strategy -> if a country matches no strategy, they default to this strategy
@@ -61,6 +62,7 @@ adm = {
 dip = {
 	ai_strategy_maintain_power_balance = {
 		not_gp = 50
+		hremperor = 100
 		values = {
 			conciliatory = 25
 		}
@@ -120,7 +122,10 @@ pol = {
 			law_parliamentary_republic = 25
 		}
 	}
-	# ai_strategy_maintain_mandate_of_heaven waits for the Middle Kingdom (cemperor), as it overrides everything else.
+	ai_strategy_maintain_mandate_of_heaven = {
+		cemperor = 50
+		override = yes
+	}
 	default = ai_strategy_conservative_agenda
 # ai_strategy_reactionary_agenda - not at start
 # ai_strategy_egalitarian_agenda - not at start

@@ -111,6 +111,22 @@ void Configuration::registerKeys()
 		}
 		Log(LogLevel::Info) << "Eurocentrism: " << static_cast<int>(configBlock.euroCentric);
 	});
+	registerKeyword("formblocs", [this](std::istream& theStream) {
+		const auto formBlocsString = commonItems::getString(theStream);
+		try
+		{
+			const auto formBlocs = std::stoi(formBlocsString);
+			if (formBlocs >= static_cast<int>(FORMBLOCS::Enabled) && formBlocs <= static_cast<int>(FORMBLOCS::HREOnly))
+				configBlock.formBlocs = static_cast<FORMBLOCS>(formBlocs);
+			else
+				Log(LogLevel::Warning) << "Form blocs option " << formBlocsString << " is unknown, defaulting to forming them.";
+		}
+		catch (const std::exception&)
+		{
+			Log(LogLevel::Warning) << "Form blocs option " << formBlocsString << " is garbage, defaulting to forming them.";
+		}
+		Log(LogLevel::Info) << "Form Blocs: " << static_cast<int>(configBlock.formBlocs);
+	});
 	registerKeyword("population_multiplier", [this](std::istream& theStream) {
 		const auto populationMultiplierString = commonItems::getString(theStream);
 		try

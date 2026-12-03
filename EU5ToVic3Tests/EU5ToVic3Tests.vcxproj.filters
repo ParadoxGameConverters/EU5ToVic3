@@ -505,6 +505,15 @@
     <ClCompile Include="EU5WorldTests\InternationalOrganizationManagerTests\InternationalOrganizationManagerTests.cpp">
       <Filter>EU5WorldTests\InternationalOrganizationManagerTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\DiplomaticMapperTests\DiplomaticMapperTests.cpp">
+      <Filter>MapperTests\DiplomaticMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\PoliticalManagerTests\PoliticalManagerDiplomacyTests.cpp">
+      <Filter>V3WorldTests\PoliticalManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outDiplomacyTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="EU5WorldTests\BuildingManagerTests">
@@ -986,6 +995,9 @@
     </Filter>
     <Filter Include="EU5WorldTests\InternationalOrganizationManagerTests">
       <UniqueIdentifier>{a3f886c2-a91b-4a3b-8949-9780f98fcc18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\DiplomaticMapperTests">
+      <UniqueIdentifier>{452ce6d2-991d-4585-a3a4-eb97f3577a84}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

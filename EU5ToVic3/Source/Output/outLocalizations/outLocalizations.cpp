@@ -95,6 +95,13 @@ void OUT::outCultureLocs(std::ostream& output,
 	}
 }
 
+void OUT::outPowerBlocLocs(std::ostream& output, const std::string& language, const std::vector<V3::PowerBloc>& powerBlocs)
+{
+	for (const auto& bloc: powerBlocs)
+		if (bloc.localizations.contains(language))
+			output << " " << bloc.name << ": \"" << sanitize(bloc.localizations.at(language)) << "\"\n";
+}
+
 void OUT::exportCountryNamesAdjectivesAndFlavor(const std::filesystem::path& outputName,
 	 const std::map<std::string, std::shared_ptr<V3::Country>>& countries,
 	 const V3::LocalizationLoader& knownLocs)
@@ -115,6 +122,16 @@ void OUT::exportReligionLocs(const std::filesystem::path& outputName,
 	{
 		auto output = openLocFile(outputName, language, "99_converted_religions");
 		outReligionLocs(output, language, religions, knownLocs);
+		output.close();
+	}
+}
+
+void OUT::exportPowerBlocLocs(const std::filesystem::path& outputName, const std::vector<V3::PowerBloc>& powerBlocs)
+{
+	for (const auto& language: knownVic3Localizations)
+	{
+		auto output = openLocFile(outputName, language, "converted_power_blocs");
+		outPowerBlocLocs(output, language, powerBlocs);
 		output.close();
 	}
 }

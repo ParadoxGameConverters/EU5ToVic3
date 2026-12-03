@@ -47,6 +47,8 @@ class IGIdeologiesMapping: commonItems::parser
 	std::set<std::string> capitals;
 	std::set<std::string> laws;
 	std::optional<bool> colony;
+	std::optional<bool> emperorOfChina;
+	std::optional<bool> HREmperor;
 	std::map<std::string, IGIdeologyMod> IGIdeologyMods; // ig, added and removed ideologies.
 };
 } // namespace mappers

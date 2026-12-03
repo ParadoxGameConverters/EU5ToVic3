@@ -265,3 +265,47 @@ TEST(ConfigurationTests, EU5VersionIsReadFromInstallationRootAfterGameIsAppended
 	ASSERT_TRUE(configuration.getEU5Version());
 	EXPECT_EQ("1.0.3", configuration.getEU5Version()->toShortString());
 }
+
+TEST(ConfigurationTests, FormBlocsDefaultsToYesAndCanBeSet)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	const commonItems::ConverterVersion converterVersion;
+	const auto configuration = Configuration(configurationInput, converterVersion);
+
+	std::stringstream configurationInput2;
+	configurationInput2 << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput2 << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput2 << "formblocs = \"3\"\n";
+	const auto configuration2 = Configuration(configurationInput2, converterVersion);
+
+	EXPECT_EQ(Configuration::FORMBLOCS::Enabled, configuration.configBlock.formBlocs);
+	EXPECT_EQ(Configuration::FORMBLOCS::HREOnly, configuration2.configBlock.formBlocs);
+}
+
+TEST(ConfigurationTests, GarbageFormBlocsDefaultsWithWarnings)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "formblocs = \"lots\"\n";
+	const commonItems::ConverterVersion converterVersion;
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const auto configuration = Configuration(configurationInput, converterVersion);
+
+	std::stringstream configurationInput2;
+	configurationInput2 << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput2 << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput2 << "formblocs = \"4\"\n";
+	const auto configuration2 = Configuration(configurationInput2, converterVersion);
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Form blocs option lots is garbage, defaulting to forming them.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Form blocs option 4 is unknown, defaulting to forming them.)"));
+	EXPECT_EQ(Configuration::FORMBLOCS::Enabled, configuration.configBlock.formBlocs);
+	EXPECT_EQ(Configuration::FORMBLOCS::Enabled, configuration2.configBlock.formBlocs);
+}

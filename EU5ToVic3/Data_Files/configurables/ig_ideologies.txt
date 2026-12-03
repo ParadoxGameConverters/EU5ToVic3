@@ -10,13 +10,15 @@
 #capital = yy			### Where is the country's capital located?
 #law = xx				### What Victoria 3 laws does the country have?
 #colony = yes/no		### Is this country an EU5 colonial subject?
+#eoc = yes/no			### Is this country the Emperor of China (leads EU5's Middle Kingdom)?
+#hremperor = yes/no		### Is this country the Holy Roman Emperor?
 #ig_cc = [remove:|add:]ideology_dd	### Which IG gains or loses which ideology?
 #}
 #
 # All conditions in a link must match. Repeating a key means any of its values will do.
-# (eoc and hremperor wait until the Middle Kingdom and the HRE are parsed from EU5.)
 
 # The Confucian scholar-officials of the Middle Kingdom and those who took after it.
+link = { eoc = yes ig_landowners = add:ideology_scholar_paternalistic ig_landowners = remove:ideology_paternalistic }
 link = { eu5government = sinicized eu5government = three_departments_system ig_landowners = add:ideology_scholar_paternalistic ig_landowners = remove:ideology_paternalistic }
 link = { eu5religion = sanjiao ig_devout = add:ideology_confucian ig_devout = remove:ideology_pious ig_devout = remove:ideology_moralist }
 

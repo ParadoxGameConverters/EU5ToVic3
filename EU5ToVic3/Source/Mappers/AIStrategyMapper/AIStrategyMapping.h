@@ -31,6 +31,8 @@ class AIStrategyMapping: commonItems::parser
 	std::map<std::string, int> values; // EU5 societal value leanings: serfdom, free_subjects...
 	int gp = 0;
 	int notGP = 0;
+	int hremperor = 0;
+	int cemperor = 0;
 	bool override = false;
 };
 } // namespace mappers

@@ -3,6 +3,7 @@
 #include "CultureMapper/CultureDefinitionLoader/CultureDef.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
 #include "PoliticalManager/Country/Country.h"
+#include "PoliticalManager/Diplomacy/PowerBloc.h"
 #include "ReligionMapper/ReligionDefinitionLoader/ReligionDef.h"
 #include <filesystem>
 #include <map>
@@ -10,6 +11,7 @@
 #include <ostream>
 #include <set>
 #include <string>
+#include <vector>
 
 namespace OUT
 {
@@ -29,6 +31,7 @@ void outCultureLocs(std::ostream& output,
 	 const std::string& language,
 	 const std::map<std::string, mappers::CultureDef>& cultures,
 	 const V3::LocalizationLoader& knownLocs);
+void outPowerBlocLocs(std::ostream& output, const std::string& language, const std::vector<V3::PowerBloc>& powerBlocs);
 
 void exportCountryNamesAdjectivesAndFlavor(const std::filesystem::path& outputName,
 	 const std::map<std::string, std::shared_ptr<V3::Country>>& countries,
@@ -39,8 +42,7 @@ void exportReligionLocs(const std::filesystem::path& outputName,
 void exportCultureLocs(const std::filesystem::path& outputName,
 	 const std::map<std::string, mappers::CultureDef>& cultures,
 	 const V3::LocalizationLoader& knownLocs);
-
-// TODO: EU5 - character and power bloc locs, once characters and power blocs are ported.
+void exportPowerBlocLocs(const std::filesystem::path& outputName, const std::vector<V3::PowerBloc>& powerBlocs);
 
 } // namespace OUT
 

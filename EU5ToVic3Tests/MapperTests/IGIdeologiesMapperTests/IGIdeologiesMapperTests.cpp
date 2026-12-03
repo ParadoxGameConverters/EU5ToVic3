@@ -67,3 +67,32 @@ TEST(Mappers_IGIdeologiesMapperTests, CountriesWithoutEU5SourceAreLeftAlone)
 
 	EXPECT_TRUE(mapper.getIGIdeologyMods(V3::Country(), cultureMapper, religionMapper, clayManager).empty());
 }
+
+TEST(Mappers_IGIdeologiesMapperTests, EmperorsGetTheirOwnIdeologies)
+{
+	std::stringstream input;
+	input << "link = { eoc = yes ig_landowners = add:ideology_scholar_paternalistic }\n";
+	input << "link = { hremperor = yes ig_landowners = add:ideology_austrian_hegemony }\n";
+	input << "link = { hremperor = no eu5gov = monarchy ig_devout = add:ideology_pious }\n";
+	mappers::IGIdeologiesMapper mapper;
+	mapper.loadMappingRules(input);
+	const V3::ClayManager clayManager;
+	const mappers::CultureMapper cultureMapper;
+	const mappers::ReligionMapper religionMapper;
+
+	auto bohemia = prepCountry("government = { type = monarchy }", "catholic");
+	bohemia.getSourceCountry()->setHREmperor();
+	auto yuan = prepCountry("government = { type = theocracy }", "sanjiao");
+	yuan.getSourceCountry()->setCelestialEmperor();
+	const auto france = prepCountry("government = { type = monarchy }", "catholic");
+
+	const auto bohemiaMods = mapper.getIGIdeologyMods(bohemia, cultureMapper, religionMapper, clayManager);
+	ASSERT_EQ(1, bohemiaMods.size());
+	EXPECT_THAT(bohemiaMods.at("ig_landowners").addedIdeologies, testing::UnorderedElementsAre("ideology_austrian_hegemony"));
+	const auto yuanMods = mapper.getIGIdeologyMods(yuan, cultureMapper, religionMapper, clayManager);
+	ASSERT_EQ(1, yuanMods.size());
+	EXPECT_THAT(yuanMods.at("ig_landowners").addedIdeologies, testing::UnorderedElementsAre("ideology_scholar_paternalistic"));
+	const auto franceMods = mapper.getIGIdeologyMods(france, cultureMapper, religionMapper, clayManager);
+	ASSERT_EQ(1, franceMods.size()); // no emperor, but a monarchy.
+	EXPECT_TRUE(franceMods.contains("ig_devout"));
+}

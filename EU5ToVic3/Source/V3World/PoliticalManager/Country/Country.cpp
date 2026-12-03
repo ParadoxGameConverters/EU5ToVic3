@@ -352,7 +352,9 @@ void V3::Country::convertFromEU5Country(const ClayManager& clayManager,
 	// Were we a GP in EU5?
 	processedData.wasGP = sourceCountry->isGP();
 
-	// TODO: EU5 - HRE membership and emperorship, once international organizations are parsed (diplomacy phase).
+	// HRE?
+	processedData.isHREmember = sourceCountry->isInHRE();
+	processedData.isHREmperor = sourceCountry->isHREmperor();
 
 	// slavery - we're setting this law right here and now as it's a base for further laws later when we have techs.
 	if (sourceCountry->getLaws().contains("slavery_laws") && sourceCountry->getLaws().at("slavery_laws") == "slavery_outlawed")
@@ -794,7 +796,8 @@ void V3::Country::convertCharacters(const mappers::CharacterTraitMapper& charact
 			 conversionDate);
 	};
 
-	if (eu5Ruler && !eu5Ruler->isDead())
+	// PU fix - having same fellow in a PU leads to a CTD, so junior partners go without their (shared) ruler.
+	if (eu5Ruler && !eu5Ruler->isDead() && !deleteRuler)
 	{
 		auto character = makeCharacter(*eu5Ruler);
 		character.ruler = true;
@@ -808,6 +811,29 @@ void V3::Country::convertCharacters(const mappers::CharacterTraitMapper& charact
 		auto character = makeCharacter(*eu5Heir);
 		character.heir = true;
 		processedData.characters.emplace_back(character);
+	}
+}
+
+V3::Relation& V3::Country::getRelation(const std::string& target)
+{
+	const auto& relation = processedData.relations.find(target);
+	if (relation != processedData.relations.end())
+		return relation->second;
+	Relation newRelation(target);
+	processedData.relations.emplace(target, newRelation);
+	const auto& newRelRef = processedData.relations.find(target);
+	return newRelRef->second;
+}
+
+void V3::Country::leaveIsolationism()
+{
+	if (processedData.laws.contains("law_isolationism"))
+	{
+		processedData.laws.erase("law_isolationism");
+		processedData.laws.emplace("law_mercantilism");
+		processedData.techs.emplace("international_trade");
+		processedData.techs.emplace("tech_bureaucracy");
+		processedData.techs.emplace("urbanization");
 	}
 }
 

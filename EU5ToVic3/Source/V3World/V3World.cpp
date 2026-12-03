@@ -51,7 +51,8 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.loadAIStrategies("configurables/ai_strategy_map.txt");
 	politicalManager.loadAISecretGoals("configurables/ai_secret_goal_map.txt");
 	politicalManager.loadCharacterTraitMapperRules("configurables/character_traits.txt");
-	// TODO: EU5 - diplomacy, colonial tags and major formables wait for their phases.
+	politicalManager.loadDiplomaticMapperRules("configurables/diplomatic_map.txt");
+	// TODO: EU5 - colonial tags and major formables wait for their phases.
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
 	popManager.loadMinorityPopRules("configurables/minority_pops.txt");
 	// TODO: EU5 - slave_culture_map.txt, once EU5 slaves are understood.
@@ -135,8 +136,17 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.setupTech();
 	Log(LogLevel::Progress) << "58 %";
 	politicalManager.setupLaws(cultureMapper);
-	// TODO: EU5 - convertDiplomacy, power blocs, rivals, truces (diplomacy phase).
-	Log(LogLevel::Info) << "><  Diplomacy, power blocs, rivals and truces are not ported yet.";
+	politicalManager.convertDiplomacy(sourceWorld.getDiplomacyManager().getAgreements(), datingData.lastEU5Date);
+	if (configBlock.formBlocs == Configuration::FORMBLOCS::Enabled)
+	{
+		politicalManager.createPowerBlocs();
+	}
+	if (configBlock.formBlocs != Configuration::FORMBLOCS::Disabled)
+	{
+		politicalManager.createHREPowerBloc(!sourceWorld.getHREmperor().empty(), sourceWorld.isHREDecentralized(), sourceWorld.getHRELocalizations());
+	}
+	politicalManager.convertRivals();
+	politicalManager.convertTruces(datingData.lastEU5Date);
 
 	Log(LogLevel::Progress) << "59 %";
 	clayManager.squashAllSubStates(politicalManager);

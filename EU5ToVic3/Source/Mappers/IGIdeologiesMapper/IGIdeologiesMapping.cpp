@@ -48,6 +48,12 @@ void mappers::IGIdeologiesMapping::registerKeys()
 	registerKeyword("colony", [this](std::istream& theStream) {
 		colony = (commonItems::getString(theStream) == "yes");
 	});
+	registerKeyword("eoc", [this](std::istream& theStream) {
+		emperorOfChina = (commonItems::getString(theStream) == "yes");
+	});
+	registerKeyword("hremperor", [this](std::istream& theStream) {
+		HREmperor = (commonItems::getString(theStream) == "yes");
+	});
 	registerRegex(R"(ig_\w+)", [this](const std::string& IGName, std::istream& theStream) {
 		if (!IGIdeologyMods.contains(IGName))
 			IGIdeologyMods.emplace(IGName, IGIdeologyMod());
@@ -197,7 +203,17 @@ bool mappers::IGIdeologiesMapping::matchCountry(const V3::Country& country,
 			return false;
 	}
 
-	// TODO: EU5 - eoc and hremperor, once the Middle Kingdom and the HRE (international organizations) are parsed.
+	if (emperorOfChina)
+	{
+		if (srcCountry->isCelestialEmperor() != *emperorOfChina)
+			return false;
+	}
+
+	if (HREmperor)
+	{
+		if (srcCountry->isHREmperor() != *HREmperor)
+			return false;
+	}
 
 	return true;
 }

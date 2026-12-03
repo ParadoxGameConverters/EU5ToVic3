@@ -5,6 +5,10 @@
 #include "CharacterTraitMapper/CharacterTraitMapper.h"
 #include "Configuration.h"
 #include "CountryTierMapper/CountryTierMapper.h"
+#include "Diplomacy/Agreement.h"
+#include "Diplomacy/PowerBloc.h"
+#include "Diplomacy/Treaty.h"
+#include "DiplomaticMapper/DiplomaticMapper.h"
 #include "IGIdeologiesMapper/IGIdeologiesMapper.h"
 #include "IdeaEffectsMapper/IdeaEffectsMapper.h"
 #include "LawMapper/LawMapper.h"
@@ -23,16 +27,18 @@
 #include <vector>
 
 /* PoliticalManager, ported from EU4ToVic3: the country container, vanilla countries, EU5 country import, decentralized countries for
- * leftover clay, conversion of all three kinds of countries, westernization, tech and laws.
+ * leftover clay, conversion of all three kinds of countries, westernization, tech, laws, and diplomacy: subjects, treaties, power blocs
+ * (the HRE among them), rivals and truces.
  *
  * TODO: EU5 - deferred to later phases:
- *  - diplomacy, power blocs, rivals, truces, colonial tag replacement, incorporation, treaty ports, colonial claims
+ *  - colonial tag replacement, incorporation, treaty ports, colonial claims
  *  - formables, releasables
  */
 
 namespace EU5
 {
 class Country;
+class Agreement;
 class CultureLoader;
 class ReligionLoader;
 class EU5LocalizationLoader;
@@ -69,6 +75,8 @@ class PoliticalManager
 	void loadAIStrategies(const std::filesystem::path& filePath);
 	void loadAISecretGoals(const std::filesystem::path& filePath);
 	void loadCharacterTraitMapperRules(const std::filesystem::path& filePath);
+	void loadDiplomaticMapperRules(const std::filesystem::path& filePath);
+	void loadDiplomaticMapperRules(std::istream& theStream);
 	void loadCountryMapper(const std::shared_ptr<mappers::CountryMapper>& theCountryMapper);
 	void importEU5Countries(const std::map<std::string, std::shared_ptr<EU5::Country>>& eu5Countries);
 	void generateDecentralizedCountries(const ClayManager& clayManager, const PopManager& popManager);
@@ -82,6 +90,16 @@ class PoliticalManager
 	void setupTech();
 	void setupLaws(const mappers::CultureMapper& cultureMapper);
 	[[nodiscard]] const auto& getLawsMap() const { return lawMapper.getLaws(); }
+
+	void convertDiplomacy(const std::vector<EU5::Agreement>& eu5Agreements, const date& conversionDate);
+	[[nodiscard]] const auto& getAgreements() const { return agreements; }
+	[[nodiscard]] const auto& getTreaties() const { return treaties; }
+	void createPowerBlocs();
+	void createHREPowerBloc(bool HREexists, bool decentralized, const std::map<std::string, std::string>& HRELocalizations);
+	[[nodiscard]] const auto& getPowerBlocs() const { return powerBlocs; }
+	void convertRivals();
+	void convertTruces(const date& lastEU5Date);
+
 	void alterIGIdeologies(const mappers::CultureMapper& cultureMapper, const mappers::ReligionMapper& religionMapper, const ClayManager& clayManager);
 	void generateAIStrategies(const ClayManager& clayManager);
 	void generateAISecretGoals(const ClayManager& clayManager);
@@ -109,8 +127,14 @@ class PoliticalManager
 	static std::string getDominantDemographic(const std::vector<Demographic>& demographics);
 	void setupInstitutions(const std::shared_ptr<Country>& country) const;
 	void grantLawFromGroup(const std::string& lawGroup, const std::shared_ptr<Country>& country) const;
+	[[nodiscard]] bool addTreatyArticle(const Agreement& agreement);
+	[[nodiscard]] bool isEU5CountryConvertedAndLanded(const std::string& eu5Tag) const;
+	[[nodiscard]] static std::string generatePowerBlockSuffix(const std::string& tag, const std::string& identity);
 
 	std::map<std::string, std::shared_ptr<Country>> countries;
+	std::vector<Agreement> agreements;
+	std::vector<Treaty> treaties;
+	std::vector<PowerBloc> powerBlocs;
 
 	std::set<std::string> dynamicTags; // vanilla's D00..D99, reserved for countries spawned mid-game.
 
@@ -124,6 +148,7 @@ class PoliticalManager
 	mappers::AIStrategyMapper aiStrategyMapper;
 	mappers::AISecretGoalMapper aiSecretGoalMapper;
 	mappers::CharacterTraitMapper characterTraitMapper;
+	mappers::DiplomaticMapper diplomaticMapper;
 	VanillaDiplomacyLoader vanillaDiplomacyLoader;
 	VanillaCountryHistoryLoader vanillaCountryHistoryLoader;
 	VanillaPopulationHistoryLoader vanillaPopulationHistoryLoader;

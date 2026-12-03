@@ -4,6 +4,7 @@
 #include "ClayManager/State/SubState.h"
 #include "Country/Country.h"
 #include "CountryManager/EU5Country.h"
+#include "DiplomacyManager/EU5Agreement.h"
 #include "Loaders/CountryDefinitionLoader/CountryDefinitionLoader.h"
 #include "Loaders/LawLoader/LawLoader.h"
 #include "Log.h"
@@ -11,8 +12,54 @@
 #include "PoliticalManager/TechValues/TechValues.h"
 #include "PopManager/PopManager.h"
 #include <algorithm>
+#include <cmath>
 #include <numeric>
 #include <ranges>
+
+namespace
+{
+// Vic3 1.15 subject pact types. EU4ToVic3 counted only the first six; colonies, chartered companies and crown lands are subjects all the same.
+const std::set<std::string> subjectTypes =
+	 {"dominion", "protectorate", "tributary", "personal_union", "puppet", "vassal", "colony", "chartered_company", "crown_land"};
+
+// Treaty articles we make (common/treaty_articles), and whether they're mutual (true) or directed (false). Not really worth the trouble to
+// put in a config file.
+const std::map<std::string, bool> treatyArticles = {{"alliance", true},
+	 {"defensive_pact", true},
+	 {"guarantee_independence", false},
+	 {"military_access", false}};
+// Their mutual_exclusions among themselves, and which of them is the stronger when two clash, strongest first.
+const std::map<std::string, std::set<std::string>> articleExclusions = {{"alliance", {"defensive_pact", "guarantee_independence"}},
+	 {"defensive_pact", {"alliance", "guarantee_independence"}},
+	 {"guarantee_independence", {"alliance", "defensive_pact"}}};
+const std::vector<std::string> articleStrength = {"alliance", "defensive_pact", "guarantee_independence"};
+// Articles that exist only with some DLC (has_dlc_feature in their visible/possible), any one of the features will do. None of ours today,
+// but this is where a mapping to, say, foreign investment rights would need it. Vanilla wraps such treaties in has_dlc_feature, and so do we.
+const std::map<std::string, std::set<std::string>> articleDLCFeatures = {{"foreign_investment_rights", {"foreign_investment", "mp1_treaties"}},
+	 {"non_colonization_agreement", {"mp1_treaties"}},
+	 {"prohibit_trade_with_global_market", {"mp1_treaties"}},
+	 {"acquire_monopoly_for_company", {"mp1_treaties"}},
+	 {"no_tariffs", {"mp1_treaties"}},
+	 {"no_subventions", {"mp1_treaties"}},
+	 {"amend_succession", {"ip4_content"}},
+	 {"ship_transfer", {"ep2_content"}},
+	 {"non_piracy_agreement", {"ep2_content"}},
+	 {"abandon_piracy", {"ep2_content"}}};
+// EU5 pacts last until broken, but a treaty needs a binding period. Short enough that anyone can walk away soon after 1836, if they've been
+// at it since 1337 they can walk away right away.
+constexpr int TREATY_BINDING_YEARS = 5;
+
+// Power bloc identity -> its primary principle at level 1 (Vic3 1.15 power_bloc_principle_groups: primary_for_identity), and a second
+// principle that only Sphere of Influence owners get (has_dlc_feature = power_bloc_features), the way vanilla history does it.
+const std::map<std::string, std::pair<std::string, std::string>> blocPrinciples = {
+	 {"identity_sovereign_empire", {"principle_vassalization_1", "principle_defensive_cooperation_1"}},
+	 {"identity_military_treaty_organization", {"principle_defensive_cooperation_1", "principle_aggressive_coordination_1"}},
+	 {"identity_religious", {"principle_divine_economics_1", "principle_sacred_civics_1"}},
+	 {"identity_trade_league", {"principle_internal_trade_1", "principle_external_trade_1"}},
+	 {"identity_ideological_union", {"principle_creative_legislature_1", "principle_ideological_truth_1"}}};
+const std::set<std::string> blocLocalizations =
+	 {"braz_por", "english", "french", "german", "japanese", "korean", "polish", "russian", "simp_chinese", "spanish", "turkish"};
+} // namespace
 
 void V3::PoliticalManager::initializeVanillaCountries(const commonItems::ModFilesystem& modFS, const commonItems::ModFilesystem& vanillaFS)
 {
@@ -465,6 +512,574 @@ void V3::PoliticalManager::grantLawFromGroup(const std::string& lawGroup, const 
 			country->setDiscriminationLevel(discrimination);
 		}
 	}
+}
+
+void V3::PoliticalManager::loadDiplomaticMapperRules(const std::filesystem::path& filePath)
+{
+	diplomaticMapper.loadMappingRules(filePath);
+}
+
+void V3::PoliticalManager::loadDiplomaticMapperRules(std::istream& theStream)
+{
+	diplomaticMapper.loadMappingRules(theStream);
+}
+
+void V3::PoliticalManager::convertDiplomacy(const std::vector<EU5::Agreement>& eu5Agreements, const date& conversionDate)
+{
+	Log(LogLevel::Info) << "-> Transcribing diplomatic agreements.";
+
+	// Subjects first. Treaties want to know who's whose subject, and a country can have but one overlord.
+	std::vector<EU5::Agreement> subjectAgreements;
+	std::vector<EU5::Agreement> otherAgreements;
+	for (const auto& agreement: eu5Agreements)
+	{
+		const auto& newType = diplomaticMapper.getAgreementType(agreement.getAgreementType());
+		if (newType && (subjectTypes.contains(*newType) || *newType == "power_bloc"))
+			subjectAgreements.emplace_back(agreement);
+		else
+			otherAgreements.emplace_back(agreement);
+	}
+
+	auto doubleSubjects = 0;
+	auto landlessAgreements = 0;
+	auto decentralizedAgreements = 0;
+	auto skippedArticles = 0;
+	std::set<std::string> unknownTypes;
+	for (const auto& eu5AgreementList: {subjectAgreements, otherAgreements})
+		for (const auto& agreement: eu5AgreementList)
+		{
+			const auto& EU5Tag1 = agreement.getFirstTag();
+			auto ifV3Tag1 = countryMapper->getV3Tag(EU5Tag1);
+			if (!ifV3Tag1)
+				continue;
+			auto V3Tag1 = *ifV3Tag1;
+
+			const auto& EU5Tag2 = agreement.getSecondTag();
+			auto ifV3Tag2 = countryMapper->getV3Tag(EU5Tag2);
+			if (!ifV3Tag2)
+				continue;
+			auto V3Tag2 = *ifV3Tag2;
+
+			const auto& country1 = countries.find(V3Tag1);
+			const auto& country2 = countries.find(V3Tag2);
+			if (country1 == countries.end())
+			{
+				Log(LogLevel::Warning) << "Vic3 country " << V3Tag1 << " used in diplomatic agreement doesn't exist";
+				continue;
+			}
+			if (country2 == countries.end())
+			{
+				Log(LogLevel::Warning) << "Vic3 country " << V3Tag2 << " used in diplomatic agreement doesn't exist";
+				continue;
+			}
+			if (V3Tag1 == V3Tag2)
+				continue; // Nobody gets to be their own vassal.
+
+			// Don't create for/with nations that didn't survive province conversion!
+			if (country1->second->getSubStates().empty() || country2->second->getSubStates().empty())
+			{
+				++landlessAgreements;
+				continue;
+			}
+			// Decentralized nations do no diplomacy in Vic3. Whatever EU5 had them sign, they've forgotten.
+			if (country1->second->getProcessedData().type == "decentralized" || country2->second->getProcessedData().type == "decentralized")
+			{
+				++decentralizedAgreements;
+				continue;
+			}
+
+			auto& r1 = country1->second->getRelation(V3Tag2); // relation TO target
+			auto& r2 = country2->second->getRelation(V3Tag1); // relation TO source
+
+			Agreement newAgreement;
+			newAgreement.first = V3Tag1;
+			newAgreement.second = V3Tag2;
+			newAgreement.start_date = agreement.getStartDate();
+			if (newAgreement.start_date.getYear() <= 1)
+				newAgreement.start_date = conversionDate; // EU5 dates its pacts only sometimes.
+
+			// translate eu5 to vic3 agreement.
+			if (const auto& newType = diplomaticMapper.getAgreementType(agreement.getAgreementType()); newType)
+				newAgreement.type = *newType;
+			else
+				unknownTypes.emplace(agreement.getAgreementType());
+
+			// boost relations.
+			const auto boost = diplomaticMapper.getRelationshipBoost(agreement.getAgreementType());
+			r1.increaseRelations(boost);
+			r2.increaseRelations(boost);
+
+			// fix specifics
+			if (newAgreement.type == "vassal")
+			{
+				// Watch for westernization!
+				if (country1->second->getProcessedData().type != "unrecognized")
+					newAgreement.type = "puppet";
+			}
+			if (newAgreement.type == "puppet" || newAgreement.type == "dominion")
+			{
+				// Watch for westernization!
+				if (country1->second->getProcessedData().type == "unrecognized")
+					newAgreement.type = "vassal";
+			}
+			if (newAgreement.type == "tributary")
+			{
+				// Watch for westernization!
+				if (country1->second->getProcessedData().type != "unrecognized")
+					newAgreement.type = "protectorate";
+			}
+			if (newAgreement.type == "protectorate")
+			{
+				// Watch for westernization!
+				if (country1->second->getProcessedData().type == "unrecognized")
+					newAgreement.type = "tributary";
+			}
+
+			if (subjectTypes.contains(newAgreement.type))
+			{
+				// One overlord per subject in Vic3. In EU5 a union's junior partner can be someone's vassal on the side. First come, first served.
+				if (!country2->second->getOverlord().empty())
+				{
+					Log(LogLevel::Warning) << V3Tag2 << " is already a subject of " << country2->second->getOverlord() << ", not making it a " << newAgreement.type
+												  << " of " << V3Tag1 << " too.";
+					++doubleSubjects;
+					continue;
+				}
+				if (country1->second->getOverlord() == V3Tag2)
+				{
+					Log(LogLevel::Warning) << V3Tag1 << " and " << V3Tag2 << " would be each other's subjects. Not today.";
+					++doubleSubjects;
+					continue;
+				}
+
+				// For subjects, set libertyDesire, reduced by 50 because Vic3 default is 50. EU5 tells us one only sometimes.
+				if (const auto& libertyDesire = country2->second->getSourceCountry()->getLibertyDesire(); libertyDesire)
+					newAgreement.libertyDesire = *libertyDesire - 50;
+				// and record overlordship locally for further use.
+				country2->second->setOverlord(V3Tag1);
+			}
+
+			if (treatyArticles.contains(newAgreement.type))
+			{
+				if (!addTreatyArticle(newAgreement))
+					++skippedArticles;
+				continue; // Treaties are no pacts.
+			}
+
+			// store agreement
+			if (!newAgreement.type.empty())
+				agreements.push_back(newAgreement);
+
+			// PU fix - having same fellow in a PU leads to a CTD, so file a flag to delete ruler in PUs.
+			if (newAgreement.type == "personal_union")
+				country2->second->setDeleteRulerFlag();
+		}
+
+	for (const auto& unknownType: unknownTypes)
+		Log(LogLevel::Info) << "<> EU5 " << unknownType << " means nothing to Vic3. It only warms relations.";
+	if (landlessAgreements > 0)
+		Log(LogLevel::Warning) << landlessAgreements << " EU5 agreements involve countries that came out of conversion without land. Dropped them.";
+	if (decentralizedAgreements > 0)
+		Log(LogLevel::Warning) << decentralizedAgreements << " EU5 agreements involve countries that are decentralized in Vic3. Dropped them.";
+	Log(LogLevel::Info) << "<> Transcribed " << agreements.size() << " agreements and " << treaties.size() << " treaties, dropped " << doubleSubjects
+							  << " double subjects and " << skippedArticles << " treaty articles.";
+}
+
+bool V3::PoliticalManager::addTreatyArticle(const Agreement& agreement)
+{
+	const auto& country1 = countries.at(agreement.first);
+	const auto& country2 = countries.at(agreement.second);
+
+	// Alliances and their ilk end the moment one side becomes the other's subject, and subjects don't sign treaties of their own.
+	if (!country1->getOverlord().empty() || !country2->getOverlord().empty())
+		return false;
+
+	// If anyone doesn't have required diplotech, bail. Same as EU4ToVic3's defensive pacts.
+	if (!country1->getProcessedData().techs.contains("international_relations") || !country2->getProcessedData().techs.contains("international_relations"))
+		return false;
+
+	TreatyArticle newArticle;
+	newArticle.article = agreement.type;
+	if (!treatyArticles.at(agreement.type)) // directed
+	{
+		newArticle.source = agreement.first;
+		newArticle.target = agreement.second;
+	}
+
+	// One treaty per pair of countries, whichever way around.
+	const auto pair = std::minmax(agreement.first, agreement.second);
+	auto treatyItr = std::ranges::find_if(treaties, [&pair](const Treaty& treaty) {
+		return std::minmax(treaty.first, treaty.second) == pair;
+	});
+	if (treatyItr == treaties.end())
+	{
+		Treaty newTreaty;
+		newTreaty.first = agreement.first;
+		newTreaty.second = agreement.second;
+		newTreaty.start_date = agreement.start_date;
+		newTreaty.bindingYears = TREATY_BINDING_YEARS;
+		treaties.emplace_back(newTreaty);
+		treatyItr = std::prev(treaties.end());
+	}
+	auto& treaty = *treatyItr;
+
+	if (std::ranges::find(treaty.articles, newArticle) != treaty.articles.end())
+		return true; // Got that one already.
+
+	// Mutually exclusive articles (mutual_exclusions in common/treaty_articles): the stronger one stays. An alliance is more than a defensive
+	// pact, which is more than a guarantee.
+	if (articleExclusions.contains(newArticle.article))
+	{
+		const auto strength = [](const std::string& article) {
+			return static_cast<int>(std::distance(articleStrength.begin(), std::ranges::find(articleStrength, article)));
+		};
+		const auto& exclusions = articleExclusions.at(newArticle.article);
+		for (const auto& article: treaty.articles)
+			if (exclusions.contains(article.article) && strength(article.article) <= strength(newArticle.article))
+				return false;
+		std::erase_if(treaty.articles, [&exclusions](const TreatyArticle& article) {
+			return exclusions.contains(article.article);
+		});
+	}
+
+	if (articleDLCFeatures.contains(newArticle.article))
+		treaty.dlcFeatures.insert(articleDLCFeatures.at(newArticle.article).begin(), articleDLCFeatures.at(newArticle.article).end());
+	if (agreement.start_date < treaty.start_date)
+		treaty.start_date = agreement.start_date;
+	treaty.articles.emplace_back(newArticle);
+	return true;
+}
+
+void V3::PoliticalManager::createPowerBlocs()
+{
+	Log(LogLevel::Info) << "-> Creating Power Blocs.";
+
+	// We ask if countries have subjects, and then make some determination based of their governing principles.
+	// The major exception is HRE, which we utterly ignore in this context and throw them manually into separate power bloc.
+
+	std::map<std::string, std::set<std::string>> ownerSubjects;
+	std::map<std::string, std::set<std::string>> mergedOwnerSubjects;
+	std::map<std::string, std::string> subjectOwner;
+	auto blocSubjectTypes = subjectTypes;
+	blocSubjectTypes.emplace("power_bloc");
+	std::map<std::string, date> blocStartDates;
+
+	for (const auto& agreement: agreements)
+	{
+		auto first = countries.at(agreement.first);
+		auto second = countries.at(agreement.second);
+
+		// skip anything to do with HREmembers. They can't be members of any bloc but HRE. Their subjects also are NOT in HRE unless they are HREmembers.
+		if (first->getProcessedData().isHREmember || first->getProcessedData().isHREmperor)
+			continue;
+		if (second->getProcessedData().isHREmember || second->getProcessedData().isHREmperor)
+			continue;
+
+		if (blocSubjectTypes.contains(agreement.type))
+		{
+			if (!ownerSubjects.contains(agreement.first))
+				ownerSubjects.emplace(agreement.first, std::set<std::string>{});
+			ownerSubjects.at(agreement.first).emplace(agreement.second);
+			subjectOwner.emplace(agreement.second, agreement.first);
+
+			// As for dating, only update if it's older than the current one we're processing.
+			if (!blocStartDates.contains(agreement.first))
+				blocStartDates.emplace(agreement.first, agreement.start_date);
+			// We're effectively saying the block started existing when the owner got its first subject, whomever it was.
+			if (blocStartDates.at(agreement.first) > agreement.start_date)
+				blocStartDates.at(agreement.first) = agreement.start_date;
+		}
+	}
+
+	// For subject chains, we need to throw everything under the overlord, including the owners.
+	for (const auto& [owner, subjects]: ownerSubjects)
+	{
+		if (subjectOwner.contains(owner))
+		{
+			// This nation is both a subject and an owner, possibly a colonial nation or PU having own vassals.
+			auto overlord = subjectOwner.at(owner);
+
+			// Throw both owner and its subjects under the overlord.
+			if (!mergedOwnerSubjects.contains(overlord))
+				mergedOwnerSubjects.emplace(overlord, std::set<std::string>{});
+			mergedOwnerSubjects.at(overlord).emplace(owner);
+			mergedOwnerSubjects.at(overlord).insert(subjects.begin(), subjects.end());
+			if (!blocStartDates.contains(overlord))
+				blocStartDates.emplace(overlord, blocStartDates.at(owner));
+		}
+		else
+		{
+			if (!mergedOwnerSubjects.contains(owner))
+				mergedOwnerSubjects.emplace(owner, std::set<std::string>{});
+			mergedOwnerSubjects.at(owner).insert(subjects.begin(), subjects.end());
+		}
+		// We'll be retaining the overlord's startDate of grabbing the original subject regardless of the subject's dates.
+	}
+
+	// Now throw everything into blocs.
+	for (const auto& [overlord, subjects]: mergedOwnerSubjects)
+	{
+		auto owner = countries.at(overlord);
+		// Ignore dead people, and those somebody else leads. Their chain went to the top already.
+		if (owner->getSubStates().empty() || !owner->getSourceCountry() || subjectOwner.contains(overlord))
+			continue;
+
+		std::string identity;
+		const auto& government = owner->getSourceCountry()->getGovernmentType();
+		// Tribes or hordes and a GP?
+		if ((government == "tribe" || government == "steppe_horde") && owner->getProcessedData().wasGP)
+			identity = "identity_military_treaty_organization";
+		// Monarchies to empires
+		else if (government == "monarchy" && owner->getProcessedData().wasGP)
+			identity = "identity_sovereign_empire";
+		// Theologies to religious
+		else if (government == "theocracy" && owner->getProcessedData().wasGP)
+			identity = "identity_religious";
+		// Republics to trade_leagues
+		else if (government == "republic" && owner->getProcessedData().wasGP)
+			identity = "identity_trade_league";
+
+		// Overlord's block just wasn't good enough to become an actual block. This is fine.
+		if (identity.empty())
+			continue;
+
+		// Fix leftover blockers.
+		bool bail = false;
+		owner->leaveIsolationism();
+		for (const auto& tag: subjects)
+		{
+			auto subject = countries.at(tag);
+			subject->leaveIsolationism();
+			// Ignore dead people.
+			if (subject->getSubStates().empty())
+				bail = true;
+		}
+		if (bail)
+			continue;
+
+		const auto& [principle, dlcPrinciple] = blocPrinciples.at(identity);
+		auto bloc = PowerBloc(overlord, subjects, identity, overlord + "_BLOC", principle, owner->getProcessedData().color, blocStartDates.at(overlord));
+		bloc.dlcPrinciples.emplace(dlcPrinciple);
+
+		// Let's briefly consider localization. In English only. Let's not even pretend we can dynamically generate bloc names for non-english.
+		const auto locSuffix = generatePowerBlockSuffix(overlord, identity);
+		for (const auto& locLanguage: blocLocalizations)
+			bloc.localizations.emplace(locLanguage, owner->getAdjective("english") + " " + locSuffix);
+
+		powerBlocs.emplace_back(bloc);
+	}
+	Log(LogLevel::Info) << "<> Crafted " << powerBlocs.size() << " power blocs.";
+	// Onto HRE.
+}
+
+std::string V3::PoliticalManager::generatePowerBlockSuffix(const std::string& tag, const std::string& identity)
+{
+	std::vector<std::string> empireNames = {"Empire", "Imperium", "United Front", "Association", "Dominion", "Imperial Circle", "Grand Coalition", "Expanse"};
+	std::vector<std::string> theocracyNames = {"Holy League", "Union", "Virtuous League", "Crusade", "League of the Faithful", "Harmony"};
+	std::vector<std::string> republicanNames = {"Syndicate", "Convention", "Trade Pact", "Customs Group", "Financial Bloc", "Import Export"};
+	std::vector<std::string> defensiveNames = {"Coalition", "Response Force", "Preventionist League", "Defensive Alliance", "Strategic Confederation"};
+	std::vector<std::string> ideologicalNames = {"League for Truth", "Congress", "Normalization Pact", "Pacification League", "Convention"};
+
+	if (tag.size() < 3)
+		return "Joint Mass-Confederate Coalition of Force";
+	// Why the hell not. I will die on this hill. (Unsigned, or a stray utf8 byte in a modded tag has us picking from below zero.)
+	const auto pick = static_cast<unsigned char>(tag[0]) * 23 + static_cast<unsigned char>(tag[1]) * 13 + static_cast<unsigned char>(tag[2]) * 7 + 11;
+
+	if (identity == "identity_sovereign_empire")
+		return empireNames[pick % static_cast<int>(empireNames.size())];
+	if (identity == "identity_religious")
+		return theocracyNames[pick % static_cast<int>(theocracyNames.size())];
+	if (identity == "identity_trade_league")
+		return republicanNames[pick % static_cast<int>(republicanNames.size())];
+	if (identity == "identity_military_treaty_organization")
+		return defensiveNames[pick % static_cast<int>(defensiveNames.size())];
+	if (identity == "identity_ideological_union")
+		return ideologicalNames[pick % static_cast<int>(ideologicalNames.size())];
+
+	return "Joint Mass-Confederate Coalition of Force";
+}
+
+void V3::PoliticalManager::createHREPowerBloc(const bool HREexists, const bool decentralized, const std::map<std::string, std::string>& HRELocalizations)
+{
+	Log(LogLevel::Info) << "-> Creating HREBloc.";
+
+	if (!HREexists)
+	{
+		Log(LogLevel::Info) << "<> No HREmperor detected.";
+		return;
+	}
+
+	std::set<std::string> members;
+	std::string emperor;
+	auto landlessMembers = 0;
+
+	for (const auto& [tag, country]: countries)
+	{
+		// Ignore dead people.
+		if (country->getSubStates().empty())
+		{
+			if (country->getProcessedData().isHREmember || country->getProcessedData().isHREmperor)
+				++landlessMembers;
+			continue;
+		}
+		if (country->getProcessedData().type == "decentralized")
+			continue; // Tribes in the Empire? Not in Vic3.
+
+		if (country->getProcessedData().isHREmperor)
+		{
+			emperor = tag;
+			continue;
+		}
+		if (country->getProcessedData().isHREmember)
+		{
+			members.emplace(tag);
+		}
+	}
+
+	if (landlessMembers > 0)
+		Log(LogLevel::Warning) << landlessMembers << " HRE members came out of conversion without land. They're out of the Empire.";
+
+	if (emperor.empty())
+	{
+		Log(LogLevel::Warning) << "<> HRE exists but no emperor? Bailing!";
+		return;
+	}
+
+	// A subject goes wherever its overlord goes. Members whose overlord is outside the Empire follow their overlord out of it.
+	std::erase_if(members, [this, &emperor](const std::string& tag) {
+		const auto& overlord = countries.at(tag)->getOverlord();
+		if (overlord.empty() || overlord == emperor || (countries.contains(overlord) && countries.at(overlord)->getProcessedData().isHREmember))
+			return false;
+		Log(LogLevel::Info) << "<> " << tag << " is in the HRE, but its overlord " << overlord << " isn't. It follows its overlord.";
+		return true;
+	});
+
+	if (members.empty())
+	{
+		Log(LogLevel::Info) << "<> No HRE members means no HRE.";
+		return;
+	}
+
+	std::string identity;
+	std::string dlcPrinciple;
+	if (decentralized)
+	{
+		identity = "identity_military_treaty_organization";
+		dlcPrinciple = "principle_police_coordination_2"; // Landfriede, the Empire's public peace.
+	}
+	else
+	{
+		identity = "identity_sovereign_empire";
+		dlcPrinciple = "principle_defensive_cooperation_2";
+	}
+
+	auto bloc = PowerBloc(emperor,
+		 members,
+		 identity,
+		 "HOLY_ROMAN_EMPIRE_BLOC",
+		 blocPrinciples.at(identity).first,
+		 commonItems::Color(std::array<int, 3>{150, 177, 161}),
+		 date("962.2.2"));
+	bloc.dlcPrinciples.emplace(dlcPrinciple);
+	// EU5 names the Empire in every language there is.
+	for (const auto& locLanguage: blocLocalizations)
+		if (HRELocalizations.contains(locLanguage))
+			bloc.localizations.emplace(locLanguage, HRELocalizations.at(locLanguage));
+		else if (HRELocalizations.contains("english"))
+			bloc.localizations.emplace(locLanguage, HRELocalizations.at("english"));
+		else
+			bloc.localizations.emplace(locLanguage, "Holy Roman Empire");
+	powerBlocs.emplace_back(bloc);
+
+	Log(LogLevel::Info) << "<> HREBloc created, " << members.size() << " members, emperor " << emperor << ".";
+}
+
+void V3::PoliticalManager::convertRivals()
+{
+	Log(LogLevel::Info) << "-> Transcribing rivalries.";
+	auto counter = 0;
+
+	for (const auto& [tag, country]: countries)
+	{
+		if (!country->getSourceCountry())
+			continue;
+		if (country->getSubStates().empty())
+			continue;
+		const auto& eu5Rivals = country->getSourceCountry()->getRivals();
+		std::set<std::string> newRivals;
+		for (const auto& rival: eu5Rivals)
+		{
+			if (!isEU5CountryConvertedAndLanded(rival))
+				continue;
+
+			const auto& rivalTag = countryMapper->getV3Tag(rival);
+			if (*rivalTag == tag)
+				continue;
+			const auto& rivalCountry = countries.at(*rivalTag);
+			if (country->getProcessedData().type == "decentralized" || rivalCountry->getProcessedData().type == "decentralized")
+				continue;
+
+			auto& r1 = country->getRelation(*rivalTag);
+			auto& r2 = rivalCountry->getRelation(tag);
+
+			r1.increaseRelations(-100);
+			r2.increaseRelations(-100);
+
+			// only create an actual rivalry if it's a same-westernization country, or it'll autobreak at game start.
+			if (country->getProcessedData().westernized == rivalCountry->getProcessedData().westernized)
+				newRivals.emplace(*rivalTag);
+			++counter;
+		}
+		country->setRivals(newRivals); // rivals are one-way, but relations suck both ways.
+	}
+	Log(LogLevel::Info) << "<> Transcribed " << counter << " rivalries.";
+}
+
+void V3::PoliticalManager::convertTruces(const date& lastEU5Date)
+{
+	Log(LogLevel::Info) << "-> Transcribing truces.";
+	auto counter = 0;
+
+	for (const auto& [tag, country]: countries)
+	{
+		if (!country->getSourceCountry())
+			continue;
+		if (country->getSubStates().empty())
+			continue;
+		for (const auto& [target, truceEnd]: country->getSourceCountry()->getTruces())
+		{
+			if (!isEU5CountryConvertedAndLanded(target))
+				continue;
+			const auto& targetTag = countryMapper->getV3Tag(target);
+			if (*targetTag == tag)
+				continue;
+			if (country->getProcessedData().type == "decentralized" || countries.at(*targetTag)->getProcessedData().type == "decentralized")
+				continue;
+
+			const int conversionDateDays = lastEU5Date.getYear() * 365 + lastEU5Date.getMonth() * 30 + lastEU5Date.getDay(); // approximating
+			const auto remainingTruceDays = truceEnd.getYear() * 365 + truceEnd.getMonth() * 30 + truceEnd.getDay() - conversionDateDays;
+			const auto remainingTruceMonths = static_cast<int>(std::round(static_cast<double>(remainingTruceDays) / 30.417)); // let's .. approximate.
+			if (remainingTruceMonths <= 0)
+				continue; // It ran out while we weren't looking.
+
+			country->addTruce(*targetTag, remainingTruceMonths);
+			counter++;
+		}
+	}
+	Log(LogLevel::Info) << "<> Transcribed " << counter << " truces.";
+}
+
+bool V3::PoliticalManager::isEU5CountryConvertedAndLanded(const std::string& eu5Tag) const
+{
+	const auto& targetTag = countryMapper->getV3Tag(eu5Tag);
+	if (!targetTag)
+		return false;
+	if (!countries.contains(*targetTag))
+		return false;
+	const auto& targetCountry = countries.at(*targetTag);
+	if (targetCountry->getSubStates().empty())
+		return false;
+	return true;
 }
 
 void V3::PoliticalManager::alterIGIdeologies(const mappers::CultureMapper& cultureMapper,

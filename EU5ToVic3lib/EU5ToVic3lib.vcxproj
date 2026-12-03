@@ -194,6 +194,8 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\DLCLoader\DLCLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\InternationalOrganizationManager\InternationalOrganization.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\InternationalOrganizationManager\InternationalOrganizationManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\DiplomaticMapper\DiplomaticMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outDiplomacy\outDiplomacy.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.h" />
@@ -399,6 +401,12 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\DLCLoader\DLCLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\InternationalOrganizationManager\InternationalOrganization.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\InternationalOrganizationManager\InternationalOrganizationManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\DiplomaticMapper\DiplomaticMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Agreement.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\PowerBloc.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Relation.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Treaty.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outDiplomacy\outDiplomacy.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

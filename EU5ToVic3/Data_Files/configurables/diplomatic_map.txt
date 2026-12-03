@@ -1,0 +1,63 @@
+# EU5 subject types and diplomatic relations map onto Vic3 ones.
+# You can list a certain EU5 agreement in multiple categories (both types and boosts), but only the first type that lists it counts.
+# Since all agreements will break on poor relations (unlike eu5), we don't have agreement penalties.
+#
+# EU5 sources:
+#	subject types (in_game/common/subject_types and dlc/*/in_game/common/subject_types): vassal, dominion, tributary, march...
+#	scripted relations (in_game/common/scripted_relations and dlc/*/...): alliance, guarantee, military_access, embargo_nation...
+#	personal_union and marriage_union: the converter's own names for EU5's union and marriage_union international organizations.
+#	royal_marriage: EU5's royal marriages. These only warm relations.
+
+# AGREEMENT TYPES:
+# DO NOT ALTER LEFT SIDE, ONLY RIGHT!
+
+# Subjects. Vic3 1.15 pact types, first = overlord. Vassals and tributaries of westernized (recognized) overlords become puppets and
+# protectorates, and the other way round, so the left side here is what an unrecognized overlord would have.
+# Note: EU5 levels go from 0 (tributary, subject in name) to 3 (subjects meant for annexation).
+
+tributary = { tributary tusi samanta pradhana_maha_samanta }
+
+vassal = { vassal fiefdom pronoia maha_samanta uc_bey taifa }
+
+personal_union = { personal_union }
+
+crown_land = { }
+
+protectorate = { }
+
+puppet = { appanage march familial_governor }
+
+colony = { colonial_nation conquistador }
+
+dominion = { dominion }
+
+chartered_company = { trade_company }
+
+# Adds the subject to the overlord's power bloc without creating any overlord relationship.
+# The Hanseatic League is a league of free cities, and EU5's imperial free cities answer to the emperor without being anyone's subjects.
+power_bloc = { hanseatic_member imperial_free_city direct_imperial_free_city }
+
+# Not converted: secessionists (rebels, not a subject anyone keeps) and state_bank (a bank, not a country with land).
+
+# Treaty articles. Vic3 1.15 has no defensive pacts or alliances as pacts anymore, they're articles in treaties (common/history/treaties).
+# Mutual articles (alliance, defensive_pact) bind both sides, directed ones (guarantee_independence, military_access) go from first
+# (the source, the one giving) to second (the target, the one receiving), same as EU5's one-way relations.
+alliance = { alliance }
+
+defensive_pact = { marriage_union }
+
+guarantee_independence = { guarantee }
+
+military_access = { military_access }
+
+# Embargoes are still pacts. First embargoes second.
+embargo = { embargo_nation }
+
+# Not converted: trade relations (trade_access, exclusive_trade_rights_with_isolated, fondaco_rights...). Vic3 trade privileges are
+# about market access in 1836 and have nothing to do with these.
+
+# RELATIONSHIP BOOSTS:
+# You can alter both left and right side. Can also make left negative.
+10 = { tributary tusi samanta pradhana_maha_samanta vassal fiefdom pronoia maha_samanta uc_bey taifa appanage march familial_governor colonial_nation conquistador dominion trade_company hanseatic_member military_access }
+25 = { royal_marriage guarantee guarantee_vassal_independence personal_union marriage_union }
+50 = { alliance }

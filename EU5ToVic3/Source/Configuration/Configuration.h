@@ -22,6 +22,13 @@ class Configuration: commonItems::parser
 		VanillaImport = 2
 	};
 
+	enum class FORMBLOCS
+	{
+		Enabled = 1,
+		Disabled = 2,
+		HREOnly = 3
+	};
+
 	enum class POPULATION
 	{
 		Save = 1,	// EU5 pops as they are in the save, summed into Vic3 states.
@@ -33,6 +40,7 @@ class Configuration: commonItems::parser
 		STARTDATE startDate = STARTDATE::Vanilla;
 		POPULATION population = POPULATION::Save;
 		EUROCENTRISM euroCentric = EUROCENTRISM::VanillaImport;
+		FORMBLOCS formBlocs = FORMBLOCS::Enabled;
 		double populationMultiplier = 1.0;
 	} configBlock;
 

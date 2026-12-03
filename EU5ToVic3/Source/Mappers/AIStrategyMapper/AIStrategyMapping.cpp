@@ -26,6 +26,12 @@ void mappers::AIStrategyMapping::registerKeys()
 	registerKeyword("not_gp", [this](std::istream& theStream) {
 		notGP = commonItems::getInt(theStream);
 	});
+	registerKeyword("hremperor", [this](std::istream& theStream) {
+		hremperor = commonItems::getInt(theStream);
+	});
+	registerKeyword("cemperor", [this](std::istream& theStream) {
+		cemperor = commonItems::getInt(theStream);
+	});
 	registerKeyword("values", [this](std::istream& theStream) {
 		valuesParser.parseStream(theStream);
 	});
@@ -72,7 +78,10 @@ int mappers::AIStrategyMapping::matchStrategy(const V3::Country& country, const 
 		for (const auto& leaning: country.getSourceCountry()->getSocietalValueLeanings())
 			if (values.contains(leaning))
 				toReturn += values.at(leaning);
-	// TODO: EU5 - hremperor and cemperor, once the HRE and the Middle Kingdom (international organizations) are parsed.
+	if (hremperor > 0 && country.getSourceCountry() && country.getSourceCountry()->isHREmperor())
+		toReturn += hremperor;
+	if (cemperor > 0 && country.getSourceCountry() && country.getSourceCountry()->isCelestialEmperor())
+		toReturn += cemperor;
 
 	return toReturn;
 }

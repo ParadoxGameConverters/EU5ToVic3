@@ -8,6 +8,7 @@
 #include "IdeaEffectsMapper/IdeaEffectsMapper.h"
 #include "Loaders/TechLoader/Tech.h"
 #include "Parser.h"
+#include "PoliticalManager/Diplomacy/Relation.h"
 #include <map>
 #include <memory>
 #include <optional>
@@ -22,7 +23,6 @@ extern commonItems::Color::Factory laFabricaDeColor;
  * infrastructure and buildings.
  *
  * TODO: EU5 - deferred until their mappers and the EU5 source side exist:
- *  - relations, rivals, truces, overlords (diplomacy phase)
  *  - flags, custom colors
  *  - economy: sectors, bureaucracy usage, distributeGovAdmins
  */
@@ -108,8 +108,12 @@ struct ProcessedData
 	std::map<std::string, mappers::IGIdeologyMod> igIdeologyModifiers;
 	std::set<std::string> techs;
 	std::vector<Character> characters;
-	std::string overlordTag;										  // filled by diplomacy.
-	std::set<std::string> rivals;									  // filled by diplomacy.
+	std::map<std::string, Relation> relations; // filled by diplomacy.
+	std::string overlordTag;						 // filled by diplomacy.
+	std::set<std::string> rivals;					 // filled by diplomacy.
+	std::map<std::string, int> truces;			 // filled by diplomacy: target, months left.
+	bool isHREmember = false;						 // the emperor too.
+	bool isHREmperor = false;
 	std::vector<std::string> vanillaHistoryElements;		  // stanzas from vanilla country histories, ready for direct dump.
 	std::vector<std::string> vanillaPopulationElements;	  // stanzas from vanilla population histories, ready for direct dump.
 	std::vector<std::string> vanillaCharacterElements;		  // stanzas from vanilla character histories, ready for direct dump.
@@ -203,6 +207,18 @@ class Country: commonItems::parser
 	void setPolStrategies(const std::map<std::string, int>& strategies) { processedData.polStrategies = strategies; }
 	void addGoal(const std::string& target, const std::string& goal) { processedData.targetSecretGoals.emplace(target, goal); }
 	void setDiscriminationLevel(const ProcessedData::DISCRIMINATION_LEVEL level) { processedData.discriminationLevel = level; }
+
+	[[nodiscard]] Relation& getRelation(const std::string& target);
+	[[nodiscard]] const auto& getRelations() const { return processedData.relations; }
+	void setRivals(const std::set<std::string>& theRivals) { processedData.rivals = theRivals; }
+	[[nodiscard]] const auto& getRivals() const { return processedData.rivals; }
+	void addTruce(const std::string& target, int months) { processedData.truces.emplace(target, months); }
+	[[nodiscard]] const auto& getTruces() const { return processedData.truces; }
+	void setOverlord(const std::string& overlordTag) { processedData.overlordTag = overlordTag; }
+	[[nodiscard]] const auto& getOverlord() const { return processedData.overlordTag; }
+	void setDeleteRulerFlag() { deleteRuler = true; }
+	[[nodiscard]] auto isRulerDeleted() const { return deleteRuler; }
+	void leaveIsolationism();
 	void determineSocialHierarchy(const mappers::CultureMapper& cultureMapper);
 	[[nodiscard]] bool isCoastal() const;
 	[[nodiscard]] bool hasLaw(const auto& lawName) const { return processedData.laws.contains(lawName); }
@@ -252,6 +268,7 @@ class Country: commonItems::parser
 	ProcessedData processedData;
 	UnprocessedData unprocessedData;
 	bool dynamicCountry = false;
+	bool deleteRuler = false; // Don't convert rulers in PUs due to CTDs.
 
 	std::shared_ptr<EU5::Country> sourceCountry;
 	std::vector<std::shared_ptr<SubState>> subStates;

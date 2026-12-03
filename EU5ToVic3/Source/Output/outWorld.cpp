@@ -9,6 +9,7 @@
 #include "outCharacters/outCharacters.h"
 #include "outCountries/outCountries.h"
 #include "outCultures/outCultures.h"
+#include "outDiplomacy/outDiplomacy.h"
 #include "outLocalizations/outLocalizations.h"
 #include "outMetadataFile/outMetadataFile.h"
 #include "outPops/outPops.h"
@@ -78,7 +79,7 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	exportReligionLocs(outputName, world.getReligionMapper().getV3ReligionDefinitions(), knownLocs);
 	exportCultureLocs(outputName, world.getCultureMapper().getV3CultureDefinitions(), knownLocs);
 	exportCharacterLocs(outputName, world.getPoliticalManager().getCountries(), knownLocs);
-	// TODO: EU5 - power bloc locs.
+	exportPowerBlocLocs(outputName, world.getPoliticalManager().getPowerBlocs());
 	Log(LogLevel::Progress) << "91 %";
 
 	Log(LogLevel::Info) << "<- Writing Countries";
@@ -88,8 +89,9 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	// TODO: EU5 - exportReleasables, exportMajorFormables.
 	Log(LogLevel::Progress) << "92 %";
 
-	// TODO: EU5 - exportDiplomacy, exportDiplomaticPlays.
-	Log(LogLevel::Info) << "><  Diplomacy is not converted yet.";
+	Log(LogLevel::Info) << "<- Writing Diplomacy";
+	exportDiplomacy(outputName, world.getPoliticalManager());
+	// TODO: EU5 - exportDiplomaticPlays, once wars are converted.
 	Log(LogLevel::Progress) << "93 %";
 
 	// Log(LogLevel::Info) << "<- Writing Armed and Unarmed Conflicts";
