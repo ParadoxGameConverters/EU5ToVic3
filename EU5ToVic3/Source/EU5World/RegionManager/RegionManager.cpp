@@ -1,5 +1,6 @@
 #include "RegionManager.h"
 #include "Log.h"
+#include "Parser.h"
 #include "ProvinceManager/ProvinceManager.h"
 #include <filesystem>
 #include <fstream>
@@ -13,6 +14,7 @@ void EU5::RegionManager::loadRegions(const commonItems::ModFilesystem& modsFS)
 	std::ifstream defStream(*definitionsFile);
 	if (!defStream.is_open())
 		throw std::runtime_error("Could not open " + definitionsFile->string() + "!");
+	commonItems::absorbBOM(defStream); // Otherwise the first continent drags the BOM into her name and nobody knows her.
 	registerKeys();
 	parseStream(defStream);
 	clearRegisteredKeywords();
@@ -24,6 +26,7 @@ void EU5::RegionManager::loadRegions(const commonItems::ModFilesystem& modsFS)
 
 void EU5::RegionManager::loadRegions(std::istream& theStream)
 {
+	commonItems::absorbBOM(theStream);
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();

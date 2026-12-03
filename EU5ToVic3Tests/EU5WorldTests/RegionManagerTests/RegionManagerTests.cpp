@@ -1,3 +1,4 @@
+#include "CommonFunctions.h"
 #include "ProvinceManager/ProvinceManager.h"
 #include "RegionManager/RegionManager.h"
 #include "gtest/gtest.h"
@@ -201,4 +202,43 @@ TEST(Mappers_RegionMapperTests, brokenAndMissingSuperGroupDefaultsToIgnored)
 
 	EXPECT_EQ("this_is_ignored", theMapper.getParentSuperGroupName("stockholm"));
 	EXPECT_EQ("this_is_ignored", theMapper.getParentSuperGroupName("wardandi"));
+}
+
+TEST(Mappers_RegionMapperTests, byteOrderMarkDoesNotLeakIntoFirstContinent)
+{
+	EU5::RegionManager theMapper;
+	std::stringstream input;
+	input << commonItems::utf8BOM; // definitions.txt ships with one.
+	input << "europe = { western_europe = { scandinavian_region = { svealand_area = { uppland_province = { stockholm norrtalje } } } } }\n";
+	theMapper.loadRegions(input);
+
+	mappers::SuperGroupMapper superGroupMapper;
+	superGroupMapper.loadSuperGroups("TestFiles/configurables/world_supergroups.txt");
+	theMapper.loadSuperGroups(superGroupMapper);
+	theMapper.applySuperGroups();
+
+	EXPECT_TRUE(theMapper.regionNameIsValid("europe"));
+	EXPECT_EQ("europe", theMapper.getParentContinentName("stockholm"));
+	EXPECT_EQ("old_world", theMapper.getParentSuperGroupName("stockholm"));
+}
+
+TEST(Mappers_RegionMapperTests, namingFlagsAreNotMistakenForGeography)
+{
+	EU5::RegionManager theMapper;
+	std::stringstream input;
+	// EU5 sprinkles this flag on every level, and even among the locations of a province.
+	input << "europe = { not_eligible_for_dynamic_country_name = yes western_europe = { not_eligible_for_dynamic_country_name = yes\n";
+	input << "\tscandinavian_region = { not_eligible_for_dynamic_country_name = yes finland_area = { not_eligible_for_dynamic_country_name = yes\n";
+	input << "\t\ttavastland_province = { not_eligible_for_dynamic_country_name = yes hollola lohja }\n";
+	input << "\t\tfinland_province = { abo nystad }\n";
+	input << "} } } }\n";
+	theMapper.loadRegions(input);
+
+	EXPECT_EQ("tavastland_province", theMapper.getParentProvinceName("hollola"));
+	EXPECT_EQ("finland_province", theMapper.getParentProvinceName("abo"));
+	EXPECT_EQ("finland_area", theMapper.getParentAreaName("nystad"));
+	EXPECT_EQ("europe", theMapper.getParentContinentName("lohja"));
+	EXPECT_FALSE(theMapper.locationIsValid("not_eligible_for_dynamic_country_name"));
+	EXPECT_FALSE(theMapper.locationIsValid("yes"));
+	EXPECT_FALSE(theMapper.regionNameIsValid("not_eligible_for_dynamic_country_name"));
 }

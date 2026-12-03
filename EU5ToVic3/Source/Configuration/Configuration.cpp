@@ -122,7 +122,7 @@ void Configuration::registerKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-void Configuration::verifyEU5Path() const
+void Configuration::verifyEU5Path()
 {
 	if (!commonItems::DoesFolderExist(EU5Path))
 		throw std::runtime_error("EU5 path " + EU5Path.string() + " does not exist!");
@@ -131,6 +131,7 @@ void Configuration::verifyEU5Path() const
 	if (!commonItems::DoesFileExist(EU5Path / "game/in_game/map_data/definitions.txt"))
 		throw std::runtime_error(EU5Path.string() + " does not appear to be a valid EU5 install!");
 	Log(LogLevel::Info) << "\tEU5 install path is " << EU5Path.string();
+	EU5Path = EU5Path / "game"; // We're adding "/game/" since all we ever need from now on is in that subdirectory. Mods mirror it.
 }
 
 void Configuration::verifyVic3Path()
@@ -163,10 +164,11 @@ void Configuration::setOutputName()
 
 void Configuration::verifyEU5Version(const commonItems::ConverterVersion& converterVersion)
 {
-	EU5Version = GameVersion::extractVersionFromBranchTxt(EU5Path / "clausewitz_branch.txt");
+	EU5Version = GameVersion::extractVersionFromBranchTxt(EU5Path / "../clausewitz_branch.txt");
 	if (!EU5Version)
 	{
-		Log(LogLevel::Error) << "EU5 version could not be determined, proceeding blind!";
+		// Not every EU5 install ships a clausewitz_branch.txt, so we can't make a fuss about it.
+		Log(LogLevel::Warning) << "EU5 version could not be determined, proceeding blind!";
 		return;
 	}
 

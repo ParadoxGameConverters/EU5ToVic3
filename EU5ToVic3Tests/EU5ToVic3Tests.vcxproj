@@ -648,6 +648,10 @@
     </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>
+    <CopyFileToFolders Include="TestFiles\eu5installation\clausewitz_branch.txt">
+      <FileType>Document</FileType>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\eu5installation\binaries\eu5">
       <FileType>Document</FileType>
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/binaries</DestinationFolders>

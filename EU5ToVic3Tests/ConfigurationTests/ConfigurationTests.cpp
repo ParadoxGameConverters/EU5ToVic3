@@ -33,7 +33,7 @@ TEST(ConfigurationTests, InstallationPathsCanBeUpdatedRetrieved)
 	const commonItems::ConverterVersion converterVersion;
 	const auto configuration = Configuration(configurationInput, converterVersion);
 
-	EXPECT_EQ("TestFiles/eu5installation", configuration.getEU5Path());
+	EXPECT_EQ("TestFiles/eu5installation/game", configuration.getEU5Path());
 	EXPECT_EQ("TestFiles/vic3installation/game", configuration.getVic3Path());
 }
 
@@ -252,4 +252,16 @@ TEST(ConfigurationTests, GarbageStartDateDefaultsWithWarnings)
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Start date option 9 is unknown, defaulting to vanilla start date.)"));
 	EXPECT_EQ(Configuration::STARTDATE::Vanilla, configuration.configBlock.startDate);
 	EXPECT_EQ(Configuration::STARTDATE::Vanilla, configuration2.configBlock.startDate);
+}
+
+TEST(ConfigurationTests, EU5VersionIsReadFromInstallationRootAfterGameIsAppended)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n"; // clausewitz_branch.txt sits above game/.
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	const commonItems::ConverterVersion converterVersion;
+	const auto configuration = Configuration(configurationInput, converterVersion);
+
+	ASSERT_TRUE(configuration.getEU5Version());
+	EXPECT_EQ("1.0.3", configuration.getEU5Version()->toShortString());
 }

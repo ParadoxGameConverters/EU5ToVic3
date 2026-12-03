@@ -19,7 +19,7 @@
 #include <string>
 
 EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const commonItems::ConverterVersion& converterVersion):
-	 EU5Path(theConfiguration->getEU5Path() / "game") // All we ever need from the installation is in game/, and so do mods mirror it.
+	 EU5Path(theConfiguration->getEU5Path())
 {
 	Log(LogLevel::Info) << "*** Hello EU5, loading World. ***";
 	saveGame.path = theConfiguration->getEU5SaveGamePath();
