@@ -762,7 +762,7 @@ TEST(V3World_CountryTests, EU5CountryIgnoresForcedDecentralizedVanillaData)
 
 TEST(V3World_CountryTests, VanillaTypeSurvivesHsv360Colors)
 {
-	// ignoreItem stumbles over hsv360{}, and took every later country_type in the file with it.
+	// ignoreItem used to stumble over hsv360{} and took every later country_type in the file with it. commonItems knows it now.
 	std::stringstream input;
 	input << "color = hsv360{ 20 80 80 }\n";
 	input << "secondary_unit_color = hsv360 { 20 80 80 }\n";
