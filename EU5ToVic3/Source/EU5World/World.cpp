@@ -119,7 +119,7 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	Log(LogLevel::Progress) << "27 %";
 
 	Log(LogLevel::Info) << "-> Dropping Dead, Empty and/or Coreless Nations";
-	countryManager.filterDeadNations();
+	countryManager.filterDeadNations(theConfiguration->configBlock.removeType, provinceManager);
 	Log(LogLevel::Progress) << "29 %";
 
 	Log(LogLevel::Info) << "-> Counting Heads";

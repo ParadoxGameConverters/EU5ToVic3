@@ -213,7 +213,7 @@ TEST(EU5World_CountryManagerTests, deadNationsAreDropped)
 	provinceManager.linkCountries(countryManager);
 	countryManager.linkLocations(provinceManager);
 
-	countryManager.filterDeadNations();
+	countryManager.filterDeadNations(Configuration::DEADCORES::LeaveAll, provinceManager);
 
 	// Sweden has land, Denmark and Finland have cores, DUMMY and China have nothing.
 	EXPECT_EQ(3, countryManager.getCountries().size());
@@ -319,7 +319,7 @@ TEST(EU5World_CountryManagerTests, nationsCanBeMerged)
 	nationMergeMapper.loadNationMerge(mergeInput);
 
 	countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager);
-	countryManager.filterDeadNations();
+	countryManager.filterDeadNations(Configuration::DEADCORES::LeaveAll, provinceManager);
 
 	EXPECT_EQ(3, countryManager.getCountry("BAV")->getLocations().size()); // Bavaria, and Nürnberg
 	EXPECT_EQ("BAV", provinceManager.getSeenLocationByID(3)->getOwnerTag());
@@ -445,4 +445,49 @@ TEST(EU5World_CountryManagerTests, colonialPowersHandTheirNewWorldLandToTheirCol
 	EXPECT_EQ("POR", provinceManager.getSeenLocationByID(8)->getOwnerTag());
 	EXPECT_TRUE(portugal->getCoreLocationIDs().empty());
 	EXPECT_EQ(1, countryManager.getCountry("CAS")->getLocations().size());
+}
+
+TEST(EU5World_CountryManagerTests, landlessNationsAreDroppedByChoice)
+{
+	// Sweden holds Roskilde, full of Danes, and Turku, full of Swedes. Denmark and Finland have a core there each, and no land.
+	auto prepWorld = [](EU5::CountryManager& countryManager, EU5::ProvinceManager& provinceManager) {
+		countryManager = prepCountries();
+		provinceManager.registerLocation(1, "stockholm");
+		provinceManager.registerLocation(2, "roskilde");
+		provinceManager.registerLocation(3, "turku");
+		std::stringstream input;
+		input << "locations={ 1={ owner=3 } 2={ owner=3 } 3={ owner=3 } }\n";
+		provinceManager.loadProvinces(input);
+		provinceManager.linkCountries(countryManager);
+		countryManager.linkLocations(provinceManager);
+		countryManager.getCountry("SWE")->setPrimaryCulture("swedish");
+		countryManager.getCountry("DAN")->setPrimaryCulture("danish");
+		countryManager.getCountry("FIN")->setPrimaryCulture("finnish");
+		provinceManager.getSeenLocationByID(2)->setPops({EU5::Pop("peasants", "danish", "catholic", 3.0), EU5::Pop("nobles", "swedish", "catholic", 1.0)});
+		provinceManager.getSeenLocationByID(3)->setPops({EU5::Pop("peasants", "swedish", "catholic", 3.0), EU5::Pop("nobles", "finnish", "catholic", 1.0)});
+	};
+
+	EU5::CountryManager leaveAll;
+	EU5::ProvinceManager leaveAllProvinces;
+	prepWorld(leaveAll, leaveAllProvinces);
+	leaveAll.filterDeadNations(Configuration::DEADCORES::LeaveAll, leaveAllProvinces);
+	EXPECT_TRUE(leaveAll.getCountry("DAN"));
+	EXPECT_TRUE(leaveAll.getCountry("FIN"));
+
+	// Danes live on in Roskilde under Swedish rule, so Denmark may rise again. Turku is Swedish, Finland is gone.
+	EU5::CountryManager deadCores;
+	EU5::ProvinceManager deadCoresProvinces;
+	prepWorld(deadCores, deadCoresProvinces);
+	deadCores.filterDeadNations(Configuration::DEADCORES::DeadCores, deadCoresProvinces);
+	EXPECT_TRUE(deadCores.getCountry("DAN"));
+	EXPECT_FALSE(deadCores.getCountry("FIN"));
+	EXPECT_FALSE(deadCores.getCountry(7));
+
+	EU5::CountryManager allCores;
+	EU5::ProvinceManager allCoresProvinces;
+	prepWorld(allCores, allCoresProvinces);
+	allCores.filterDeadNations(Configuration::DEADCORES::AllCores, allCoresProvinces);
+	EXPECT_FALSE(allCores.getCountry("DAN"));
+	EXPECT_FALSE(allCores.getCountry("FIN"));
+	EXPECT_TRUE(allCores.getCountry("SWE"));
 }
