@@ -27,6 +27,9 @@ namespace
 // A second (or third) primary culture is rare in Vic3. We grant one only when a culture other than our own makes up at least this share of
 // our people. Ivo's call was somewhere at 30-40%. EU5 accepted cultures don't enter into this at all, same as in EU4ToVic3.
 constexpr double ADDITIONAL_PRIMARY_CULTURE_SHARE = 0.35;
+// ...and only when we're big enough to hold two peoples. A city state or a two-state duchy with a big minority is just that: a country with
+// a big minority. Ivo's call again.
+constexpr int MIN_STATES_FOR_ADDITIONAL_PRIMARY_CULTURE = 3;
 
 commonItems::Color generateDecentralizedColors(const std::string& tag)
 {
@@ -573,7 +576,11 @@ void V3::Country::convertCulture(const ClayManager& clayManager,
 	const auto totalPeople = std::accumulate(census.begin(), census.end(), 0.0, [](double sum, const auto& entry) {
 		return sum + entry.second;
 	});
-	if (!processedData.cultures.empty() && totalPeople > 0)
+	std::set<std::string> states;
+	for (const auto& subState: subStates)
+		if (const auto& stateName = subState->getHomeStateName(); !stateName.empty())
+			states.emplace(stateName);
+	if (!processedData.cultures.empty() && totalPeople > 0 && static_cast<int>(states.size()) >= MIN_STATES_FOR_ADDITIONAL_PRIMARY_CULTURE)
 		for (const auto& [culture, people]: census)
 			if (!processedData.cultures.contains(culture) && people / totalPeople >= ADDITIONAL_PRIMARY_CULTURE_SHARE)
 				processedData.cultures.emplace(culture);

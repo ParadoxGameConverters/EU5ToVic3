@@ -632,7 +632,8 @@ TEST(V3World_CountryTests, AcceptedCulturesAreIgnored)
 
 TEST(V3World_CountryTests, AnyCultureOfAtLeastAThirdOfOurPeopleIsPrimaryToo)
 {
-	// 35% and up of our people make a culture ours, accepted or not. Dual primary cultures are rare in Vic3, and should stay rare.
+	// 35% and up of our people make a culture ours, accepted or not, as long as we hold 3 states or more. Dual primary cultures are rare in
+	// Vic3, and should stay rare.
 	auto conversion = prepConversion();
 	const auto eu5Country = prepEU5Country("SWE", "");
 	eu5Country->setPrimaryCulture("culture1");
@@ -641,11 +642,30 @@ TEST(V3World_CountryTests, AnyCultureOfAtLeastAThirdOfOurPeopleIsPrimaryToo)
 	country.setTag("SWE");
 	country.setSourceCountry(eu5Country);
 	country.addSubState(makeSubState("STATE_TEST_1", {people("culture1", "catholic", 25), people("culture2", "catholic", 40)}));
-	country.addSubState(makeSubState("STATE_TEST_2", {people("culture2", "catholic", 5), people("vic3culture", "catholic", 30)}));
+	country.addSubState(makeSubState("STATE_TEST_2", {people("culture2", "catholic", 5), people("vic3culture", "catholic", 20)}));
+	country.addSubState(makeSubState("STATE_TEST_3", {people("vic3culture", "catholic", 10)}));
 	convert(country, conversion);
 
 	// culture2 is 45%, vic3culture 30% and culture1 25%. culture1 is ours by EU5's word regardless.
 	EXPECT_THAT(country.getProcessedData().cultures, testing::UnorderedElementsAre("culture1", "culture2"));
+}
+
+TEST(V3World_CountryTests, SmallCountriesKeepASingleCultureWhateverTheirPeopleSay)
+{
+	// Same people as above, only squeezed into 2 states. Two substates of one state count as one state.
+	auto conversion = prepConversion();
+	const auto eu5Country = prepEU5Country("SWE", "");
+	eu5Country->setPrimaryCulture("culture1");
+
+	V3::Country country;
+	country.setTag("SWE");
+	country.setSourceCountry(eu5Country);
+	country.addSubState(makeSubState("STATE_TEST_1", {people("culture1", "catholic", 25), people("culture2", "catholic", 40)}));
+	country.addSubState(makeSubState("STATE_TEST_2", {people("culture2", "catholic", 5), people("vic3culture", "catholic", 20)}));
+	country.addSubState(makeSubState("STATE_TEST_2", {people("vic3culture", "catholic", 10)}));
+	convert(country, conversion);
+
+	EXPECT_THAT(country.getProcessedData().cultures, testing::UnorderedElementsAre("culture1"));
 }
 
 TEST(V3World_CountryTests, VanillaTagsKeepVanillaColorsWhileOthersTakeEU5Colors)
