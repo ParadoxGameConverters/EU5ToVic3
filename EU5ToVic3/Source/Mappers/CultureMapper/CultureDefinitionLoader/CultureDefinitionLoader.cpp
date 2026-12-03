@@ -166,10 +166,12 @@ void mappers::CultureDefinitionLoader::loadDefinitions(const commonItems::ModFil
 		else
 			skipProcessing = true;
 
-		if (fileName.string().find("blankMod") != std::string::npos)
-			skipExport = true;
-		else
+		// We don't replace common/cultures, so vanilla's (and blankMod's) definitions are in the game already. Decentralized World
+		// isn't, its cultures need exporting along with ours.
+		if (fileName.string().find("decentralized_world") != std::string::npos)
 			skipExport = false;
+		else
+			skipExport = true;
 
 		parseFile(fileName);
 	}

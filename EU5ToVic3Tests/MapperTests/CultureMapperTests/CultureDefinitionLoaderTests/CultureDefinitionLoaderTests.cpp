@@ -282,4 +282,5 @@ TEST(Mappers_CultureDefinitionLoaderTests, VanillaCulturesCarry115Traits)
 	EXPECT_EQ("language_trait_1", vculture1.language);
 	EXPECT_THAT(vculture1.traditions, testing::UnorderedElementsAre("tradition_trait_1"));
 	EXPECT_TRUE(vculture1.skipProcessing); // not a 99_ file
+	EXPECT_TRUE(vculture1.skipExport);		// vanilla, already in the game
 }

@@ -165,6 +165,12 @@
     <ClCompile Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\StatePops.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\SubStatePops.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\V3World.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outStates\outCommonHistoryStates.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outPops\outPops.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outCountries\outCountries.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outCultures\outCultures.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outReligions\outReligions.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outLocalizations\outLocalizations.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.h" />
@@ -341,6 +347,12 @@
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\StatePops.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\SubStatePops.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\V3World.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outStates\outCommonHistoryStates.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outPops\outPops.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outCountries\outCountries.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outCultures\outCultures.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outReligions\outReligions.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outLocalizations\outLocalizations.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

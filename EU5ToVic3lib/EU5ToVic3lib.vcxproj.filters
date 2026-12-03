@@ -247,6 +247,24 @@
     <Filter Include="Vic3World\PopManager\Pops">
       <UniqueIdentifier>{8694a07d-bf4a-4581-8e66-936f2570f074}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Output\outStates">
+      <UniqueIdentifier>{8420dace-1172-48c8-b621-c574852480c5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outPops">
+      <UniqueIdentifier>{3606c73c-ba16-4560-866a-c7792d9ebc9d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outCountries">
+      <UniqueIdentifier>{dc7136df-9fe6-426b-8460-7c35a3f06cea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outCultures">
+      <UniqueIdentifier>{de117310-43f9-4d03-a5dd-3f3e99880052}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outReligions">
+      <UniqueIdentifier>{e520d332-be1c-4cf4-aa21-a68a9eba2c01}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outLocalizations">
+      <UniqueIdentifier>{4e7ffc76-4ff3-42fc-a2d5-f15787018010}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.cpp">
@@ -720,6 +738,24 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureTraitMapper\CultureTraitMapping.cpp">
       <Filter>Mappers\CultureMapper\CultureTraitMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outStates\outCommonHistoryStates.cpp">
+      <Filter>Output\outStates</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outPops\outPops.cpp">
+      <Filter>Output\outPops</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outCountries\outCountries.cpp">
+      <Filter>Output\outCountries</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outCultures\outCultures.cpp">
+      <Filter>Output\outCultures</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outReligions\outReligions.cpp">
+      <Filter>Output\outReligions</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outLocalizations\outLocalizations.cpp">
+      <Filter>Output\outLocalizations</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1242,6 +1278,24 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureTraitMapper\CultureTraitMapping.h">
       <Filter>Mappers\CultureMapper\CultureTraitMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outStates\outCommonHistoryStates.h">
+      <Filter>Output\outStates</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outPops\outPops.h">
+      <Filter>Output\outPops</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outCountries\outCountries.h">
+      <Filter>Output\outCountries</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outCultures\outCultures.h">
+      <Filter>Output\outCultures</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outReligions\outReligions.h">
+      <Filter>Output\outReligions</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outLocalizations\outLocalizations.h">
+      <Filter>Output\outLocalizations</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -216,6 +216,13 @@
     <ClCompile Include="V3WorldTests\PopManagerTests\PopTests\PopTypeTests.cpp" />
     <ClCompile Include="V3WorldTests\PopManagerTests\StatePopsTests.cpp" />
     <ClCompile Include="V3WorldTests\PopManagerTests\SubStatePopsTests.cpp" />
+    <ClCompile Include="OutputTests\outCountriesTests.cpp" />
+    <ClCompile Include="OutputTests\outCulturesTests.cpp" />
+    <ClCompile Include="OutputTests\outLocalizationsTests.cpp" />
+    <ClCompile Include="OutputTests\outPopsTests.cpp" />
+    <ClCompile Include="OutputTests\outReligionsTests.cpp" />
+    <ClCompile Include="OutputTests\outWorldTests.cpp" />
+    <ClCompile Include="OutputTests\outCommonHistoryStatesTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\mod\themod.mod">

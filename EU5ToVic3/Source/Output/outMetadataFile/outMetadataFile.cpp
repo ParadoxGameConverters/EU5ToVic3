@@ -5,44 +5,48 @@
 #include <ostream>
 #include <stdexcept>
 
-namespace
+void OUT::outMetadataFile(std::ostream& output, const std::filesystem::path& outName)
 {
-void outMetadataFile(std::ostream& output, const std::filesystem::path& outName)
-{
+	// replace_paths only for folders we rewrite entirely. common/cultures and common/religions stay vanilla: we only add our own on top,
+	// and a HoI4 converter downstream may well reference vanilla cultures. The history folders all hold vanilla's per-tag 1836 setup.
 	output << "{\n";
 	output << "\t\"name\" : \"Converted - " << outName.string() << "\",\n";
 	output << "\t\"id\" : \"\",\n";
 	output << "\t\"version\" : \"\",\n";
 	output << "\t\"picture\" : \"thumbnail.png\",\n";
-	output << "\t\"supported_game_version\" : \"\",\n";
-	output << "\t\"short_description\" : \"Conversion from EU5: " << outName << "\",\n";
+	output << "\t\"supported_game_version\" : \"1.15.*\",\n";
+	output << "\t\"short_description\" : \"Conversion from EU5: " << outName.string() << "\",\n";
 	output << "\t\"tags\" : [\"Alternative History\", \"Conversion\"],\n";
 	output << "\t\"relationships\" : [],\n";
 	output << "\t\"game_custom_data\" : {\n";
 	output << "\t\t\"multiplayer_synchronized\" : true,\n";
 	output << "\t\t\"replace_paths\" : [\n";
-	output << "\t\t\t\"common/cultures\",\n";
 	output << "\t\t\t\"common/country_definitions\",\n";
+	output << "\t\t\t\"common/history/ai\",\n";
 	output << "\t\t\t\"common/history/buildings\",\n";
 	output << "\t\t\t\"common/history/characters\",\n";
 	output << "\t\t\t\"common/history/countries\",\n";
+	output << "\t\t\t\"common/history/cultures\",\n";
 	output << "\t\t\t\"common/history/diplomacy\",\n";
 	output << "\t\t\t\"common/history/diplomatic_plays\",\n";
+	output << "\t\t\t\"common/history/global\",\n";
+	output << "\t\t\t\"common/history/government_setup\",\n";
 	output << "\t\t\t\"common/history/governments\",\n";
-	output << "\t\t\t\"common/history/interests\",\n";
+	output << "\t\t\t\"common/history/lobbies\",\n";
 	output << "\t\t\t\"common/history/military_deployments\",\n";
 	output << "\t\t\t\"common/history/military_formations\",\n";
+	output << "\t\t\t\"common/history/political_movements\",\n";
 	output << "\t\t\t\"common/history/pops\",\n";
 	output << "\t\t\t\"common/history/population\",\n";
+	output << "\t\t\t\"common/history/power_blocs\",\n";
 	output << "\t\t\t\"common/history/production_methods\",\n";
 	output << "\t\t\t\"common/history/states\",\n";
-	output << "\t\t\t\"common/history/trade_routes\",\n";
-	output << "\t\t\t\"common/religions\"\n";
+	output << "\t\t\t\"common/history/trade\",\n";
+	output << "\t\t\t\"common/history/treaties\"\n";
 	output << "\t\t]\n";
 	output << "\t}\n";
 	output << "}\n";
 }
-} // namespace
 
 void OUT::exportMetadataFile(const std::filesystem::path& outputName)
 {

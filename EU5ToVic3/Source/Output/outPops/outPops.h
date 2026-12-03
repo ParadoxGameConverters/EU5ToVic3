@@ -1,0 +1,17 @@
+#ifndef OUT_POPS_H
+#define OUT_POPS_H
+#include "ClayManager/State/State.h"
+#include <filesystem>
+#include <map>
+#include <memory>
+#include <ostream>
+#include <string>
+
+namespace OUT
+{
+void outPops(std::ostream& output, const std::map<std::string, std::shared_ptr<V3::State>>& states);
+void exportPops(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::State>>& states);
+
+} // namespace OUT
+
+#endif // OUT_POPS_H

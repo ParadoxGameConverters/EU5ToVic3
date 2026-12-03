@@ -439,6 +439,27 @@
     <ClCompile Include="MapperTests\CultureMapperTests\CultureTraitMapperTests\CultureTraitMappingTests.cpp">
       <Filter>MapperTests\CultureMapperTests\CultureTraitMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="OutputTests\outCountriesTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outCulturesTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outLocalizationsTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outPopsTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outReligionsTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outWorldTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outCommonHistoryStatesTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="EU5WorldTests\BuildingManagerTests">
@@ -890,6 +911,9 @@
     </Filter>
     <Filter Include="V3WorldTests\PopManagerTests\PopTests">
       <UniqueIdentifier>{19da719a-ab21-4980-b0fa-0310dc883948}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="OutputTests">
+      <UniqueIdentifier>{6725ff08-49b4-49b9-b109-082cd653488c}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

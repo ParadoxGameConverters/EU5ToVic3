@@ -6,7 +6,13 @@
 #include "Log.h"
 #include "OSCompatibilityLayer.h"
 #include "V3World/V3World.h"
+#include "outCountries/outCountries.h"
+#include "outCultures/outCultures.h"
+#include "outLocalizations/outLocalizations.h"
 #include "outMetadataFile/outMetadataFile.h"
+#include "outPops/outPops.h"
+#include "outReligions/outReligions.h"
+#include "outStates/outCommonHistoryStates.h"
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
@@ -14,6 +20,7 @@
 void OUT::exportWorld(const Configuration& configuration, const V3::World& world, const commonItems::ConverterVersion& converterVersion)
 {
 	const auto& outputName = configuration.getOutputName();
+	const auto& knownLocs = world.getVanillaLocalizations();
 
 	Log(LogLevel::Info) << "---> Le Dump <---";
 	std::filesystem::create_directories("output");
@@ -23,14 +30,20 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	if (commonItems::DoesFolderExist("output" / outputName))
 	{
 		Log(LogLevel::Info) << "<< Deleting existing mod folder.";
-		std::filesystem::remove_all("output" / outputName);
+		if (std::filesystem::remove_all("output" / outputName) == static_cast<std::uintmax_t>(-1))
+			throw std::runtime_error("Could not delete existing output/" + outputName.string() + "! Please delete it manually and retry.");
 	}
 	Log(LogLevel::Progress) << "81 %";
 
 	Log(LogLevel::Info) << "<< Copying Mod Template from blankMod/output to output/" << outputName.string();
-	std::filesystem::copy("blankMod/output",
-		 "output" / outputName,
-		 std::filesystem::copy_options::recursive | std::filesystem::copy_options::overwrite_existing);
+	try
+	{
+		std::filesystem::copy("blankMod/output", "output" / outputName, std::filesystem::copy_options::recursive);
+	}
+	catch (...)
+	{
+		throw std::runtime_error("Error copying mod template! Is the output/ folder writable?");
+	}
 	Log(LogLevel::Progress) << "83 %";
 
 	Log(LogLevel::Info) << "<- Crafting .metadata File";
@@ -48,63 +61,87 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	Log(LogLevel::Progress) << "86 %";
 
 	Log(LogLevel::Info) << "<- Dumping common/history/states";
+	exportCommonHistoryStates(outputName, world.getClayManager().getStates());
 	Log(LogLevel::Progress) << "87 %";
 
-	Log(LogLevel::Info) << "<- Copying Custom Flags";
-	copyCustomFlags(outputName);
+	// TODO: EU5 - copyCustomFlags, exportCustomCoAs, exportFlagDefinitions, once FlagCrafter is ported.
+	Log(LogLevel::Info) << "><  Flags are not crafted yet, skipping custom flags, CoAs and flag definitions.";
 	Log(LogLevel::Progress) << "88 %";
-	Log(LogLevel::Info) << "<- Writing Custom CoAs";
 	Log(LogLevel::Progress) << "89 %";
-	Log(LogLevel::Info) << "<- Writing Flag Definitions";
 	Log(LogLevel::Progress) << "90 %";
 
 	Log(LogLevel::Info) << "<- Writing Localizations";
+	exportCountryNamesAdjectivesAndFlavor(outputName, world.getPoliticalManager().getCountries(), knownLocs);
+	exportReligionLocs(outputName, world.getReligionMapper().getV3ReligionDefinitions(), knownLocs);
+	exportCultureLocs(outputName, world.getCultureMapper().getV3CultureDefinitions(), knownLocs);
+	// TODO: EU5 - character and power bloc locs.
 	Log(LogLevel::Progress) << "91 %";
 
 	Log(LogLevel::Info) << "<- Writing Countries";
+	exportCommonCountries(outputName, world.getPoliticalManager().getCountries());
+	exportHistoryCountries(outputName, world.getPoliticalManager().getCountries());
+	exportHistoryPopulations(outputName, world.getPoliticalManager().getCountries());
+	// TODO: EU5 - exportReleasables, exportMajorFormables.
 	Log(LogLevel::Progress) << "92 %";
 
-	Log(LogLevel::Info) << "<- Writing Diplomacy";
+	// TODO: EU5 - exportDiplomacy, exportDiplomaticPlays.
+	Log(LogLevel::Info) << "><  Diplomacy is not converted yet.";
 	Log(LogLevel::Progress) << "93 %";
 
 	// Log(LogLevel::Info) << "<- Writing Armed and Unarmed Conflicts";
 
-	Log(LogLevel::Info) << "<- Writing AI Strategies";
+	// TODO: EU5 - exportStrategies, exportSecretGoals.
+	Log(LogLevel::Info) << "><  AI strategies are not converted yet.";
 	Log(LogLevel::Progress) << "94 %";
 
 	Log(LogLevel::Info) << "<- Writing Culture Definitions";
+	exportCultures(outputName, world.getCultureMapper().getV3CultureDefinitions());
 	Log(LogLevel::Progress) << "95 %";
 
 	Log(LogLevel::Info) << "<- Writing Religion Definitions";
+	exportReligions(outputName, world.getReligionMapper().getV3ReligionDefinitions());
 	Log(LogLevel::Progress) << "96 %";
 
-	Log(LogLevel::Info) << "<- Writing Pops";
+	// TODO: EU5 - exportCharacters.
+	Log(LogLevel::Info) << "><  Characters are not converted yet.";
 	Log(LogLevel::Progress) << "97 %";
 
-	Log(LogLevel::Info) << "<- Writing Characters";
+	Log(LogLevel::Info) << "<- Writing Pops";
+	exportPops(outputName, world.getClayManager().getStates());
 	Log(LogLevel::Progress) << "98 %";
 
-	Log(LogLevel::Info) << "<- Writing Buildings";
+	// TODO: EU5 - exportBuildings.
+	Log(LogLevel::Info) << "><  Buildings are not converted yet.";
 	Log(LogLevel::Progress) << "99 %";
 }
 
 void OUT::exportVersion(const std::filesystem::path& outputName, const commonItems::ConverterVersion& converterVersion)
 {
-	std::ofstream output("output" / outputName / "eu4tovic3_version.txt");
+	std::ofstream output("output" / outputName / "eu5tovic3_version.txt");
 	if (!output.is_open())
 		throw std::runtime_error("Error writing version file! Is the output folder writable?");
 	output << converterVersion;
 	output.close();
 }
 
+void OUT::outBookmark(std::ostream& output, const Configuration::STARTDATE startDate, const DatingData& datingData)
+{
+	// Vanilla keeps 1836.1.1. Dynamic starts the game the day the EU5 save ended.
+	output << commonItems::utf8BOM << "NGame = { START_DATE = \"";
+	if (startDate == Configuration::STARTDATE::Dynamic)
+		output << datingData.lastEU5Date;
+	else
+		output << datingData.hardEndingDate;
+	output << "\" }\n";
+}
+
 void OUT::exportBookmark(const std::filesystem::path& outputName, const Configuration& configuration, const DatingData& datingData)
 {
-	if (configuration.configBlock.startDate == Configuration::STARTDATE::Vanilla)
-		return;
+	std::filesystem::create_directories("output" / outputName / "common/defines");
 	std::ofstream output("output" / outputName / "common/defines/99_converter_defines.txt");
 	if (!output.is_open())
 		throw std::runtime_error("Error writing defines file! Is the output folder writable?");
-	output << commonItems::utf8BOM << "NGame = { START_DATE = \"" << datingData.lastEU5Date << "\" }\n";
+	outBookmark(output, configuration.configBlock.startDate, datingData);
 	output.close();
 }
 
@@ -116,11 +153,13 @@ void OUT::copyCustomFlags(const std::filesystem::path& outputName)
 		Log(LogLevel::Warning) << "Flag folder flags.tmp not found!";
 		return;
 	}
+	std::filesystem::create_directories("output" / outputName / "gfx/coat_of_arms/textured_emblems/custom_export");
 	for (const auto& filename: commonItems::GetAllFilesInFolder("flags.tmp"))
 	{
-		std::filesystem::copy_file("flags.tmp" / filename,
-			 "output" / outputName / "/gfx/coat_of_arms/textured_emblems/custom_export/" / filename,
-			 std::filesystem::copy_options::overwrite_existing);
+		if (std::filesystem::copy_file("flags.tmp" / filename,
+				  "output" / outputName / "gfx/coat_of_arms/textured_emblems/custom_export" / filename,
+				  std::filesystem::copy_options::overwrite_existing))
+			++counter;
 	}
 	Log(LogLevel::Info) << "<< " << counter << " flags copied.";
 }
