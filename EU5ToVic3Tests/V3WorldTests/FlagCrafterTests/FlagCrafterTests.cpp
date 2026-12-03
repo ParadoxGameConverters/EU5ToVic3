@@ -7,7 +7,6 @@
 #include "PoliticalManager/Country/Country.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
-#include <ranges>
 #include <tuple>
 
 namespace
@@ -73,8 +72,16 @@ std::tuple<V3::FlagCrafter, std::map<std::string, std::shared_ptr<V3::Country>>>
 		 {"XXX", country("XXX", "flag = NOPE")},
 		 {"DWT", dwt}};
 
+	// Vic3 has no ce_eu5_only, but someone said its lion will do. ce_vic3_lacks_this is a stand-in that isn't there either.
+	std::stringstream substitutionRules;
+	substitutionRules << "colored_emblems = {\n";
+	substitutionRules << "\tlink = { eu5 = ce_eu5_only.dds vic3 = ce_lion.dds }\n";
+	substitutionRules << "\tlink = { eu5 = ce_missing_everywhere.dds vic3 = ce_vic3_lacks_this.dds }\n";
+	substitutionRules << "}\n";
+
 	V3::FlagCrafter flagCrafter;
 	flagCrafter.loadAvailableFlags(vic3FS);
+	flagCrafter.loadSubstitutionRules(substitutionRules);
 	flagCrafter.distributeAvailableFlags(countries,
 		 countryMapper,
 		 coatOfArmsLoader,
@@ -116,30 +123,21 @@ TEST(V3World_FlagCrafterTests, eu5CoatsAreCarriedOverWithGovernmentVariants)
 	EXPECT_THAT(coa.colors,
 		 testing::UnorderedElementsAre(testing::Pair("color1", "\"blue\""), // Vic3 knows blue.
 			  testing::Pair("color2", "rgb { 10 20 30 }")));					  // Vic3 doesn't know map_blue_bjarkey, EU5 tells us what it is.
-	ASSERT_EQ(1, coa.coloredEmblems.size());
-	EXPECT_EQ("ce_lion.dds", coa.coloredEmblems[0].texture); // Vic3 has its own lion.
+	// te_eu5_only is EU5's own picture and nobody named a stand-in. We don't copy EU5's textures, so it becomes a plain charge in color2,
+	// drawn first, as textured emblems are.
+	EXPECT_TRUE(coa.texturedEmblems.empty());
+	ASSERT_EQ(2, coa.coloredEmblems.size());
+	EXPECT_EQ("ce_circle.dds", coa.coloredEmblems[0].texture);
 	EXPECT_THAT(coa.coloredEmblems[0].colors, testing::ElementsAre(testing::Pair("color1", "color2")));
-	ASSERT_EQ(1, coa.coloredEmblems[0].instances.size());
-	EXPECT_THAT(coa.coloredEmblems[0].instances[0].position, testing::ElementsAre(0.5, 0.25));
-	EXPECT_THAT(coa.coloredEmblems[0].instances[0].scale, testing::ElementsAre(0.5, -0.5));
-	EXPECT_EQ(45, coa.coloredEmblems[0].instances[0].rotation);
-	ASSERT_EQ(1, coa.texturedEmblems.size());
-	EXPECT_EQ("te_eu5_only.dds", coa.texturedEmblems[0].texture); // copied over, see below.
+	EXPECT_EQ("ce_lion.dds", coa.coloredEmblems[1].texture); // Vic3 has its own lion.
+	EXPECT_THAT(coa.coloredEmblems[1].colors, testing::ElementsAre(testing::Pair("color1", "color2")));
+	ASSERT_EQ(1, coa.coloredEmblems[1].instances.size());
+	EXPECT_THAT(coa.coloredEmblems[1].instances[0].position, testing::ElementsAre(0.5, 0.25));
+	EXPECT_THAT(coa.coloredEmblems[1].instances[0].scale, testing::ElementsAre(0.5, -0.5));
+	EXPECT_EQ(45, coa.coloredEmblems[1].instances[0].rotation);
 }
 
-TEST(V3World_FlagCrafterTests, missingTexturesAreCopiedFromEU5)
-{
-	const auto [flagCrafter, countries] = distributeFlags();
-
-	EXPECT_THAT(flagCrafter.getTexturesToCopy(),
-		 testing::UnorderedElementsAre(testing::Key(std::filesystem::path("gfx/coat_of_arms/textured_emblems/te_eu5_only.dds")),
-			  testing::Key(std::filesystem::path("gfx/coat_of_arms/patterns/pattern_eu5_only.dds")),
-			  testing::Key(std::filesystem::path("gfx/coat_of_arms/colored_emblems/ce_eu5_only.dds"))));
-	for (const auto& source: flagCrafter.getTexturesToCopy() | std::views::values)
-		EXPECT_TRUE(std::filesystem::exists(source));
-}
-
-TEST(V3World_FlagCrafterTests, subParentsTravelAlongAndLostEmblemsAreDropped)
+TEST(V3World_FlagCrafterTests, eu5OnlyTexturesBecomeVic3StandIns)
 {
 	std::stringstream log;
 	auto* stdOutBuf = std::cout.rdbuf();
@@ -148,18 +146,48 @@ TEST(V3World_FlagCrafterTests, subParentsTravelAlongAndLostEmblemsAreDropped)
 	std::cout.rdbuf(stdOutBuf);
 
 	const auto& republic = flagCrafter.getCoatsOfArms().at("eu5_BJA_republic");
-	EXPECT_EQ("pattern_eu5_only.dds", republic.pattern);
+	// Nobody has a stand-in for pattern_eu5_only, so it's a plain field.
+	EXPECT_EQ("pattern_solid.tga", republic.pattern);
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr("[WARNING] EU5 coat of arms BJA_republic has pattern pattern_eu5_only.dds that Vic3 lacks and coa_substitutions.txt "
+								  "doesn't know. Using pattern_solid.tga."));
+	// coa_substitutions.txt says Vic3's lion stands in for ce_eu5_only. It keeps its colors.
+	ASSERT_EQ(1, republic.coloredEmblems.size());
+	EXPECT_EQ("ce_lion.dds", republic.coloredEmblems[0].texture);
+	EXPECT_THAT(republic.coloredEmblems[0].colors, testing::ElementsAre(testing::Pair("color1", "\"white\"")));
+}
+
+TEST(V3World_FlagCrafterTests, subParentsTravelAlongAndLostEmblemsBecomePlainCharges)
+{
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const auto [flagCrafter, countries] = distributeFlags();
+	std::cout.rdbuf(stdOutBuf);
+
+	const auto& republic = flagCrafter.getCoatsOfArms().at("eu5_BJA_republic");
 	ASSERT_EQ(1, republic.subs.size());
 	EXPECT_EQ("eu5_sub_quartered", republic.subs[0].parent);
 	EXPECT_THAT(republic.subs[0].colors, testing::ElementsAre(testing::Pair("color1", "\"blue\"")));
 	ASSERT_EQ(1, republic.subs[0].instances.size());
 	EXPECT_THAT(republic.subs[0].instances[0].offset, testing::ElementsAre(0.0, 0.0));
 
-	// The parent comes along. Its emblem exists nowhere, so it's gone.
+	// The parent comes along. Its emblems exist nowhere, and the stand-in named for one isn't in Vic3 either, so both become plain roundels in
+	// the same spots.
 	ASSERT_TRUE(flagCrafter.getCoatsOfArms().contains("eu5_sub_quartered"));
-	EXPECT_TRUE(flagCrafter.getCoatsOfArms().at("eu5_sub_quartered").coloredEmblems.empty());
+	const auto& parent = flagCrafter.getCoatsOfArms().at("eu5_sub_quartered");
+	EXPECT_TRUE(parent.texturedEmblems.empty());
+	ASSERT_EQ(2, parent.coloredEmblems.size());
+	EXPECT_EQ("ce_circle.dds", parent.coloredEmblems[0].texture); // was te_missing_everywhere.dds
+	ASSERT_EQ(1, parent.coloredEmblems[0].instances.size());
+	EXPECT_THAT(parent.coloredEmblems[0].instances[0].position, testing::ElementsAre(0.25, 0.25));
+	EXPECT_EQ("ce_circle.dds", parent.coloredEmblems[1].texture); // was ce_missing_everywhere.dds
 	EXPECT_THAT(log.str(),
-		 testing::HasSubstr("[WARNING] EU5 coat of arms sub_quartered has emblem ce_missing_everywhere.dds that exists nowhere. Dropping it."));
+		 testing::HasSubstr("[WARNING] coa_substitutions.txt swaps colored_emblems ce_missing_everywhere.dds for ce_vic3_lacks_this.dds, which "
+								  "Vic3 doesn't have. Check the file, ignoring that line."));
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr("[WARNING] EU5 coat of arms sub_quartered has emblem ce_missing_everywhere.dds that Vic3 lacks and "
+								  "coa_substitutions.txt doesn't know. Drawing ce_circle.dds instead."));
 }
 
 TEST(V3World_FlagCrafterTests, theFlaglessGetAGeneratedCoat)
