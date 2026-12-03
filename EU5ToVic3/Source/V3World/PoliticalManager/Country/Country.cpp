@@ -764,6 +764,38 @@ bool V3::Country::isCoastal() const
 	});
 }
 
+bool V3::Country::isCultureDiscriminated(const std::string& culture, const mappers::CultureMapper& cultureMapper) const
+{
+	// Ported from EU4ToVic3: primary cultures are never discriminated, the rest depend on the citizenship law.
+	if (processedData.cultures.contains(culture))
+		return false;
+
+	const auto sharesHeritage = [&cultureMapper, &culture](const std::string& primaryCulture) {
+		return cultureMapper.doCulturesShareHeritage(primaryCulture, culture).value_or(false);
+	};
+	const auto sharesLanguage = [&cultureMapper, &culture](const std::string& primaryCulture) {
+		return cultureMapper.doCulturesShareLanguage(primaryCulture, culture).value_or(false);
+	};
+
+	switch (processedData.discriminationLevel)
+	{
+		case ProcessedData::DISCRIMINATION_LEVEL::National_Supremacy:
+			return std::ranges::none_of(processedData.cultures, [&](const auto& primaryCulture) {
+				return sharesHeritage(primaryCulture) && sharesLanguage(primaryCulture);
+			});
+		case ProcessedData::DISCRIMINATION_LEVEL::Racial_Segregation:
+			return std::ranges::none_of(processedData.cultures, sharesHeritage);
+		case ProcessedData::DISCRIMINATION_LEVEL::Cultural_Exclusion:
+			return std::ranges::none_of(processedData.cultures, [&](const auto& primaryCulture) {
+				return sharesHeritage(primaryCulture) || sharesLanguage(primaryCulture);
+			});
+		case ProcessedData::DISCRIMINATION_LEVEL::Multicultural:
+			return false;
+		default: // Ethnostate, and anyone whose law we don't know.
+			return true;
+	}
+}
+
 void V3::Country::convertCharacters(const mappers::CharacterTraitMapper& characterTraitMapper,
 	 const float ageShift,
 	 const ClayManager& clayManager,

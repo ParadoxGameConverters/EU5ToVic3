@@ -35,8 +35,11 @@
  * Major formables stay vanilla. In Vic3 1.15 they're geographic regions or culture homelands, not the lists of primary cultures EU4ToVic3
  * used to extend, and our homelands already follow EU5's cultures.
  *
- * TODO: EU5 - deferred to later phases:
- *  - colonial tag replacement, incorporation, treaty ports, colonial claims
+ * Incorporation, treaty ports and colonial claims are EU4ToVic3's: states away from the capital's region are incorporated only if
+ * they're someone's homeland the citizenship law accepts, lone port provinces far from home become treaty ports, and colonial nations
+ * claim the decentralized land around them.
+ *
+ * TODO: EU5 - colonial tag replacement, once colonial_tags.txt speaks EU5.
  */
 
 namespace EU5
@@ -106,6 +109,10 @@ class PoliticalManager
 
 	void expandReleasablesFootprint(const ClayManager& clayManager);
 	void alterReleasablesReligion();
+
+	void incorporateStates(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
+	void designateTreatyPorts(const ClayManager& clayManager);
+	void distributeColonialClaims(const ClayManager& clayManager);
 
 	void alterIGIdeologies(const mappers::CultureMapper& cultureMapper, const mappers::ReligionMapper& religionMapper, const ClayManager& clayManager);
 	void generateAIStrategies(const ClayManager& clayManager);

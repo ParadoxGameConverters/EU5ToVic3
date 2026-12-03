@@ -191,8 +191,11 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.generateAIStrategies(clayManager);
 	politicalManager.generateAISecretGoals(clayManager);
 	Log(LogLevel::Progress) << "70 %";
-	// TODO: EU5 - liberateSlaves, alterSlaveCultures, incorporateStates, designateTreatyPorts, distributeColonialClaims
-	Log(LogLevel::Info) << "><  Slavery, incorporation, treaty ports and colonial claims are not ported yet.";
+	// TODO: EU5 - liberateSlaves, alterSlaveCultures
+	Log(LogLevel::Info) << "><  Slavery is not ported yet.";
+	politicalManager.incorporateStates(cultureMapper, clayManager);
+	politicalManager.designateTreatyPorts(clayManager);
+	politicalManager.distributeColonialClaims(clayManager);
 	clayManager.designatePortSites(politicalManager.getCountries());
 
 	// Place starting buildings for all centralized countries

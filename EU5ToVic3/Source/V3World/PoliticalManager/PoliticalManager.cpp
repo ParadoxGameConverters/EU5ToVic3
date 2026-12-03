@@ -1,5 +1,6 @@
 #include "PoliticalManager.h"
 #include "ClayManager/ClayManager.h"
+#include "ClayManager/State/Province.h"
 #include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
 #include "Country/Country.h"
@@ -1143,6 +1144,143 @@ void V3::PoliticalManager::alterReleasablesReligion()
 		++counter;
 	}
 	Log(LogLevel::Info) << "<> Updated religion for " << counter << " releasables.";
+}
+
+void V3::PoliticalManager::incorporateStates(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager)
+{
+	Log(LogLevel::Info) << "-> Incorporating States.";
+
+	auto incorporated = 0;
+	auto unIncorporated = 0;
+
+	for (const auto& country: countries | std::views::values)
+	{
+		const auto capitalRegionName = clayManager.getParentRegionName(country->getProcessedData().capitalStateName);
+
+		for (const auto& subState: country->getSubStates())
+		{
+			// If the state is in same region as capital, incorporate.
+			if (capitalRegionName && clayManager.getParentRegionName(subState->getHomeStateName()) == capitalRegionName)
+			{
+				subState->setIncorporated(true);
+				++incorporated;
+				continue;
+			}
+
+			// Otherwise check if any of its homelands are not discriminated. If there's at least some accepted people (via homeland status), incorporate.
+			const auto& homeState = subState->getHomeState();
+			if (homeState && std::ranges::any_of(homeState->getHomelands(), [&country, &cultureMapper](const auto& culture) {
+					 return !country->isCultureDiscriminated(culture, cultureMapper);
+				 }))
+			{
+				subState->setIncorporated(true);
+				++incorporated;
+			}
+			else
+			{
+				subState->setIncorporated(false);
+				++unIncorporated;
+			}
+		}
+	}
+
+	Log(LogLevel::Info) << "<> Incorporated " << incorporated << " states, " << unIncorporated << " are unincorporated.";
+}
+
+void V3::PoliticalManager::designateTreatyPorts(const ClayManager& clayManager)
+{
+	Log(LogLevel::Info) << "-> Designating Treaty Ports and Vacating Pops.";
+
+	auto count = 0;
+
+	for (const auto& country: countries | std::views::values)
+	{
+		const auto capitalRegionName = clayManager.getParentRegionName(country->getProcessedData().capitalStateName);
+
+		for (const auto& subState: country->getSubStates())
+		{
+			// If the state is in same region as capital, skip!
+			if (capitalRegionName && clayManager.getParentRegionName(subState->getHomeStateName()) == capitalRegionName)
+				continue;
+
+			// Otherwise check if it's a single-province state and a named port.
+			if (subState->getProvinces().size() != 1 || !subState->getHomeState())
+				continue;
+
+			if (const auto& theProvince = subState->getProvinces().begin()->second; theProvince && theProvince->isPort())
+			{
+				subState->setTreatyPort();
+				subState->vacateTreatyPortPops();
+				++count;
+			}
+		}
+	}
+
+	Log(LogLevel::Info) << "<> Designated " << count << " treaty ports.";
+}
+
+void V3::PoliticalManager::distributeColonialClaims(const ClayManager& clayManager)
+{
+	Log(LogLevel::Info) << "-> Distributing Colonial Claims.";
+	auto colonialCounter = 0;
+	auto destinyCounter = 0;
+
+	// sort all states with decentralized nations in them into a registry.
+	std::map<std::string, std::vector<std::shared_ptr<SubState>>> colonizableStates;
+	// And also all substates in a colonial region regardless of ownership.
+	std::map<std::string, std::vector<std::shared_ptr<SubState>>> manifestDestinyRegions;
+
+	for (const auto& [stateName, state]: clayManager.getStates())
+	{
+		for (const auto& subState: state->getSubStates())
+		{
+			if (subState->getOwner() && subState->getOwner()->getProcessedData().type == "decentralized")
+				colonizableStates[stateName].emplace_back(subState);
+
+			if (const auto& regionName = clayManager.getParentRegionName(subState->getHomeStateName()); regionName)
+				manifestDestinyRegions[*regionName].emplace_back(subState);
+		}
+	}
+
+	// Now, for all countries, that are colonial, if they have a state (presence) in one of these states, claim all the uncolonized substates in the region.
+	// Also, for capital location, claim all substates in capital region.
+
+	for (const auto& country: countries | std::views::values)
+	{
+		if (country->getProcessedData().type != "colonial") // this affects both indeps and deps, no worries.
+			continue;
+
+		std::set<std::string> statesToClaim;
+		for (const auto& subState: country->getSubStates())
+			statesToClaim.emplace(subState->getHomeStateName());
+
+		const auto& capitalRegion = clayManager.getParentRegionName(country->getProcessedData().capitalStateName);
+
+		// now for all subStates in that state, that contain uncolonized clay (in the registry above), file a claim.
+		for (const auto& stateName: statesToClaim)
+		{
+			if (colonizableStates.contains(stateName))
+			{
+				for (const auto& subState: colonizableStates.at(stateName))
+				{
+					subState->addClaim(country->getTag());
+					++colonialCounter;
+				}
+			}
+
+			if (const auto& regionName = clayManager.getParentRegionName(stateName);
+				 regionName && capitalRegion && *regionName == *capitalRegion && manifestDestinyRegions.contains(*regionName))
+			{
+				for (const auto& subState: manifestDestinyRegions.at(*regionName))
+				{
+					subState->addClaim(country->getTag());
+					++destinyCounter;
+				}
+			}
+		}
+	}
+
+	Log(LogLevel::Info) << "<> Distributed " << colonialCounter << " colonial claims and " << destinyCounter << " manifest destiny claims.";
 }
 
 bool V3::PoliticalManager::isEU5CountryConvertedAndLanded(const std::string& eu5Tag) const

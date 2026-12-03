@@ -534,3 +534,51 @@ TEST(V3World_PoliticalManagerTests, ReleasablesTakeTheFaithOfTheirPeople)
 	EXPECT_EQ("protestant", swe->getProcessedData().religion);
 	EXPECT_EQ("catholic", nor->getProcessedData().religion);
 }
+
+TEST(V3World_PoliticalManagerTests, StatesNearTheCapitalAreIncorporatedAndFarOnesOnlyIfTheirPeopleAreWelcome)
+{
+	auto [politicalManager, popManager, clayManager] = prepManagers();
+
+	// GA2 rules from STATE_TEST_LAND1 in region_a, and STATE_TEST_LAND2 is in region_a too.
+	// GA9 rules from region_a as well, but its only state, STATE_TEST_LAND4, is far off in region_c and GA9 welcomes nobody.
+	for (const auto& tag: {"GA2", "GA9"})
+	{
+		auto data = politicalManager.getCountry(tag)->getProcessedData();
+		data.capitalStateName = "STATE_TEST_LAND1";
+		data.cultures = {"nobody"};
+		data.discriminationLevel = V3::ProcessedData::DISCRIMINATION_LEVEL::Ethnostate;
+		politicalManager.getCountry(tag)->setProcessedData(data);
+	}
+
+	mappers::CultureMapper cultureMapper;
+	politicalManager.incorporateStates(cultureMapper, clayManager);
+
+	for (const auto& subState: politicalManager.getCountry("GA2")->getSubStates())
+		EXPECT_TRUE(subState->isIncorporated()) << subState->getHomeStateName();
+	ASSERT_EQ(1, politicalManager.getCountry("GA9")->getSubStates().size());
+	EXPECT_FALSE(politicalManager.getCountry("GA9")->getSubStates()[0]->isIncorporated());
+}
+
+TEST(V3World_PoliticalManagerTests, ColonialNationsClaimTheDecentralizedLandAroundThem)
+{
+	auto [politicalManager, popManager, clayManager] = prepManagers();
+
+	// GA2 is a colonial nation with its capital in STATE_TEST_LAND1. GA9 is the decentralized locals of STATE_TEST_LAND4, also in GA2's way.
+	auto ga2 = politicalManager.getCountry("GA2");
+	auto data = ga2->getProcessedData();
+	data.type = "colonial";
+	data.capitalStateName = "STATE_TEST_LAND1";
+	ga2->setProcessedData(data);
+	auto ga9 = politicalManager.getCountry("GA9");
+	data = ga9->getProcessedData();
+	data.type = "decentralized";
+	ga9->setProcessedData(data);
+
+	politicalManager.distributeColonialClaims(clayManager);
+
+	// Everything in GA2's home region is its manifest destiny.
+	for (const auto& subState: ga2->getSubStates())
+		EXPECT_TRUE(subState->getClaims().contains("GA2")) << subState->getHomeStateName();
+	// GA2 has no presence in STATE_TEST_LAND4, so the locals there are left alone.
+	EXPECT_FALSE(ga9->getSubStates()[0]->getClaims().contains("GA2"));
+}

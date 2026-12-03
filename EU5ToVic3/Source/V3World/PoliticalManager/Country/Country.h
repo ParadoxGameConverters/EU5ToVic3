@@ -246,6 +246,7 @@ class Country: commonItems::parser
 	void leaveIsolationism();
 	void determineSocialHierarchy(const mappers::CultureMapper& cultureMapper);
 	[[nodiscard]] bool isCoastal() const;
+	[[nodiscard]] bool isCultureDiscriminated(const std::string& culture, const mappers::CultureMapper& cultureMapper) const;
 	[[nodiscard]] bool hasLaw(const auto& lawName) const { return processedData.laws.contains(lawName); }
 	void setVanillaHistoryElements(const std::vector<std::string>& elements) { unprocessedData.vanillaHistoryElements = elements; }
 	void setVanillaPopulationElements(const std::vector<std::string>& elements) { unprocessedData.vanillaPopulationElements = elements; }

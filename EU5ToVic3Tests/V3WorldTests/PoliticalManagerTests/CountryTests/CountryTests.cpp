@@ -894,3 +894,47 @@ TEST(V3World_CountryTests, noTargetNoGovAdmins)
 	EXPECT_TRUE(subState->getBuildings().empty());
 	EXPECT_TRUE(empty->getBuildings().empty());
 }
+
+TEST(V3World_CountryTests, citizenshipLawDecidesWhoIsDiscriminated)
+{
+	// swedish and danish share heritage and language, finnish only heritage, sami neither.
+	mappers::CultureMapper cultureMapper;
+	mappers::CultureDef swedish, danish, finnish, sami;
+	swedish.name = "swedish";
+	swedish.heritage = "heritage_scandinavian";
+	swedish.language = "language_scandinavian";
+	danish.name = "danish";
+	danish.heritage = "heritage_scandinavian";
+	danish.language = "language_scandinavian";
+	finnish.name = "finnish";
+	finnish.heritage = "heritage_scandinavian";
+	finnish.language = "language_finnic";
+	sami.name = "sami";
+	sami.heritage = "heritage_sami";
+	sami.language = "language_sami";
+	cultureMapper.setV3CultureDefinitions({{"swedish", swedish}, {"danish", danish}, {"finnish", finnish}, {"sami", sami}});
+
+	using LEVEL = V3::ProcessedData::DISCRIMINATION_LEVEL;
+	const auto discriminated = [&cultureMapper](LEVEL level, const std::string& culture) {
+		V3::Country country;
+		V3::ProcessedData data;
+		data.cultures = {"swedish"};
+		data.discriminationLevel = level;
+		country.setProcessedData(data);
+		return country.isCultureDiscriminated(culture, cultureMapper);
+	};
+
+	for (const auto level:
+		 {LEVEL::Ethnostate, LEVEL::National_Supremacy, LEVEL::Racial_Segregation, LEVEL::Cultural_Exclusion, LEVEL::Multicultural, LEVEL::Unknown})
+		EXPECT_FALSE(discriminated(level, "swedish")); // never our own.
+
+	EXPECT_TRUE(discriminated(LEVEL::Ethnostate, "danish"));
+	EXPECT_FALSE(discriminated(LEVEL::National_Supremacy, "danish"));
+	EXPECT_TRUE(discriminated(LEVEL::National_Supremacy, "finnish"));
+	EXPECT_FALSE(discriminated(LEVEL::Racial_Segregation, "finnish"));
+	EXPECT_TRUE(discriminated(LEVEL::Racial_Segregation, "sami"));
+	EXPECT_TRUE(discriminated(LEVEL::Cultural_Exclusion, "sami"));
+	EXPECT_FALSE(discriminated(LEVEL::Multicultural, "sami"));
+	EXPECT_TRUE(discriminated(LEVEL::Unknown, "danish"));				  // no law, no mercy.
+	EXPECT_TRUE(discriminated(LEVEL::Racial_Segregation, "aliens")); // cultures we've never heard of share nothing.
+}
