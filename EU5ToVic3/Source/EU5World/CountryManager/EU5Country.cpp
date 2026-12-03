@@ -373,3 +373,50 @@ void EU5::Country::setOverlord(const std::string& theOverlord, const std::string
 	overlord = theOverlord;
 	subjectType = theSubjectType;
 }
+
+void EU5::Country::eatCountry(Country& target)
+{
+	// auto-cannibalism is forbidden
+	if (target.tag == tag)
+		return;
+
+	// For weighted averages. Land is what we have, so land it is.
+	auto totalLocations = static_cast<double>(locations.size() + target.locations.size());
+	if (totalLocations == 0.0)
+		totalLocations = 1;
+	const auto myWeight = static_cast<double>(locations.size()) / totalLocations;
+	const auto targetWeight = static_cast<double>(target.locations.size()) / totalLocations;
+
+	if (!target.locations.empty())
+	{
+		for (const auto& location: target.locations)
+		{
+			location->setOwnerTag(tag);
+			location->setControllerTag(tag);
+			locations.emplace_back(location);
+		}
+		ownedLocationIDs.insert(ownedLocationIDs.end(), target.ownedLocationIDs.begin(), target.ownedLocationIDs.end());
+
+		admTech = myWeight * admTech + targetWeight * target.admTech;
+		dipTech = myWeight * dipTech + targetWeight * target.dipTech;
+		milTech = myWeight * milTech + targetWeight * target.milTech;
+		prestige = myWeight * prestige + targetWeight * target.prestige;
+		population += target.population;
+		gold += target.gold;
+	}
+	coreLocationIDs.insert(target.coreLocationIDs.begin(), target.coreLocationIDs.end());
+
+	// Their subjects are ours now. If we were theirs, we're nobody's.
+	for (const auto& subject: target.subjects)
+		if (subject != tag)
+			subjects.emplace(subject);
+	subjects.erase(target.tag);
+	if (overlord == target.tag)
+		clearOverlord();
+
+	// An empty husk, for filterDeadNations to sweep up.
+	target.locations.clear();
+	target.ownedLocationIDs.clear();
+	target.coreLocationIDs.clear();
+	target.subjects.clear();
+}

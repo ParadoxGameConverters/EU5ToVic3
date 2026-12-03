@@ -9,6 +9,10 @@
  * same ID, and the rest of the save speaks only in IDs. We keep both indices: by ID for the linker, by tag for everyone else.
  */
 
+namespace mappers
+{
+class NationMergeMapper;
+}
 namespace EU5
 {
 class CultureManager;
@@ -19,6 +23,7 @@ class DiplomacyManager;
 class InternationalOrganizationManager;
 class EU5LocalizationLoader;
 class AdvanceLoader;
+class RegionManager;
 class CountryManager: commonItems::parser
 {
   public:
@@ -40,11 +45,19 @@ class CountryManager: commonItems::parser
 	void linkInternationalOrganizations(const InternationalOrganizationManager& organizationManager) const;
 	void linkAdvances(const AdvanceLoader& advanceLoader) const;
 	void injectLocalizations(const EU5LocalizationLoader& localizationLoader) const;
+	void mergeNations(const mappers::NationMergeMapper& nationMergeMapper,
+		 const ProvinceManager& provinceManager,
+		 const RegionManager& regionManager,
+		 const InternationalOrganizationManager& organizationManager) const;
 	void filterDeadNations();
 
   private:
 	void registerKeys();
 	void assignTags();
+	void uniteShogunate(const std::string& shogunateMaster,
+		 const ProvinceManager& provinceManager,
+		 const InternationalOrganizationManager& organizationManager) const;
+	void eatCountry(Country& master, Country& target, const ProvinceManager& provinceManager) const;
 
 	parser tagsParser;
 	parser databaseParser;

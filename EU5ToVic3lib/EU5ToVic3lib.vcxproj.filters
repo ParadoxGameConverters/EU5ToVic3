@@ -115,6 +115,9 @@
     <Filter Include="EU5World\RegionManager">
       <UniqueIdentifier>{256048ad-d4f3-461b-b183-d432a6376cf5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\NationMergeMapper">
+      <UniqueIdentifier>{8f3c2a71-4d5e-4b9a-a2c6-7e1f0b3d9c54}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\SuperGroupMapper">
       <UniqueIdentifier>{5114ff40-8608-4a11-b17b-84054e4bba15}</UniqueIdentifier>
     </Filter>
@@ -585,6 +588,12 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\RegionManager\Continent.cpp">
       <Filter>EU5World\RegionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\MergeBlock.cpp">
+      <Filter>Mappers\NationMergeMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\NationMergeMapper.cpp">
+      <Filter>Mappers\NationMergeMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\AssimilationParser.cpp">
       <Filter>Mappers\SuperGroupMapper</Filter>
@@ -1263,6 +1272,12 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\RegionManager\Continent.h">
       <Filter>EU5World\RegionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\MergeBlock.h">
+      <Filter>Mappers\NationMergeMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\NationMergeMapper.h">
+      <Filter>Mappers\NationMergeMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\AssimilationParser.h">
       <Filter>Mappers\SuperGroupMapper</Filter>

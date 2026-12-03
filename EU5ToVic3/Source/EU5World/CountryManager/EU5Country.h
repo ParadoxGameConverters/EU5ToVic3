@@ -132,6 +132,15 @@ class Country: commonItems::parser
 	void setInHRE() { inHRE = true; }
 	void setHREElector() { hreElector = true; }
 	void setCelestialEmperor() { celestialEmperor = true; }
+	// Takes the target's locations, cores and subjects, and averages techs by land. The target is left an empty husk for
+	// filterDeadNations. Locations, their cores and the subjects' own overlord are the country manager's to fix.
+	void eatCountry(Country& target);
+	void clearOverlord()
+	{
+		overlord.clear();
+		subjectType.clear();
+	}
+	void removeSubject(const std::string& theSubject) { subjects.erase(theSubject); }
 	void setAge(const int theAge) { age = theAge; }
 	void setTechs(const double theAdmTech, const double theDipTech, const double theMilTech)
 	{

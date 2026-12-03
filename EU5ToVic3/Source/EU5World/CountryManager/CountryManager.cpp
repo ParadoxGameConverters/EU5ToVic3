@@ -7,8 +7,11 @@
 #include "InternationalOrganizationManager/InternationalOrganizationManager.h"
 #include "LocalizationLoader/EU5LocalizationLoader.h"
 #include "Log.h"
+#include "NationMergeMapper/NationMergeMapper.h"
 #include "ParserHelpers.h"
+#include "ProvinceManager/EU5Location.h"
 #include "ProvinceManager/ProvinceManager.h"
+#include "RegionManager/RegionManager.h"
 #include "ReligionManager/ReligionManager.h"
 #include <algorithm>
 #include <ranges>
@@ -403,6 +406,125 @@ void EU5::CountryManager::injectLocalizations(const EU5LocalizationLoader& local
 			}
 	}
 	Log(LogLevel::Info) << "<> " << counter << " country names and " << counterAdj << " country adjectives loaded.";
+}
+
+void EU5::CountryManager::mergeNations(const mappers::NationMergeMapper& nationMergeMapper,
+	 const ProvinceManager& provinceManager,
+	 const RegionManager& regionManager,
+	 const InternationalOrganizationManager& organizationManager) const
+{
+	if (nationMergeMapper.getMergeShogunate())
+		uniteShogunate(nationMergeMapper.getShogunateMaster(), provinceManager, organizationManager);
+
+	// Each block's master is the first of its candidates still holding land. Masters are never someone else's leftovers, whatever
+	// their regions say.
+	std::vector<std::pair<const mappers::MergeBlock*, std::shared_ptr<Country>>> mergers;
+	std::set<std::string> masters;
+	for (const auto& mergeBlock: nationMergeMapper.getMergeBlocks())
+	{
+		if (!mergeBlock.shouldMerge() || mergeBlock.getMasters().empty())
+			continue;
+		const auto& masterItr = std::ranges::find_if(mergeBlock.getMasters(), [this](const auto& tag) {
+			const auto& country = getCountry(tag);
+			return country && !country->getLocations().empty();
+		});
+		if (masterItr == mergeBlock.getMasters().end())
+		{
+			Log(LogLevel::Debug) << "None of " << mergeBlock.getMasters().front()
+										<< " and the others in configurables/merge_nations.txt is around in the save. Skipping.";
+			continue;
+		}
+		mergers.emplace_back(&mergeBlock, getCountry(*masterItr));
+		masters.emplace(*masterItr);
+	}
+
+	for (const auto& [blockPtr, master]: mergers)
+	{
+		const auto& mergeBlock = *blockPtr;
+
+		for (const auto& slaveTag: mergeBlock.getSlaves())
+		{
+			if (const auto& slave = getCountry(slaveTag); slave)
+				eatCountry(*master, *slave, provinceManager);
+			else
+				Log(LogLevel::Debug) << "Country " << slaveTag << " in configurables/merge_nations.txt isn't around in the save. Skipping.";
+		}
+
+		// The small fry: whoever has their capital in our regions, is smaller than us, and answers to nobody else.
+		if (mergeBlock.getRegions().empty())
+			continue;
+		std::vector<std::shared_ptr<Country>> smallFry;
+		for (const auto& country: countries | std::views::values)
+		{
+			if (masters.contains(country->getTag()) || country->getLocations().empty() || country->getCapital().empty())
+				continue;
+			if (country->getLocations().size() >= master->getLocations().size())
+				continue;
+			if (!country->getOverlord().empty() && country->getOverlord() != master->getTag())
+				continue;
+			if (std::ranges::any_of(mergeBlock.getRegions(), [&](const auto& region) {
+					 return regionManager.locationIsInRegion(country->getCapital(), region);
+				 }))
+				smallFry.emplace_back(country);
+		}
+		for (const auto& country: smallFry)
+			eatCountry(*master, *country, provinceManager);
+	}
+}
+
+void EU5::CountryManager::uniteShogunate(const std::string& shogunateMaster,
+	 const ProvinceManager& provinceManager,
+	 const InternationalOrganizationManager& organizationManager) const
+{
+	const auto& shogunate = organizationManager.getOrganization("japanese_shogunate");
+	if (!shogunate)
+		return;
+
+	// Japan, if it's alive. Otherwise the shogun's country stands for it.
+	auto japan = getCountry(shogunateMaster);
+	if (!japan || japan->getLocations().empty())
+		japan = getCountry(shogunate->getLeader());
+	if (!japan)
+	{
+		Log(LogLevel::Warning) << "The shogunate has no shogun and there's no " << shogunateMaster << " either. Japan stays divided.";
+		return;
+	}
+
+	Log(LogLevel::Info) << "-> Uniting Japan under " << japan->getTag();
+	std::set<std::string> daimyos = shogunate->getMembers();
+	daimyos.emplace(shogunate->getLeader());
+	for (const auto& holders: shogunate->getSpecialStatuses() | std::views::values)
+		daimyos.insert(holders.begin(), holders.end());
+
+	for (const auto& daimyoTag: daimyos)
+		if (const auto& daimyo = getCountry(daimyoTag); daimyo)
+			eatCountry(*japan, *daimyo, provinceManager);
+}
+
+void EU5::CountryManager::eatCountry(Country& master, Country& target, const ProvinceManager& provinceManager) const
+{
+	if (master.getTag() == target.getTag())
+		return;
+	Log(LogLevel::Info) << " - " << master.getTag() << " is assimilating " << target.getTag();
+
+	// Cores live in locations too.
+	for (const auto& coreID: target.getCoreLocationIDs())
+		if (const auto& location = provinceManager.getSeenLocationByID(coreID); location)
+		{
+			auto cores = location->getCores();
+			cores.erase(target.getTag());
+			cores.emplace(master.getTag());
+			location->setCores(cores);
+		}
+
+	// Their subjects answer to us now, and if they answered to someone, they don't anymore.
+	for (const auto& subjectTag: target.getSubjects())
+		if (const auto& subject = getCountry(subjectTag); subject && subjectTag != master.getTag())
+			subject->setOverlord(master.getTag(), subject->getSubjectType());
+	if (const auto& overlord = getCountry(target.getOverlord()); overlord)
+		overlord->removeSubject(target.getTag());
+
+	master.eatCountry(target);
 }
 
 void EU5::CountryManager::filterDeadNations()

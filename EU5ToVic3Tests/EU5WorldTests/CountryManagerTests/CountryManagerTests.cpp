@@ -4,8 +4,12 @@
 #include "CountryManager/CountryManager.h"
 #include "CultureManager/CultureManager.h"
 #include "DiplomacyManager/DiplomacyManager.h"
+#include "InternationalOrganizationManager/InternationalOrganizationManager.h"
 #include "LocalizationLoader/EU5LocalizationLoader.h"
+#include "NationMergeMapper/NationMergeMapper.h"
+#include "ProvinceManager/EU5Location.h"
 #include "ProvinceManager/ProvinceManager.h"
+#include "RegionManager/RegionManager.h"
 #include "ReligionManager/ReligionManager.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
@@ -251,4 +255,112 @@ TEST(EU5World_CountryManagerTests, advancesCanBeLinked)
 	EXPECT_EQ(3, sweden->getAge());
 	EXPECT_EQ(0, countryManager.getCountry("DAN")->getAge());
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 researched advances are unknown to the installation (lost_mod_advance and others)."));
+}
+
+TEST(EU5World_CountryManagerTests, nationsCanBeMerged)
+{
+	std::stringstream countryInput;
+	countryInput << "tags={ 10=BAV 11=NUR 12=ANS 13=WUR 14=AUS 15=JAP 16=KMT 17=SOU 18=ASK }\n";
+	countryInput << "database={\n";
+	countryInput << "\t10={ country_name=BAV capital=1 }\n";
+	countryInput << "\t11={ country_name=NUR capital=3 }\n";
+	countryInput << "\t12={ country_name=ANS capital=4 }\n";
+	countryInput << "\t13={ country_name=WUR capital=5 }\n";
+	countryInput << "\t14={ country_name=AUS capital=6 }\n";
+	countryInput << "\t15={ country_name=JAP capital=7 }\n";
+	countryInput << "\t16={ country_name=KMT capital=8 }\n";
+	countryInput << "\t17={ country_name=SOU capital=9 }\n";
+	countryInput << "\t18={ country_name=ASK capital=10 core_locations={ 10 } }\n";
+	countryInput << "}\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(countryInput);
+
+	EU5::ProvinceManager provinceManager;
+	const std::vector<std::string> names{"munchen", "landshut", "nurnberg", "ansbach", "wurzburg", "wien", "kyoto", "kumamoto", "kagoshima", "kamakura"};
+	for (auto id = 1; id <= 10; ++id)
+		provinceManager.registerLocation(id, names[id - 1]);
+	std::stringstream locationInput;
+	locationInput << "locations={ 1={ owner=10 } 2={ owner=10 } 3={ owner=11 } 4={ owner=12 } 5={ owner=13 } 6={ owner=14 }\n";
+	locationInput << "\t7={ owner=15 } 8={ owner=16 } 9={ owner=17 } 10={ owner=18 cores={ 18 } } }\n";
+	provinceManager.loadProvinces(locationInput);
+	provinceManager.linkCountries(countryManager);
+	countryManager.linkLocations(provinceManager);
+
+	// Ansbach is Austria's vassal, so Bavaria keeps its hands off it.
+	std::stringstream diplomacyInput;
+	diplomacyInput << "dependency={ first=14 second=12 named_targets={ { flag=subject_type target={ type=subject_type object=vassal } } } }\n";
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.loadDiplomacy(diplomacyInput);
+	diplomacyManager.linkCountries(countryManager);
+	countryManager.linkDiplomacy(diplomacyManager);
+
+	// Ashikaga is shogun, Kumamoto and Satsuma are daimyos.
+	std::stringstream organizationInput;
+	organizationInput << "database={ 5={ type=japanese_shogunate leader=18 all_members={ 16 17 } countries_with_special_status_v2={ shugo_daimyo={ 17 } } } }\n";
+	EU5::InternationalOrganizationManager organizationManager;
+	organizationManager.loadOrganizations(organizationInput);
+	organizationManager.linkCountries(countryManager);
+
+	EU5::RegionManager regionManager;
+	std::stringstream regionInput;
+	regionInput << "europe = { western_europe = { south_german_region = { bavaria_area = { isar_province = { munchen landshut } }\n";
+	regionInput << "\tfranconia_area = { main_province = { nurnberg ansbach wurzburg } } } } }\n";
+	regionManager.loadRegions(regionInput);
+
+	std::stringstream mergeInput;
+	mergeInput << "merge_shogunate = yes shogunate_master = JAP\n";
+	mergeInput << "bavaria = { merge = yes master = BAY master = BAV region = bavaria_area region = franconia_area }\n";
+	mergeInput << "wurttemberg = { merge = yes master = WUR }\n";			// a master, so not Bavaria's to take in Franconia
+	mergeInput << "austria = { merge = no master = AUS slave = WUR }\n"; // off
+	mappers::NationMergeMapper nationMergeMapper;
+	nationMergeMapper.loadNationMerge(mergeInput);
+
+	countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager);
+	countryManager.filterDeadNations();
+
+	EXPECT_EQ(3, countryManager.getCountry("BAV")->getLocations().size()); // Bavaria, and Nürnberg
+	EXPECT_EQ("BAV", provinceManager.getSeenLocationByID(3)->getOwnerTag());
+	EXPECT_EQ(1, countryManager.getCountry("ANS")->getLocations().size());
+	EXPECT_EQ(1, countryManager.getCountry("WUR")->getLocations().size());
+	EXPECT_EQ(4, countryManager.getCountry("JAP")->getLocations().size()); // Japan, shogun and daimyos
+	EXPECT_THAT(provinceManager.getSeenLocationByID(10)->getCores(), testing::UnorderedElementsAre("JAP"));
+	EXPECT_FALSE(countryManager.getCountry("NUR"));
+	EXPECT_FALSE(countryManager.getCountry("KMT"));
+	EXPECT_FALSE(countryManager.getCountry("SOU"));
+	EXPECT_FALSE(countryManager.getCountry("ASK"));
+}
+
+TEST(EU5World_CountryManagerTests, eatenCountriesHandTheirSubjectsOver)
+{
+	std::stringstream countryInput;
+	countryInput << "tags={ 1=SWE 2=DAN 3=ICE }\n";
+	countryInput << "database={ 1={ country_name=SWE capital=1 } 2={ country_name=DAN capital=2 } 3={ country_name=ICE capital=3 } }\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(countryInput);
+
+	EU5::ProvinceManager provinceManager;
+	provinceManager.registerLocation(1, "stockholm");
+	provinceManager.registerLocation(2, "roskilde");
+	provinceManager.registerLocation(3, "reykjavik");
+	std::stringstream locationInput("locations={ 1={ owner=1 } 2={ owner=2 } 3={ owner=3 } }");
+	provinceManager.loadProvinces(locationInput);
+	provinceManager.linkCountries(countryManager);
+	countryManager.linkLocations(provinceManager);
+
+	std::stringstream diplomacyInput;
+	diplomacyInput << "dependency={ first=2 second=3 named_targets={ { flag=subject_type target={ type=subject_type object=vassal } } } }\n";
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.loadDiplomacy(diplomacyInput);
+	diplomacyManager.linkCountries(countryManager);
+	countryManager.linkDiplomacy(diplomacyManager);
+
+	std::stringstream mergeInput("kalmar = { merge = yes master = SWE slave = DAN }");
+	mappers::NationMergeMapper nationMergeMapper;
+	nationMergeMapper.loadNationMerge(mergeInput);
+	countryManager.mergeNations(nationMergeMapper, provinceManager, EU5::RegionManager{}, EU5::InternationalOrganizationManager{});
+
+	EXPECT_THAT(countryManager.getCountry("SWE")->getSubjects(), testing::UnorderedElementsAre("ICE"));
+	EXPECT_EQ("SWE", countryManager.getCountry("ICE")->getOverlord());
+	EXPECT_EQ("vassal", countryManager.getCountry("ICE")->getSubjectType());
+	EXPECT_TRUE(countryManager.getCountry("DAN")->getSubjects().empty());
 }

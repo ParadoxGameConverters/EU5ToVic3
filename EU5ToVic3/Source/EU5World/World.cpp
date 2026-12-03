@@ -4,6 +4,7 @@
 #include "ConverterVersion.h"
 #include "GameVersion.h"
 #include "Log.h"
+#include "NationMergeMapper/NationMergeMapper.h"
 #include "ParserHelpers.h"
 #include "rakaly.h"
 #include "zip.h"
@@ -92,6 +93,11 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 
 	Log(LogLevel::Info) << "-> Untangling the Ball of Yarn";
 	crosslinkDatabases();
+
+	Log(LogLevel::Info) << "-> Merging Nations";
+	mappers::NationMergeMapper nationMergeMapper;
+	nationMergeMapper.loadNationMerge("configurables/merge_nations.txt");
+	countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager);
 	Log(LogLevel::Progress) << "25 %";
 
 	Log(LogLevel::Info) << "-> Teaching Countries Their Names";
