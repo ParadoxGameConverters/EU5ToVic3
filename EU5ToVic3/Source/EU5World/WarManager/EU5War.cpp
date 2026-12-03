@@ -3,7 +3,7 @@
 #include "ParserHelpers.h"
 #include <algorithm>
 
-EU5::War::War(std::istream& theStream, const int theID): warID(theID)
+EU5::War::War(std::istream& theStream, const long long theID): warID(theID)
 {
 	registerKeys();
 	parseStream(theStream);

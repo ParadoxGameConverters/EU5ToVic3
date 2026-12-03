@@ -84,3 +84,18 @@ TEST(EU5World_WarManagerTests, warsCanBeLoadedAndLinked)
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] War 0 has defender 99 who doesn't exist. Ignoring."));
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] War 1 (LOST_WAR) is missing a side. Calling it off."));
 }
+
+TEST(EU5World_WarManagerTests, lateGameWarIDsPastIntAreLoaded)
+{
+	// EU5 keeps a generation in the high bits of war IDs. By 1826 they're well past what an int holds.
+	std::stringstream input;
+	input << "database={\n";
+	input << "\t2348810240={ all={ " << participant(3, "Attacker") << " " << participant(4, "Defender") << " } }\n";
+	input << "\t2214592513=none\n";
+	input << "}\n";
+	EU5::WarManager warManager;
+	warManager.loadWars(input);
+
+	ASSERT_EQ(1, warManager.getWars().size());
+	EXPECT_EQ(2348810240, warManager.getWars().begin()->second->getID());
+}

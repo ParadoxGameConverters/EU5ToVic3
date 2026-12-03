@@ -26,7 +26,7 @@ void EU5::WarManager::registerKeys()
 		if (suspiciousItem.find('{') == std::string::npos)
 			return;
 		auto warStream = std::stringstream(suspiciousItem);
-		const auto newWar = std::make_shared<War>(warStream, std::stoi(warID));
+		const auto newWar = std::make_shared<War>(warStream, std::stoll(warID));
 		wars.emplace(newWar->getID(), newWar);
 	});
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
@@ -35,7 +35,7 @@ void EU5::WarManager::registerKeys()
 void EU5::WarManager::linkCountries(const CountryManager& countryManager)
 {
 	auto counter = 0;
-	std::map<int, std::shared_ptr<War>> survivingWars;
+	std::map<long long, std::shared_ptr<War>> survivingWars;
 
 	for (const auto& [warID, war]: wars)
 	{

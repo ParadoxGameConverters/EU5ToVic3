@@ -19,7 +19,7 @@ class War: commonItems::parser
 {
   public:
 	War() = default;
-	War(std::istream& theStream, int theID);
+	War(std::istream& theStream, long long theID);
 
 	[[nodiscard]] auto getID() const { return warID; }
 	[[nodiscard]] const auto& getName() const { return name; }
@@ -40,7 +40,7 @@ class War: commonItems::parser
 	void parseParticipant(std::istream& theStream);
 	void enlist(std::vector<int>& theSide, int countryID, bool primary) const;
 
-	int warID = 0;
+	long long warID = 0; // generational: EU5 counts up in the high bits, well past int.
 	std::string name;
 	std::string casusBelli;
 	date startDate;

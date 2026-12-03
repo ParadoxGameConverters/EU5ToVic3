@@ -22,7 +22,7 @@ class WarManager: commonItems::parser
 
 	parser databaseParser;
 
-	std::map<int, std::shared_ptr<War>> wars;
+	std::map<long long, std::shared_ptr<War>> wars;
 };
 } // namespace EU5
 
