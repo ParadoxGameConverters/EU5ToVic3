@@ -350,3 +350,21 @@ TEST(ConfigurationTests, EconomyAndDownTiersDefaultToWesternizationAndYesAndCanB
 	EXPECT_EQ(Configuration::ECONOMY::DevPopActual, configuration2.configBlock.economy);
 	EXPECT_FALSE(configuration2.configBlock.downTiers);
 }
+
+TEST(ConfigurationTests, ColonialCleanupDefaultsToYesAndCanBeTurnedOff)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	const commonItems::ConverterVersion converterVersion;
+	const auto configuration = Configuration(configurationInput, converterVersion);
+
+	std::stringstream configurationInput2;
+	configurationInput2 << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput2 << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput2 << "colonial_cleanup = \"no\"\n";
+	const auto configuration2 = Configuration(configurationInput2, converterVersion);
+
+	EXPECT_TRUE(configuration.configBlock.colonialCleanup);
+	EXPECT_FALSE(configuration2.configBlock.colonialCleanup);
+}

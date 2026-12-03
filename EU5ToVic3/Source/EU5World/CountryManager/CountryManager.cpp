@@ -1,6 +1,8 @@
 #include "CountryManager.h"
 #include "AdvanceLoader/AdvanceLoader.h"
 #include "CharacterManager/CharacterManager.h"
+#include "CoastalMapper/CoastalMapper.h"
+#include "ColonialCleanupMapper/ColonialCleanupMapper.h"
 #include "CommonRegexes.h"
 #include "CultureManager/CultureManager.h"
 #include "DiplomacyManager/DiplomacyManager.h"
@@ -11,9 +13,11 @@
 #include "ParserHelpers.h"
 #include "ProvinceManager/EU5Location.h"
 #include "ProvinceManager/ProvinceManager.h"
+#include "ProvinceMapper/ProvinceMapper.h"
 #include "RegionManager/RegionManager.h"
 #include "ReligionManager/ReligionManager.h"
 #include <algorithm>
+#include <queue>
 #include <ranges>
 
 void EU5::CountryManager::loadCountries(std::istream& theStream)
@@ -525,6 +529,85 @@ void EU5::CountryManager::eatCountry(Country& master, Country& target, const Pro
 		overlord->removeSubject(target.getTag());
 
 	master.eatCountry(target);
+}
+
+void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& colonialCleanupMapper,
+	 const RegionManager& regionManager,
+	 const mappers::ProvinceMapper& provinceMapper,
+	 const mappers::CoastalMapper& coastalMapper) const
+{
+	// EU5 has no location adjacencies we can read, so two locations touch if they map to the same or to adjacent Vic3 provinces.
+	auto getNeighbors = [&provinceMapper, &coastalMapper](const std::string& locationName) {
+		std::set<std::string> neighbors;
+		for (const auto& v3Province: provinceMapper.getV3Provinces(locationName))
+		{
+			auto v3Provinces = coastalMapper.getAdjacencies(v3Province);
+			v3Provinces.emplace(v3Province);
+			for (const auto& v3Neighbor: v3Provinces)
+				for (const auto& neighbor: provinceMapper.getEU5Locations(v3Neighbor))
+					if (neighbor != locationName)
+						neighbors.emplace(neighbor);
+		}
+		return neighbors;
+	};
+
+	auto handedOver = 0;
+	auto keptBack = 0;
+	for (const auto& region: colonialCleanupMapper.getRegions())
+	{
+		for (const auto& country: countries | std::views::values)
+		{
+			// Only powers from elsewhere. Whoever has their capital here is at home, colony or not.
+			if (country->getLocations().empty() || country->getCapital().empty() || regionManager.locationIsInRegion(country->getCapital(), region))
+				continue;
+
+			std::map<std::string, std::shared_ptr<Location>> holdings;
+			for (const auto& location: country->getLocations())
+				if (regionManager.locationIsInRegion(location->getName(), region))
+					holdings.emplace(location->getName(), location);
+			if (holdings.empty())
+				continue;
+
+			// Every colony grows into our land from its own, one location at a time, all at once. Whoever gets somewhere first keeps it.
+			std::map<std::string, std::shared_ptr<Country>> claims;
+			std::queue<std::pair<std::string, std::shared_ptr<Country>>> frontier;
+			for (const auto& subjectTag: country->getSubjects())
+			{
+				const auto& subject = getCountry(subjectTag);
+				if (!subject || !subject->isColony())
+					continue;
+				for (const auto& location: subject->getLocations())
+					if (regionManager.locationIsInRegion(location->getName(), region))
+						frontier.emplace(location->getName(), subject);
+			}
+			while (!frontier.empty())
+			{
+				const auto [locationName, colony] = frontier.front();
+				frontier.pop();
+				for (const auto& neighbor: getNeighbors(locationName))
+					if (holdings.contains(neighbor) && !claims.contains(neighbor))
+					{
+						claims.emplace(neighbor, colony);
+						frontier.emplace(neighbor, colony);
+					}
+			}
+
+			std::map<std::string, int> receipts;
+			for (const auto& [locationName, colony]: claims)
+			{
+				country->giveLocation(holdings.at(locationName), *colony);
+				++receipts[colony->getTag()];
+			}
+			for (const auto& [colonyTag, count]: receipts)
+				Log(LogLevel::Info) << " - " << country->getTag() << " hands " << count << " locations in " << region << " over to " << colonyTag;
+			if (claims.size() < holdings.size())
+				Log(LogLevel::Debug) << country->getTag() << " keeps " << holdings.size() - claims.size() << " locations in " << region
+											<< " no colony of theirs reaches.";
+			handedOver += static_cast<int>(claims.size());
+			keptBack += static_cast<int>(holdings.size() - claims.size());
+		}
+	}
+	Log(LogLevel::Info) << "<> " << handedOver << " colonial locations handed over to colonies, " << keptBack << " kept by their overlords.";
 }
 
 void EU5::CountryManager::filterDeadNations()

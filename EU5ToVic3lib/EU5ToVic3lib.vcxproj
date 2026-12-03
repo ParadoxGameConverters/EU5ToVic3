@@ -108,6 +108,7 @@
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\PopulationSetupMapper\PopulationSetupMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\MergeBlock.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\NationMergeMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialCleanupMapper\ColonialCleanupMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\AssimilationParser.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupParser.cpp" />
@@ -340,6 +341,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\PopulationSetupMapper\PopulationSetupMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\MergeBlock.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\NationMergeMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialCleanupMapper\ColonialCleanupMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\AssimilationParser.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupParser.h" />

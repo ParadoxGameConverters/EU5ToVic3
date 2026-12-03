@@ -135,6 +135,8 @@ class Country: commonItems::parser
 	// Takes the target's locations, cores and subjects, and averages techs by land. The target is left an empty husk for
 	// filterDeadNations. Locations, their cores and the subjects' own overlord are the country manager's to fix.
 	void eatCountry(Country& target);
+	// Hands one of our locations over to the receiver, with its people and our core on it.
+	void giveLocation(const std::shared_ptr<Location>& location, Country& receiver);
 	void clearOverlord()
 	{
 		overlord.clear();

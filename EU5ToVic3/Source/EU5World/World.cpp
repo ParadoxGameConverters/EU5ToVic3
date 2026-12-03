@@ -1,4 +1,6 @@
 #include "World.h"
+#include "CoastalMapper/CoastalMapper.h"
+#include "ColonialCleanupMapper/ColonialCleanupMapper.h"
 #include "CommonRegexes.h"
 #include "Configuration.h"
 #include "ConverterVersion.h"
@@ -6,6 +8,7 @@
 #include "Log.h"
 #include "NationMergeMapper/NationMergeMapper.h"
 #include "ParserHelpers.h"
+#include "ProvinceMapper/ProvinceMapper.h"
 #include "rakaly.h"
 #include "zip.h"
 #include <cmath>
@@ -98,6 +101,17 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	mappers::NationMergeMapper nationMergeMapper;
 	nationMergeMapper.loadNationMerge("configurables/merge_nations.txt");
 	countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager);
+	if (theConfiguration->configBlock.colonialCleanup)
+	{
+		Log(LogLevel::Info) << "-> Handing Colonial Holdings to the Colonies";
+		mappers::ColonialCleanupMapper colonialCleanupMapper;
+		colonialCleanupMapper.loadColonialCleanup("configurables/colonial_cleanup.txt");
+		mappers::ProvinceMapper provinceMapper;
+		provinceMapper.loadProvinceMappings("configurables/province_mappings.txt");
+		mappers::CoastalMapper coastalMapper;
+		coastalMapper.loadAdjacencies("configurables/province_adjacencies.txt");
+		countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceMapper, coastalMapper);
+	}
 	Log(LogLevel::Progress) << "25 %";
 
 	Log(LogLevel::Info) << "-> Teaching Countries Their Names";

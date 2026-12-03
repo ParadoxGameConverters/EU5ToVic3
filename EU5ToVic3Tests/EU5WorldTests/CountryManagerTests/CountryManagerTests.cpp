@@ -1,5 +1,7 @@
 #include "AdvanceLoader/AdvanceLoader.h"
 #include "CharacterManager/CharacterManager.h"
+#include "CoastalMapper/CoastalMapper.h"
+#include "ColonialCleanupMapper/ColonialCleanupMapper.h"
 #include "CommonFunctions.h"
 #include "CountryManager/CountryManager.h"
 #include "CultureManager/CultureManager.h"
@@ -9,6 +11,7 @@
 #include "NationMergeMapper/NationMergeMapper.h"
 #include "ProvinceManager/EU5Location.h"
 #include "ProvinceManager/ProvinceManager.h"
+#include "ProvinceMapper/ProvinceMapper.h"
 #include "RegionManager/RegionManager.h"
 #include "ReligionManager/ReligionManager.h"
 #include "gtest/gtest.h"
@@ -363,4 +366,83 @@ TEST(EU5World_CountryManagerTests, eatenCountriesHandTheirSubjectsOver)
 	EXPECT_EQ("SWE", countryManager.getCountry("ICE")->getOverlord());
 	EXPECT_EQ("vassal", countryManager.getCountry("ICE")->getSubjectType());
 	EXPECT_TRUE(countryManager.getCountry("DAN")->getSubjects().empty());
+}
+
+TEST(EU5World_CountryManagerTests, colonialPowersHandTheirNewWorldLandToTheirColonies)
+{
+	std::stringstream countryInput;
+	countryInput << "tags={ 1=POR 2=BRZ 3=CAS }\n";
+	countryInput << "database={\n";
+	countryInput << "\t1={ country_name=POR capital=1 core_locations={ 3 } }\n";
+	countryInput << "\t2={ country_name=BRZ capital=2 }\n";
+	countryInput << "\t3={ country_name=CAS capital=9 }\n";
+	countryInput << "}\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(countryInput);
+
+	EU5::ProvinceManager provinceManager;
+	const std::vector<std::string> names{"lisboa", "salvador", "bahia", "recife", "natal", "belem", "santos", "havana", "sevilla"};
+	for (auto id = 1; id <= 9; ++id)
+		provinceManager.registerLocation(id, names[id - 1]);
+	std::stringstream locationInput;
+	locationInput << "locations={ 1={ owner=1 } 2={ owner=2 } 3={ owner=1 cores={ 1 } } 4={ owner=1 } 5={ owner=1 } 6={ owner=1 }\n";
+	locationInput << "\t7={ owner=1 } 8={ owner=1 } 9={ owner=3 } }\n";
+	provinceManager.loadProvinces(locationInput);
+	provinceManager.linkCountries(countryManager);
+	countryManager.linkLocations(provinceManager);
+
+	// Brazil is Portugal's colony. Portugal has none in the Caribbean.
+	std::stringstream diplomacyInput;
+	diplomacyInput << "dependency={ first=1 second=2 named_targets={ { flag=subject_type target={ type=subject_type object=colonial_nation } } } }\n";
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.loadDiplomacy(diplomacyInput);
+	diplomacyManager.linkCountries(countryManager);
+	countryManager.linkDiplomacy(diplomacyManager);
+
+	EU5::RegionManager regionManager;
+	std::stringstream regionInput;
+	regionInput << "europe = { western_europe = { iberia_region = { iberia_area = { iberia_province = { lisboa sevilla } } } } }\n";
+	regionInput << "america = { south_america = { brazil_region = { brazil_area = { brazil_province = { salvador bahia recife natal belem santos } } } }\n";
+	regionInput << "\tnorth_america = { caribbean_region = { cuba_area = { cuba_province = { havana } } } } }\n";
+	regionManager.loadRegions(regionInput);
+
+	// Salvador touches Bahia, Bahia touches Recife, Recife touches Natal. Santos shares Salvador's Vic3 province. Belem touches nobody.
+	std::stringstream mappingInput;
+	mappingInput << "0.0.0 = {\n";
+	mappingInput << "\tlink = { eu5 = lisboa vic3 = x000001 }\n";
+	mappingInput << "\tlink = { eu5 = salvador eu5 = santos vic3 = x000002 }\n";
+	mappingInput << "\tlink = { eu5 = bahia vic3 = x000003 }\n";
+	mappingInput << "\tlink = { eu5 = recife vic3 = x000004 }\n";
+	mappingInput << "\tlink = { eu5 = natal vic3 = x000005 }\n";
+	mappingInput << "\tlink = { eu5 = belem vic3 = x000006 }\n";
+	mappingInput << "\tlink = { eu5 = havana vic3 = x000008 }\n";
+	mappingInput << "\tlink = { eu5 = sevilla vic3 = x000009 }\n";
+	mappingInput << "}\n";
+	mappers::ProvinceMapper provinceMapper;
+	provinceMapper.loadProvinceMappings(mappingInput);
+	std::stringstream adjacencyInput("x000002 = { x000003 } x000003 = { x000002 x000004 } x000004 = { x000003 x000005 } x000005 = { x000004 }");
+	mappers::CoastalMapper coastalMapper;
+	coastalMapper.loadAdjacencies(adjacencyInput);
+
+	std::stringstream cleanupInput("region = south_america region = north_america");
+	mappers::ColonialCleanupMapper colonialCleanupMapper;
+	colonialCleanupMapper.loadColonialCleanup(cleanupInput);
+
+	countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceMapper, coastalMapper);
+
+	// Everything reaching Salvador through Portuguese land is Brazilian now, cores and all.
+	const auto& brazil = countryManager.getCountry("BRZ");
+	EXPECT_EQ(5, brazil->getLocations().size()); // salvador, santos, bahia, recife, natal
+	EXPECT_EQ("BRZ", provinceManager.getSeenLocationByID(5)->getOwnerTag());
+	EXPECT_EQ("BRZ", provinceManager.getSeenLocationByID(7)->getOwnerTag());
+	EXPECT_THAT(provinceManager.getSeenLocationByID(3)->getCores(), testing::UnorderedElementsAre("BRZ"));
+	EXPECT_THAT(brazil->getCoreLocationIDs(), testing::UnorderedElementsAre(3));
+
+	// Belem touches no colony and Havana has none on its continent. Lisboa is at home.
+	const auto& portugal = countryManager.getCountry("POR");
+	EXPECT_EQ(3, portugal->getLocations().size()); // lisboa, belem, havana
+	EXPECT_EQ("POR", provinceManager.getSeenLocationByID(6)->getOwnerTag());
+	EXPECT_EQ("POR", provinceManager.getSeenLocationByID(8)->getOwnerTag());
+	EXPECT_TRUE(portugal->getCoreLocationIDs().empty());
+	EXPECT_EQ(1, countryManager.getCountry("CAS")->getLocations().size());
 }

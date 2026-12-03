@@ -420,3 +420,29 @@ void EU5::Country::eatCountry(Country& target)
 	target.coreLocationIDs.clear();
 	target.subjects.clear();
 }
+
+void EU5::Country::giveLocation(const std::shared_ptr<Location>& location, Country& receiver)
+{
+	if (!location || receiver.tag == tag || std::ranges::find(locations, location) == locations.end())
+		return;
+
+	std::erase(locations, location);
+	std::erase(ownedLocationIDs, location->getID());
+	location->setOwnerTag(receiver.tag);
+	location->setControllerTag(receiver.tag);
+	receiver.locations.emplace_back(location);
+	receiver.ownedLocationIDs.emplace_back(location->getID());
+
+	const auto people = location->getPopulation();
+	population = std::max(population - people, 0.0);
+	receiver.population += people;
+
+	if (coreLocationIDs.erase(location->getID()))
+	{
+		receiver.coreLocationIDs.emplace(location->getID());
+		auto cores = location->getCores();
+		cores.erase(tag);
+		cores.emplace(receiver.tag);
+		location->setCores(cores);
+	}
+}

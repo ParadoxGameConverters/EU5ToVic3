@@ -118,6 +118,9 @@
     <Filter Include="Mappers\NationMergeMapper">
       <UniqueIdentifier>{8f3c2a71-4d5e-4b9a-a2c6-7e1f0b3d9c54}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\ColonialCleanupMapper">
+      <UniqueIdentifier>{3b7e9d12-6a4f-4c8e-b1d5-2f9a0c7e6b38}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\SuperGroupMapper">
       <UniqueIdentifier>{5114ff40-8608-4a11-b17b-84054e4bba15}</UniqueIdentifier>
     </Filter>
@@ -594,6 +597,9 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\NationMergeMapper.cpp">
       <Filter>Mappers\NationMergeMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialCleanupMapper\ColonialCleanupMapper.cpp">
+      <Filter>Mappers\ColonialCleanupMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\AssimilationParser.cpp">
       <Filter>Mappers\SuperGroupMapper</Filter>
@@ -1278,6 +1284,9 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\NationMergeMapper.h">
       <Filter>Mappers\NationMergeMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialCleanupMapper\ColonialCleanupMapper.h">
+      <Filter>Mappers\ColonialCleanupMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\AssimilationParser.h">
       <Filter>Mappers\SuperGroupMapper</Filter>

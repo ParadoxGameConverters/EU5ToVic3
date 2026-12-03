@@ -12,7 +12,10 @@
 namespace mappers
 {
 class NationMergeMapper;
-}
+class ColonialCleanupMapper;
+class ProvinceMapper;
+class CoastalMapper;
+} // namespace mappers
 namespace EU5
 {
 class CultureManager;
@@ -49,6 +52,11 @@ class CountryManager: commonItems::parser
 		 const ProvinceManager& provinceManager,
 		 const RegionManager& regionManager,
 		 const InternationalOrganizationManager& organizationManager) const;
+	// Colonial powers hand their land on each colonial continent to their own colonies there, as far as their land reaches them.
+	void cleanUpColonies(const mappers::ColonialCleanupMapper& colonialCleanupMapper,
+		 const RegionManager& regionManager,
+		 const mappers::ProvinceMapper& provinceMapper,
+		 const mappers::CoastalMapper& coastalMapper) const;
 	void filterDeadNations();
 
   private:

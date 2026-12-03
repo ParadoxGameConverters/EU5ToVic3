@@ -124,6 +124,25 @@ option = {
 	}
 }
 option = {
+	name = colonial_cleanup
+	displayName = COLONIALCLEANUP
+	tooltip = COLONIALCLEANUPTIP
+	radioSelector = {
+		radioOption = {
+			name = yes
+			displayName = COLONIALCLEANUP1
+			tooltip = COLONIALCLEANUP1TIP
+			default = true
+		}
+		radioOption = {
+			name = no
+			displayName = COLONIALCLEANUP2
+			tooltip = COLONIALCLEANUP2TIP
+			default = false
+		}
+	}
+}
+option = {
 	name = population_multiplier
 	displayName = POPULATIONMULTIPLIER
 	tooltip = POPULATIONMULTIPLIERTIP

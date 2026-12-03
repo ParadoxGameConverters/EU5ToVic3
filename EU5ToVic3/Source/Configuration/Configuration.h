@@ -50,6 +50,7 @@ class Configuration: commonItems::parser
 		FORMBLOCS formBlocs = FORMBLOCS::Enabled;
 		ECONOMY economy = ECONOMY::CivLevel;
 		bool downTiers = true;
+		bool colonialCleanup = true; // Colonial powers hand their New World holdings over to their colonies there.
 		double populationMultiplier = 1.0;
 	} configBlock;
 
