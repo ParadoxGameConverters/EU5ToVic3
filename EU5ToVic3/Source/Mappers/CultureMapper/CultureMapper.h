@@ -15,8 +15,10 @@
  * gets a Vic3 definition generated for it: heritage, language and traditions from the culture_trait_*_map.txt files, names from
  * the EU5 language (or dialect) it speaks unless name_list_map.txt says otherwise, color from EU5 and localization from EU5.
  *
- * Colonists far from home can be turned into neocultures (neo-<colony>-<culture>), one per colonial region and culture, unless
- * a regional rule already knows what to do with them (castilians in Mexico are mexicans).
+ * Newcomers in a colonial region turn into neocultures, unless a regional rule already knows what to do with them (castilians in
+ * Mexico are mexicans). A newcomer is anyone none of whose culture groups was living in that Vic3 superregion when the EU5 world was made
+ * (in_game/map_data/location_templates.txt). Neocultures go by the tightest culture group (neo-<colony>-<group>), so serbians and
+ * croatians in New England become one South Slavic-American people, and turkmens in Brazil Turkic-Brazilians.
  */
 
 namespace EU5
@@ -35,6 +37,7 @@ namespace mappers
 class NameListLoader;
 class NameListMapper;
 class CultureTraitMapper;
+class ProvinceMapper;
 class CultureMapper: commonItems::parser
 {
   public:
@@ -79,7 +82,10 @@ class CultureMapper: commonItems::parser
 		 const std::string& v3state,
 		 const std::string& v3ownerTag);
 
-	// Should people of this culture living in this state be asked for a neoculture? Only colonists in colonial regions qualify.
+	// Files every native culture group under the Vic3 superregion its home location ends up in. Needs expandCulturalMappings first.
+	void catalogueNativeCultures(const EU5::CultureLoader& cultureLoader, const ProvinceMapper& provinceMapper, const V3::ClayManager& clayManager);
+
+	// Should people of this culture living in this state be asked for a neoculture? Only newcomers in colonial regions qualify.
 	[[nodiscard]] bool isNeoCultureCandidate(const V3::ClayManager& clayManager,
 		 const EU5::CultureLoader& cultureLoader,
 		 const std::string& eu5culture,
@@ -112,6 +118,7 @@ class CultureMapper: commonItems::parser
 	[[nodiscard]] bool isCultureNeoCulturallyOverridden(const std::string& culture) const;
 
   private:
+	[[nodiscard]] std::string getClosestCultureGroup(const std::string& eu5culture) const;
 	[[nodiscard]] std::string getNeoCultureMatch(const std::string& eu5culture, const std::string& v3state, const V3::ClayManager& clayManager);
 	[[nodiscard]] CultureDef generateCultureDefinition(const std::string& eu5CultureName,
 		 const CultureTraitMapper& cultureTraitMapper,
@@ -133,10 +140,13 @@ class CultureMapper: commonItems::parser
 	std::map<std::string, CultureDef> v3CultureDefinitions;
 	std::map<std::string, TraitDef> v3TraitDefinitions;
 	std::map<std::string, std::map<std::string, std::string>> colonyNeoCultureTargets; // colony->[eu5 culture -> v3 neoculture]
-	std::map<std::string, std::set<std::string>> eu5ToVic3CultureRecord;					  // recording all targets a particular eu5 culture mapped to.
-	std::set<std::string> eu5OverriddenNeoCultures;							  // Stuff like a modded brazilian or american - these must not generate neocultures
-	std::set<std::string> eu5OverriddenNeoCultureGroups;					  // Same thing for whole culture groups.
-	std::map<std::string, std::vector<std::string>> eu5CultureToGroups; // castilian->{iberian_group ...}. EU5 cultures can have several.
+	std::map<std::string, std::pair<std::string, std::string>> neoCultureParents;		  // v3 neoculture -> [eu5 culture group, first eu5 culture in]
+	std::map<std::string, std::string> eu5CultureToClosestGroup;							  // serbian->south_slavic_group
+	std::map<std::string, std::set<std::string>> superRegionNativeGroups; // v3 superregion -> eu5 cultures and all their groups living there at start
+	std::map<std::string, std::set<std::string>> eu5ToVic3CultureRecord;	 // recording all targets a particular eu5 culture mapped to.
+	std::set<std::string> eu5OverriddenNeoCultures;								 // Stuff like a modded brazilian or american - these must not generate neocultures
+	std::set<std::string> eu5OverriddenNeoCultureGroups;						 // Same thing for whole culture groups.
+	std::map<std::string, std::vector<std::string>> eu5CultureToGroups;	 // castilian->{iberian_group ...}. EU5 cultures can have several.
 
 	ColonialRegionMapper colonialRegionMapper;
 	WesternizationMapper westernizationMapper;

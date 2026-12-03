@@ -6,12 +6,14 @@
 #include "CultureDefinitionLoader/CultureDefinitionLoader.h"
 #include "CultureLoader/CultureLoader.h"
 #include "CultureTraitMapper/CultureTraitMapper.h"
+#include "Loaders/SuperRegionLoader/V3SuperRegion.h"
 #include "LocalizationLoader/EU5LocalizationLoader.h"
 #include "Log.h"
 #include "NameListLoader/NameListLoader.h"
 #include "NameListMapper/NameListMapper.h"
 #include "OSCompatibilityLayer.h"
 #include "ParserHelpers.h"
+#include "ProvinceMapper/ProvinceMapper.h"
 #include "TraitDefinitionLoader/TraitDefinitionLoader.h"
 #include <algorithm>
 #include <array>
@@ -192,10 +194,6 @@ commonItems::Color generateCultureColors(const std::string& cultureName, const s
 	return commonItems::Color{std::array{r, g, b}};
 }
 
-// EU4 knew which cultures were native to which superregion. EU5 does too (in_game/map_data/location_templates.txt), but we don't
-// load that yet, so we go by looks: colonists are those EU5 draws as Europeans. Natives, Africans and Asians stay who they are.
-// TODO: EU5 - replace with nativity from location templates when they're loaded.
-constexpr auto colonistGfxTag = "european_gfx";
 } // namespace
 
 
@@ -346,6 +344,13 @@ std::optional<std::string> mappers::CultureMapper::suspiciousCultureMatch(const 
 			recordCultureMapping(eu5culture, colonyNeoCultureTargets.at(*potentialColony).at(eu5culture));
 			return colonyNeoCultureTargets.at(*potentialColony).at(eu5culture);
 		}
+
+		// Croatians we never met here still belong with the serbians who did come.
+		if (const auto& neoCulture = "neo-" + *potentialColony + "-" + getClosestCultureGroup(eu5culture); neoCultureParents.contains(neoCulture))
+		{
+			recordCultureMapping(eu5culture, neoCulture);
+			return neoCulture;
+		}
 	}
 
 	// Otherwise, do a straight match at that location.
@@ -361,11 +366,57 @@ bool mappers::CultureMapper::isNeoCultureCandidate(const V3::ClayManager& clayMa
 	if (v3state.empty() || !colonialRegionMapper.getColonyNameForState(v3state, clayManager))
 		return false;
 
-	const auto& cultureItr = cultureLoader.getCultures().find(eu5culture);
-	if (cultureItr == cultureLoader.getCultures().end())
+	if (!cultureLoader.containsCulture(eu5culture))
 		return false;
 
-	return cultureItr->second.getTags().contains(colonistGfxTag);
+	// Without knowing who the natives are, everyone would be a newcomer. Better nobody.
+	if (superRegionNativeGroups.empty())
+		return false;
+
+	const auto& superRegion = clayManager.getParentSuperRegion(v3state);
+	if (!superRegion)
+		return false;
+
+	// A newcomer is one whose people weren't around here when the world was made. Any of their groups counts: the chillque are andean
+	// like the quechua next door, even though no location starts out chillque.
+	const auto& nativesItr = superRegionNativeGroups.find(superRegion->getName());
+	if (nativesItr == superRegionNativeGroups.end())
+		return true;
+	if (nativesItr->second.contains(eu5culture))
+		return false;
+	if (const auto& groups = cultureLoader.getCultureGroups(eu5culture); groups)
+		for (const auto& group: *groups)
+			if (nativesItr->second.contains(group))
+				return false;
+	return true;
+}
+
+void mappers::CultureMapper::catalogueNativeCultures(const EU5::CultureLoader& cultureLoader,
+	 const ProvinceMapper& provinceMapper,
+	 const V3::ClayManager& clayManager)
+{
+	for (const auto& [location, culture]: cultureLoader.getNativeCultures())
+		for (const auto& v3Province: provinceMapper.getV3Provinces(location))
+			if (const auto& stateName = clayManager.getProvinceStateName(v3Province); stateName)
+				if (const auto& superRegion = clayManager.getParentSuperRegion(*stateName); superRegion)
+				{
+					auto& natives = superRegionNativeGroups[superRegion->getName()];
+					natives.emplace(culture);
+					if (const auto& groups = cultureLoader.getCultureGroups(culture); groups)
+						natives.insert(groups->begin(), groups->end());
+				}
+
+	auto counter = 0;
+	for (const auto& groups: superRegionNativeGroups | std::views::values)
+		counter += static_cast<int>(groups.size());
+	Log(LogLevel::Info) << "<> " << counter << " native cultures and culture groups found at home in " << superRegionNativeGroups.size() << " superregions.";
+}
+
+std::string mappers::CultureMapper::getClosestCultureGroup(const std::string& eu5culture) const
+{
+	if (const auto& groupItr = eu5CultureToClosestGroup.find(eu5culture); groupItr != eu5CultureToClosestGroup.end())
+		return groupItr->second;
+	return eu5culture;
 }
 
 std::string mappers::CultureMapper::getNeoCultureMatch(const std::string& eu5culture, const std::string& v3state, const V3::ClayManager& clayManager)
@@ -411,10 +462,12 @@ std::string mappers::CultureMapper::getNeoCultureMatch(const std::string& eu5cul
 		return colonyNeoCultureTargets.at(*colony).at(eu5culture);
 	}
 
-	// we have to generate a new neo culture. SIMPLE!
-	auto generated = "neo-" + *colony + "-" + eu5culture;
+	// One neoculture per colony and culture group. The first culture in sets the tone: its names, heritage and traditions.
+	const auto& group = getClosestCultureGroup(eu5culture);
+	auto generated = "neo-" + *colony + "-" + group;
 
 	colonyNeoCultureTargets[*colony].emplace(eu5culture, generated);
+	neoCultureParents.emplace(generated, std::make_pair(group, eu5culture));
 	unmappedCultures.emplace(generated);
 	usedCultures.emplace(generated);
 	recordCultureMapping(eu5culture, generated);
@@ -432,6 +485,7 @@ void mappers::CultureMapper::expandCulturalMappings(const V3::ClayManager& clayM
 		if (!cultureMatch(clayManager, cultureLoader, religionLoader, cultureName, "", "", "", false, true))
 			unmappedCultures.emplace(cultureName);
 		eu5CultureToGroups.emplace(cultureName, culture.getCultureGroups());
+		eu5CultureToClosestGroup.emplace(cultureName, cultureLoader.getClosestCultureGroup(cultureName));
 	}
 
 	Log(LogLevel::Info) << "<> Additional " << unmappedCultures.size() << " cultures imported.";
@@ -482,29 +536,34 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 		// neocultures need special treatment.
 		if (eu5CultureName.starts_with("neo-"))
 		{
-			std::string actualEU5CultureName;
-			ColonialRegionMapping colony;
-			std::string actualColonyName;
-
-			for (const auto& [colonyName, cultureMap]: colonyNeoCultureTargets)
-				for (const auto& [eu5Culture, neoCultureName]: cultureMap)
-					if (neoCultureName == eu5CultureName)
-					{
-						actualEU5CultureName = eu5Culture;
-						actualColonyName = colonyName;
-						if (colonialRegionMapper.getColonialRegions().contains(colonyName))
-							colony = colonialRegionMapper.getColonialRegions().at(colonyName);
-					}
-			if (actualEU5CultureName.empty())
+			const auto& parentsItr = neoCultureParents.find(eu5CultureName);
+			if (parentsItr == neoCultureParents.end())
 			{
 				Log(LogLevel::Warning) << "Neoculture " << eu5CultureName << " has no record of its parent culture. Not generating a definition.";
 				continue;
 			}
+			const auto& [cultureGroup, actualEU5CultureName] = parentsItr->second;
+
+			ColonialRegionMapping colony;
+			std::set<std::string> colonyNeoCultures;
+			for (const auto& [colonyName, cultureMap]: colonyNeoCultureTargets)
+				for (const auto& neoCultureName: cultureMap | std::views::values)
+					if (neoCultureName == eu5CultureName)
+					{
+						if (colonialRegionMapper.getColonialRegions().contains(colonyName))
+							colony = colonialRegionMapper.getColonialRegions().at(colonyName);
+						for (const auto& neoCulture: cultureMap | std::views::values)
+							colonyNeoCultures.emplace(neoCulture);
+					}
 
 			auto newDef =
 				 generateCultureDefinition(actualEU5CultureName, cultureTraitMapper, nameListMapper, nameListLoader, cultureLoader, eu5Locs, eu5CultureName);
 			newDef.name = eu5CultureName;
-			importLocalizationForNeoCulture(newDef, colony, static_cast<int>(colonyNeoCultureTargets.at(actualColonyName).size()));
+			// The people are named after their group, South Slavic, not after whoever happened to arrive first.
+			if (const auto& groupLocs = eu5Locs.getTextInEachLanguage(cultureGroup); groupLocs)
+				for (const auto& [language, text]: *groupLocs)
+					newDef.locBlock[language] = text;
+			importLocalizationForNeoCulture(newDef, colony, static_cast<int>(colonyNeoCultures.size()));
 			v3CultureDefinitions.emplace(eu5CultureName, newDef);
 			continue;
 		}

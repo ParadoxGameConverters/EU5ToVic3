@@ -60,6 +60,7 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	religionLoader.loadReligions(modFS, namedColorLoader.getColorFactory());
 	Log(LogLevel::Info) << "\t\tCultures and Tongues";
 	cultureLoader.loadCultures(modFS, namedColorLoader.getColorFactory());
+	cultureLoader.loadNativeCultures(modFS);
 	Log(LogLevel::Info) << "\t\tCountry Setups";
 	countrySetupLoader.loadCountrySetups(modFS, namedColorLoader.getColorFactory());
 	Log(LogLevel::Info) << "\t\tLocalizations";

@@ -4,6 +4,7 @@
 #include "Log.h"
 #include "ParserHelpers.h"
 #include <algorithm>
+#include <fstream>
 #include <ranges>
 #include <sstream>
 
@@ -212,6 +213,63 @@ std::set<std::string> EU5::CultureLoader::getCulturesInGroup(const std::string& 
 		if (std::ranges::find(culture.getCultureGroups(), cultureGroup) != culture.getCultureGroups().end())
 			toReturn.emplace(cultureName);
 	return toReturn;
+}
+
+std::string EU5::CultureLoader::getClosestCultureGroup(const std::string& culture) const
+{
+	const auto& cultureItr = cultures.find(culture);
+	if (cultureItr == cultures.end() || cultureItr->second.getCultureGroups().empty())
+		return culture;
+
+	// Fewest members wins, and on a tie the one listed first. A merged culture lists the group it merged first, so it stays with it.
+	std::string closestGroup;
+	auto closestSize = std::numeric_limits<size_t>::max();
+	for (const auto& group: cultureItr->second.getCultureGroups())
+		if (const auto size = getCulturesInGroup(group).size(); size < closestSize)
+		{
+			closestGroup = group;
+			closestSize = size;
+		}
+	return closestGroup;
+}
+
+void EU5::CultureLoader::loadNativeCultures(const commonItems::ModFilesystem& modFS)
+{
+	const auto& file = modFS.GetActualFileLocation("in_game/map_data/location_templates.txt");
+	if (!file)
+	{
+		Log(LogLevel::Warning) << "There is no in_game/map_data/location_templates.txt. We can't tell natives from newcomers, so nobody gets a neoculture.";
+		return;
+	}
+	std::ifstream templatesStream(*file);
+	if (!templatesStream.is_open())
+	{
+		Log(LogLevel::Warning) << "Could not open " << file->string() << ". We can't tell natives from newcomers, so nobody gets a neoculture.";
+		return;
+	}
+	loadNativeCultures(templatesStream);
+	templatesStream.close();
+	Log(LogLevel::Info) << "<> " << nativeCultures.size() << " locations know their natives.";
+}
+
+void EU5::CultureLoader::loadNativeCultures(std::istream& theStream)
+{
+	// stockholm = { topography = flatland vegetation = grasslands climate = continental religion = catholic culture = swedish ... }
+	std::string culture;
+	parser templateParser;
+	templateParser.registerKeyword("culture", [&culture](std::istream& stream) {
+		culture = commonItems::getString(stream);
+	});
+	templateParser.IgnoreUnregisteredItems();
+
+	parser locationsParser;
+	locationsParser.registerRegex(commonItems::catchallRegex, [this, &culture, &templateParser](const std::string& location, std::istream& stream) {
+		culture.clear();
+		templateParser.parseStream(stream);
+		if (!culture.empty()) // Lakes, seas and wastelands have nobody.
+			nativeCultures[location] = culture;
+	});
+	locationsParser.parseStream(theStream);
 }
 
 std::optional<std::string> EU5::CultureLoader::getLanguage(const std::string& culture) const

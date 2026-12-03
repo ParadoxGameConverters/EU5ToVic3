@@ -32,6 +32,11 @@ class CultureLoader: commonItems::parser
 	// cultures here, so that the mappers can map them by group and language like any other.
 	void injectSaveCultures(const std::vector<std::shared_ptr<SaveCulture>>& saveCultures);
 
+	// in_game/map_data/location_templates.txt says who lived where when the world was made. Those are the natives, everyone else came later.
+	void loadNativeCultures(const commonItems::ModFilesystem& modFS);
+	void loadNativeCultures(std::istream& theStream);
+	[[nodiscard]] const auto& getNativeCultures() const { return nativeCultures; } // location -> culture
+
 	[[nodiscard]] const auto& getCultures() const { return cultures; }
 	[[nodiscard]] const auto& getCultureGroupNames() const { return cultureGroupNames; }
 	[[nodiscard]] const auto& getLanguages() const { return languages; }
@@ -44,6 +49,8 @@ class CultureLoader: commonItems::parser
 
 	[[nodiscard]] std::optional<std::vector<std::string>> getCultureGroups(const std::string& culture) const;
 	[[nodiscard]] std::set<std::string> getCulturesInGroup(const std::string& cultureGroup) const;
+	// The tightest group a culture belongs to: south_slavic_group rather than slavic_group. A culture without groups is its own group.
+	[[nodiscard]] std::string getClosestCultureGroup(const std::string& culture) const;
 	[[nodiscard]] std::optional<std::string> getLanguage(const std::string& culture) const; // Always a language, never a dialect.
 	[[nodiscard]] std::optional<std::string> getDialect(const std::string& culture) const;	 // Only if the culture speaks a dialect.
 	[[nodiscard]] std::optional<std::string> getLanguageForDialect(const std::string& dialect) const;
@@ -64,6 +71,7 @@ class CultureLoader: commonItems::parser
 	std::map<std::string, LanguageParser> languages;
 	std::map<std::string, std::string> dialectLanguages;								// dialect -> language
 	std::map<std::string, std::optional<commonItems::Color>> languageFamilies; // family -> color, if any
+	std::map<std::string, std::string> nativeCultures;									// location -> culture living there at game start
 };
 } // namespace EU5
 

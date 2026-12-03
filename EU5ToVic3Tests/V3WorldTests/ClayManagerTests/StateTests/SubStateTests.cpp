@@ -10,6 +10,7 @@
 #include "EconomyManager/Building/BuildingGroup.h"
 #include "Loaders/TechLoader/TechLoader.h"
 #include "PoliticalManager/Country/Country.h"
+#include "ProvinceMapper/ProvinceMapper.h"
 #include "ReligionLoader/ReligionLoader.h"
 #include "ReligionMapper/ReligionMapper.h"
 #include "gtest/gtest.h"
@@ -417,7 +418,7 @@ void convertDemographics(V3::SubState& subState, const std::string& cultureRules
 	const commonItems::Color::Factory colorFactory;
 	EU5::CultureLoader cultureLoader;
 	std::stringstream cultures;
-	cultures << "swedish = {} finnish = {} danish = {} castilian = { tags = { european_gfx } } yoruba = {}";
+	cultures << "swedish = {} finnish = {} danish = {} castilian = {} yoruba = {} lenape = {}";
 	cultureLoader.loadCultures(cultures, colorFactory);
 	EU5::ReligionLoader religionLoader;
 	std::stringstream religions("catholic = {} lutheran = {} yoruba_religion = {}");
@@ -428,6 +429,13 @@ void convertDemographics(V3::SubState& subState, const std::string& cultureRules
 	cultureMapper.loadMappingRules(cultureRuleStream);
 	cultureMapper.loadColonialRules("TestFiles/configurables/colonial_regions.txt");
 	cultureMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+	// Lenape live in STATE_TEST_1, castilians in STATE_TEST_4, and yorubans nowhere we know of.
+	std::stringstream templates("old_boston = { culture = lenape } old_toledo = { culture = castilian }");
+	cultureLoader.loadNativeCultures(templates);
+	std::stringstream mappings("0.0.0 = { link = { eu5 = old_boston vic3 = x112233 } link = { eu5 = old_toledo vic3 = x345678 } }");
+	mappers::ProvinceMapper provinceMapper;
+	provinceMapper.loadProvinceMappings(mappings);
+	cultureMapper.catalogueNativeCultures(cultureLoader, provinceMapper, clayManager);
 	mappers::ReligionMapper religionMapper;
 	std::stringstream religionRuleStream(religionRules);
 	religionMapper.loadMappingRules(religionRuleStream);
@@ -681,17 +689,19 @@ TEST(V3World_SubStateTests, CulturesAndReligionsEU5DoesNotKnowFallBackToDefaults
 	EXPECT_EQ("default_religion", subState.getSourcePops()[0].getReligion());
 }
 
-TEST(V3World_SubStateTests, ColonistsInColoniesBecomeNeoCultures)
+TEST(V3World_SubStateTests, NewcomersInColoniesBecomeNeoCultures)
 {
-	// STATE_TEST_1 is in region_a, which is usa_north_colony. Castilians are drawn as europeans, yorubans aren't.
-	auto location = prepLocation("boston", {EU5::Pop("peasants", "castilian", "catholic", 3), EU5::Pop("slaves", "yoruba", "yoruba_religion", 1)});
+	// STATE_TEST_1 is in region_a, which is usa_north_colony. Lenape are at home there, castilians and yorubans came from afar.
+	auto location = prepLocation("boston",
+		 {EU5::Pop("peasants", "castilian", "catholic", 3), EU5::Pop("slaves", "yoruba", "yoruba_religion", 1), EU5::Pop("peasants", "lenape", "catholic", 2)});
 	auto subState = prepSubState({std::pair(location, 1)}, "STATE_TEST_1");
 
 	convertDemographics(subState);
 
-	ASSERT_EQ(2, subState.getSourcePops().size());
-	EXPECT_EQ("neo-usa_north_colony-castilian", subState.getSourcePops()[0].getCulture());
-	EXPECT_EQ("yoruba", subState.getSourcePops()[1].getCulture());
+	ASSERT_EQ(3, subState.getSourcePops().size());
+	EXPECT_EQ("neo-usa_north_colony-castilian", subState.getSourcePops()[0].getCulture()); // no groups, so castilians are their own group
+	EXPECT_EQ("neo-usa_north_colony-yoruba", subState.getSourcePops()[1].getCulture());
+	EXPECT_EQ("lenape", subState.getSourcePops()[2].getCulture());
 }
 
 TEST(V3World_SubStateTests, WorkforceCapsBuildingCapacity)

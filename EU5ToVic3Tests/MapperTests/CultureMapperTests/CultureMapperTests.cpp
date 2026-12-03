@@ -3,6 +3,7 @@
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMapper/CultureMapper.h"
 #include "LocalizationLoader/EU5LocalizationLoader.h"
+#include "ProvinceMapper/ProvinceMapper.h"
 #include "ReligionLoader/ReligionLoader.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
@@ -17,7 +18,8 @@ EU5::CultureLoader prepCultureLoader()
 	EU5::CultureLoader cultureLoader;
 
 	std::stringstream groups;
-	groups << "culture_group = {} additional_group = {} second_group = {} lost_group = {} named_group = {} colonial_group = {}";
+	groups
+		 << "culture_group = {} additional_group = {} second_group = {} lost_group = {} named_group = {} colonial_group = {} native_group = {} cousin_group = {}";
 	cultureLoader.loadCultureGroups(groups);
 
 	std::stringstream languages;
@@ -49,7 +51,9 @@ EU5::CultureLoader prepCultureLoader()
 	cultures << "named_culture = { language = named_dialect color = rgb { 1 2 3 } culture_groups = { named_group } }\n";
 	cultures << "colonist = { language = test_language tags = { european_gfx } culture_groups = { colonial_group } }\n";
 	cultures << "settler = { language = test_language tags = { european_gfx } culture_groups = { colonial_group } }\n";
-	cultures << "native = { language = test_language tags = { american_gfx } culture_groups = { colonial_group } }\n";
+	cultures << "pioneer = { language = test_language culture_groups = { colonial_group } }\n";
+	cultures << "native = { language = test_language tags = { american_gfx } culture_groups = { native_group } }\n";
+	cultures << "cousin = { language = test_language culture_groups = { cousin_group native_group } }\n";
 	cultureLoader.loadCultures(cultures, colorFactory);
 
 	return cultureLoader;
@@ -76,7 +80,9 @@ EU5::EU5LocalizationLoader prepLocs()
 	input << " culture5: \"Culture 5\"\n";
 	input << " named_culture: \"Named\"\n";
 	input << " colonist: \"Colonist\"\n";
-	input << " name_john: \"John\"\n";
+	input << " colonial_group: \"Colonial\"\n";
+	input << " named_group: \"Named Folk\"\n";
+	input << " name_john:\"John\"\n";
 	input << " name_john.named_language: \"Johann\"\n";
 	input << " name_george: \"George\"\n";
 	input << " name_mary: \"Mary\"\n";
@@ -100,6 +106,31 @@ std::tuple<mappers::CultureMapper, V3::ClayManager, EU5::CultureLoader, EU5::Rel
 	culMapper.loadColonialRules("TestFiles/configurables/colonial_regions.txt");
 	culMapper.loadWesternizationRules("TestFiles/configurables/westernization.txt");
 	return std::tuple{culMapper, clayManager, prepCultureLoader(), prepReligionLoader()};
+}
+
+// Natives live in STATE_TEST_1 (test_1_strategic_regions), colonists come from STATE_TEST_4 (test_2_strategic_regions).
+void catalogueNatives(mappers::CultureMapper& culMapper,
+	 const V3::ClayManager& clayManager,
+	 EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader)
+{
+	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+
+	std::stringstream templates;
+	templates << "home_of_natives = { topography = flatland culture = native }\n";
+	templates << "home_of_colonists = { topography = flatland religion = religion_1 culture = colonist }\n";
+	templates << "empty_lake = { topography = lakes }\n";
+	cultureLoader.loadNativeCultures(templates);
+
+	std::stringstream mappings;
+	mappings << "0.0.0 = {\n";
+	mappings << "	link = { eu5 = home_of_natives vic3 = x112233 }\n";
+	mappings << "	link = { eu5 = home_of_colonists vic3 = x345678 }\n";
+	mappings << "}\n";
+	mappers::ProvinceMapper provinceMapper;
+	provinceMapper.loadProvinceMappings(mappings);
+
+	culMapper.catalogueNativeCultures(cultureLoader, provinceMapper, clayManager);
 }
 
 void generateDefinitions(mappers::CultureMapper& culMapper,
@@ -349,29 +380,69 @@ TEST(Mappers_CultureMapperTests, rulesCanBeExpandedWithUnmappedCultures)
 	EXPECT_EQ("unmapped_culture", *match);
 }
 
-TEST(Mappers_CultureMapperTests, onlyColonistsInColoniesAreNeoCultureCandidates)
+TEST(Mappers_CultureMapperTests, onlyNewcomersInColoniesAreNeoCultureCandidates)
+{
+	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
+	catalogueNatives(culMapper, clayManager, cultureLoader, religionLoader);
+
+	EXPECT_TRUE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "colonist", "STATE_TEST_1"));		  // far from home in usa_north_colony
+	EXPECT_TRUE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "named_culture", "STATE_TEST_1")); // nobody's native, any looks
+	EXPECT_FALSE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "native", "STATE_TEST_1"));		  // at home in usa_north_colony
+	EXPECT_FALSE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "cousin", "STATE_TEST_1"));		  // nowhere at start, but natives' kin
+	EXPECT_FALSE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "colonist", "STATE_TEST_4"));	  // at home, colony or not
+	EXPECT_FALSE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "pioneer", "STATE_TEST_4"));		  // colonist's kin is at home too
+	EXPECT_FALSE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "colonist", "STATE_NOWHERE"));	  // no colony
+	EXPECT_FALSE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "colonist", ""));
+	EXPECT_FALSE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "nonsense", "STATE_TEST_1")); // unknown culture
+}
+
+TEST(Mappers_CultureMapperTests, withoutKnownNativesNobodyIsANeoCultureCandidate)
 {
 	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
 
-	EXPECT_TRUE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "colonist", "STATE_TEST_1"));	  // european in usa_north_colony
-	EXPECT_FALSE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "native", "STATE_TEST_1"));	  // native in usa_north_colony
-	EXPECT_FALSE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "colonist", "STATE_NOWHERE")); // european at home
-	EXPECT_FALSE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "colonist", ""));
-	EXPECT_FALSE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "nonsense", "STATE_TEST_1")); // unknown culture
+	EXPECT_FALSE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "colonist", "STATE_TEST_1"));
+}
+
+TEST(Mappers_CultureMapperTests, nativeCulturesAreReadFromLocationTemplates)
+{
+	EU5::CultureLoader cultureLoader;
+	std::stringstream templates;
+	templates << "stockholm = { topography = flatland vegetation = grasslands religion = catholic culture = swedish raw_material = clay }\n";
+	templates << "lake_vattern = { topography = lakes }\n";
+	cultureLoader.loadNativeCultures(templates);
+
+	EXPECT_THAT(cultureLoader.getNativeCultures(), testing::UnorderedElementsAre(std::pair<const std::string, std::string>{"stockholm", "swedish"}));
+}
+
+TEST(Mappers_CultureMapperTests, closestCultureGroupIsTheSmallestOne)
+{
+	const auto cultureLoader = prepCultureLoader();
+
+	EXPECT_EQ("named_group", cultureLoader.getClosestCultureGroup("twogroup_culture")); // 2 members beat lost_group's 4
+	EXPECT_EQ("colonial_group", cultureLoader.getClosestCultureGroup("colonist"));
+	EXPECT_EQ("nonsense", cultureLoader.getClosestCultureGroup("nonsense")); // unknown cultures are their own group
 }
 
 TEST(Mappers_CultureMapperTests, neoCulturesAreGeneratedForColonistsWithoutRegionalRules)
 {
 	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
+	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
 
 	auto match = culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "colonist", "", "STATE_TEST_1", "GAT", true);
 	ASSERT_TRUE(match);
-	EXPECT_EQ("neo-usa_north_colony-colonist", *match);
+	EXPECT_EQ("neo-usa_north_colony-colonial_group", *match);
 
 	// Asking again gets the same neoculture, and suspicious matches know about it too.
-	EXPECT_EQ("neo-usa_north_colony-colonist", *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "colonist", "", "STATE_TEST_2", "GAT", true));
-	EXPECT_EQ("neo-usa_north_colony-colonist",
+	EXPECT_EQ("neo-usa_north_colony-colonial_group",
+		 *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "colonist", "", "STATE_TEST_2", "GAT", true));
+	EXPECT_EQ("neo-usa_north_colony-colonial_group",
 		 *culMapper.suspiciousCultureMatch(clayManager, cultureLoader, religionLoader, "colonist", "", "STATE_TEST_1", "GAT"));
+
+	// Pioneers are colonists' kin, so they join the same people.
+	EXPECT_EQ("neo-usa_north_colony-colonial_group",
+		 *culMapper.suspiciousCultureMatch(clayManager, cultureLoader, religionLoader, "pioneer", "", "STATE_TEST_1", "GAT"));
+	EXPECT_EQ("neo-usa_north_colony-colonial_group",
+		 *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "pioneer", "", "STATE_TEST_1", "GAT", true));
 
 	// At home, colonists are colonists.
 	EXPECT_EQ("vculture24", *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "colonist", "", "STATE_NOWHERE", "GAT"));
@@ -516,16 +587,37 @@ TEST(Mappers_CultureMapperTests, neoCulturesGetGeneratedDefinitions)
 	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
 	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
 	const auto& match = culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "colonist", "", "STATE_TEST_1", "GAT", true);
-	ASSERT_EQ("neo-usa_north_colony-colonist", *match);
+	ASSERT_EQ("neo-usa_north_colony-colonial_group", *match);
+	// Pioneers join colonists, which leaves the colony with one people.
+	ASSERT_EQ("neo-usa_north_colony-colonial_group",
+		 *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "pioneer", "", "STATE_TEST_1", "GAT", true));
 
 	generateDefinitions(culMapper, clayManager, cultureLoader, religionLoader);
 
-	ASSERT_TRUE(culMapper.getV3CultureDefinitions().contains("neo-usa_north_colony-colonist"));
-	const auto& def = culMapper.getV3CultureDefinitions().at("neo-usa_north_colony-colonist");
-	EXPECT_EQ("neo-usa_north_colony-colonist", def.name);
+	ASSERT_TRUE(culMapper.getV3CultureDefinitions().contains("neo-usa_north_colony-colonial_group"));
+	const auto& def = culMapper.getV3CultureDefinitions().at("neo-usa_north_colony-colonial_group");
+	EXPECT_EQ("neo-usa_north_colony-colonial_group", def.name);
 	EXPECT_EQ("testtrait8", def.heritage);						// from colonial_group, same as the parent
 	EXPECT_EQ("Appalachian", def.locBlock.at("english")); // alone in the colony
 	ASSERT_TRUE(def.color);
+}
+
+TEST(Mappers_CultureMapperTests, neoCulturesSharingAColonyAreNamedAfterTheirGroups)
+{
+	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
+	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+	ASSERT_EQ("neo-usa_north_colony-colonial_group",
+		 *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "colonist", "", "STATE_TEST_1", "GAT", true));
+	ASSERT_EQ("neo-usa_north_colony-named_group",
+		 *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "named_culture", "", "STATE_TEST_1", "GAT", true));
+
+	generateDefinitions(culMapper, clayManager, cultureLoader, religionLoader);
+
+	const auto& colonials = culMapper.getV3CultureDefinitions().at("neo-usa_north_colony-colonial_group");
+	EXPECT_EQ("Colonial-American", colonials.locBlock.at("english"));
+	const auto& namedFolk = culMapper.getV3CultureDefinitions().at("neo-usa_north_colony-named_group");
+	EXPECT_EQ("Named Folk-American", namedFolk.locBlock.at("english"));
+	EXPECT_TRUE(namedFolk.maleCommonFirstNames.contains("eu5_Johann")); // names still come from named_culture, the first one in
 }
 
 TEST(Mappers_CultureMapperTests, unknownCulturesGetNoDefinitions)

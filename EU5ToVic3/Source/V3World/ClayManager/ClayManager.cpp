@@ -1053,6 +1053,13 @@ std::set<std::string> V3::ClayManager::getStateProvinceIDs(const std::string& st
 	return IDs;
 }
 
+std::optional<std::string> V3::ClayManager::getProvinceStateName(const std::string& provinceID) const
+{
+	if (const auto& stateItr = provincesToStates.find(provinceID); stateItr != provincesToStates.end())
+		return stateItr->second->getName();
+	return std::nullopt;
+}
+
 void V3::ClayManager::filterInvalidClaims(const PoliticalManager& politicalManager) const
 {
 	Log(LogLevel::Info) << "-> Filtering Invalid Claims.";

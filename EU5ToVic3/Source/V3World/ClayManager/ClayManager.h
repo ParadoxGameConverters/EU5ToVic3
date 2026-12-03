@@ -78,6 +78,7 @@ class ClayManager
 
 	[[nodiscard]] std::optional<std::string> getProvinceOwnerTag(const std::string& provinceID) const;
 	[[nodiscard]] std::set<std::string> getStateProvinceIDs(const std::string& stateName) const;
+	[[nodiscard]] std::optional<std::string> getProvinceStateName(const std::string& provinceID) const;
 
 	// Groups substates into landmasses: substates that touch over land, directly or through other substates of the same group.
 	[[nodiscard]] std::vector<std::vector<std::shared_ptr<SubState>>> getLandmasses(const std::vector<std::shared_ptr<SubState>>& subStates) const;
