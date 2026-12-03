@@ -86,12 +86,17 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	clayManager.injectVanillaSubStates(vanillaFS, dwFS, politicalManager, popManager);
 
 	Log(LogLevel::Progress) << "50 %";
+	// Whatever's left gets shoved into substates now, before demographics, as in Save population those substates may carry EU5 people
+	// of unowned land - and decentralized countries generated for them want to know who these people are.
+	clayManager.shoveRemainingProvincesIntoSubStates();
+	if (configBlock.population == Configuration::POPULATION::Save)
+		clayManager.transferUnownedPeople();
+
 	// handling demographics
 	popManager.convertDemographics(clayManager, cultureMapper, religionMapper, sourceWorld.getCultureLoader(), sourceWorld.getReligionLoader());
 
 	Log(LogLevel::Progress) << "51 %";
 	// generating decentralized countries
-	clayManager.shoveRemainingProvincesIntoSubStates();
 	politicalManager.generateDecentralizedCountries(clayManager, popManager);
 
 	Log(LogLevel::Progress) << "52 %";

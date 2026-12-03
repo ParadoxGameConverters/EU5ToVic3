@@ -75,8 +75,9 @@ void V3::PopManager::convertDemographics(const ClayManager& clayManager,
 {
 	Log(LogLevel::Info) << "-> Converting EU5 demographics.";
 
-	// At this point, all substates we have are owned, and formed from sane chunks. They have incoming EU5 pops which we
-	// sterilize, map through culture and religion mappers, and turn into Vic3 demographics. Whatever's broken beyond repair gets
+	// At this point, substates are formed from sane chunks, or imported from vanilla and DW, or shoved together from leftover land.
+	// EU5 ones have incoming EU5 pops which we sterilize, map through culture and religion mappers, and turn into Vic3 demographics.
+	// Imported and shoved ones may have taken in EU5 people of unowned land (Save population). Whatever's broken beyond repair gets
 	// the state's vanilla culture and religion.
 
 	for (const auto& [stateName, state]: clayManager.getStates())
@@ -89,8 +90,8 @@ void V3::PopManager::convertDemographics(const ClayManager& clayManager,
 
 		for (const auto& subState: state->getSubStates())
 		{
-			// skip imported substates, those already have pops and carry no demographics.
-			if (subState->isVanillaSubState())
+			// skip imported substates that brought their own pops and took in no EU5 people.
+			if (subState->isVanillaSubState() && subState->getSourceProvinceData().empty())
 				continue;
 			subState->convertDemographics(clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, defaultCulture, defaultReligion);
 		}
@@ -253,14 +254,22 @@ void V3::PopManager::generatePops(const ClayManager& clayManager, const Configur
 	const auto worldDelta = worldSum - worldTotal;
 	Log(LogLevel::Info) << "<> World now has " << worldSum << " pops (delta: " << worldDelta << " pops).";
 
-	// Where did they come from? EU5 substates carry source pops, imported ones are flagged, and shoved ones are neither.
+	// Where did they come from? EU5 people sit in sourcePops (of EU5 substates, and in Save mode also of imported and shoved ones
+	// that took in EU5 people of unowned land). Everyone else came with vanilla and DW substates, or was generated for shoved land.
 	long long eu5Pops = 0;
 	long long importedPops = 0;
 	long long shovedPops = 0;
+	double eu5People = 0;
 	for (const auto& state: clayManager.getStates() | std::views::values)
 		for (const auto& subState: state->getSubStates())
 		{
-			if (subState->isVanillaSubState())
+			if (!subState->getSourcePops().empty() && subState->getSubStatePops().getPopCount() > 0 && population == Configuration::POPULATION::Save)
+			{
+				eu5Pops += subState->getSubStatePops().getPopCount();
+				for (const auto& pop: subState->getSourcePops())
+					eu5People += pop.getSize() * EU5PopSizeUnit * populationMultiplier;
+			}
+			else if (subState->isVanillaSubState())
 				importedPops += subState->getSubStatePops().getPopCount();
 			else if (!subState->getSourceProvinceData().empty())
 				eu5Pops += subState->getSubStatePops().getPopCount();
@@ -269,6 +278,9 @@ void V3::PopManager::generatePops(const ClayManager& clayManager, const Configur
 		}
 	Log(LogLevel::Info) << ">> " << eu5Pops << " pops live on EU5 land, " << importedPops << " came with vanilla and Decentralized World substates, "
 							  << shovedPops << " were generated for shoved land.";
+	if (population == Configuration::POPULATION::Save)
+		Log(LogLevel::Info) << ">> EU5 people reaching Vic3 substates: " << static_cast<long long>(std::round(eu5People))
+								  << ", Vic3 pops made of them: " << eu5Pops << ". The difference is rounding and pops too small to make.";
 	if (worldTotal == 0)
 		return;
 	if (population == Configuration::POPULATION::Save)

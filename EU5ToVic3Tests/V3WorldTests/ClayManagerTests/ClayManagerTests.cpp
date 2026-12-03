@@ -21,7 +21,7 @@ namespace
 {
 const auto modFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", {});
 
-EU5::ProvinceManager prepLocations()
+EU5::ProvinceManager prepLocations(const bool peopledWasteland = false)
 {
 	// The game knows of these locations. Note there is no loc05_unknown, and loc06_lake carries no save data.
 	EU5::ProvinceManager provinceManager;
@@ -61,6 +61,10 @@ EU5::ProvinceManager prepLocations()
 	land9->addCore("TA2");
 	land9->addPop(EU5::Pop("peasants", "culture3", "anglican", 1));
 
+	// Nobody owns loc04_wasteland, but someone may still live there - tribesmen in the hills.
+	if (peopledWasteland)
+		locations.at("loc04_wasteland")->addPop(EU5::Pop("tribesmen", "culture4", "shamanism", 3));
+
 	return provinceManager;
 }
 
@@ -72,9 +76,9 @@ std::map<std::string, std::shared_ptr<EU5::Country>> prepCountries()
 	return {{"TA2", ta2}, {"TA3", ta3}, {"TA9", ta9}};
 }
 
-V3::ClayManager generateChunks()
+V3::ClayManager generateChunks(const bool peopledWasteland = false)
 {
-	const auto provinceManager = prepLocations();
+	const auto provinceManager = prepLocations(peopledWasteland);
 
 	mappers::ProvinceMapper provinceMapper;
 	provinceMapper.loadProvinceMappings("TestFiles/configurables/province_mappings_chunks.txt");
@@ -89,17 +93,17 @@ V3::ClayManager generateChunks()
 	return clayManager;
 }
 
-V3::ClayManager distributeChunks()
+V3::ClayManager distributeChunks(const bool peopledWasteland = false)
 {
-	auto clayManager = generateChunks();
+	auto clayManager = generateChunks(peopledWasteland);
 	clayManager.unDisputeChunkOwnership(prepCountries());
 	clayManager.splitChunksIntoSubStates();
 	return clayManager;
 }
 
-std::tuple<V3::ClayManager, V3::PoliticalManager> assignSubStateOwnership()
+std::tuple<V3::ClayManager, V3::PoliticalManager> assignSubStateOwnership(const bool peopledWasteland = false)
 {
-	auto clayManager = distributeChunks();
+	auto clayManager = distributeChunks(peopledWasteland);
 	auto countryMapper = std::make_shared<mappers::CountryMapper>();
 	countryMapper->loadMappingRules("TestFiles/configurables/country_mappings.txt");
 	V3::PoliticalManager politicalManager;
@@ -1184,4 +1188,76 @@ TEST(V3World_ClayManagerTests, unownedLandIsFilledFromVanillaFirstAndDecentraliz
 	EXPECT_FALSE(politicalManager.isTagDWOnly("TGA"));
 	EXPECT_FALSE(politicalManager.isTagVanillaDecentralized("DWA"));
 	EXPECT_TRUE(politicalManager.isTagVanillaDecentralized("CCC"));
+}
+
+TEST(V3World_ClayManagerTests, unownedLandIsParkedWithItsPeopleNotDropped)
+{
+	// loc04_wasteland maps to x000005 and nobody owns it. Its substate doesn't go to anyone, but it isn't forgotten either.
+	auto [clayManager, polManager] = assignSubStateOwnership(true);
+
+	ASSERT_EQ(1, clayManager.getUnownedSubStates().size());
+	const auto& parked = clayManager.getUnownedSubStates()[0];
+	EXPECT_EQ("STATE_TEST_LAND3", parked->getHomeStateName());
+	EXPECT_TRUE(parked->getProvinces().contains("x000005"));
+	EXPECT_FALSE(parked->getOwner());
+	ASSERT_EQ(1, parked->getSourceProvinceData().size());
+	EXPECT_EQ("loc04_wasteland", parked->getSourceProvinceData()[0].first.name);
+}
+
+TEST(V3World_ClayManagerTests, vanillaOwnersOfUnownedLandRuleTheEU5PeopleLivingThere)
+{
+	// Vanilla gives STATE_TEST_LAND3 (x000005, x000006) to decentralized CCC, with 900 vanilla people. EU5 has 3k tribesmen in
+	// x000005. CCC keeps the land, but its people are now EU5's.
+	auto [clayManager, polManager] = assignSubStateOwnership(true);
+	const auto& land3 = clayManager.getStates().at("STATE_TEST_LAND3");
+	ASSERT_EQ(1, land3->getSubStates().size());
+	const auto& ccc = land3->getSubStates()[0];
+	EXPECT_EQ(900, ccc->getSubStatePops().getPopCount()); // vanilla's for now.
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	clayManager.transferUnownedPeople();
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_EQ("CCC", ccc->getOwnerTag());
+	EXPECT_TRUE(ccc->isVanillaSubState());
+	EXPECT_EQ(0, ccc->getSubStatePops().getPopCount()); // vanilla people are gone, EU5's come in at pop generation.
+	ASSERT_EQ(1, ccc->getSourceProvinceData().size());
+	const auto& pops = ccc->getSourceProvinceData()[0].first.pops;
+	ASSERT_EQ(1, pops.size());
+	EXPECT_EQ("culture4", pops[0].getCulture());
+	EXPECT_DOUBLE_EQ(3, pops[0].getSize()); // CCC took over all of the parked substate's provinces, so all of its people.
+	EXPECT_THAT(log.str(), testing::HasSubstr("[INFO] <> 1 substates on EU5-unowned land took in 3k EU5 people, 0 found nobody there and keep their own."));
+}
+
+TEST(V3World_ClayManagerTests, vanillaOwnersOfEmptyUnownedLandKeepTheirOwnPeople)
+{
+	// Same land, but EU5 has nobody living in loc04_wasteland. Vanilla's people stay.
+	auto [clayManager, polManager] = assignSubStateOwnership(false);
+	clayManager.transferUnownedPeople();
+
+	const auto& ccc = clayManager.getStates().at("STATE_TEST_LAND3")->getSubStates()[0];
+	EXPECT_EQ("CCC", ccc->getOwnerTag());
+	EXPECT_EQ(900, ccc->getSubStatePops().getPopCount());
+}
+
+TEST(V3World_ClayManagerTests, shovedUnownedLandKeepsItsEU5People)
+{
+	// Should vanilla and DW have nothing for this land, it gets shoved into a substate for a generated decentralized country. The
+	// people living there are still EU5's.
+	auto [clayManager, polManager] = assignSubStateOwnership(true);
+	const auto& land3 = clayManager.getStates().at("STATE_TEST_LAND3");
+	land3->getSubStates()[0]->setProvinces({}); // CCC never came.
+
+	clayManager.shoveRemainingProvincesIntoSubStates();
+	clayManager.transferUnownedPeople();
+
+	ASSERT_EQ(2, land3->getSubStates().size());
+	const auto& shoved = land3->getSubStates()[1];
+	EXPECT_FALSE(shoved->getOwner());
+	EXPECT_EQ(2, shoved->getProvinces().size());
+	ASSERT_EQ(1, shoved->getSourceProvinceData().size());
+	ASSERT_EQ(1, shoved->getSourceProvinceData()[0].first.pops.size());
+	EXPECT_DOUBLE_EQ(3, shoved->getSourceProvinceData()[0].first.pops[0].getSize());
 }

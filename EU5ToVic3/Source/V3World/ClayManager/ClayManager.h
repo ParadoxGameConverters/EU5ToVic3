@@ -50,6 +50,7 @@ class ClayManager
 		 const PoliticalManager& politicalManager,
 		 const PopManager& popManager);
 	void shoveRemainingProvincesIntoSubStates();
+	void transferUnownedPeople(); // Save population only: EU5 people of unowned land go to whoever vanilla or DW put there.
 	void squashAllSubStates(const PoliticalManager& politicalManager);
 	void redistributeResourcesAndLandshares(int splitStatePrimeLandWeight);
 	void addSubState(const std::shared_ptr<SubState>& subState) { substates.emplace_back(subState); }
@@ -60,6 +61,7 @@ class ClayManager
 	[[nodiscard]] const auto& getGeographicRegions() const { return geographicRegions; }
 	[[nodiscard]] const auto& getChunks() const { return chunks; }
 	[[nodiscard]] const auto& getSubStates() const { return substates; }
+	[[nodiscard]] const auto& getUnownedSubStates() const { return unownedSubStates; }
 
 	/* Region names in configurables can be anything: a state, a strategic region, a geographic region (by full key or short_key),
 	 * a pre-1.9 strategic region name that now lives on as geographic_region_x_old, or a superregion (strategic_regions file).
@@ -93,6 +95,7 @@ class ClayManager
 		 const PopManager& popManager,
 		 bool fromDW) const;
 	[[nodiscard]] std::shared_ptr<SubState> squashSubStates(const std::vector<std::shared_ptr<SubState>>& subStates) const;
+	[[nodiscard]] static bool hasPeople(const SubState& subState);
 	void loadStatesIntoGeographicRegions();
 	void catalogueRegionNames();
 	void catalogueParentRegions();
@@ -106,8 +109,9 @@ class ClayManager
 	std::map<std::string, std::shared_ptr<State>> provincesToStates;				 // handy map for quickly referencing states;
 	std::map<int, std::string> stateIDs;													 // handy!
 
-	std::vector<std::shared_ptr<Chunk>> chunks;		  // political entities
-	std::vector<std::shared_ptr<SubState>> substates; // political entities
+	std::vector<std::shared_ptr<Chunk>> chunks;					// political entities
+	std::vector<std::shared_ptr<SubState>> substates;			// political entities
+	std::vector<std::shared_ptr<SubState>> unownedSubStates; // EU5 land nobody owned, parked with its people until someone takes it in.
 
 	mappers::CoastalMapper coastalMapper;
 };

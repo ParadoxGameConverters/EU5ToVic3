@@ -21,9 +21,6 @@
 
 namespace
 {
-// EU5 pop sizes are in thousands (a pop of size 2.5 is 2500 people). Checked on a 1.4.9 save: Sweden's pops sum to ~625 at 1337.
-constexpr double EU5PopSizeUnit = 1000.0;
-
 std::vector<std::string> sortMap(const std::map<std::string, int>& theMap)
 {
 	std::vector<std::string> sorted;
@@ -739,9 +736,13 @@ void V3::SubState::convertDemographics(const ClayManager& clayManager,
 	 const std::string& defaultCulture,
 	 const std::string& defaultReligion)
 {
-	// Just a few sanity checks which should never fail.
-	if (!homeState || !owner)
+	// Just a sanity check which should never fail. Owner we may not have yet: unowned EU5 land shoved into substates waits for a
+	// generated country, and that country is generated from these very demographics.
+	if (!homeState)
+	{
 		Log(LogLevel::Error) << "Not converting demographics in insane substate!";
+		return;
+	}
 
 	// Every source location already carries the share of its people that falls into this substate (we cut them down when splitting
 	// chunks), so all we need to do is clean them up, map them and sum them. Demographics are those same people, merged by culture and

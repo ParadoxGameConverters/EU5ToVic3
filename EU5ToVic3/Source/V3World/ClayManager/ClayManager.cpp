@@ -18,6 +18,7 @@
 #include "State/Province.h"
 #include "State/State.h"
 #include "State/SubState.h"
+#include <algorithm>
 #include <cmath>
 #include <numeric>
 #include <ranges>
@@ -537,9 +538,14 @@ void V3::ClayManager::assignSubStateOwnership(const std::map<std::string, std::s
 
 	for (const auto& substate: substates)
 	{
-		// unowned substates are IRRELEVANT. We'll be filling up their spots with imported data, pops and buildings. DROP.
+		// Unowned substates don't go to any country. Vanilla and Decentralized World will decide who rules that land, but the people
+		// living there are EU5's, so we park them aside until we know whose they are (see transferUnownedPeople).
 		if (!substate->getSourceOwnerTag())
+		{
+			if (!substate->getSourceProvinceData().empty() && !substate->getHomeState()->isSea() && !substate->getHomeState()->isLake())
+				unownedSubStates.push_back(substate);
 			continue;
+		}
 
 		// Why is this even here... people with consoles.
 		if (substate->getHomeState()->isSea() || substate->getHomeState()->isLake())
@@ -591,7 +597,92 @@ void V3::ClayManager::assignSubStateOwnership(const std::map<std::string, std::s
 
 	substates.swap(filteredSubstates);
 
-	Log(LogLevel::Info) << "<> " << substates.size() << " substates assigned. " << filteredSubstates.size() - substates.size() << " substates ditched.";
+	Log(LogLevel::Info) << "<> " << substates.size() << " substates assigned. " << filteredSubstates.size() - substates.size() << " substates ditched, "
+							  << unownedSubStates.size() << " of them unowned and parked.";
+}
+
+void V3::ClayManager::transferUnownedPeople()
+{
+	Log(LogLevel::Info) << "-> Moving EU5 people of unowned land into their new substates.";
+
+	/* EU5 land nobody owns isn't empty. Tribesmen, uncolonized natives, people in the hills between two kingdoms - they're all in the save.
+	 * Vanilla and Decentralized World decided who owns that land now (or we shoved it into substates for generated countries), but the
+	 * people are still EU5's. So every substate that came from outside EU5 takes in the EU5 people of the parked unowned substates it
+	 * overlaps, a share for every province it took over. Only where EU5 has no one do vanilla and DW people stay.
+	 */
+
+	auto counter = 0;
+	auto emptyCounter = 0;
+	double people = 0;
+	for (const auto& parkedSubState: unownedSubStates)
+	{
+		const auto& state = parkedSubState->getHomeState();
+		if (!state || parkedSubState->getProvinces().empty())
+			continue;
+		const auto parkedProvinceCount = static_cast<double>(parkedSubState->getProvinces().size());
+
+		for (const auto& subState: state->getSubStates())
+		{
+			// EU5 substates have their own people. Those that already took someone in may take more, from another parked substate.
+			if (!subState->isVanillaSubState() && subState->getSourceOwnerTag())
+				continue;
+
+			const auto overlap = std::ranges::count_if(subState->getProvinces() | std::views::keys, [&parkedSubState](const auto& provinceID) {
+				return parkedSubState->getProvinces().contains(provinceID);
+			});
+			if (overlap == 0)
+				continue;
+
+			// Same as splitting chunks: a share of people for a share of provinces.
+			const auto factor = static_cast<double>(overlap) / parkedProvinceCount;
+			auto sourceData = subState->getSourceProvinceData();
+			double weight = subState->getWeight().value_or(0);
+			for (const auto& [data, dataWeight]: parkedSubState->getSourceProvinceData())
+			{
+				auto scaledData = data;
+				for (auto& pop: scaledData.pops)
+				{
+					pop.setSize(pop.getSize() * factor);
+					people += pop.getSize();
+				}
+				sourceData.emplace_back(scaledData, dataWeight * factor);
+				weight += dataWeight * factor;
+			}
+			subState->setSourceProvinceData(sourceData);
+			subState->setWeight(weight);
+		}
+	}
+
+	// Those who took in anyone at all drop the people they brought along from vanilla or DW. Population generation will fill them up
+	// with EU5's people instead. Those who took in only empty land keep theirs.
+	for (const auto& subState: substates)
+	{
+		if (!subState->isVanillaSubState() || subState->getSourceProvinceData().empty())
+			continue;
+		if (hasPeople(*subState))
+		{
+			subState->setSubStatePops(SubStatePops());
+			++counter;
+		}
+		else
+			++emptyCounter;
+	}
+	for (const auto& state: states | std::views::values)
+		for (const auto& subState: state->getSubStates())
+			if (!subState->isVanillaSubState() && !subState->getSourceOwnerTag() && hasPeople(*subState))
+				++counter;
+
+	Log(LogLevel::Info) << "<> " << counter << " substates on EU5-unowned land took in " << people << "k EU5 people, " << emptyCounter
+							  << " found nobody there and keep their own.";
+}
+
+bool V3::ClayManager::hasPeople(const SubState& subState)
+{
+	return std::ranges::any_of(subState.getSourceProvinceData() | std::views::keys, [](const auto& data) {
+		return std::ranges::any_of(data.pops, [](const auto& pop) {
+			return pop.getSize() > 0;
+		});
+	});
 }
 
 std::optional<std::string> V3::ClayManager::resolveRegionName(const std::string& regionName) const

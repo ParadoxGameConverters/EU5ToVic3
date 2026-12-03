@@ -33,6 +33,10 @@ class Country;
 class Chunk;
 class State;
 class ClayManager;
+
+// EU5 pop sizes are in thousands (a pop of size 2.5 is 2500 people). Checked on a 1.4.9 save: Sweden's pops sum to ~625 at 1337.
+constexpr double EU5PopSizeUnit = 1000.0;
+
 class SubState
 {
   public:
