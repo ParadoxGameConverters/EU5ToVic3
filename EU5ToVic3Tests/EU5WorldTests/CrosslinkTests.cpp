@@ -131,7 +131,7 @@ MiniWorld crosslinkMiniWorld()
 	world.diplomacyManager.linkCountries(world.countryManager);
 	world.countryManager.linkDiplomacy(world.diplomacyManager);
 	world.warManager.linkCountries(world.countryManager);
-	world.countryManager.filterDeadNations(Configuration::DEADCORES::LeaveAll, world.provinceManager);
+	world.countryManager.filterDeadNations();
 	return world;
 }
 } // namespace

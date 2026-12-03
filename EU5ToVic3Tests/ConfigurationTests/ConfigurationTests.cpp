@@ -368,21 +368,3 @@ TEST(ConfigurationTests, ColonialCleanupDefaultsToYesAndCanBeTurnedOff)
 	EXPECT_TRUE(configuration.configBlock.colonialCleanup);
 	EXPECT_FALSE(configuration2.configBlock.colonialCleanup);
 }
-
-TEST(ConfigurationTests, RemoveTypeDefaultsToDeadCoresAndCanBeSet)
-{
-	std::stringstream configurationInput;
-	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
-	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
-	const commonItems::ConverterVersion converterVersion;
-	const auto configuration = Configuration(configurationInput, converterVersion);
-
-	std::stringstream configurationInput2;
-	configurationInput2 << "EU5Directory = \"TestFiles/eu5installation\"\n";
-	configurationInput2 << "Vic3Directory = \"TestFiles/vic3installation\"\n";
-	configurationInput2 << "remove_type = \"3\"\n";
-	const auto configuration2 = Configuration(configurationInput2, converterVersion);
-
-	EXPECT_EQ(Configuration::DEADCORES::DeadCores, configuration.configBlock.removeType);
-	EXPECT_EQ(Configuration::DEADCORES::AllCores, configuration2.configBlock.removeType);
-}

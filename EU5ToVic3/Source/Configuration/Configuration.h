@@ -36,13 +36,6 @@ class Configuration: commonItems::parser
 		DevPopActual = 3	 // EU5 development per converted person says it.
 	};
 
-	enum class DEADCORES
-	{
-		LeaveAll = 1,	// Landless nations stay, as releasables.
-		DeadCores = 2, // Landless nations whose people nobody else holds on their cores go.
-		AllCores = 3	// Landless nations go.
-	};
-
 	enum class POPULATION
 	{
 		Save = 1,	// EU5 pops as they are in the save, summed into Vic3 states.
@@ -53,7 +46,6 @@ class Configuration: commonItems::parser
 	{
 		STARTDATE startDate = STARTDATE::Vanilla;
 		POPULATION population = POPULATION::Save;
-		DEADCORES removeType = DEADCORES::DeadCores;
 		EUROCENTRISM euroCentric = EUROCENTRISM::VanillaImport;
 		FORMBLOCS formBlocs = FORMBLOCS::Enabled;
 		ECONOMY economy = ECONOMY::CivLevel;

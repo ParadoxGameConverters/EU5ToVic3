@@ -79,22 +79,6 @@ void Configuration::registerKeys()
 		}
 		Log(LogLevel::Info) << "Start Date: " << static_cast<int>(configBlock.startDate);
 	});
-	registerKeyword("remove_type", [this](std::istream& theStream) {
-		const auto removeTypeString = commonItems::getString(theStream);
-		try
-		{
-			const auto removeType = std::stoi(removeTypeString);
-			if (removeType >= static_cast<int>(DEADCORES::LeaveAll) && removeType <= static_cast<int>(DEADCORES::AllCores))
-				configBlock.removeType = static_cast<DEADCORES>(removeType);
-			else
-				Log(LogLevel::Warning) << "Releasables removal option " << removeTypeString << " is unknown, removing dead ones.";
-		}
-		catch (const std::exception&)
-		{
-			Log(LogLevel::Warning) << "Releasables removal option " << removeTypeString << " is garbage, removing dead ones.";
-		}
-		Log(LogLevel::Info) << "Releasables Removal: " << static_cast<int>(configBlock.removeType);
-	});
 	registerKeyword("population", [this](std::istream& theStream) {
 		const auto populationString = commonItems::getString(theStream);
 		try

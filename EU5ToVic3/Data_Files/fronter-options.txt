@@ -18,31 +18,6 @@ option = {
 	}
 }
 option = {
-	name = remove_type
-	displayName = EXPIRE
-	tooltip = EXPIRETIP
-	radioSelector = {
-		radioOption = {
-			name = 1
-			displayName = EXPIRE1
-			tooltip = EXPIRE1TIP
-			default = false
-		}
-		radioOption = {
-			name = 2
-			displayName = EXPIRE2
-			tooltip = EXPIRE2TIP
-			default = true
-		}
-		radioOption = {
-			name = 3
-			displayName = EXPIRE3
-			tooltip = EXPIRE3TIP
-			default = false
-		}
-	}
-}
-option = {
 	name = population
 	displayName = CENSUS
 	tooltip = CENSUSTIP

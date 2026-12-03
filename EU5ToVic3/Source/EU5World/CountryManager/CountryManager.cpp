@@ -17,7 +17,6 @@
 #include "RegionManager/RegionManager.h"
 #include "ReligionManager/ReligionManager.h"
 #include <algorithm>
-#include <cmath>
 #include <queue>
 #include <ranges>
 
@@ -611,56 +610,22 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 	Log(LogLevel::Info) << "<> " << handedOver << " colonial locations handed over to colonies, " << keptBack << " kept by their overlords.";
 }
 
-void EU5::CountryManager::filterDeadNations(const Configuration::DEADCORES removeType, const ProvinceManager& provinceManager)
+void EU5::CountryManager::filterDeadNations()
 {
 	// Nations without locations or cores are dead by definition as they can't be resurrected. DUMMY, pirates and mercenaries
 	// go the same way.
-	auto counter = countries.size();
+	const auto counter = countries.size();
 	std::map<std::string, std::shared_ptr<Country>> survivingCountries;
+	std::map<int, std::shared_ptr<Country>> survivingCountriesByID;
+
 	for (const auto& [tag, country]: countries)
 		if (!country->getLocations().empty() || country->hasCores())
+		{
 			survivingCountries.emplace(tag, country);
+			survivingCountriesByID.emplace(country->getID(), country);
+		}
+
 	countries.swap(survivingCountries);
-	Log(LogLevel::Info) << "<> " << counter - countries.size() << " empty nations disposed, " << countries.size() << " remain.";
-
-	// Landless ones become releasables, unless we're told otherwise.
-	if (removeType != Configuration::DEADCORES::LeaveAll)
-	{
-		counter = countries.size();
-		survivingCountries.clear();
-		for (const auto& [tag, country]: countries)
-			if (!country->getLocations().empty() || (removeType == Configuration::DEADCORES::DeadCores && cultureSurvivesInCores(*country, provinceManager)))
-				survivingCountries.emplace(tag, country);
-		countries.swap(survivingCountries);
-		Log(LogLevel::Info) << "<> " << counter - countries.size() << (removeType == Configuration::DEADCORES::DeadCores ? " dead" : "")
-								  << " landless nations disposed, " << countries.size() << " remain.";
-	}
-
-	std::map<int, std::shared_ptr<Country>> survivingCountriesByID;
-	for (const auto& country: countries | std::views::values)
-		survivingCountriesByID.emplace(country->getID(), country);
 	countriesByID.swap(survivingCountriesByID);
-}
-
-bool EU5::CountryManager::cultureSurvivesInCores(const Country& country, const ProvinceManager& provinceManager) const
-{
-	// A landless country may yet rise again where its people live, under someone who isn't them.
-	for (const auto& coreID: country.getCoreLocationIDs())
-	{
-		const auto& location = provinceManager.getSeenLocationByID(coreID);
-		if (!location || location->getOwnerTag().empty())
-			continue;
-		const auto total = location->getPopulation();
-		if (total <= 0)
-			continue;
-		auto ours = 0.0;
-		for (const auto& pop: location->getPops())
-			if (pop.getCulture() == country.getPrimaryCulture() && std::isfinite(pop.getSize()) && pop.getSize() > 0)
-				ours += pop.getSize();
-		if (ours / total < 0.5)
-			continue;
-		if (const auto& owner = getCountry(location->getOwnerTag()); owner && owner->getPrimaryCulture() != country.getPrimaryCulture())
-			return true;
-	}
-	return false;
+	Log(LogLevel::Info) << "<> " << counter - countries.size() << " empty nations disposed, " << countries.size() << " remain.";
 }

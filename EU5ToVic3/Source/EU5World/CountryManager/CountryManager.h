@@ -1,6 +1,5 @@
 #ifndef EU5_COUNTRY_MANAGER_H
 #define EU5_COUNTRY_MANAGER_H
-#include "Configuration.h"
 #include "EU5Country.h"
 #include "Parser.h"
 #include <map>
@@ -58,8 +57,7 @@ class CountryManager: commonItems::parser
 		 const RegionManager& regionManager,
 		 const mappers::ProvinceMapper& provinceMapper,
 		 const mappers::CoastalMapper& coastalMapper) const;
-	// Empty nations always go. Landless ones go by the option: none, the dead whose people nobody else holds on their cores, or all.
-	void filterDeadNations(Configuration::DEADCORES removeType, const ProvinceManager& provinceManager);
+	void filterDeadNations();
 
   private:
 	void registerKeys();
@@ -68,7 +66,6 @@ class CountryManager: commonItems::parser
 		 const ProvinceManager& provinceManager,
 		 const InternationalOrganizationManager& organizationManager) const;
 	void eatCountry(Country& master, Country& target, const ProvinceManager& provinceManager) const;
-	[[nodiscard]] bool cultureSurvivesInCores(const Country& country, const ProvinceManager& provinceManager) const;
 
 	parser tagsParser;
 	parser databaseParser;
