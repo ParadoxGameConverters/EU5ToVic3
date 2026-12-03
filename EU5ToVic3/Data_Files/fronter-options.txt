@@ -62,6 +62,16 @@ option = {
 	}
 }
 option = {
+	name = population_multiplier
+	displayName = POPULATIONMULTIPLIER
+	tooltip = POPULATIONMULTIPLIERTIP
+	textSelector = {	
+		value = "1.0"
+		editable = true
+		tooltip = POPULATIONMULTIPLIERTIP2
+	}
+}
+option = {
 	name = euro_centrism
 	displayName = PRIVILEGE
 	tooltip = PRIVILEGETIP
@@ -76,31 +86,6 @@ option = {
 			name = 2
 			displayName = PRIVILEGE2
 			tooltip = PRIVILEGE2TIP
-			default = false
-		}
-	}
-}
-option = {
-	name = formblocs
-	displayName = FORMBLOCS
-	tooltip = FORMBLOCSTIP
-	radioSelector = {
-		radioOption = {
-			name = 1
-			displayName = FORMBLOCS1
-			tooltip = FORMBLOCS1TIP
-			default = true
-		}
-		radioOption = {
-			name = 2
-			displayName = FORMBLOCS2
-			tooltip = FORMBLOCS2TIP
-			default = false
-		}
-		radioOption = {
-			name = 3
-			displayName = FORMBLOCS3
-			tooltip = FORMBLOCS3TIP
 			default = false
 		}
 	}
@@ -130,6 +115,7 @@ option = {
 		}
 	}
 }
+option = {
 	name = downtiers
 	displayName = DOWNTIERS
 	tooltip = DOWNTIERSTIP
@@ -168,13 +154,28 @@ option = {
 	}
 }
 option = {
-	name = population_multiplier
-	displayName = POPULATIONMULTIPLIER
-	tooltip = POPULATIONMULTIPLIERTIP
-	textSelector = {	
-		value = "1.0"
-		editable = true
-		tooltip = POPULATIONMULTIPLIERTIP2
+	name = formblocs
+	displayName = FORMBLOCS
+	tooltip = FORMBLOCSTIP
+	radioSelector = {
+		radioOption = {
+			name = 1
+			displayName = FORMBLOCS1
+			tooltip = FORMBLOCS1TIP
+			default = true
+		}
+		radioOption = {
+			name = 2
+			displayName = FORMBLOCS2
+			tooltip = FORMBLOCS2TIP
+			default = false
+		}
+		radioOption = {
+			name = 3
+			displayName = FORMBLOCS3
+			tooltip = FORMBLOCS3TIP
+			default = false
+		}
 	}
 }
 option = {
