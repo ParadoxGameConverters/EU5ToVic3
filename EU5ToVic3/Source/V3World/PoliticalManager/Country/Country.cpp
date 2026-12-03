@@ -32,6 +32,13 @@ constexpr double ADDITIONAL_PRIMARY_CULTURE_SHARE = 0.35;
 // ...and only when we're big enough to hold two peoples. A city state or a two-state duchy with a big minority is just that: a country with
 // a big minority. Ivo's call again.
 constexpr int MIN_STATES_FOR_ADDITIONAL_PRIMARY_CULTURE = 3;
+// EU4ToVic3 measured tech deficit in techs: 6 behind the leader was civilized, 31 behind was nothing. EU5 advances weigh as much as their
+// age, so by 1600 the leader runs hundreds of points ahead, and France 70 points behind a German bishopric came out decentralized.
+// We measure the deficit as a share of the leader's tech instead. Up to 30% behind is fully westernized, 60% behind is nothing.
+constexpr double FULLY_WESTERNIZED_TECH_DEFICIT = 0.30;
+constexpr double UNWESTERNIZED_TECH_DEFICIT = 0.60;
+// Missing every institution the leader has costs half of the civLevel. EU4ToVic3's 8 per institution was made for EU4's handful of them.
+constexpr double INSTITUTION_DEFICIT_WEIGHT = 50.0;
 
 commonItems::Color generateDecentralizedColors(const std::string& tag)
 {
@@ -926,9 +933,11 @@ void V3::Country::calculateWesternization(const double topTech,
 	 const Configuration::EUROCENTRISM eurocentrism)
 {
 	// This is base calc, from EU5 advances. Even western countries in severe tech deficit will have a lower civLevel score.
-	// default cutoff point for civilization is ... 6! techs/ideas behind (total). (31 - 6) * 4 = 100 which is civilized, assuming no institution deficit.
-	processedData.civLevel = (getTotalTechs() + 31.0 - topTech) * 4;
-	processedData.civLevel += (static_cast<double>(sourceCountry->getInstitutions().size()) - topInstitutions) * 8;
+	// Tech deficit is a share of the leader's tech, see FULLY_WESTERNIZED_TECH_DEFICIT. Nobody knowing anything means everybody's equal.
+	const auto techDeficit = topTech > 0 ? (topTech - getTotalTechs()) / topTech : 0.0;
+	processedData.civLevel = (UNWESTERNIZED_TECH_DEFICIT - techDeficit) / (UNWESTERNIZED_TECH_DEFICIT - FULLY_WESTERNIZED_TECH_DEFICIT) * 100;
+	if (topInstitutions > 0)
+		processedData.civLevel -= (topInstitutions - static_cast<double>(sourceCountry->getInstitutions().size())) / topInstitutions * INSTITUTION_DEFICIT_WEIGHT;
 
 	// If we're eurocentric, we're *ignoring* tech deficits and artificially deflating whatever score was achieved earlier for non-western countries.
 	if (eurocentrism == Configuration::EUROCENTRISM::EuroCentric)

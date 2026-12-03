@@ -3,6 +3,7 @@
 #include "AISecretGoalMapper/AISecretGoalMapper.h"
 #include "AIStrategyMapper/AIStrategyMapper.h"
 #include "CharacterTraitMapper/CharacterTraitMapper.h"
+#include "ColonialTagMapper/ColonialTagMapper.h"
 #include "Configuration.h"
 #include "CountryTierMapper/CountryTierMapper.h"
 #include "Diplomacy/Agreement.h"
@@ -39,7 +40,8 @@
  * they're someone's homeland the citizenship law accepts, lone port provinces far from home become treaty ports, and colonial nations
  * claim the decentralized land around them.
  *
- * TODO: EU5 - colonial tag replacement, once colonial_tags.txt speaks EU5.
+ * Colonial tag replacement is EU4ToVic3's too. colonial_tags.txt speaks only Vic3 (capital states and colonial regions), so it is copied
+ * as is. EU5 colonial nations come with dynamic tags (AAA56) and are mapped to generated ones (X12), which is what gets replaced.
  */
 
 namespace EU5
@@ -76,6 +78,7 @@ class PoliticalManager
 	void loadPopulationSetupMapperRules(const std::filesystem::path& filePath);
 	void loadIdeaEffectMapperRules(const std::filesystem::path& filePath);
 	void loadTechSetupMapperRules(const std::filesystem::path& filePath);
+	void loadColonialTagMapperRules(const std::filesystem::path& filePath);
 	void loadLawMapperRules(const std::filesystem::path& filePath);
 	void loadLawDefinitions(const commonItems::ModFilesystem& modFS);
 	void loadIGIdeologiesMapperRules(const std::filesystem::path& filePath);
@@ -94,6 +97,7 @@ class PoliticalManager
 		 const EU5::ReligionLoader& religionLoader,
 		 const LocalizationLoader& v3LocLoader) const;
 	void determineAndApplyWesternization(const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
+	void attemptColonialTagReplacement(const mappers::ColonialRegionMapper& colonialRegionMapper, const ClayManager& clayManager);
 	void setupTech();
 	void setupLaws(const mappers::CultureMapper& cultureMapper);
 	[[nodiscard]] const auto& getLawsMap() const { return lawMapper.getLaws(); }
@@ -143,6 +147,8 @@ class PoliticalManager
 	void grantLawFromGroup(const std::string& lawGroup, const std::shared_ptr<Country>& country) const;
 	[[nodiscard]] bool addTreatyArticle(const Agreement& agreement);
 	[[nodiscard]] bool isEU5CountryConvertedAndLanded(const std::string& eu5Tag) const;
+	[[nodiscard]] bool isValidForColonialReplacement(const std::string& tag) const;
+	void changeTag(const std::string& replacement, const std::string& tag);
 	[[nodiscard]] static std::string generatePowerBlockSuffix(const std::string& tag, const std::string& identity);
 
 	std::map<std::string, std::shared_ptr<Country>> countries;
@@ -157,6 +163,7 @@ class PoliticalManager
 	mappers::PopulationSetupMapper populationSetupMapper;
 	mappers::IdeaEffectsMapper ideaEffectMapper;
 	mappers::TechSetupMapper techSetupMapper;
+	mappers::ColonialTagMapper colonialTagMapper;
 	mappers::LawMapper lawMapper;
 	mappers::IGIdeologiesMapper igIdeologiesMapper;
 	mappers::AIStrategyMapper aiStrategyMapper;

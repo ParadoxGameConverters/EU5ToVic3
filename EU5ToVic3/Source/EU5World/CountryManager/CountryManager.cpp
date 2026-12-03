@@ -376,7 +376,12 @@ void EU5::CountryManager::injectLocalizations(const EU5LocalizationLoader& local
 				country->setLocalizationName(language, name);
 				++counter;
 			}
-		if (const auto& adjectiveLocalizations = localizationLoader.getTextInEachLanguage(nameKey + "_ADJ"); adjectiveLocalizations)
+		// Formed and renamed countries say which adjective they use. Everyone else goes by the name.
+		auto adjectiveKey = country->getAdjectiveKey();
+		if (adjectiveKey.empty() || !localizationLoader.getTextInEachLanguage(adjectiveKey))
+			adjectiveKey = nameKey + "_ADJ";
+
+		if (const auto& adjectiveLocalizations = localizationLoader.getTextInEachLanguage(adjectiveKey); adjectiveLocalizations)
 			for (const auto& [language, adjective]: *adjectiveLocalizations)
 			{
 				country->setLocalizationAdjective(language, adjective);

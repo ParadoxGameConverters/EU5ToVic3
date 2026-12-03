@@ -48,6 +48,8 @@
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryMapper\CountryMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryMapper\CountryMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialTagMapper\ColonialTagMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialTagMapper\ColonialTagMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionDefinitionLoader\ReligionDefinitionEntry.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionDefinitionLoader\ReligionDefinitionLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionGroupMapper\ReligionGroupMapper.cpp" />
@@ -268,6 +270,8 @@
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryMapper\CountryMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryMapper\CountryMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialTagMapper\ColonialTagMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialTagMapper\ColonialTagMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionDefinitionLoader\ReligionDef.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionDefinitionLoader\ReligionDefinitionEntry.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionDefinitionLoader\ReligionDefinitionLoader.h" />

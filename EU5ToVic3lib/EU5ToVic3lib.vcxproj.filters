@@ -130,6 +130,9 @@
     <Filter Include="Mappers\ColonialRegionMapper">
       <UniqueIdentifier>{7c54f87c-3f98-40b8-803c-10761eb05760}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\ColonialTagMapper">
+      <UniqueIdentifier>{3b8e2f4a-6d1c-4e7a-9f25-c0a4d81e5b63}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\CountryTierMapper">
       <UniqueIdentifier>{f8033d95-0ad7-4b36-a78d-388cc93246c1}</UniqueIdentifier>
     </Filter>
@@ -464,6 +467,12 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapper.cpp">
       <Filter>Mappers\ColonialRegionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialTagMapper\ColonialTagMapper.cpp">
+      <Filter>Mappers\ColonialTagMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialTagMapper\ColonialTagMapping.cpp">
+      <Filter>Mappers\ColonialTagMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionDefinitionLoader\ReligionDefinitionEntry.cpp">
       <Filter>Mappers\ReligionMapper\ReligionDefinitionLoader</Filter>
@@ -1118,6 +1127,12 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapper.h">
       <Filter>Mappers\ColonialRegionMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialTagMapper\ColonialTagMapper.h">
+      <Filter>Mappers\ColonialTagMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialTagMapper\ColonialTagMapping.h">
+      <Filter>Mappers\ColonialTagMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ReligionMapper\ReligionDefinitionLoader\ReligionDef.h">
       <Filter>Mappers\ReligionMapper\ReligionDefinitionLoader</Filter>

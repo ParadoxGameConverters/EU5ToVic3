@@ -347,7 +347,10 @@ void EU5::World::countHeads() const
 		population += location->getPopulation();
 	}
 
-	Log(LogLevel::Info) << ">> " << countryManager.getCountries().size() << " countries hold " << ownedLocations << " of "
+	const auto landedCountries = std::ranges::count_if(countryManager.getCountries() | std::views::values, [](const auto& country) {
+		return !country->getLocations().empty();
+	});
+	Log(LogLevel::Info) << ">> " << landedCountries << " of " << countryManager.getCountries().size() << " countries hold " << ownedLocations << " of "
 							  << provinceManager.getAllLocations().size() << " locations.";
 	Log(LogLevel::Info) << ">> " << pops << " pops make up " << static_cast<long long>(std::round(population * 1000)) << " people, "
 							  << static_cast<long long>(std::round(ownedPopulation * 1000)) << " of them in owned locations.";

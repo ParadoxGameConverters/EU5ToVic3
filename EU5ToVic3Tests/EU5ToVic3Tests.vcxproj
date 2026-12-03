@@ -100,6 +100,8 @@
     <ClCompile Include="MapperTests\CountryMapperTests\CountryMapperTests.cpp" />
     <ClCompile Include="MapperTests\CountryMapperTests\CountryMappingTests.cpp" />
     <ClCompile Include="MapperTests\ColonialRegionMapperTests\ColonialRegionMapperTests.cpp" />
+    <ClCompile Include="MapperTests\ColonialTagMapperTests\ColonialTagMapperTests.cpp" />
+    <ClCompile Include="MapperTests\ColonialTagMapperTests\ColonialTagMappingTests.cpp" />
     <ClCompile Include="MapperTests\ReligionMapperTests\ReligionDefinitionLoaderTests\ReligionDefinitionEntryTests.cpp" />
     <ClCompile Include="MapperTests\ReligionMapperTests\ReligionDefinitionLoaderTests\ReligionDefinitionLoaderTests.cpp" />
     <ClCompile Include="MapperTests\ReligionMapperTests\ReligionGroupMapperTests\ReligionGroupMapperTests.cpp" />
@@ -525,6 +527,9 @@
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\configurables\colonial_regions.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\colonial_tags.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
     </CopyFileToFolders>
   </ItemGroup>

@@ -45,6 +45,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.loadPopulationSetupMapperRules("configurables/population_setup.txt");
 	politicalManager.loadIdeaEffectMapperRules("configurables/idea_effects.txt");
 	politicalManager.loadTechSetupMapperRules("configurables/tech_setup.txt");
+	politicalManager.loadColonialTagMapperRules("configurables/colonial_tags.txt");
 	politicalManager.loadLawMapperRules("configurables/law_map.txt");
 	politicalManager.loadLawDefinitions(allFS);
 	politicalManager.loadIGIdeologiesMapperRules("configurables/ig_ideologies.txt");
@@ -111,8 +112,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 		 .convertAllCountries(clayManager, cultureMapper, religionMapper, sourceWorld.getCultureLoader(), sourceWorld.getReligionLoader(), localizationLoader);
 
 	Log(LogLevel::Progress) << "53 %";
-	// TODO: EU5 - attemptColonialTagReplacement, once colonial_tags.txt speaks EU5.
-	Log(LogLevel::Info) << "><  Colonial tag replacement is not ported yet.";
+	politicalManager.attemptColonialTagReplacement(cultureMapper.getColonialRegionMapper(), clayManager);
 
 	Log(LogLevel::Progress) << "54 %";
 	popManager.generatePops(clayManager, configBlock.population, configBlock.populationMultiplier);

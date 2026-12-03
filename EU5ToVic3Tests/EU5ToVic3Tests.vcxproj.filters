@@ -67,6 +67,12 @@
     <ClCompile Include="MapperTests\ColonialRegionMapperTests\ColonialRegionMapperTests.cpp">
       <Filter>MapperTests\ColonialRegionMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\ColonialTagMapperTests\ColonialTagMapperTests.cpp">
+      <Filter>MapperTests\ColonialTagMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ColonialTagMapperTests\ColonialTagMappingTests.cpp">
+      <Filter>MapperTests\ColonialTagMapperTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\ReligionMapperTests\ReligionDefinitionLoaderTests\ReligionDefinitionEntryTests.cpp">
       <Filter>MapperTests\ReligionMapperTests\ReligionDefinitionLoaderTests</Filter>
     </ClCompile>
@@ -933,6 +939,9 @@
     <Filter Include="MapperTests\ColonialRegionMapperTests">
       <UniqueIdentifier>{6899b28e-03e3-4aac-bfdb-b74391b1ca7f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests\ColonialTagMapperTests">
+      <UniqueIdentifier>{a4c19e7d-2b5f-4f83-8d6e-71e0b3c95f2a}</UniqueIdentifier>
+    </Filter>
     <Filter Include="MapperTests\CountryTierMapperTests">
       <UniqueIdentifier>{915497d0-8091-40ed-b17f-73c31d97b30f}</UniqueIdentifier>
     </Filter>
@@ -1293,6 +1302,9 @@
       <Filter>TestFiles\vic3installation\game\common\cultures</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\colonial_regions.txt">
+      <Filter>TestFiles\configurables</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\colonial_tags.txt">
       <Filter>TestFiles\configurables</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\westernization.txt">

@@ -17,6 +17,7 @@
 #include "ReligionMapper/ReligionMapper.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
+#include <ranges>
 
 namespace
 {
@@ -340,21 +341,40 @@ TEST(V3World_PoliticalManagerTests, WesternizationFollowsEU5AdvancesAndInstituti
 	const mappers::CultureMapper cultureMapper;
 	politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::VanillaImport);
 
-	// 3 advances are a tech. AAA is the leader with 30 techs: (30 + 31 - 30) * 4 is way over 100.
+	// Deficit is measured against the leader. Up to 30% behind is 100, 60% behind is 0. AAA is the leader, nothing behind: way over 100.
 	const auto& aaa = politicalManager.getCountry("AAA")->getProcessedData();
 	EXPECT_TRUE(aaa.westernized);
 	EXPECT_EQ("recognized", aaa.type);
 	EXPECT_DOUBLE_EQ(100, aaa.civLevel);
-	// BBB is 15 techs behind: (15 + 31 - 30) * 4 = 64.
+	// BBB has half of what AAA has, 50% behind: a third of the way from 60% to 30%.
 	const auto& bbb = politicalManager.getCountry("BBB")->getProcessedData();
 	EXPECT_FALSE(bbb.westernized);
 	EXPECT_EQ("unrecognized", bbb.type);
-	EXPECT_DOUBLE_EQ(64, bbb.civLevel);
+	EXPECT_NEAR(100.0 / 3, bbb.civLevel, 0.0001);
 	// DDD is a third of a tech behind: still way over 100.
 	EXPECT_EQ("recognized", politicalManager.getCountry("DDD")->getProcessedData().type);
 	// CCC has nothing, and is missing 3 institutions on top of it.
 	EXPECT_EQ("decentralized", politicalManager.getCountry("CCC")->getProcessedData().type);
 	EXPECT_THAT(politicalManager.getCountry("CCC")->getProcessedData().laws, testing::UnorderedElementsAre("law_debt_slavery"));
+}
+
+TEST(V3World_PoliticalManagerTests, LateGameTechDeficitIsMeasuredAgainstTheLeader)
+{
+	// By 1600 a leader has hundreds of advance points. 270 against 200 is a quarter behind, and that's still westernized, while 100 is far
+	// behind. Counting the deficit in techs, both would end up decentralized.
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadTechSetupMapperRules("TestFiles/configurables/tech_setup.txt");
+	politicalManager.loadPopulationSetupMapperRules("TestFiles/configurables/population_setup.txt");
+	politicalManager.addCountry({"ERF", prepTechCountry("ERF", 270, 4, "feudalism=yes legalism=yes", 30, 10)});
+	politicalManager.addCountry({"FRA", prepTechCountry("FRA", 200, 4, "feudalism=yes legalism=yes", 30, 10)});
+	politicalManager.addCountry({"MAL", prepTechCountry("MAL", 100, 4, "feudalism=yes", 10, 5)});
+	const mappers::CultureMapper cultureMapper;
+
+	politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::VanillaImport);
+
+	EXPECT_EQ("recognized", politicalManager.getCountry("ERF")->getProcessedData().type);
+	EXPECT_EQ("recognized", politicalManager.getCountry("FRA")->getProcessedData().type);
+	EXPECT_EQ("decentralized", politicalManager.getCountry("MAL")->getProcessedData().type);
 }
 
 TEST(V3World_PoliticalManagerTests, LiteracyAndWealthComeFromEU5PopsAndDevelopment)
@@ -581,4 +601,42 @@ TEST(V3World_PoliticalManagerTests, ColonialNationsClaimTheDecentralizedLandArou
 		EXPECT_TRUE(subState->getClaims().contains("GA2")) << subState->getHomeStateName();
 	// GA2 has no presence in STATE_TEST_LAND4, so the locals there are left alone.
 	EXPECT_FALSE(ga9->getSubStates()[0]->getClaims().contains("GA2"));
+}
+
+TEST(V3World_PoliticalManagerTests, ColonialNationsTakeColonialTagsOfTheirCapitals)
+{
+	// Castile's colony in British Columbia came with a dynamic EU5 tag and got a generated Vic3 one. It should be Columbia (COL).
+	// Its sister colony elsewhere has no rule and keeps what it got. Castile itself is no colony, wherever its capital.
+	const auto cas = std::make_shared<EU5::Country>("CAS", 1);
+	const auto colony = std::make_shared<EU5::Country>("AAA56", 2);
+	colony->setOverlord("CAS", "colonial_nation");
+	const auto otherColony = std::make_shared<EU5::Country>("AAA57", 3);
+	otherColony->setOverlord("CAS", "colonial_nation");
+
+	std::stringstream rules("link = { eu5 = CAS vic3 = CAS }");
+	const auto countryMapper = std::make_shared<mappers::CountryMapper>();
+	countryMapper->loadMappingRules(rules);
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadCountryMapper(countryMapper);
+	politicalManager.loadColonialTagMapperRules("TestFiles/configurables/colonial_tags.txt");
+	politicalManager.importEU5Countries({{"CAS", cas}, {"AAA56", colony}, {"AAA57", otherColony}});
+
+	const std::map<std::string, std::string> capitals = {{"CAS", "STATE_BRITISH_COLUMBIA"}, {"AAA56", "STATE_BRITISH_COLUMBIA"}, {"AAA57", "STATE_LIMA"}};
+	for (const auto& country: politicalManager.getCountries() | std::views::values)
+	{
+		V3::ProcessedData data;
+		data.capitalStateName = capitals.at(country->getSourceCountry()->getTag());
+		country->setProcessedData(data);
+		country->addSubState(std::make_shared<V3::SubState>());
+	}
+	const auto otherColonyTag = *countryMapper->getV3Tag("AAA57");
+
+	politicalManager.attemptColonialTagReplacement({}, {});
+
+	ASSERT_TRUE(politicalManager.getCountry("COL"));
+	EXPECT_EQ("AAA56", politicalManager.getCountry("COL")->getSourceCountry()->getTag());
+	EXPECT_EQ("COL", *countryMapper->getV3Tag("AAA56"));
+	EXPECT_EQ("CAS", politicalManager.getCountry("CAS")->getSourceCountry()->getTag());
+	EXPECT_EQ("AAA57", politicalManager.getCountry(otherColonyTag)->getSourceCountry()->getTag());
+	EXPECT_EQ(3, politicalManager.getCountries().size());
 }

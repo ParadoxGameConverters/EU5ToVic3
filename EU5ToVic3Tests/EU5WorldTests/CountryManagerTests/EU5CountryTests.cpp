@@ -153,6 +153,42 @@ TEST(EU5World_CountryTests, brokenSocietalValuesAndColorsAreSkipped)
 	EXPECT_FALSE(country.getColor());
 }
 
+TEST(EU5World_CountryTests, formedCountriesKeepTheirNamesAndEverythingElse)
+{
+	// Great Britain was England once. Its name comes in a block, and the rest of the country must not get lost behind it.
+	std::stringstream input;
+	input << "country_name={ name=\"GBR\" key={ Adjective=\"GBR_ADJ\" } }\n";
+	input << "flag=GBR definition=ENG primary_culture=463 primary_religion=7 researched_advances={ printing_press=yes }\n";
+	const EU5::Country country(input, 289);
+
+	EXPECT_EQ("GBR", country.getNameKey());
+	EXPECT_EQ("GBR_ADJ", country.getAdjectiveKey());
+	EXPECT_EQ(463, *country.getPrimaryCultureID());
+	EXPECT_EQ(7, *country.getReligionID());
+	EXPECT_THAT(country.getAdvances(), testing::UnorderedElementsAre("printing_press"));
+}
+
+TEST(EU5World_CountryTests, renamedCountriesGoByTheirOverrides)
+{
+	// Japanese provinces turned countries are named after their provinces.
+	std::stringstream input;
+	input << "country_name={ name=\"AKM\" override_name=\"kazusa_province\" override_adj=\"kazusa_province\" }\n";
+	const EU5::Country country(input, 5);
+
+	EXPECT_EQ("kazusa_province", country.getNameKey());
+	EXPECT_EQ("kazusa_province", country.getAdjectiveKey());
+}
+
+TEST(EU5World_CountryTests, plainNamesHaveNoAdjectiveKey)
+{
+	std::stringstream input;
+	input << "country_name=\"SWE\"\n";
+	const EU5::Country country(input, 3);
+
+	EXPECT_EQ("SWE", country.getNameKey());
+	EXPECT_TRUE(country.getAdjectiveKey().empty());
+}
+
 TEST(EU5World_CountryTests, overlordCanBeSet)
 {
 	EU5::Country country("FIN", 7);

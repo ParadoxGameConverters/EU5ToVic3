@@ -127,6 +127,11 @@ void V3::PoliticalManager::loadTechSetupMapperRules(const std::filesystem::path&
 	techSetupMapper.loadMappingRules(filePath);
 }
 
+void V3::PoliticalManager::loadColonialTagMapperRules(const std::filesystem::path& filePath)
+{
+	colonialTagMapper.loadMappingRules(filePath);
+}
+
 void V3::PoliticalManager::loadLawMapperRules(const std::filesystem::path& filePath)
 {
 	lawMapper.loadMappingRules(filePath);
@@ -385,6 +390,37 @@ void V3::PoliticalManager::determineAndApplyWesternization(const mappers::Cultur
 		}
 	}
 	Log(LogLevel::Info) << "<> There are " << civs << " westernized and " << uncivs << " unwesternized landed nations.";
+}
+
+void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::ColonialRegionMapper& colonialRegionMapper, const ClayManager& clayManager)
+{
+	Log(LogLevel::Info) << "-> Attempting colonial tag replacement.";
+
+	std::map<std::string, std::string> tagsToUpdate; // new->old
+
+	for (const auto& [tag, country]: countries)
+	{
+		if (!TechValues::isValidCountryForTechConversion(*country))
+			continue;
+		if (!country->getSourceCountry()->isColony())
+			continue;
+
+		// EU4ToVic3 looked for C01-style tags. EU5 colonies are AAA56-style, and those that a mapping sent to a canonical Vic3 tag stay
+		// there. We only replace generated Vic3 tags. We don't want to delete canonical vic3 countries!
+		if (!countryMapper || !countryMapper->tagIsDynamic(tag))
+			continue;
+
+		if (const auto replacement = colonialTagMapper.matchColonialTag(*country, colonialRegionMapper, clayManager); replacement)
+		{
+			if (isValidForColonialReplacement(*replacement) && !tagsToUpdate.contains(*replacement))
+				tagsToUpdate.emplace(*replacement, tag);
+		}
+	}
+
+	for (const auto& [replacement, tag]: tagsToUpdate)
+		changeTag(replacement, tag);
+
+	Log(LogLevel::Info) << "<> Swapped " << tagsToUpdate.size() << " countries for colonial tags.";
 }
 
 void V3::PoliticalManager::setupTech()
@@ -1281,6 +1317,29 @@ void V3::PoliticalManager::distributeColonialClaims(const ClayManager& clayManag
 	}
 
 	Log(LogLevel::Info) << "<> Distributed " << colonialCounter << " colonial claims and " << destinyCounter << " manifest destiny claims.";
+}
+
+bool V3::PoliticalManager::isValidForColonialReplacement(const std::string& tag) const
+{
+	// Free, or held by a vanilla-only or generated country, which has nothing of EU5 to lose.
+	if (!countries.contains(tag))
+		return true;
+	if (!countries.at(tag)->getSourceCountry())
+		return true;
+	return false;
+}
+
+void V3::PoliticalManager::changeTag(const std::string& replacement, const std::string& tag)
+{
+	if (countries.contains(replacement))
+		countries[replacement] = countries[tag];
+	else
+		countries.emplace(replacement, countries.at(tag));
+	countries.erase(tag);
+
+	countries[replacement]->setTag(replacement);
+
+	countryMapper->relink(countries.at(replacement)->getSourceCountry()->getTag(), tag, replacement);
 }
 
 bool V3::PoliticalManager::isEU5CountryConvertedAndLanded(const std::string& eu5Tag) const

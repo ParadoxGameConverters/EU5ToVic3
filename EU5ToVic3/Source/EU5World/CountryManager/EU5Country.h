@@ -30,6 +30,7 @@ class Country: commonItems::parser
 	[[nodiscard]] const auto& getTag() const { return tag; }
 	[[nodiscard]] auto getID() const { return countryID; }
 	[[nodiscard]] const auto& getNameKey() const { return nameKey; }
+	[[nodiscard]] const auto& getAdjectiveKey() const { return adjectiveKey; }
 	[[nodiscard]] const auto& getFlagKey() const { return flagKey; }
 	[[nodiscard]] const auto& getDefinition() const { return definition; }
 	[[nodiscard]] const auto& getCountryType() const { return countryType; } // Real, Pirates, Mercenaries...
@@ -147,7 +148,8 @@ class Country: commonItems::parser
 	std::string tag;
 	int countryID = 0;
 
-	std::string nameKey; // country_name, a loc key
+	std::string nameKey;		  // country_name, a loc key
+	std::string adjectiveKey; // only formed and renamed countries carry one, others use nameKey_ADJ
 	std::string flagKey;
 	std::string definition; // the in_game/setup/countries entry
 	std::string countryType;

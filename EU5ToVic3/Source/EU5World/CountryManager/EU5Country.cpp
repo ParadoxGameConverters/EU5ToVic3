@@ -4,6 +4,7 @@
 #include "ParserHelpers.h"
 #include "ProvinceManager/EU5Location.h"
 #include <algorithm>
+#include <sstream>
 
 namespace
 {
@@ -46,7 +47,41 @@ EU5::Country::Country(std::istream& theStream, const int theID): countryID(theID
 void EU5::Country::registerKeys()
 {
 	registerKeyword("country_name", [this](std::istream& theStream) {
-		nameKey = commonItems::getString(theStream);
+		// Most countries are plainly named. Formed and renamed ones get a block, and reading that as a string derails the entire country.
+		const auto nameItem = commonItems::stringOfItem(theStream).getString();
+		auto nameStream = std::stringstream(nameItem);
+		if (nameItem.find('{') == std::string::npos)
+		{
+			nameKey = commonItems::getString(nameStream);
+			return;
+		}
+		std::string name;
+		std::string overrideName;
+		std::string overrideAdjective;
+		std::string adjective;
+		commonItems::parser adjectiveParser;
+		adjectiveParser.registerKeyword("Adjective", [&adjective](std::istream& theStream) {
+			adjective = commonItems::getString(theStream);
+		});
+		adjectiveParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+		commonItems::parser nameParser;
+		nameParser.registerKeyword("name", [&name](std::istream& theStream) {
+			name = commonItems::getString(theStream);
+		});
+		nameParser.registerKeyword("override_name", [&overrideName](std::istream& theStream) {
+			overrideName = commonItems::getString(theStream);
+		});
+		nameParser.registerKeyword("override_adj", [&overrideAdjective](std::istream& theStream) {
+			overrideAdjective = commonItems::getString(theStream);
+		});
+		nameParser.registerKeyword("key", [&adjectiveParser](std::istream& theStream) {
+			adjectiveParser.parseStream(theStream);
+		});
+		nameParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+		nameParser.parseStream(nameStream);
+
+		nameKey = overrideName.empty() ? name : overrideName;
+		adjectiveKey = overrideAdjective.empty() ? adjective : overrideAdjective;
 	});
 	registerKeyword("flag", [this](std::istream& theStream) {
 		flagKey = commonItems::getString(theStream);
