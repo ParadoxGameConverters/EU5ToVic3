@@ -5,6 +5,7 @@
 #include "CountryMapper/CountryMapper.h"
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMapper/CultureMapper.h"
+#include "PoliticalManager/Country/Country.h"
 #include "PoliticalManager/PoliticalManager.h"
 #include "PopManager/PopManager.h"
 #include "ProvinceManager/ProvinceManager.h"
@@ -396,4 +397,25 @@ TEST(V3World_PopManagerTests, popManagerCanGenerateHomelands)
 	EXPECT_THAT(clayManager.getStates().at("STATE_TEST_LAND2")->getHomelands(), testing::UnorderedElementsAre("culture1"));
 	EXPECT_THAT(clayManager.getStates().at("STATE_TEST_LAND3")->getHomelands(), testing::UnorderedElementsAre("swedish"));
 	EXPECT_THAT(clayManager.getStates().at("STATE_TEST_LAND4")->getHomelands(), testing::UnorderedElementsAre("culture3"));
+}
+
+TEST(V3World_PopManagerTests, slavesGoFreeWhereSlaveryIsBanned)
+{
+	auto [popManager, politicalManager, clayManager] =
+		 prepPopManager(prepLocations({EU5::Pop("peasants", "culture1", "catholic", 8), EU5::Pop("slaves", "culture4", "catholic", 2)}));
+	popManager.generatePops(clayManager, Configuration::POPULATION::Save, 1.0);
+
+	// STATE_TEST_LAND1 belongs to GA2, which banned slavery.
+	const auto& owner = clayManager.getStates().at("STATE_TEST_LAND1")->getSubStates()[0]->getOwner();
+	ASSERT_TRUE(owner);
+	auto data = owner->getProcessedData();
+	data.laws.emplace("law_slavery_banned");
+	owner->setProcessedData(data);
+
+	popManager.liberateSlaves(politicalManager);
+
+	const auto& land1 = getStatePops(clayManager, "STATE_TEST_LAND1");
+	ASSERT_EQ(3, land1.size());
+	EXPECT_EQ(V3::Pop("culture4", "catholic", "", 0), land1[2]); // free, the game will find them work.
+	EXPECT_EQ(1000, land1[2].getSize());
 }

@@ -191,8 +191,9 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.generateAIStrategies(clayManager);
 	politicalManager.generateAISecretGoals(clayManager);
 	Log(LogLevel::Progress) << "70 %";
-	// TODO: EU5 - liberateSlaves, alterSlaveCultures
-	Log(LogLevel::Info) << "><  Slavery is not ported yet.";
+	popManager.liberateSlaves(politicalManager);
+	// TODO: EU5 - alterSlaveCultures. EU4ToVic3 made its slaves out of their masters' cultures and had to rename them. EU5's slaves come
+	// with their own cultures, which we keep until we know better.
 	politicalManager.incorporateStates(cultureMapper, clayManager);
 	politicalManager.designateTreatyPorts(clayManager);
 	politicalManager.distributeColonialClaims(clayManager);
