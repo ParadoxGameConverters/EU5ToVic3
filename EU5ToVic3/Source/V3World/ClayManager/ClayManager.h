@@ -105,6 +105,7 @@ class ClayManager
 	std::map<std::string, std::shared_ptr<GeographicRegion>> geographicRegions; // geographical entities, these overlap freely
 	std::map<std::string, std::string> regionNames;										 // any name we accept -> state/region/superregion it stands for
 	std::map<std::string, std::set<std::string>> regionStateNames;					 // state/region/superregion -> states inside
+	std::map<std::string, std::shared_ptr<SuperRegion>> stateSuperRegions;		 // state -> its superregion
 	std::map<std::string, std::string> parentRegionNames;								 // state -> its classic-sized region
 	std::map<std::string, std::shared_ptr<State>> provincesToStates;				 // handy map for quickly referencing states;
 	std::map<int, std::string> stateIDs;													 // handy!

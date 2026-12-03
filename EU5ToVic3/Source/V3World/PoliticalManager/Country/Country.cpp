@@ -1,4 +1,5 @@
 #include "Country.h"
+#include "CharacterManager/EU5Character.h"
 #include "ClayManager/ClayManager.h"
 #include "ClayManager/State/SubState.h"
 #include "CommonRegexes.h"
@@ -750,6 +751,57 @@ bool V3::Country::isCoastal() const
 	return std::ranges::any_of(subStates, [](const auto& subState) {
 		return subState->isCoastal();
 	});
+}
+
+void V3::Country::convertCharacters(const mappers::CharacterTraitMapper& characterTraitMapper,
+	 const float ageShift,
+	 const ClayManager& clayManager,
+	 mappers::CultureMapper& cultureMapper,
+	 const mappers::ReligionMapper& religionMapper,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader,
+	 const EU5::EU5LocalizationLoader& eu5LocLoader,
+	 const date& conversionDate)
+{
+	if (!sourceCountry)
+		return;
+
+	// EU5 tells us who rules, who comes next, and who is married to whom. Dead people stay dead.
+	const auto& eu5Ruler = sourceCountry->getRuler();
+	const auto& eu5Heir = sourceCountry->getHeir();
+	const auto& eu5Consort = sourceCountry->getConsort();
+	const auto married = eu5Consort && !eu5Consort->isDead();
+
+	const auto makeCharacter = [&](const EU5::Character& eu5Character) {
+		return Character(eu5Character,
+			 characterTraitMapper,
+			 ageShift,
+			 clayManager,
+			 cultureMapper,
+			 religionMapper,
+			 cultureLoader,
+			 religionLoader,
+			 eu5LocLoader,
+			 processedData.capitalStateName,
+			 tag,
+			 conversionDate);
+	};
+
+	if (eu5Ruler && !eu5Ruler->isDead())
+	{
+		auto character = makeCharacter(*eu5Ruler);
+		character.ruler = true;
+		character.married = married;
+		if (!processedData.ideaEffect.rulingInterestGroups.empty())
+			character.interestGroup = *processedData.ideaEffect.rulingInterestGroups.begin();
+		processedData.characters.emplace_back(character);
+	}
+	if (eu5Heir && !eu5Heir->isDead() && (!eu5Ruler || eu5Heir->getID() != eu5Ruler->getID()))
+	{
+		auto character = makeCharacter(*eu5Heir);
+		character.heir = true;
+		processedData.characters.emplace_back(character);
+	}
 }
 
 double V3::Country::getTotalTechs() const

@@ -178,6 +178,19 @@
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\LawMapper\LawMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\LawMapper\LawGroup.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\LawMapper\LawMapping.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\AIStrategyMapper\AIStrategyMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\AIStrategyMapper\AIStrategyMapping.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\AISecretGoalMapper\AISecretGoalMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\AISecretGoalMapper\AISecretGoalMapping.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\IGIdeologiesMapper\IGIdeologiesMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\IGIdeologiesMapper\IGIdeologiesMapping.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CharacterTraitMapper\CharacterTraitMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CharacterTraitMapper\SkillMapping.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CharacterTraitMapper\AssignmentMapping.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Country\Character.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outCharacters\outCharacters.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outStrategies\outStrategies.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outSecretGoals\outSecretGoals.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.h" />
@@ -367,6 +380,19 @@
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\LawMapper\LawMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\LawMapper\LawGroup.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\LawMapper\LawMapping.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\AIStrategyMapper\AIStrategyMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\AIStrategyMapper\AIStrategyMapping.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\AISecretGoalMapper\AISecretGoalMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\AISecretGoalMapper\AISecretGoalMapping.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\IGIdeologiesMapper\IGIdeologiesMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\IGIdeologiesMapper\IGIdeologiesMapping.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CharacterTraitMapper\CharacterTraitMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CharacterTraitMapper\SkillMapping.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CharacterTraitMapper\AssignmentMapping.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Country\Character.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outCharacters\outCharacters.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outStrategies\outStrategies.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outSecretGoals\outSecretGoals.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

@@ -227,6 +227,15 @@
     <ClCompile Include="MapperTests\IdeaEffectsMapperTests\IdeaEffectsMapperTests.cpp" />
     <ClCompile Include="MapperTests\IdeaEffectsMapperTests\IdeaEffectsMappingTests.cpp" />
     <ClCompile Include="MapperTests\LawMapperTests\LawMapperTests.cpp" />
+    <ClCompile Include="MapperTests\AIStrategyMapperTests\AIStrategyMapperTests.cpp" />
+    <ClCompile Include="MapperTests\AISecretGoalMapperTests\AISecretGoalMapperTests.cpp" />
+    <ClCompile Include="MapperTests\AISecretGoalMapperTests\AISecretGoalMappingTests.cpp" />
+    <ClCompile Include="MapperTests\IGIdeologiesMapperTests\IGIdeologiesMapperTests.cpp" />
+    <ClCompile Include="MapperTests\CharacterTraitMapperTests\CharacterTraitMapperTests.cpp" />
+    <ClCompile Include="MapperTests\CharacterTraitMapperTests\SkillMappingTests.cpp" />
+    <ClCompile Include="MapperTests\CharacterTraitMapperTests\AssignmentMappingTests.cpp" />
+    <ClCompile Include="V3WorldTests\PoliticalManagerTests\CountryTests\CharacterTests.cpp" />
+    <ClCompile Include="OutputTests\outStrategiesTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="TestFiles\mod\themod.mod">

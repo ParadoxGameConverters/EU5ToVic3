@@ -76,7 +76,17 @@ void OUT::outHistoryCountry(std::ostream& output, const V3::Country& country)
 		output << "\t\t\tlevel = " << level << "\n";
 		output << "\t\t}\n";
 	}
-	// TODO: EU5 - IG ideologies.
+	for (const auto& [ig, modifier]: country.getProcessedData().igIdeologyModifiers)
+	{
+		if (modifier.addedIdeologies.empty() && modifier.removedIdeologies.empty())
+			continue;
+		output << "\t\tig:" << ig << " ?= {\n";
+		for (const auto& ideology: modifier.removedIdeologies)
+			output << "\t\t\tremove_ideology = " << ideology << "\n";
+		for (const auto& ideology: modifier.addedIdeologies)
+			output << "\t\t\tadd_ideology = " << ideology << "\n";
+		output << "\t\t}\n";
+	}
 	output << "\t}\n";
 }
 

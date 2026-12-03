@@ -91,6 +91,26 @@ void V3::PoliticalManager::loadLawDefinitions(const commonItems::ModFilesystem& 
 	lawMapper.loadLawDefinitions(lawLoader.getLaws());
 }
 
+void V3::PoliticalManager::loadIGIdeologiesMapperRules(const std::filesystem::path& filePath)
+{
+	igIdeologiesMapper.loadMappingRules(filePath);
+}
+
+void V3::PoliticalManager::loadAIStrategies(const std::filesystem::path& filePath)
+{
+	aiStrategyMapper.loadMappingRules(filePath);
+}
+
+void V3::PoliticalManager::loadAISecretGoals(const std::filesystem::path& filePath)
+{
+	aiSecretGoalMapper.loadMappingRules(filePath);
+}
+
+void V3::PoliticalManager::loadCharacterTraitMapperRules(const std::filesystem::path& filePath)
+{
+	characterTraitMapper.loadMappingRules(filePath);
+}
+
 void V3::PoliticalManager::loadCountryMapper(const std::shared_ptr<mappers::CountryMapper>& theCountryMapper)
 {
 	countryMapper = theCountryMapper;
@@ -445,6 +465,110 @@ void V3::PoliticalManager::grantLawFromGroup(const std::string& lawGroup, const 
 			country->setDiscriminationLevel(discrimination);
 		}
 	}
+}
+
+void V3::PoliticalManager::alterIGIdeologies(const mappers::CultureMapper& cultureMapper,
+	 const mappers::ReligionMapper& religionMapper,
+	 const ClayManager& clayManager)
+{
+	Log(LogLevel::Info) << "-> Altering IG Ideologies.";
+	auto counter = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		const auto igMods = igIdeologiesMapper.getIGIdeologyMods(*country, cultureMapper, religionMapper, clayManager);
+		if (!igMods.empty())
+		{
+			++counter;
+			country->setIGIdeologyModifiers(igMods);
+		}
+	}
+	Log(LogLevel::Info) << "<> " << counter << " countries had IGs altered.";
+}
+
+void V3::PoliticalManager::generateAIStrategies(const ClayManager& clayManager)
+{
+	Log(LogLevel::Info) << "-> Generating AI Strategies.";
+	size_t counter = 0;
+
+	for (const auto& country: countries | std::views::values)
+	{
+		if (!country->getSourceCountry() || country->getProcessedData().type == "decentralized" || country->getSubStates().empty())
+			continue;
+
+		country->setAdmStrategies(aiStrategyMapper.getAdmStrategies(*country, clayManager));
+		country->setDipStrategies(aiStrategyMapper.getDipStrategies(*country, clayManager));
+		country->setPolStrategies(aiStrategyMapper.getPolStrategies(*country, clayManager));
+
+		counter += country->getProcessedData().admStrategies.size() + country->getProcessedData().dipStrategies.size() +
+					  country->getProcessedData().polStrategies.size();
+	}
+	Log(LogLevel::Info) << "<> Generated a total of " << counter << " strategies.";
+}
+
+void V3::PoliticalManager::generateAISecretGoals(const ClayManager& clayManager)
+{
+	Log(LogLevel::Info) << "-> Generating AI Secret Goals.";
+	auto counter = 0;
+
+	std::vector<std::shared_ptr<Country>> neededCountries;
+
+	for (const auto& country: countries | std::views::values)
+	{
+		if (!country->getSourceCountry() || country->getProcessedData().type == "decentralized" || country->getSubStates().empty())
+			continue;
+		neededCountries.emplace_back(country);
+	}
+
+	// O(n^2), but... no other way to do it.
+	for (const auto& country: neededCountries)
+		for (const auto& target: neededCountries)
+		{
+			if (country->getTag() == target->getTag())
+				continue;
+			// "none" is what the game assumes anyway. With a thousand countries we'd be writing a million of them.
+			if (const auto goal = aiSecretGoalMapper.matchSecretGoal(*country, *target, clayManager); goal && *goal != "none")
+			{
+				country->addGoal(target->getTag(), *goal);
+				++counter;
+			}
+		}
+
+	Log(LogLevel::Info) << "<> Generated a total of " << counter << " secret goals.";
+}
+
+void V3::PoliticalManager::convertCharacters(const date& conversionDate,
+	 const Configuration::STARTDATE startDate,
+	 const ClayManager& clayManager,
+	 mappers::CultureMapper& cultureMapper,
+	 const mappers::ReligionMapper& religionMapper,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader,
+	 const EU5::EU5LocalizationLoader& eu5LocLoader)
+{
+	Log(LogLevel::Info) << "-> Importing Characters.";
+	auto counter = 0;
+
+	float ageShift = 0; // how much do we shift the character's ages forward? We don't want a bunch of 500-year olds.
+	if (startDate == Configuration::STARTDATE::Vanilla)
+		ageShift = static_cast<float>(date("1836.1.1").diffInYears(conversionDate));
+
+	for (const auto& country: countries | std::views::values)
+	{
+		if (!TechValues::isValidCountryForTechConversion(*country))
+			continue;
+		country->convertCharacters(characterTraitMapper,
+			 ageShift,
+			 clayManager,
+			 cultureMapper,
+			 religionMapper,
+			 cultureLoader,
+			 religionLoader,
+			 eu5LocLoader,
+			 conversionDate);
+		counter += static_cast<int>(country->getProcessedData().characters.size());
+	}
+	Log(LogLevel::Info) << "<> Imported " << counter << " Characters. Some died along the way. We buried those.";
+	Log(LogLevel::Debug) << "You won't find the corpses.";
 }
 
 bool V3::PoliticalManager::isTagDecentralized(const std::string& v3Tag) const

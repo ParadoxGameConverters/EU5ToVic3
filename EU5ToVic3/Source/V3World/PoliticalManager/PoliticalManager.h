@@ -1,7 +1,11 @@
 #ifndef POLITICAL_MANAGER_H
 #define POLITICAL_MANAGER_H
+#include "AISecretGoalMapper/AISecretGoalMapper.h"
+#include "AIStrategyMapper/AIStrategyMapper.h"
+#include "CharacterTraitMapper/CharacterTraitMapper.h"
 #include "Configuration.h"
 #include "CountryTierMapper/CountryTierMapper.h"
+#include "IGIdeologiesMapper/IGIdeologiesMapper.h"
 #include "IdeaEffectsMapper/IdeaEffectsMapper.h"
 #include "LawMapper/LawMapper.h"
 #include "Loaders/VanillaCharacterLoader/VanillaCharacterLoader.h"
@@ -31,6 +35,7 @@ namespace EU5
 class Country;
 class CultureLoader;
 class ReligionLoader;
+class EU5LocalizationLoader;
 } // namespace EU5
 namespace mappers
 {
@@ -60,6 +65,10 @@ class PoliticalManager
 	void loadTechSetupMapperRules(const std::filesystem::path& filePath);
 	void loadLawMapperRules(const std::filesystem::path& filePath);
 	void loadLawDefinitions(const commonItems::ModFilesystem& modFS);
+	void loadIGIdeologiesMapperRules(const std::filesystem::path& filePath);
+	void loadAIStrategies(const std::filesystem::path& filePath);
+	void loadAISecretGoals(const std::filesystem::path& filePath);
+	void loadCharacterTraitMapperRules(const std::filesystem::path& filePath);
 	void loadCountryMapper(const std::shared_ptr<mappers::CountryMapper>& theCountryMapper);
 	void importEU5Countries(const std::map<std::string, std::shared_ptr<EU5::Country>>& eu5Countries);
 	void generateDecentralizedCountries(const ClayManager& clayManager, const PopManager& popManager);
@@ -73,6 +82,17 @@ class PoliticalManager
 	void setupTech();
 	void setupLaws(const mappers::CultureMapper& cultureMapper);
 	[[nodiscard]] const auto& getLawsMap() const { return lawMapper.getLaws(); }
+	void alterIGIdeologies(const mappers::CultureMapper& cultureMapper, const mappers::ReligionMapper& religionMapper, const ClayManager& clayManager);
+	void generateAIStrategies(const ClayManager& clayManager);
+	void generateAISecretGoals(const ClayManager& clayManager);
+	void convertCharacters(const date& conversionDate,
+		 Configuration::STARTDATE startDate,
+		 const ClayManager& clayManager,
+		 mappers::CultureMapper& cultureMapper,
+		 const mappers::ReligionMapper& religionMapper,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader,
+		 const EU5::EU5LocalizationLoader& eu5LocLoader);
 	void addCountry(const std::pair<std::string, std::shared_ptr<Country>>& country) { countries.emplace(country); }
 
 	[[nodiscard]] const auto& getCountries() const { return countries; }
@@ -100,6 +120,10 @@ class PoliticalManager
 	mappers::IdeaEffectsMapper ideaEffectMapper;
 	mappers::TechSetupMapper techSetupMapper;
 	mappers::LawMapper lawMapper;
+	mappers::IGIdeologiesMapper igIdeologiesMapper;
+	mappers::AIStrategyMapper aiStrategyMapper;
+	mappers::AISecretGoalMapper aiSecretGoalMapper;
+	mappers::CharacterTraitMapper characterTraitMapper;
 	VanillaDiplomacyLoader vanillaDiplomacyLoader;
 	VanillaCountryHistoryLoader vanillaCountryHistoryLoader;
 	VanillaPopulationHistoryLoader vanillaPopulationHistoryLoader;

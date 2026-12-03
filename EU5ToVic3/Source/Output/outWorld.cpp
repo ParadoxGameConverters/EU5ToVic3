@@ -6,13 +6,16 @@
 #include "Log.h"
 #include "OSCompatibilityLayer.h"
 #include "V3World/V3World.h"
+#include "outCharacters/outCharacters.h"
 #include "outCountries/outCountries.h"
 #include "outCultures/outCultures.h"
 #include "outLocalizations/outLocalizations.h"
 #include "outMetadataFile/outMetadataFile.h"
 #include "outPops/outPops.h"
 #include "outReligions/outReligions.h"
+#include "outSecretGoals/outSecretGoals.h"
 #include "outStates/outCommonHistoryStates.h"
+#include "outStrategies/outStrategies.h"
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
@@ -74,7 +77,8 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	exportCountryNamesAdjectivesAndFlavor(outputName, world.getPoliticalManager().getCountries(), knownLocs);
 	exportReligionLocs(outputName, world.getReligionMapper().getV3ReligionDefinitions(), knownLocs);
 	exportCultureLocs(outputName, world.getCultureMapper().getV3CultureDefinitions(), knownLocs);
-	// TODO: EU5 - character and power bloc locs.
+	exportCharacterLocs(outputName, world.getPoliticalManager().getCountries(), knownLocs);
+	// TODO: EU5 - power bloc locs.
 	Log(LogLevel::Progress) << "91 %";
 
 	Log(LogLevel::Info) << "<- Writing Countries";
@@ -90,8 +94,9 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 
 	// Log(LogLevel::Info) << "<- Writing Armed and Unarmed Conflicts";
 
-	// TODO: EU5 - exportStrategies, exportSecretGoals.
-	Log(LogLevel::Info) << "><  AI strategies are not converted yet.";
+	Log(LogLevel::Info) << "<- Writing AI Strategies";
+	exportStrategies(outputName, world.getPoliticalManager().getCountries());
+	exportSecretGoals(outputName, world.getPoliticalManager().getCountries());
 	Log(LogLevel::Progress) << "94 %";
 
 	Log(LogLevel::Info) << "<- Writing Culture Definitions";
@@ -102,8 +107,8 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	exportReligions(outputName, world.getReligionMapper().getV3ReligionDefinitions());
 	Log(LogLevel::Progress) << "96 %";
 
-	// TODO: EU5 - exportCharacters.
-	Log(LogLevel::Info) << "><  Characters are not converted yet.";
+	Log(LogLevel::Info) << "<- Writing Characters";
+	exportCharacters(outputName, world.getPoliticalManager().getCountries());
 	Log(LogLevel::Progress) << "97 %";
 
 	Log(LogLevel::Info) << "<- Writing Pops";

@@ -117,3 +117,25 @@ TEST(Output_OutCountriesTests, InterestGroupsAndInstitutionsAreWritten)
 	expected << "\t}\n";
 	EXPECT_EQ(expected.str(), output.str());
 }
+
+TEST(Output_OutCountriesTests, IGIdeologiesAreAlteredInGuardedIGs)
+{
+	V3::Country country;
+	country.setTag("CHI");
+	mappers::IGIdeologyMod mod;
+	mod.addedIdeologies = {"ideology_scholar_paternalistic"};
+	mod.removedIdeologies = {"ideology_paternalistic"};
+	country.setIGIdeologyModifiers({{"ig_landowners", mod}, {"ig_devout", mappers::IGIdeologyMod()}});
+
+	std::stringstream output;
+	OUT::outHistoryCountry(output, country);
+
+	std::stringstream expected;
+	expected << "\tc:CHI ?= {\n";
+	expected << "\t\tig:ig_landowners ?= {\n";
+	expected << "\t\t\tremove_ideology = ideology_paternalistic\n";
+	expected << "\t\t\tadd_ideology = ideology_scholar_paternalistic\n";
+	expected << "\t\t}\n";
+	expected << "\t}\n";
+	EXPECT_EQ(expected.str(), output.str());
+}

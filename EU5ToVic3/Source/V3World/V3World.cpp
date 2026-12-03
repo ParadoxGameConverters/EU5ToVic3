@@ -47,6 +47,10 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.loadTechSetupMapperRules("configurables/tech_setup.txt");
 	politicalManager.loadLawMapperRules("configurables/law_map.txt");
 	politicalManager.loadLawDefinitions(allFS);
+	politicalManager.loadIGIdeologiesMapperRules("configurables/ig_ideologies.txt");
+	politicalManager.loadAIStrategies("configurables/ai_strategy_map.txt");
+	politicalManager.loadAISecretGoals("configurables/ai_secret_goal_map.txt");
+	politicalManager.loadCharacterTraitMapperRules("configurables/character_traits.txt");
 	// TODO: EU5 - diplomacy, colonial tags and major formables wait for their phases.
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
 	popManager.loadMinorityPopRules("configurables/minority_pops.txt");
@@ -142,8 +146,14 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	Log(LogLevel::Progress) << "61 %";
 	cultureMapper.injectReligionsIntoCultureDefs(clayManager);
 	Log(LogLevel::Progress) << "62 %";
-	// TODO: EU5 - convertCharacters
-	Log(LogLevel::Info) << "><  Characters are not ported yet.";
+	politicalManager.convertCharacters(datingData.lastEU5Date,
+		 configBlock.startDate,
+		 clayManager,
+		 cultureMapper,
+		 religionMapper,
+		 sourceWorld.getCultureLoader(),
+		 sourceWorld.getReligionLoader(),
+		 sourceWorld.getLocalizationLoader());
 
 	Log(LogLevel::Progress) << "63 %";
 	// TODO: EU5 - flagCrafter.loadCustomColors, loadAvailableFlags
@@ -161,8 +171,9 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	Log(LogLevel::Progress) << "68 %";
 	clayManager.filterInvalidClaims(politicalManager);
 	Log(LogLevel::Progress) << "69 %";
-	// TODO: EU5 - alterIGIdeologies, generateAIStrategies, generateAISecretGoals
-	Log(LogLevel::Info) << "><  IG ideologies and AI are not ported yet.";
+	politicalManager.alterIGIdeologies(cultureMapper, religionMapper, clayManager);
+	politicalManager.generateAIStrategies(clayManager);
+	politicalManager.generateAISecretGoals(clayManager);
 	Log(LogLevel::Progress) << "70 %";
 	// TODO: EU5 - liberateSlaves, alterSlaveCultures, incorporateStates, designateTreatyPorts, distributeColonialClaims
 	Log(LogLevel::Info) << "><  Slavery, incorporation, treaty ports and colonial claims are not ported yet.";

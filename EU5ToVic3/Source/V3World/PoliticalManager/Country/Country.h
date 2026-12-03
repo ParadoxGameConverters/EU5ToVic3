@@ -1,8 +1,10 @@
 #ifndef V3_COUNTRY_H
 #define V3_COUNTRY_H
+#include "Character.h"
 #include "Color.h"
 #include "Configuration.h"
 #include "Date.h"
+#include "IGIdeologiesMapper/IGIdeologiesMapping.h"
 #include "IdeaEffectsMapper/IdeaEffectsMapper.h"
 #include "Loaders/TechLoader/Tech.h"
 #include "Parser.h"
@@ -30,9 +32,11 @@ namespace EU5
 class Country;
 class CultureLoader;
 class ReligionLoader;
+class EU5LocalizationLoader;
 } // namespace EU5
 namespace mappers
 {
+class CharacterTraitMapper;
 class CountryTierMapper;
 class CultureMapper;
 class ReligionMapper;
@@ -101,7 +105,11 @@ struct ProcessedData
 	bool westernized = false;
 	double industryFactor = 1.0; // Modifier changed if EuroCentrism enabled
 	mappers::IdeaEffect ideaEffect;
+	std::map<std::string, mappers::IGIdeologyMod> igIdeologyModifiers;
 	std::set<std::string> techs;
+	std::vector<Character> characters;
+	std::string overlordTag;										  // filled by diplomacy.
+	std::set<std::string> rivals;									  // filled by diplomacy.
 	std::vector<std::string> vanillaHistoryElements;		  // stanzas from vanilla country histories, ready for direct dump.
 	std::vector<std::string> vanillaPopulationElements;	  // stanzas from vanilla population histories, ready for direct dump.
 	std::vector<std::string> vanillaCharacterElements;		  // stanzas from vanilla character histories, ready for direct dump.
@@ -111,6 +119,11 @@ struct ProcessedData
 	std::string adjective;
 	std::map<std::string, std::string> namesByLanguage;		// language, name
 	std::map<std::string, std::string> adjectivesByLanguage; // language, adj
+
+	std::map<std::string, int> admStrategies;
+	std::map<std::string, int> dipStrategies;
+	std::map<std::string, int> polStrategies;
+	std::map<std::string, std::string> targetSecretGoals;
 
 	DISCRIMINATION_LEVEL discriminationLevel = DISCRIMINATION_LEVEL::Unknown;
 };
@@ -138,7 +151,16 @@ class Country: commonItems::parser
 		 Configuration::EUROCENTRISM eurocentrism,
 		 const mappers::PopulationSetupMapper& populationSetupMapper);
 	void setTechs(const mappers::TechSetupMapper& techSetupMapper, double productionScore, double militaryScore, double societyScore);
-	[[nodiscard]] double getTotalTechs() const; // EU5 advances in EU4-sized techs, plus whatever idea effects add. 0 without a source.
+	[[nodiscard]] double getTotalTechs() const;
+	void convertCharacters(const mappers::CharacterTraitMapper& characterTraitMapper,
+		 float ageShift,
+		 const ClayManager& clayManager,
+		 mappers::CultureMapper& cultureMapper,
+		 const mappers::ReligionMapper& religionMapper,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader,
+		 const EU5::EU5LocalizationLoader& eu5LocLoader,
+		 const date& conversionDate); // EU5 advances in EU4-sized techs, plus whatever idea effects add. 0 without a source.
 	void copyVanillaData(const LocalizationLoader& v3LocLoader);
 	void generateDecentralizedData(const LocalizationLoader& v3LocLoader);
 
@@ -175,6 +197,11 @@ class Country: commonItems::parser
 	void addTech(const std::string& tech) { processedData.techs.emplace(tech); }
 	void addLaw(const auto& lawName) { processedData.laws.emplace(lawName); }
 	void addInstitution(const std::string& institution, const int level) { processedData.institutions[institution] = level; }
+	void setIGIdeologyModifiers(const std::map<std::string, mappers::IGIdeologyMod>& mods) { processedData.igIdeologyModifiers = mods; }
+	void setAdmStrategies(const std::map<std::string, int>& strategies) { processedData.admStrategies = strategies; }
+	void setDipStrategies(const std::map<std::string, int>& strategies) { processedData.dipStrategies = strategies; }
+	void setPolStrategies(const std::map<std::string, int>& strategies) { processedData.polStrategies = strategies; }
+	void addGoal(const std::string& target, const std::string& goal) { processedData.targetSecretGoals.emplace(target, goal); }
 	void setDiscriminationLevel(const ProcessedData::DISCRIMINATION_LEVEL level) { processedData.discriminationLevel = level; }
 	void determineSocialHierarchy(const mappers::CultureMapper& cultureMapper);
 	[[nodiscard]] bool isCoastal() const;

@@ -1,0 +1,32 @@
+###link = {
+#heritage = a			### What heritage trait does the primary culture have in Victoria 3?
+#language = a			### What language trait does the primary culture have in Victoria 3?
+#tradition = a			### What tradition traits does the primary culture have in Victoria 3?
+#religiontrait = b		### What heritage trait does the state religion have in Victoria 3?
+#eu5religion = c		### What was the state religion in EU5?
+#eu5gov = vv			### What was the country's government type in EU5? monarchy, republic, theocracy, tribe, steppe_horde
+#eu5government = zz		### Any EU5 law, policy, government reform, estate privilege or societal value leaning (serfdom,
+#						### free_subjects, sinicized...) the country must have. Any one of those listed will do.
+#capital = yy			### Where is the country's capital located?
+#law = xx				### What Victoria 3 laws does the country have?
+#colony = yes/no		### Is this country an EU5 colonial subject?
+#ig_cc = [remove:|add:]ideology_dd	### Which IG gains or loses which ideology?
+#}
+#
+# All conditions in a link must match. Repeating a key means any of its values will do.
+# (eoc and hremperor wait until the Middle Kingdom and the HRE are parsed from EU5.)
+
+# The Confucian scholar-officials of the Middle Kingdom and those who took after it.
+link = { eu5government = sinicized eu5government = three_departments_system ig_landowners = add:ideology_scholar_paternalistic ig_landowners = remove:ideology_paternalistic }
+link = { eu5religion = sanjiao ig_devout = add:ideology_confucian ig_devout = remove:ideology_pious ig_devout = remove:ideology_moralist }
+
+# Military orders and their heirs make soldiers of their landowners and believers of their soldiers.
+link = { eu5government = military_order_reform eu5government = crusade_sea_reform ig_landowners = add:ideology_junker_paternalistic ig_landowners = remove:ideology_paternalistic }
+link = { eu5government = military_order_reform eu5government = crusade_sea_reform ig_armed_forces = add:ideology_pious ig_devout = add:ideology_jingoist }
+
+# Republics have no aristocracy to speak of, and free peasant republics have farmers who'd like to keep it that way.
+link = { eu5gov = republic ig_landowners = add:ideology_republican_paternalistic ig_landowners = remove:ideology_paternalistic }
+link = { eu5government = frisian_freedom_reform ig_rural_folk = add:ideology_agrarian_jeffersonian ig_rural_folk = remove:ideology_agrarian }
+
+# Monarchies that answer to a parliament breed constitutionalists, not republicans.
+link = { eu5gov = monarchy eu5government = magna_carta_reform eu5government = dop_law_english_parliament eu5government = liberalism ig_intelligentsia = add:ideology_constitutionalist ig_intelligentsia = remove:ideology_republican }

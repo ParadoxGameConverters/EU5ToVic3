@@ -472,6 +472,33 @@
     <ClCompile Include="MapperTests\LawMapperTests\LawMapperTests.cpp">
       <Filter>MapperTests\LawMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\AIStrategyMapperTests\AIStrategyMapperTests.cpp">
+      <Filter>MapperTests\AIStrategyMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\AISecretGoalMapperTests\AISecretGoalMapperTests.cpp">
+      <Filter>MapperTests\AISecretGoalMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\AISecretGoalMapperTests\AISecretGoalMappingTests.cpp">
+      <Filter>MapperTests\AISecretGoalMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\IGIdeologiesMapperTests\IGIdeologiesMapperTests.cpp">
+      <Filter>MapperTests\IGIdeologiesMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CharacterTraitMapperTests\CharacterTraitMapperTests.cpp">
+      <Filter>MapperTests\CharacterTraitMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CharacterTraitMapperTests\SkillMappingTests.cpp">
+      <Filter>MapperTests\CharacterTraitMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CharacterTraitMapperTests\AssignmentMappingTests.cpp">
+      <Filter>MapperTests\CharacterTraitMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\PoliticalManagerTests\CountryTests\CharacterTests.cpp">
+      <Filter>V3WorldTests\PoliticalManagerTests\CountryTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outStrategiesTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="EU5WorldTests\BuildingManagerTests">
@@ -935,6 +962,18 @@
     </Filter>
     <Filter Include="MapperTests\LawMapperTests">
       <UniqueIdentifier>{b45565ba-0973-45dd-bca0-91e3ac46e064}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\AIStrategyMapperTests">
+      <UniqueIdentifier>{fd84f636-2d14-4f63-9e56-6a50f2ea54b6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\AISecretGoalMapperTests">
+      <UniqueIdentifier>{9dc8076b-3b4d-450e-a798-6dab877e5786}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\IGIdeologiesMapperTests">
+      <UniqueIdentifier>{d614ec45-754f-428f-b4b9-7d563a778c45}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\CharacterTraitMapperTests">
+      <UniqueIdentifier>{6ffa111a-3dfa-4454-b2e6-c98a0e659eb0}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
