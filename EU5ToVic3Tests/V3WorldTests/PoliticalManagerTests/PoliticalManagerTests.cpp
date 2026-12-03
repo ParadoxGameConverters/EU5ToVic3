@@ -469,3 +469,68 @@ TEST(V3World_PoliticalManagerTests, LawGroupsGoOnlyToThoseTheyAreFor)
 	EXPECT_EQ("edo_system", jap.socialHierarchy);
 	EXPECT_THAT(jap.laws, testing::UnorderedElementsAre("law_monarchy", "law_merchant_navy", "law_intermediate_edo_system", "law_religious_schools"));
 }
+
+TEST(V3World_PoliticalManagerTests, ReleasablesTakeWholeStatesWhereTheyHoldMostOfThem)
+{
+	auto [politicalManager, popManager, clayManager] = prepManagers();
+
+	// DED died. Its core in STATE_TEST_LAND1 is that state's only province, which is well over 60% of it.
+	auto ded = std::make_shared<V3::Country>();
+	ded->setTag("DED");
+	for (const auto& subState: clayManager.getSubStates())
+		if (subState->getHomeStateName() == "STATE_TEST_LAND1")
+			ded->addUnownedCoreSubState(subState);
+	politicalManager.addCountry({"DED", ded});
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	politicalManager.expandReleasablesFootprint(clayManager);
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_THAT(ded->getUnownedProvinces(), testing::UnorderedElementsAre("x000003"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[INFO] <> Expanded 1 releasables."));
+
+	// The living keep their cores to themselves.
+	for (const auto& [tag, country]: politicalManager.getCountries())
+		if (tag != "DED")
+			EXPECT_TRUE(country->getUnownedProvinces().empty()) << tag;
+}
+
+TEST(V3World_PoliticalManagerTests, ReleasablesTakeTheFaithOfTheirPeople)
+{
+	V3::PoliticalManager politicalManager;
+
+	// SWE is dead. Its swedes at home are mostly protestant now. The many orthodox finns there aren't SWE's people.
+	auto swe = std::make_shared<V3::Country>();
+	swe->setTag("SWE");
+	V3::ProcessedData data;
+	data.cultures = {"swedish"};
+	data.religion = "catholic";
+	swe->setProcessedData(data);
+	auto core = std::make_shared<V3::SubState>();
+	V3::SubStatePops pops;
+	pops.setPops(
+		 {V3::Pop("swedish", "protestant", "peasants", 100), V3::Pop("swedish", "catholic", "peasants", 20), V3::Pop("finnish", "orthodox", "peasants", 500)});
+	core->setSubStatePops(pops);
+	swe->addUnownedCoreSubState(core);
+	politicalManager.addCountry({"SWE", swe});
+
+	// NOR lives. It keeps its faith whatever its cores think.
+	auto nor = std::make_shared<V3::Country>();
+	nor->setTag("NOR");
+	data.cultures = {"norwegian"};
+	nor->setProcessedData(data);
+	nor->addSubState(std::make_shared<V3::SubState>());
+	auto norCore = std::make_shared<V3::SubState>();
+	V3::SubStatePops norPops;
+	norPops.setPops({V3::Pop("norwegian", "protestant", "peasants", 100)});
+	norCore->setSubStatePops(norPops);
+	nor->addUnownedCoreSubState(norCore);
+	politicalManager.addCountry({"NOR", nor});
+
+	politicalManager.alterReleasablesReligion();
+
+	EXPECT_EQ("protestant", swe->getProcessedData().religion);
+	EXPECT_EQ("catholic", nor->getProcessedData().religion);
+}

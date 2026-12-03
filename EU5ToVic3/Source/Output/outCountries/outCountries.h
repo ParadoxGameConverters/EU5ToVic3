@@ -17,7 +17,8 @@ void exportCommonCountries(const std::filesystem::path& outputName, const std::m
 void exportHistoryCountries(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries);
 void exportHistoryPopulations(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries);
 
-// TODO: EU5 - exportReleasables and exportMajorFormables, once releasables and formables are ported.
+void outReleasableCountry(std::ostream& output, const V3::Country& country);
+void exportReleasables(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries);
 
 } // namespace OUT
 

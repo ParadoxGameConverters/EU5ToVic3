@@ -30,9 +30,13 @@
  * leftover clay, conversion of all three kinds of countries, westernization, tech, laws, and diplomacy: subjects, treaties, power blocs
  * (the HRE among them), rivals and truces.
  *
+ * Releasables are dead countries with cores: they get whole states where they hold most of one, and the faith of their people there.
+ *
+ * Major formables stay vanilla. In Vic3 1.15 they're geographic regions or culture homelands, not the lists of primary cultures EU4ToVic3
+ * used to extend, and our homelands already follow EU5's cultures.
+ *
  * TODO: EU5 - deferred to later phases:
  *  - colonial tag replacement, incorporation, treaty ports, colonial claims
- *  - formables, releasables
  */
 
 namespace EU5
@@ -99,6 +103,9 @@ class PoliticalManager
 	[[nodiscard]] const auto& getPowerBlocs() const { return powerBlocs; }
 	void convertRivals();
 	void convertTruces(const date& lastEU5Date);
+
+	void expandReleasablesFootprint(const ClayManager& clayManager);
+	void alterReleasablesReligion();
 
 	void alterIGIdeologies(const mappers::CultureMapper& cultureMapper, const mappers::ReligionMapper& religionMapper, const ClayManager& clayManager);
 	void generateAIStrategies(const ClayManager& clayManager);

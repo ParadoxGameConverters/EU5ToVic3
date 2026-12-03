@@ -100,6 +100,17 @@ void OUT::outHistoryPopulation(std::ostream& output, const V3::Country& country)
 	output << "\t}\n";
 }
 
+void OUT::outReleasableCountry(std::ostream& output, const V3::Country& country)
+{
+	output << "REPLACE_OR_CREATE:" << country.getTag() << " ?= {\n";
+	output << "\tprovinces = { ";
+	for (const auto& province: country.getUnownedProvinces())
+		output << province << " ";
+	output << "}\n";
+	output << "\tai_will_do = { always = no }\n";
+	output << "}\n\n";
+}
+
 void OUT::exportCommonCountries(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
 {
 	std::filesystem::create_directories("output" / outputName / "common/country_definitions");
@@ -141,5 +152,19 @@ void OUT::exportHistoryPopulations(const std::filesystem::path& outputName, cons
 			 (!country->getProcessedData().populationEffects.empty() || !country->getProcessedData().vanillaPopulationElements.empty()))
 			outHistoryPopulation(output, *country);
 	output << "}\n";
+	output.close();
+}
+
+void OUT::exportReleasables(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
+{
+	std::filesystem::create_directories("output" / outputName / "common/country_creation");
+	std::ofstream output("output" / outputName / "common/country_creation/99_converted_releasables.txt");
+	if (!output.is_open())
+		throw std::runtime_error("Could not create " + outputName.string() + "/common/country_creation/99_converted_releasables.txt");
+
+	output << commonItems::utf8BOM;
+	for (const auto& country: countries | std::views::values)
+		if (country->getSubStates().empty() && !country->getUnownedProvinces().empty())
+			outReleasableCountry(output, *country);
 	output.close();
 }

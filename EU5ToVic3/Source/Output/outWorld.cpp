@@ -91,12 +91,12 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	exportCommonCountries(outputName, world.getPoliticalManager().getCountries());
 	exportHistoryCountries(outputName, world.getPoliticalManager().getCountries());
 	exportHistoryPopulations(outputName, world.getPoliticalManager().getCountries());
-	// TODO: EU5 - exportReleasables, exportMajorFormables.
+	exportReleasables(outputName, world.getPoliticalManager().getCountries());
 	Log(LogLevel::Progress) << "92 %";
 
 	Log(LogLevel::Info) << "<- Writing Diplomacy";
 	exportDiplomacy(outputName, world.getPoliticalManager());
-	// TODO: EU5 - exportDiplomaticPlays, once wars are converted.
+	// No diplomatic plays: like EU4ToVic3, we don't start Vic3 at war. EU5's wars are read, but go no further.
 	Log(LogLevel::Progress) << "93 %";
 
 	// Log(LogLevel::Info) << "<- Writing Armed and Unarmed Conflicts";

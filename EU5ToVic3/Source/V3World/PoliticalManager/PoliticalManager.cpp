@@ -1069,6 +1069,82 @@ void V3::PoliticalManager::convertTruces(const date& lastEU5Date)
 	Log(LogLevel::Info) << "<> Transcribed " << counter << " truces.";
 }
 
+void V3::PoliticalManager::expandReleasablesFootprint(const ClayManager& clayManager)
+{
+	Log(LogLevel::Info) << "-> Expanding Releasables footprint.";
+	auto counter = 0;
+
+	// For releasables that have cores on >60% state provinces, we want to release entire state, not just the provinces they owned.
+	// Only reason for this is cleaner borders.
+
+	for (const auto& country: countries | std::views::values)
+	{
+		bool expanded = false;
+		// releasables own no states but have unowned cores somewhere.
+		if (!country->getSubStates().empty() || country->getUnownedCoreSubStates().empty())
+			continue;
+		std::map<std::string, std::set<std::string>> stateProvinces;
+		for (const auto& subState: country->getUnownedCoreSubStates())
+		{
+			auto stateProvinceIDs = subState->getProvinceIDs();
+			stateProvinces[subState->getHomeStateName()].insert(stateProvinceIDs.begin(), stateProvinceIDs.end());
+		}
+
+		for (auto& [stateName, provinces]: stateProvinces)
+		{
+			auto allProvinceIDs = clayManager.getStateProvinceIDs(stateName);
+			if (allProvinceIDs.empty())
+				continue;
+			if (static_cast<double>(provinces.size()) / static_cast<double>(allProvinceIDs.size()) > 0.6)
+			{
+				provinces = allProvinceIDs;
+				expanded = true;
+			}
+		}
+		for (const auto& provinces: stateProvinces | std::views::values)
+			country->addUnownedProvinces(provinces);
+		if (expanded)
+			++counter;
+	}
+	Log(LogLevel::Info) << "<> Expanded " << counter << " releasables.";
+}
+
+void V3::PoliticalManager::alterReleasablesReligion()
+{
+	Log(LogLevel::Info) << "-> Altering Releasables state religions.";
+	auto counter = 0;
+
+	// Releasables are dead. We look at their core territories, make a census of their primary cultures' religions there,
+	// and pick the dominant one.
+	for (const auto& country: countries | std::views::values)
+	{
+		// releasables own no states but have unowned cores somewhere.
+		if (!country->getSubStates().empty() || country->getUnownedCoreSubStates().empty())
+			continue;
+
+		// the census.
+		const auto& stateCultures = country->getProcessedData().cultures;
+		std::map<std::string, double> religionCounts;
+		for (const auto& subState: country->getUnownedCoreSubStates())
+			for (const auto& pop: subState->getSubStatePops().getPops())
+				if (stateCultures.contains(pop.getCulture()) && !pop.getReligion().empty())
+					religionCounts[pop.getReligion()] += pop.getSize();
+
+		if (religionCounts.empty()) // possible with 0 pops, but bad. Not our problem, this is legitimate under "don't delete dead nations".
+			continue;
+
+		const auto& dominantReligion = std::ranges::max_element(religionCounts, {}, [](const auto& religionCount) {
+			return religionCount.second;
+		})->first;
+		if (dominantReligion == country->getProcessedData().religion)
+			continue;
+
+		country->setReligion(dominantReligion);
+		++counter;
+	}
+	Log(LogLevel::Info) << "<> Updated religion for " << counter << " releasables.";
+}
+
 bool V3::PoliticalManager::isEU5CountryConvertedAndLanded(const std::string& eu5Tag) const
 {
 	const auto& targetTag = countryMapper->getV3Tag(eu5Tag);

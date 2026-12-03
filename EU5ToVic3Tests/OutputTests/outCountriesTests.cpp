@@ -139,3 +139,20 @@ TEST(Output_OutCountriesTests, IGIdeologiesAreAlteredInGuardedIGs)
 	expected << "\t}\n";
 	EXPECT_EQ(expected.str(), output.str());
 }
+
+TEST(Output_OutCountriesTests, ReleasableIsWrittenWithItsProvinces)
+{
+	V3::Country country;
+	country.setTag("DED");
+	country.addUnownedProvinces({"x000003", "x000004"});
+
+	std::stringstream output;
+	OUT::outReleasableCountry(output, country);
+
+	std::stringstream expected;
+	expected << "REPLACE_OR_CREATE:DED ?= {\n";
+	expected << "\tprovinces = { x000003 x000004 }\n";
+	expected << "\tai_will_do = { always = no }\n";
+	expected << "}\n\n";
+	EXPECT_EQ(expected.str(), output.str());
+}

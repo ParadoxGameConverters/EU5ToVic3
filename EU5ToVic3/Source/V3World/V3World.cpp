@@ -178,12 +178,12 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 		 datingData.lastEU5Date);
 
 	Log(LogLevel::Progress) << "65 %";
-	// TODO: EU5 - injectDynamicCulturesIntoFormables
+	// EU4ToVic3 injected EU4's hybrid cultures into formables and extended major formables' culture lists. Vic3 1.15 forms countries
+	// from homelands and geographic regions, so the formables stay vanilla.
 	Log(LogLevel::Progress) << "66 %";
-	// TODO: EU5 - expandReleasablesFootprint, alterReleasablesReligion
+	politicalManager.expandReleasablesFootprint(clayManager);
+	politicalManager.alterReleasablesReligion();
 	Log(LogLevel::Progress) << "67 %";
-	// TODO: EU5 - alterMajorFormables
-	Log(LogLevel::Info) << "><  Formables and releasables are not ported yet.";
 	Log(LogLevel::Progress) << "68 %";
 	clayManager.filterInvalidClaims(politicalManager);
 	Log(LogLevel::Progress) << "69 %";
