@@ -79,6 +79,7 @@ void V3::FlagCrafter::distributeAvailableFlags(const std::map<std::string, std::
 	auto variantCounter = 0;
 	auto generatedEU5Counter = 0;
 	auto generatedCounter = 0;
+	std::vector<std::shared_ptr<Country>> generatedColonies;
 
 	for (const auto& [tag, country]: countries)
 	{
@@ -104,12 +105,15 @@ void V3::FlagCrafter::distributeAvailableFlags(const std::map<std::string, std::
 			continue;
 		}
 
-		// Nothing to go on. Make something up.
+		// Nothing to go on. Make something up. EU5 itself rolls its dynamic countries' (AAA20, ACA31) coats from template lists at runtime and
+		// never saves them, so for those this is the expected road, not a failure.
 		craftCustomFlag(country);
 		if (const auto& sourceCountry = country->getSourceCountry(); sourceCountry)
 		{
-			Log(LogLevel::Warning) << tag << " (EU5 " << sourceCountry->getTag() << ") has no coat of arms we can carry over. Making one up.";
+			Log(LogLevel::Debug) << tag << " (EU5 " << sourceCountry->getTag() << ") has no coat of arms we can carry over. Making one up.";
 			++generatedEU5Counter;
+			if (sourceCountry->isColony())
+				generatedColonies.emplace_back(country);
 		}
 		else
 		{
@@ -117,10 +121,32 @@ void V3::FlagCrafter::distributeAvailableFlags(const std::map<std::string, std::
 		}
 	}
 
+	// EU5 flies its colonies' flags with their overlord's in the canton. So do we, once every overlord has its own flag.
+	auto cantonCounter = 0;
+	for (const auto& colony: generatedColonies)
+	{
+		const auto& overlordItr = countries.find(colony->getOverlord());
+		if (overlordItr == countries.end())
+			continue;
+		std::string overlordCoA;
+		if (const auto& flagItr = overlordItr->second->getFlags().find(Default); flagItr != overlordItr->second->getFlags().end())
+			overlordCoA = flagItr->second;
+		else if (knownFlags.contains(overlordItr->first))
+			overlordCoA = overlordItr->first;
+		if (overlordCoA.empty() || !coatsOfArms.contains("converter_" + colony->getTag()))
+			continue;
+
+		CoatOfArms canton;
+		canton.parent = overlordCoA;
+		canton.instances.emplace_back(EmblemInstance{{}, {0.5, 0.5}, {0.0, 0.0}, std::nullopt, std::nullopt});
+		coatsOfArms.at("converter_" + colony->getTag()).subs.emplace_back(canton);
+		++cantonCounter;
+	}
+
 	Log(LogLevel::Info) << "<> Distributed flags for " << countries.size() << " countries: " << vanillaCounter << " keep vanilla flags, " << flagCodeCounter
 							  << " via flag codes, " << eu5Counter << " carry their EU5 coat of arms (plus " << variantCounter << " government variants), "
 							  << generatedEU5Counter + generatedCounter << " got a generated one (" << generatedEU5Counter
-							  << " of them EU5 countries without a usable coat).";
+							  << " of them EU5 countries without a usable coat, " << cantonCounter << " colonies with their overlord's in the canton).";
 	Log(LogLevel::Info) << "<> Wrote up " << coatsOfArms.size() << " coats of arms. EU5 textures Vic3 lacks: " << renamedTextures
 							  << " are Vic3's own under another extension, " << substitutedTextures << " got a stand-in from coa_substitutions.txt, "
 							  << fallbackTextures << " had none and fell back to a plain one. " << convertedColors << " colors spelled out as rgb.";

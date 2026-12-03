@@ -744,9 +744,9 @@
     </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>
-    <CopyFileToFolders Include="TestFiles\eu5installation\clausewitz_branch.txt">
+    <CopyFileToFolders Include="TestFiles\continue_game.json">
       <FileType>Document</FileType>
-      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation</DestinationFolders>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\eu5installation\binaries\eu5">
       <FileType>Document</FileType>

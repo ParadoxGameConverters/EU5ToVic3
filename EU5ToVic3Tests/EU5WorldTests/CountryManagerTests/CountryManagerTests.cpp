@@ -128,7 +128,8 @@ TEST(EU5World_CountryManagerTests, locationsAndCapitalsCanBeLinked)
 	EXPECT_EQ("stockholm", sweden->getCapital());
 	EXPECT_THAT(provinceManager.getSeenLocationByID(1)->getCapitals(), testing::UnorderedElementsAre("SWE"));
 	EXPECT_TRUE(countryManager.getCountry("DAN")->getCapital().empty()); // Roskilde is not Danish anymore.
-	EXPECT_TRUE(provinceManager.getSeenLocationByID(2)->getCapitals().empty());
+	// But a landless Denmark still remembers Roskilde as home, for its Vic3 definition's sake.
+	EXPECT_THAT(provinceManager.getSeenLocationByID(2)->getCapitals(), testing::UnorderedElementsAre("DAN"));
 }
 
 TEST(EU5World_CountryManagerTests, charactersCanBeLinked)
@@ -149,7 +150,7 @@ TEST(EU5World_CountryManagerTests, charactersCanBeLinked)
 	ASSERT_NE(nullptr, sweden->getRuler());
 	EXPECT_EQ("name_magnus", sweden->getRuler()->getFirstName());
 	EXPECT_EQ(nullptr, sweden->getHeir());
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] SWE has heir 13 who doesn't exist! Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     SWE has heir 13 who doesn't exist! Ignoring."));
 }
 
 TEST(EU5World_CountryManagerTests, diplomacyCanBeLinked)

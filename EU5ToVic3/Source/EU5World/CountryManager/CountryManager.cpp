@@ -177,7 +177,13 @@ void EU5::CountryManager::linkLocations(const ProvinceManager& provinceManager) 
 			continue;
 		}
 		if (capital->getOwnerTag() != country->getTag())
-			continue; // Capitals of dead and exiled countries are someone else's now.
+		{
+			// Capitals of dead and exiled countries are someone else's now. A landless one may still remember where it was at home, and
+			// its Vic3 definition will want a capital somewhere.
+			if (country->getLocations().empty())
+				capital->addCapital(country->getTag());
+			continue;
+		}
 		capital->addCapital(country->getTag());
 		country->setCapital(capital->getName());
 		++capitalCounter;
@@ -189,6 +195,7 @@ void EU5::CountryManager::linkLocations(const ProvinceManager& provinceManager) 
 void EU5::CountryManager::linkCharacters(const CharacterManager& characterManager) const
 {
 	auto counter = 0;
+	auto goneCounter = 0;
 	for (const auto& country: countries | std::views::values)
 	{
 		if (const auto& rulerID = country->getRulerID(); rulerID)
@@ -206,17 +213,24 @@ void EU5::CountryManager::linkCharacters(const CharacterManager& characterManage
 			if (const auto& heir = characterManager.getCharacter(*heirID); heir)
 				country->setHeir(heir);
 			else
-				Log(LogLevel::Warning) << country->getTag() << " has heir " << *heirID << " who doesn't exist! Ignoring.";
+			{
+				// EU5 prunes dead characters but doesn't always clear the posts they held. An heir or consort that is gone is just that.
+				Log(LogLevel::Debug) << country->getTag() << " has heir " << *heirID << " who doesn't exist! Ignoring.";
+				++goneCounter;
+			}
 		}
 		if (const auto& consortID = country->getConsortID(); consortID)
 		{
 			if (const auto& consort = characterManager.getCharacter(*consortID); consort)
 				country->setConsort(consort);
 			else
-				Log(LogLevel::Warning) << country->getTag() << " has consort " << *consortID << " who doesn't exist! Ignoring.";
+			{
+				Log(LogLevel::Debug) << country->getTag() << " has consort " << *consortID << " who doesn't exist! Ignoring.";
+				++goneCounter;
+			}
 		}
 	}
-	Log(LogLevel::Info) << "<> " << counter << " rulers seated.";
+	Log(LogLevel::Info) << "<> " << counter << " rulers seated, " << goneCounter << " heirs and consorts long gone.";
 }
 
 void EU5::CountryManager::linkDiplomacy(const DiplomacyManager& diplomacyManager) const

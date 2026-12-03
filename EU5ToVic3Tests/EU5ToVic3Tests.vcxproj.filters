@@ -1448,8 +1448,8 @@
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\discrimination_traits\00_cultural_heritage.txt">
       <Filter>TestFiles\vic3installation\game\common\discrimination_traits</Filter>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\eu5installation\clausewitz_branch.txt">
-      <Filter>TestFiles\eu5installation</Filter>
+    <CopyFileToFolders Include="TestFiles\continue_game.json">
+      <Filter>TestFiles</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\eu5installation\binaries\eu5">
       <Filter>TestFiles\eu5installation\binaries</Filter>

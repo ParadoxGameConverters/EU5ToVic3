@@ -196,11 +196,15 @@ void Configuration::setOutputName()
 
 void Configuration::verifyEU5Version(const commonItems::ConverterVersion& converterVersion)
 {
-	EU5Version = GameVersion::extractVersionFromBranchTxt(EU5Path / "../clausewitz_branch.txt");
+	// EU5 installations don't say which version they are. Their clausewitz_branch.txt reads caesar/develop, and the exe is 1.0. The game
+	// does note its version down in the documents folder, in continue_game.json, every time it saves - and a game that made our save
+	// has saved at least once.
+	if (const auto continueGame = EU5DocumentsPath / "continue_game.json"; commonItems::DoesFileExist(continueGame))
+		EU5Version = GameVersion::extractVersionByStringFromLauncher("rawGameVersion", continueGame);
 	if (!EU5Version)
 	{
-		// Not every EU5 install ships a clausewitz_branch.txt, so we can't make a fuss about it.
-		Log(LogLevel::Warning) << "EU5 version could not be determined, proceeding blind!";
+		// Without it, we still have the save's own version to go by, and that one is checked when the save loads.
+		Log(LogLevel::Info) << "EU5 installation doesn't tell its version. We'll go by the save's.";
 		return;
 	}
 

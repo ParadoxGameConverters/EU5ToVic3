@@ -428,6 +428,7 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 
 	std::map<std::string, std::string> tagsToUpdate; // new->old
 
+	std::vector<std::pair<std::string, std::shared_ptr<Country>>> colonies;
 	for (const auto& [tag, country]: countries)
 	{
 		if (!TechValues::isValidCountryForTechConversion(*country))
@@ -439,18 +440,29 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 		// there. We only replace generated Vic3 tags. We don't want to delete canonical vic3 countries!
 		if (!countryMapper || !countryMapper->tagIsDynamic(tag))
 			continue;
+		colonies.emplace_back(tag, country);
+	}
 
-		if (const auto replacement = colonialTagMapper.matchColonialTag(*country, colonialRegionMapper, clayManager); replacement)
+	// Six colonies around Quebec can't all be Quebec. The biggest gets first pick, and the others take whatever fits them next.
+	std::ranges::stable_sort(colonies, [](const auto& lhs, const auto& rhs) {
+		return lhs.second->getSubStates().size() > rhs.second->getSubStates().size();
+	});
+	for (const auto& [tag, country]: colonies)
+	{
+		for (const auto& candidate: colonialTagMapper.getColonialTagCandidates(*country, colonialRegionMapper, clayManager))
 		{
-			if (isValidForColonialReplacement(*replacement) && !tagsToUpdate.contains(*replacement))
-				tagsToUpdate.emplace(*replacement, tag);
+			if (isValidForColonialReplacement(candidate) && !tagsToUpdate.contains(candidate))
+			{
+				tagsToUpdate.emplace(candidate, tag);
+				break;
+			}
 		}
 	}
 
 	for (const auto& [replacement, tag]: tagsToUpdate)
 		changeTag(replacement, tag);
 
-	Log(LogLevel::Info) << "<> Swapped " << tagsToUpdate.size() << " countries for colonial tags.";
+	Log(LogLevel::Info) << "<> Swapped " << tagsToUpdate.size() << " of " << colonies.size() << " colonies for colonial tags.";
 }
 
 void V3::PoliticalManager::setupTech()
@@ -708,8 +720,8 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU5::Agreement>& e
 				// One overlord per subject in Vic3. In EU5 a union's junior partner can be someone's vassal on the side. First come, first served.
 				if (!country2->second->getOverlord().empty())
 				{
-					Log(LogLevel::Warning) << V3Tag2 << " is already a subject of " << country2->second->getOverlord() << ", not making it a " << newAgreement.type
-												  << " of " << V3Tag1 << " too.";
+					Log(LogLevel::Debug) << V3Tag2 << " is already a subject of " << country2->second->getOverlord() << ", not making it a " << newAgreement.type
+												<< " of " << V3Tag1 << " too.";
 					++doubleSubjects;
 					continue;
 				}
@@ -745,10 +757,11 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU5::Agreement>& e
 
 	for (const auto& unknownType: unknownTypes)
 		Log(LogLevel::Info) << "<> EU5 " << unknownType << " means nothing to Vic3. It only warms relations.";
+	// Vic3's states are coarser than EU5's locations. Small countries get swallowed by their neighbors' substates, and their agreements with them.
 	if (landlessAgreements > 0)
-		Log(LogLevel::Warning) << landlessAgreements << " EU5 agreements involve countries that came out of conversion without land. Dropped them.";
+		Log(LogLevel::Info) << "<> " << landlessAgreements << " EU5 agreements involve countries that came out of conversion without land. Dropped them.";
 	if (decentralizedAgreements > 0)
-		Log(LogLevel::Warning) << decentralizedAgreements << " EU5 agreements involve countries that are decentralized in Vic3. Dropped them.";
+		Log(LogLevel::Info) << "<> " << decentralizedAgreements << " EU5 agreements involve countries that are decentralized in Vic3. Dropped them.";
 	Log(LogLevel::Info) << "<> Transcribed " << agreements.size() << " agreements and " << treaties.size() << " treaties, dropped " << doubleSubjects
 							  << " double subjects and " << skippedArticles << " treaty articles.";
 }
@@ -1004,7 +1017,7 @@ void V3::PoliticalManager::createHREPowerBloc(const bool HREexists, const bool d
 	}
 
 	if (landlessMembers > 0)
-		Log(LogLevel::Warning) << landlessMembers << " HRE members came out of conversion without land. They're out of the Empire.";
+		Log(LogLevel::Info) << "<> " << landlessMembers << " HRE members came out of conversion without land. They're out of the Empire.";
 
 	if (emperor.empty())
 	{

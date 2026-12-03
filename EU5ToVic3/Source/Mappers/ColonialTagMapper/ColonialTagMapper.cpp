@@ -34,8 +34,29 @@ std::optional<std::string> mappers::ColonialTagMapper::matchColonialTag(const V3
 	if (knownColonialTags.contains(country.getTag()))
 		return std::nullopt;
 
+	const auto& candidates = getColonialTagCandidates(country, colonialRegionMapper, clayManager);
+	if (candidates.empty())
+		return std::nullopt;
+	return candidates.front();
+}
+
+std::vector<std::string> mappers::ColonialTagMapper::getColonialTagCandidates(const V3::Country& country,
+	 const ColonialRegionMapper& colonialRegionMapper,
+	 const V3::ClayManager& clayManager) const
+{
+	std::vector<std::string> candidates;
+	if (knownColonialTags.contains(country.getTag()))
+		return candidates;
+
+	const auto addCandidate = [&candidates](const std::string& candidate) {
+		if (std::ranges::find(candidates, candidate) == candidates.end())
+			candidates.emplace_back(candidate);
+	};
 	for (const auto& mapping: colonialTagMappings)
 		if (const auto& match = mapping.matchColonialTag(country, colonialRegionMapper, clayManager); match)
-			return match;
-	return std::nullopt;
+			addCandidate(*match);
+	for (const auto& mapping: colonialTagMappings)
+		if (const auto& match = mapping.matchColonialTagByLand(country, clayManager); match)
+			addCandidate(*match);
+	return candidates;
 }

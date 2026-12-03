@@ -2114,7 +2114,7 @@ colored_emblems = {
 	link = { eu5 = ce_maori_mangopare.dds vic3 = ce_moon_face.dds } # image 0.61
 	link = { eu5 = ce_maori_mangopare_02.dds vic3 = ce_coa_frame_ceylon.dds } # image 0.43
 	link = { eu5 = ce_maori_moana.dds vic3 = ce_pineapple.dds } # image 0.47
-	link = { eu5 = ce_maori_niho taniwha_02.dds vic3 = ce_rhombus.dds } # image 0.47
+	link = { eu5 = "ce_maori_niho taniwha_02.dds" vic3 = ce_rhombus.dds } # image 0.47
 	link = { eu5 = ce_maori_niho_taniwha.dds vic3 = ce_fleur_quebec.dds } # image 0.50
 	link = { eu5 = ce_maori_patiki.dds vic3 = ce_cross_crosslet.dds } # image 0.72
 	link = { eu5 = ce_maori_patiki_02.dds vic3 = ce_rhombus.dds } # image 0.60

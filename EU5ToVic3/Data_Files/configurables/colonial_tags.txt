@@ -1,5 +1,8 @@
-# If a colonial/ex-colonial country exists in the region specified, it gets the tag given.
+# If a colonial/ex-colonial country has its capital in the region specified, it gets the tag given. The region can be a state or anything
+# larger that holds states (a strategic or geographic region).
 # If there's alone = TAG, it requires the country to own all states inside given colonial region.
+# A colony matching no rule by its capital goes by where most of its states are, by the same rules. Bigger colonies pick first, and a
+# colony whose first fit is taken tries the next. So: precise rules first, broad strokes at the end.
 # Colonial regions are defined in colonial_regions.txt.
 
 # Canada and Alaska
@@ -79,6 +82,12 @@ link = { region = STATE_CUNDINAMARCA tag = CLM } # Colombia
 link = { region = STATE_ECUADOR tag = ECU } # Ecuador
 link = { region = STATE_PERNAMBUCO tag = EQT } # Confederation of the Equator (?)
 link = { region = STATE_MIRANDA tag = VNZ } # Venezuela
+link = { region = STATE_BOLIVAR tag = VNZ } # Venezuela
+link = { region = STATE_GUAYANA tag = VNZ } # Venezuela
+link = { region = STATE_ZULIA tag = VNZ } # Venezuela
+link = { region = STATE_ANTIOQUIA tag = CLM } # Colombia
+link = { region = STATE_CAUCA tag = CLM } # Colombia
+link = { region = STATE_GUAVIARE tag = CLM } # Colombia
 
 # Guyana
 #link = { tag = SUR } #Suriname
@@ -97,3 +106,19 @@ link = { region = STATE_WESTERN_AUSTRALIA tag = WAS } # Western Australia
 link = { region = STATE_SOUTH_AUSTRALIA tag = SAS } # South Australia
 link = { region = STATE_NORTH_ISLAND tag = NZL } # New Zealand
 link = { region = STATE_VICTORIA tag = TAS } # Tasmania
+
+# Asia
+link = { region = STATE_LUZON tag = PHI } # Philippines
+
+# Broad strokes, for colonies the rules above miss. One name per region, the one that fits anywhere in it.
+link = { region = region_canada tag = CAN } # Canada
+link = { region = region_atlantic_coast tag = USA } # USA
+link = { region = region_great_plains tag = USA } # USA
+link = { region = region_pacific_coast tag = CAL } # California
+link = { region = region_central_america tag = MEX } # Mexico
+link = { region = region_central_america tag = UCA } # Central America
+link = { region = region_gran_colombia tag = GCO } # Gran Colombia
+link = { region = region_brazil tag = BRZ } # Brazil
+link = { region = region_andes tag = PEU } # Peru
+link = { region = region_la_plata tag = ARG } # Argentina
+link = { region = region_southern_africa tag = SAF } # South Africa

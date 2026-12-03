@@ -65,12 +65,18 @@ std::tuple<V3::FlagCrafter, std::map<std::string, std::shared_ptr<V3::Country>>>
 	data.color = commonItems::Color(std::array{200, 10, 10});
 	dwt->setProcessedData(data);
 
+	// YYY is NOR's colony, with a flag EU5 rolled at runtime and never saved.
+	auto yyy = country("YYY", "flag = YYY");
+	yyy->getSourceCountry()->setOverlord("NOR", "colonial_nation");
+	yyy->setOverlord("NOR");
+
 	std::map<std::string, std::shared_ptr<V3::Country>> countries{{"SWE", country("SWE", "flag = SWE")},
 		 {"NOR", country("NOR", "")},
 		 {"BJA", country("BJA", "flag = BJA government = { type = monarchy }")},
 		 {"FLC", country("FLC", "flag = FLC")},
 		 {"XXX", country("XXX", "flag = NOPE")},
-		 {"DWT", dwt}};
+		 {"DWT", dwt},
+		 {"YYY", yyy}};
 
 	// Vic3 has no ce_eu5_only, but someone said its lion will do. ce_vic3_lacks_this is a stand-in that isn't there either.
 	std::stringstream substitutionRules;
@@ -199,7 +205,7 @@ TEST(V3World_FlagCrafterTests, theFlaglessGetAGeneratedCoat)
 	std::cout.rdbuf(stdOutBuf);
 
 	EXPECT_THAT(countries.at("XXX")->getFlags(), testing::ElementsAre(testing::Pair(V3::FlagCrafter::Default, "converter_XXX")));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] XXX (EU5 XXX) has no coat of arms we can carry over. Making one up."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     XXX (EU5 XXX) has no coat of arms we can carry over. Making one up."));
 
 	EXPECT_THAT(countries.at("DWT")->getFlags(), testing::ElementsAre(testing::Pair(V3::FlagCrafter::Default, "converter_DWT")));
 	const auto& coa = flagCrafter.getCoatsOfArms().at("converter_DWT");
@@ -221,4 +227,20 @@ TEST(V3World_FlagCrafterTests, generatedCoatsAreTheSameEveryRun)
 	EXPECT_EQ(coa.pattern, otherCoa.pattern);
 	EXPECT_EQ(coa.colors, otherCoa.colors);
 	EXPECT_EQ(coa.coloredEmblems.size(), otherCoa.coloredEmblems.size());
+}
+
+TEST(V3World_FlagCrafterTests, generatedColonyCoatsCarryTheirOverlordsInTheCanton)
+{
+	const auto [flagCrafter, countries] = distributeFlags();
+
+	EXPECT_THAT(countries.at("YYY")->getFlags(), testing::ElementsAre(testing::Pair(V3::FlagCrafter::Default, "converter_YYY")));
+	const auto& coa = flagCrafter.getCoatsOfArms().at("converter_YYY");
+	ASSERT_EQ(1, coa.subs.size());
+	EXPECT_EQ("NOR", coa.subs[0].parent); // NOR is a bare Vic3 coat.
+	ASSERT_EQ(1, coa.subs[0].instances.size());
+	EXPECT_THAT(coa.subs[0].instances[0].scale, testing::ElementsAre(0.5, 0.5));
+	EXPECT_THAT(coa.subs[0].instances[0].offset, testing::ElementsAre(0.0, 0.0));
+
+	// Non-colonies get no canton.
+	EXPECT_TRUE(flagCrafter.getCoatsOfArms().at("converter_XXX").subs.empty());
 }

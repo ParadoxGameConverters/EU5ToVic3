@@ -254,16 +254,36 @@ TEST(ConfigurationTests, GarbageStartDateDefaultsWithWarnings)
 	EXPECT_EQ(Configuration::STARTDATE::Vanilla, configuration2.configBlock.startDate);
 }
 
-TEST(ConfigurationTests, EU5VersionIsReadFromInstallationRootAfterGameIsAppended)
+TEST(ConfigurationTests, EU5VersionIsReadFromContinueGameInDocuments)
 {
 	std::stringstream configurationInput;
-	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n"; // clausewitz_branch.txt sits above game/.
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
 	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "EU5DocumentsDirectory = \"TestFiles\"\n"; // continue_game.json is here.
 	const commonItems::ConverterVersion converterVersion;
 	const auto configuration = Configuration(configurationInput, converterVersion);
 
 	ASSERT_TRUE(configuration.getEU5Version());
-	EXPECT_EQ("1.0.3", configuration.getEU5Version()->toShortString());
+	EXPECT_EQ("1.4.9", configuration.getEU5Version()->toShortString());
+}
+
+TEST(ConfigurationTests, MissingEU5VersionIsNoCauseForWarnings)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "EU5DocumentsDirectory = \"TestFiles/eu5installation\"\n"; // no continue_game.json here.
+	const commonItems::ConverterVersion converterVersion;
+
+	const std::stringstream log;
+	auto* const stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const auto configuration = Configuration(configurationInput, converterVersion);
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_FALSE(configuration.getEU5Version());
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] EU5 installation doesn't tell its version. We'll go by the save's.)"));
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("[WARNING]")));
 }
 
 TEST(ConfigurationTests, FormBlocsDefaultsToYesAndCanBeSet)

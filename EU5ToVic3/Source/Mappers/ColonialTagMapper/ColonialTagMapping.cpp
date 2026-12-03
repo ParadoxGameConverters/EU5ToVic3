@@ -6,6 +6,7 @@
 #include "Log.h"
 #include "ParserHelpers.h"
 #include "PoliticalManager/Country/Country.h"
+#include <algorithm>
 
 mappers::ColonialTagMapping::ColonialTagMapping(std::istream& theStream)
 {
@@ -40,10 +41,10 @@ std::optional<std::string> mappers::ColonialTagMapping::matchColonialTag(const V
 	if (capitalStateName.empty() && !tag.empty())
 		return std::nullopt;
 
-	// first the capital matches
+	// first the capital matches. The region can be a state, or anything larger that holds states (region_gran_colombia).
 	if (!tag.empty())
 	{
-		if (capitalStateName == region)
+		if (capitalStateName == region || clayManager.stateIsInRegion(capitalStateName, region))
 			return tag;
 		return std::nullopt;
 	}
@@ -82,4 +83,19 @@ std::optional<std::string> mappers::ColonialTagMapping::matchColonialTag(const V
 			return std::nullopt;
 
 	return aloneName;
+}
+
+std::optional<std::string> mappers::ColonialTagMapping::matchColonialTagByLand(const V3::Country& country, const V3::ClayManager& clayManager) const
+{
+	// A colony whose capital sits on the edge of things is still where most of its land is.
+	if (tag.empty() || country.getSubStates().empty())
+		return std::nullopt;
+
+	const auto inRegion = std::ranges::count_if(country.getSubStates(), [this, &clayManager](const auto& subState) {
+		const auto& stateName = subState->getHomeStateName();
+		return stateName == region || clayManager.stateIsInRegion(stateName, region);
+	});
+	if (inRegion * 2 > static_cast<long long>(country.getSubStates().size()))
+		return tag;
+	return std::nullopt;
 }

@@ -625,7 +625,7 @@ TEST(V3World_PoliticalManagerTests, ColonialNationsTakeColonialTagsOfTheirCapita
 	politicalManager.loadColonialTagMapperRules("TestFiles/configurables/colonial_tags.txt");
 	politicalManager.importEU5Countries({{"CAS", cas}, {"AAA56", colony}, {"AAA57", otherColony}});
 
-	const std::map<std::string, std::string> capitals = {{"CAS", "STATE_BRITISH_COLUMBIA"}, {"AAA56", "STATE_BRITISH_COLUMBIA"}, {"AAA57", "STATE_LIMA"}};
+	const std::map<std::string, std::string> capitals = {{"CAS", "STATE_BRITISH_COLUMBIA"}, {"AAA56", "STATE_BRITISH_COLUMBIA"}, {"AAA57", "STATE_NOWHERE"}};
 	for (const auto& country: politicalManager.getCountries() | std::views::values)
 	{
 		V3::ProcessedData data;
@@ -643,4 +643,43 @@ TEST(V3World_PoliticalManagerTests, ColonialNationsTakeColonialTagsOfTheirCapita
 	EXPECT_EQ("CAS", politicalManager.getCountry("CAS")->getSourceCountry()->getTag());
 	EXPECT_EQ("AAA57", politicalManager.getCountry(otherColonyTag)->getSourceCountry()->getTag());
 	EXPECT_EQ(3, politicalManager.getCountries().size());
+}
+
+TEST(V3World_PoliticalManagerTests, BiggerColoniesPickColonialTagsFirstAndOthersTakeTheNextFit)
+{
+	// Three colonies around Lima. North Peru (NPU) is the first rule for it and Peru (PEU) the second. The biggest gets NPU, the next PEU,
+	// and the smallest keeps its generated tag - whatever the order of their tags.
+	const auto cas = std::make_shared<EU5::Country>("CAS", 1);
+	const auto small = std::make_shared<EU5::Country>("AAA01", 2);
+	const auto big = std::make_shared<EU5::Country>("AAA02", 3);
+	const auto medium = std::make_shared<EU5::Country>("AAA03", 4);
+	for (const auto& colony: {small, big, medium})
+		colony->setOverlord("CAS", "colonial_nation");
+
+	std::stringstream rules("link = { eu5 = CAS vic3 = CAS }");
+	const auto countryMapper = std::make_shared<mappers::CountryMapper>();
+	countryMapper->loadMappingRules(rules);
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadCountryMapper(countryMapper);
+	politicalManager.loadColonialTagMapperRules("TestFiles/configurables/colonial_tags.txt");
+	politicalManager.importEU5Countries({{"CAS", cas}, {"AAA01", small}, {"AAA02", big}, {"AAA03", medium}});
+
+	const std::map<std::string, int> sizes = {{"CAS", 1}, {"AAA01", 1}, {"AAA02", 3}, {"AAA03", 2}};
+	for (const auto& country: politicalManager.getCountries() | std::views::values)
+	{
+		V3::ProcessedData data;
+		data.capitalStateName = country->getSourceCountry()->getTag() == "CAS" ? "STATE_CASTILE" : "STATE_LIMA";
+		country->setProcessedData(data);
+		for (auto i = 0; i < sizes.at(country->getSourceCountry()->getTag()); ++i)
+			country->addSubState(std::make_shared<V3::SubState>());
+	}
+	const auto smallTag = *countryMapper->getV3Tag("AAA01");
+
+	politicalManager.attemptColonialTagReplacement({}, {});
+
+	ASSERT_TRUE(politicalManager.getCountry("NPU"));
+	EXPECT_EQ("AAA02", politicalManager.getCountry("NPU")->getSourceCountry()->getTag());
+	ASSERT_TRUE(politicalManager.getCountry("PEU"));
+	EXPECT_EQ("AAA03", politicalManager.getCountry("PEU")->getSourceCountry()->getTag());
+	EXPECT_EQ("AAA01", politicalManager.getCountry(smallTag)->getSourceCountry()->getTag());
 }

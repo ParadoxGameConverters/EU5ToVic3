@@ -143,7 +143,7 @@ TEST(V3World_PoliticalManagerTests, OneOverlordIsAllASubjectGets)
 	ASSERT_EQ(1, politicalManager.getAgreements().size());
 	EXPECT_EQ("SWE", politicalManager.getCountry("NOR")->getOverlord());
 	EXPECT_TRUE(politicalManager.getCountry("SWE")->getOverlord().empty());
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] NOR is already a subject of SWE, not making it a puppet of DAN too."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     NOR is already a subject of SWE, not making it a puppet of DAN too."));
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] NOR and SWE would be each other's subjects. Not today."));
 }
 
@@ -408,5 +408,5 @@ TEST(V3World_PoliticalManagerTests, DecentralizedNationsDoNoDiplomacy)
 	EXPECT_TRUE(politicalManager.getCountry("SWE")->getRelations().empty());
 	EXPECT_TRUE(politicalManager.getCountry("SWE")->getRivals().empty());
 	EXPECT_TRUE(politicalManager.getCountry("SWE")->getTruces().empty());
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 2 EU5 agreements involve countries that are decentralized in Vic3. Dropped them."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("    [INFO] <> 2 EU5 agreements involve countries that are decentralized in Vic3. Dropped them."));
 }
