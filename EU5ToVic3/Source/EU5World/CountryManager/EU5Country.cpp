@@ -2,9 +2,17 @@
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include "ProvinceManager/EU5Location.h"
+#include <algorithm>
 
 namespace
 {
+// A great power in EU5 is whoever has enough great power points. The save keeps only the ranking, and the top 8 are as good a cut as any.
+constexpr int GREAT_POWER_COUNT = 8;
+
+// How far must a societal value lean (-100 to 100) before it says something about us?
+constexpr int SOCIETAL_VALUE_LEANING = 30;
+
 std::set<std::string> getObjects(std::istream& theStream)
 {
 	// Reforms and privileges come as { { date=1333.4.1 days=730 object=alsno_stadga } { ... } }. We're after the objects.
@@ -246,6 +254,79 @@ std::string EU5::Country::getAdjective(const std::string& language) const
 	if (adjectivesByLanguage.contains("english"))
 		return adjectivesByLanguage.at("english");
 	return std::string();
+}
+
+bool EU5::Country::isGP() const
+{
+	return greatPowerRank > 0 && greatPowerRank <= GREAT_POWER_COUNT;
+}
+
+double EU5::Country::getLiteracy() const
+{
+	double people = 0;
+	double literates = 0;
+	for (const auto& location: locations)
+		for (const auto& pop: location->getPops())
+		{
+			if (pop.getSize() <= 0 || pop.getLiteracy() < 0)
+				continue;
+			people += pop.getSize();
+			literates += pop.getSize() * std::min(pop.getLiteracy(), 100.0);
+		}
+	if (people <= 0)
+		return 0;
+	return literates / people;
+}
+
+double EU5::Country::getAverageDevelopment() const
+{
+	if (locations.empty())
+		return 0;
+	double development = 0;
+	for (const auto& location: locations)
+		development += location->getDevelopment();
+	return development / static_cast<double>(locations.size());
+}
+
+bool EU5::Country::ownsRawMaterial(const std::string& rawMaterial) const
+{
+	return std::ranges::any_of(locations, [&rawMaterial](const auto& location) {
+		return location->getRawMaterial() == rawMaterial;
+	});
+}
+
+std::set<std::string> EU5::Country::getSocietalValueLeanings() const
+{
+	std::set<std::string> leanings;
+	for (const auto& [societalValue, value]: societalValues)
+	{
+		const auto separator = societalValue.find("_vs_");
+		if (separator == std::string::npos || value < -100 || value > 100) // -999 is "not applicable to us".
+			continue;
+		if (value <= -SOCIETAL_VALUE_LEANING)
+			leanings.emplace(societalValue.substr(0, separator));
+		else if (value >= SOCIETAL_VALUE_LEANING)
+			leanings.emplace(societalValue.substr(separator + 4));
+	}
+	return leanings;
+}
+
+std::set<std::string> EU5::Country::getGovernmentElements() const
+{
+	std::set<std::string> elements;
+	if (!governmentType.empty())
+		elements.emplace(governmentType);
+	for (const auto& [law, policy]: laws)
+	{
+		elements.emplace(law);
+		if (!policy.empty())
+			elements.emplace(policy);
+	}
+	elements.insert(reforms.begin(), reforms.end());
+	elements.insert(privileges.begin(), privileges.end());
+	const auto leanings = getSocietalValueLeanings();
+	elements.insert(leanings.begin(), leanings.end());
+	return elements;
 }
 
 void EU5::Country::setOverlord(const std::string& theOverlord, const std::string& theSubjectType)

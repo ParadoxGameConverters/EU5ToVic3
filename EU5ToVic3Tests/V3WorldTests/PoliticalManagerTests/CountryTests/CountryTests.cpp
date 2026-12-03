@@ -29,6 +29,7 @@ struct EU5Conversion
 	mappers::CultureMapper cultureMapper;
 	mappers::ReligionMapper religionMapper;
 	mappers::CountryTierMapper tierMapper;
+	mappers::IdeaEffectsMapper ideaEffectsMapper;
 };
 
 EU5Conversion prepConversion()
@@ -63,6 +64,7 @@ void convert(V3::Country& country, EU5Conversion& conversion)
 		 conversion.religionMapper,
 		 conversion.cultureLoader,
 		 conversion.religionLoader,
+		 conversion.ideaEffectsMapper,
 		 conversion.tierMapper);
 }
 
@@ -588,10 +590,10 @@ TEST(V3World_CountryTests, EU5CountryCanBeConverted)
 	EXPECT_EQ("STATE_TEST_2", data.capitalStateName);
 	EXPECT_EQ("vic3protestant", data.religion);
 	EXPECT_THAT(data.cultures, testing::UnorderedElementsAre("vic3culture"));
-	EXPECT_EQ("kingdom", data.tier);		  // the last rank in history counts.
-	EXPECT_EQ("unrecognized", data.type); // no Europe in test files.
+	EXPECT_EQ("kingdom", data.tier); // the last rank in history counts.
+	EXPECT_TRUE(data.type.empty());	// westernization decides that, later.
 	EXPECT_FALSE(data.is_named_from_capital);
-	EXPECT_THAT(data.effects, testing::UnorderedElementsAre("effect_starting_technology_tier_4_tech", "effect_starting_politics_traditional"));
+	EXPECT_TRUE(data.effects.empty());
 }
 
 TEST(V3World_CountryTests, ApostrophesAndQuotesInEU5NamesAreDefused)
@@ -732,7 +734,7 @@ TEST(V3World_CountryTests, EU5CountryIgnoresForcedDecentralizedVanillaData)
 	const auto& data = country.getProcessedData();
 	EXPECT_TRUE(data.cultures.empty());					  // not saami
 	EXPECT_TRUE(data.religion.empty());					  // not animist
-	EXPECT_EQ("recognized", data.type);					  // vanilla's own type, not DW's
+	EXPECT_NE("decentralized", data.type);				  // not DW's
 	EXPECT_EQ("principality", data.tier);				  // not DW's city_state
 	EXPECT_EQ("STATE_TEST_4", data.capitalStateName); // a landless definition may borrow a capital, it takes nobody's land.
 }

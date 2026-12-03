@@ -1,5 +1,6 @@
 #ifndef EU5_WORLD_H
 #define EU5_WORLD_H
+#include "AdvanceLoader/AdvanceLoader.h"
 #include "BuildingManager/BuildingManager.h"
 #include "CharacterManager/CharacterManager.h"
 #include "CharacterManager/DynastyManager.h"
@@ -50,6 +51,7 @@ class World: commonItems::parser
 	[[nodiscard]] const auto& getReligionLoader() const { return religionLoader; }
 	[[nodiscard]] const auto& getCountrySetupLoader() const { return countrySetupLoader; }
 	[[nodiscard]] const auto& getLocalizationLoader() const { return localizationLoader; }
+	[[nodiscard]] const auto& getAdvanceLoader() const { return advanceLoader; }
 
   private:
 	void registerKeys(const std::shared_ptr<Configuration>& theConfiguration, const commonItems::ConverterVersion& converterVersion);
@@ -94,6 +96,7 @@ class World: commonItems::parser
 	ReligionLoader religionLoader;
 	CountrySetupLoader countrySetupLoader;
 	EU5LocalizationLoader localizationLoader;
+	AdvanceLoader advanceLoader;
 };
 } // namespace EU5
 

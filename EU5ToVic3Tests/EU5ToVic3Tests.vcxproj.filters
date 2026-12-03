@@ -460,6 +460,15 @@
     <ClCompile Include="OutputTests\outCommonHistoryStatesTests.cpp">
       <Filter>OutputTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\AdvanceLoaderTests\AdvanceLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\AdvanceLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\IdeaEffectsMapperTests\IdeaEffectsMapperTests.cpp">
+      <Filter>MapperTests\IdeaEffectsMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\IdeaEffectsMapperTests\IdeaEffectsMappingTests.cpp">
+      <Filter>MapperTests\IdeaEffectsMapperTests</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="EU5WorldTests\BuildingManagerTests">
@@ -914,6 +923,12 @@
     </Filter>
     <Filter Include="OutputTests">
       <UniqueIdentifier>{6725ff08-49b4-49b9-b109-082cd653488c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\AdvanceLoaderTests">
+      <UniqueIdentifier>{ab1cea50-7010-4407-b3e4-82a8848c61dc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\IdeaEffectsMapperTests">
+      <UniqueIdentifier>{8b482376-254d-47cf-b16d-2ee7d00ab9b5}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

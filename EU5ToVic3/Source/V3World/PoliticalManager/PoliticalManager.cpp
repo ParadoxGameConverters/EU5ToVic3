@@ -7,6 +7,7 @@
 #include "Loaders/CountryDefinitionLoader/CountryDefinitionLoader.h"
 #include "Log.h"
 #include "Mappers/CountryMapper/CountryMapper.h"
+#include "PoliticalManager/TechValues/TechValues.h"
 #include "PopManager/PopManager.h"
 #include <algorithm>
 #include <numeric>
@@ -60,6 +61,21 @@ void V3::PoliticalManager::initializeVanillaCountries(const commonItems::ModFile
 void V3::PoliticalManager::loadCountryTierMapperRules(const std::filesystem::path& filePath)
 {
 	countryTierMapper.loadMappingRules(filePath);
+}
+
+void V3::PoliticalManager::loadPopulationSetupMapperRules(const std::filesystem::path& filePath)
+{
+	populationSetupMapper.loadMappingRules(filePath);
+}
+
+void V3::PoliticalManager::loadIdeaEffectMapperRules(const std::filesystem::path& filePath)
+{
+	ideaEffectMapper.loadMappingRules(filePath);
+}
+
+void V3::PoliticalManager::loadTechSetupMapperRules(const std::filesystem::path& filePath)
+{
+	techSetupMapper.loadMappingRules(filePath);
 }
 
 void V3::PoliticalManager::loadCountryMapper(const std::shared_ptr<mappers::CountryMapper>& theCountryMapper)
@@ -237,7 +253,7 @@ void V3::PoliticalManager::convertAllCountries(const ClayManager& clayManager,
 		// otherwise, this is a regular imported EU5 country
 		else if (country->getSourceCountry())
 		{
-			country->convertFromEU5Country(clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, countryTierMapper);
+			country->convertFromEU5Country(clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, ideaEffectMapper, countryTierMapper);
 			++eu5Counter;
 		}
 
@@ -247,6 +263,74 @@ void V3::PoliticalManager::convertAllCountries(const ClayManager& clayManager,
 
 	Log(LogLevel::Info) << "<> Converted " << eu5Counter << " EU5 countries, " << vanillaCounter << " vanilla-only countries and " << decentralizedCounter
 							  << " generated decentralized countries.";
+}
+
+void V3::PoliticalManager::determineAndApplyWesternization(const mappers::CultureMapper& cultureMapper, const Configuration::EUROCENTRISM eurocentrism)
+{
+	Log(LogLevel::Info) << "-> Determining Westernization.";
+	double topTech = 0;
+	double topInstitutions = 0;
+
+	// Determine top tech/institutions.
+	for (const auto& country: countries | std::views::values)
+	{
+		if (!country->getSourceCountry())
+			continue; // we need only eu5 imports
+		const auto& sourceCountry = country->getSourceCountry();
+		if (sourceCountry->getLocations().empty())
+			continue; // dead nations are stuck.
+		const auto totalTechs = country->getTotalTechs();
+		if (totalTechs > topTech)
+			topTech = totalTechs;
+		const auto currInstitutions = static_cast<double>(sourceCountry->getInstitutions().size());
+		if (currInstitutions > topInstitutions)
+			topInstitutions = currInstitutions;
+	}
+
+	// and distribute tech level.
+	int civs = 0;
+	int uncivs = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		country->determineWesternizationWealthAndLiteracy(topTech, topInstitutions, cultureMapper, eurocentrism, populationSetupMapper);
+
+		// Bookkeeping.
+		if (!country->getSubStates().empty() && country->getSourceCountry())
+		{
+			if (country->getProcessedData().westernized)
+				++civs;
+			else
+				++uncivs;
+		}
+	}
+	Log(LogLevel::Info) << "<> There are " << civs << " westernized and " << uncivs << " unwesternized landed nations.";
+}
+
+void V3::PoliticalManager::setupTech()
+{
+	Log(LogLevel::Info) << "-> Setting up tech for landed EU5 countries.";
+
+	/* EU4ToVic3 handed out techs purely by rank: the world's best got everything tech_setup.txt has, whatever the year. That gave
+	 * early conversions railways and factories nobody could staff or pay for. EU5 knows how far along a country really is - the age
+	 * it's researching in - so a country's percentile is scaled down by that: a country deep into the age of revolutions keeps its full
+	 * percentile, one still in the age of traditions gets a sixth of it. The world leader of 1337 starts like vanilla's tier 6 laggards.
+	 */
+	const TechValues techValues(countries);
+	auto counter = 0;
+	for (const auto& [tag, country]: countries)
+	{
+		if (!TechValues::isValidCountryForTechConversion(*country))
+			continue;
+
+		const auto ageFactor = std::clamp(static_cast<double>(country->getSourceCountry()->getAge()) / EU5_AGES, 0.0, 1.0);
+		const auto productionScore = techValues.getProductionTechPercentile(tag) * ageFactor;
+		const auto militaryScore = techValues.getMilitaryTechPercentile(tag) * ageFactor;
+		const auto societyScore = techValues.getSocietyTechPercentile(tag) * ageFactor;
+		country->setTechs(techSetupMapper, productionScore, militaryScore, societyScore);
+		++counter;
+	}
+
+	Log(LogLevel::Info) << "<> " << counter << " countries initialized.";
 }
 
 bool V3::PoliticalManager::isTagDecentralized(const std::string& v3Tag) const

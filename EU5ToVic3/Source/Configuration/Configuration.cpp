@@ -95,6 +95,22 @@ void Configuration::registerKeys()
 		}
 		Log(LogLevel::Info) << "Population: " << static_cast<int>(configBlock.population);
 	});
+	registerKeyword("euro_centrism", [this](std::istream& theStream) {
+		const auto euroCentrismString = commonItems::getString(theStream);
+		try
+		{
+			const auto euroCentrism = std::stoi(euroCentrismString);
+			if (euroCentrism == static_cast<int>(EUROCENTRISM::EuroCentric) || euroCentrism == static_cast<int>(EUROCENTRISM::VanillaImport))
+				configBlock.euroCentric = static_cast<EUROCENTRISM>(euroCentrism);
+			else
+				Log(LogLevel::Warning) << "Eurocentrism option " << euroCentrismString << " is unknown, defaulting to EU5 advances.";
+		}
+		catch (const std::exception&)
+		{
+			Log(LogLevel::Warning) << "Eurocentrism option " << euroCentrismString << " is garbage, defaulting to EU5 advances.";
+		}
+		Log(LogLevel::Info) << "Eurocentrism: " << static_cast<int>(configBlock.euroCentric);
+	});
 	registerKeyword("population_multiplier", [this](std::istream& theStream) {
 		const auto populationMultiplierString = commonItems::getString(theStream);
 		try

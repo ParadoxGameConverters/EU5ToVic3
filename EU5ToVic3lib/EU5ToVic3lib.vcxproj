@@ -171,6 +171,10 @@
     <ClCompile Include="..\EU5ToVic3\Source\Output\outCultures\outCultures.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outReligions\outReligions.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outLocalizations\outLocalizations.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceLoader.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapping.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\PoliticalManager\TechValues\TechValues.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.h" />
@@ -353,6 +357,10 @@
     <ClInclude Include="..\EU5ToVic3\Source\Output\outCultures\outCultures.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outReligions\outReligions.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outLocalizations\outLocalizations.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceLoader.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapping.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\TechValues\TechValues.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

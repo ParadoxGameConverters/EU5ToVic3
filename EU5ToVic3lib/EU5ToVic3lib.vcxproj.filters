@@ -265,6 +265,15 @@
     <Filter Include="Output\outLocalizations">
       <UniqueIdentifier>{4e7ffc76-4ff3-42fc-a2d5-f15787018010}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5World\Loaders\AdvanceLoader">
+      <UniqueIdentifier>{d65e43d2-1852-4deb-a12f-a168a0db4173}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\IdeaEffectsMapper">
+      <UniqueIdentifier>{624c4860-ecf5-4187-9b8d-56d788fdbd41}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\PoliticalManager\TechValues">
+      <UniqueIdentifier>{953cddc8-6b83-4489-9fca-35723d52b057}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Pop.cpp">
@@ -756,6 +765,18 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Output\outLocalizations\outLocalizations.cpp">
       <Filter>Output\outLocalizations</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceLoader.cpp">
+      <Filter>EU5World\Loaders\AdvanceLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapper.cpp">
+      <Filter>Mappers\IdeaEffectsMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapping.cpp">
+      <Filter>Mappers\IdeaEffectsMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\PoliticalManager\TechValues\TechValues.cpp">
+      <Filter>Vic3World\PoliticalManager\TechValues</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1296,6 +1317,18 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Output\outLocalizations\outLocalizations.h">
       <Filter>Output\outLocalizations</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceLoader.h">
+      <Filter>EU5World\Loaders\AdvanceLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapper.h">
+      <Filter>Mappers\IdeaEffectsMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapping.h">
+      <Filter>Mappers\IdeaEffectsMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\TechValues\TechValues.h">
+      <Filter>Vic3World\PoliticalManager\TechValues</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -1,0 +1,5 @@
+link = { effect = effect_literacy_high literacy = 0.5 }
+link = { effect = effect_literacy_low literacy = 0.1 }
+link = { effect = effect_literacy_none literacy = 0 }
+link = { effect = effect_wealth_high averagedev = 19 }
+link = { effect = effect_wealth_low averagedev = 0 }

@@ -37,6 +37,25 @@ option = {
 	}
 }
 option = {
+	name = euro_centrism
+	displayName = PRIVILEGE
+	tooltip = PRIVILEGETIP
+	radioSelector = {
+		radioOption = {
+			name = 1
+			displayName = PRIVILEGE1
+			tooltip = PRIVILEGE1TIP
+			default = true
+		}
+		radioOption = {
+			name = 2
+			displayName = PRIVILEGE2
+			tooltip = PRIVILEGE2TIP
+			default = false
+		}
+	}
+}
+option = {
 	name = population_multiplier
 	displayName = POPULATIONMULTIPLIER
 	tooltip = POPULATIONMULTIPLIERTIP

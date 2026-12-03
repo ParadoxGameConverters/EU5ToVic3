@@ -1,4 +1,5 @@
 #include "CountryManager.h"
+#include "AdvanceLoader/AdvanceLoader.h"
 #include "CharacterManager/CharacterManager.h"
 #include "CommonRegexes.h"
 #include "CultureManager/CultureManager.h"
@@ -8,6 +9,7 @@
 #include "ParserHelpers.h"
 #include "ProvinceManager/ProvinceManager.h"
 #include "ReligionManager/ReligionManager.h"
+#include <algorithm>
 #include <ranges>
 
 void EU5::CountryManager::loadCountries(std::istream& theStream)
@@ -254,6 +256,44 @@ void EU5::CountryManager::linkDiplomacy(const DiplomacyManager& diplomacyManager
 			}
 
 	Log(LogLevel::Info) << "<> " << subjectCounter << " subjects, " << allianceCounter << " alliances and " << rivalCounter << " rivalries updated.";
+}
+
+void EU5::CountryManager::linkAdvances(const AdvanceLoader& advanceLoader) const
+{
+	// Advances are EU5's tech. We sum them into adm, dip and mil, each weighing as much as its age.
+	auto counter = 0;
+	std::set<std::string> unknownAdvances;
+	for (const auto& country: countries | std::views::values)
+	{
+		double adm = 0;
+		double dip = 0;
+		double mil = 0;
+		auto age = 0;
+		for (const auto& advanceName: country->getAdvances())
+		{
+			const auto& advance = advanceLoader.getAdvance(advanceName);
+			if (!advance)
+			{
+				unknownAdvances.emplace(advanceName); // A mod that's gone, most likely. Not worth a warning per country.
+				continue;
+			}
+			age = std::max(age, advance->age);
+			if (advance->category == "mil")
+				mil += advance->age;
+			else if (advance->category == "dip")
+				dip += advance->age;
+			else
+				adm += advance->age;
+		}
+		country->setTechs(adm, dip, mil);
+		country->setAge(age);
+		if (!country->getAdvances().empty())
+			++counter;
+	}
+	if (!unknownAdvances.empty())
+		Log(LogLevel::Warning) << unknownAdvances.size() << " researched advances are unknown to the installation (" << *unknownAdvances.begin()
+									  << " and others). They count for nothing.";
+	Log(LogLevel::Info) << "<> " << counter << " countries know what they know.";
 }
 
 void EU5::CountryManager::injectLocalizations(const EU5LocalizationLoader& localizationLoader) const

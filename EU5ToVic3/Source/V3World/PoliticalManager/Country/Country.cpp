@@ -9,7 +9,10 @@
 #include "Loaders/LocLoader/LocalizationLoader.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include "PoliticalManager/TechValues/TechValues.h"
+#include "PopulationSetupMapper/PopulationSetupMapper.h"
 #include "ReligionMapper/ReligionMapper.h"
+#include "TechSetupMapper/TechSetupMapper.h"
 #include <algorithm>
 #include <array>
 #include <cctype>
@@ -316,6 +319,7 @@ void V3::Country::convertFromEU5Country(const ClayManager& clayManager,
 	 const mappers::ReligionMapper& religionMapper,
 	 const EU5::CultureLoader& cultureLoader,
 	 const EU5::ReligionLoader& religionLoader,
+	 const mappers::IdeaEffectsMapper& ideaEffectMapper,
 	 const mappers::CountryTierMapper& countryTierMapper)
 {
 	if (!sourceCountry)
@@ -332,22 +336,46 @@ void V3::Country::convertFromEU5Country(const ClayManager& clayManager,
 	convertReligion(religionMapper);
 	convertCulture(clayManager, cultureMapper, cultureLoader, religionLoader);
 	convertTier(countryTierMapper);
-	convertCountryType(clayManager);
+
+	// country type is determined after westernization is set.
 
 	// namedaftercapital ? Unsure what to do with this.
 	processedData.is_named_from_capital = false;
 
-	// Until techs and laws come from EU5 advances, laws and estates, vanilla's own starting packages keep everyone out of the stone age:
-	// recognized countries start like vanilla's european minors, everyone else like vanilla's unrecognized ones.
-	processedData.effects.clear();
-	if (processedData.type == "recognized")
-		processedData.effects.emplace("effect_starting_technology_tier_2_tech");
-	else
-		processedData.effects.emplace("effect_starting_technology_tier_4_tech");
-	processedData.effects.emplace("effect_starting_politics_traditional");
+	// idea effects. EU5 has no ideas, but it has policies, reforms, privileges and societal values, and they're just as telling.
+	processedData.ideaEffect = ideaEffectMapper.getEffectForIdeas(sourceCountry->getGovernmentElements());
 
-	// TODO: EU5 - laws, techs, institutions, idea effects (EU5 has no ideas - estates, privileges, reforms and societal values instead),
-	// GP and HRE status, custom colors. EU4ToVic3 seeded slavery, state atheism and colonial laws here.
+	// Were we a GP in EU5?
+	processedData.wasGP = sourceCountry->isGP();
+
+	// TODO: EU5 - HRE membership and emperorship, once international organizations are parsed (diplomacy phase).
+
+	// slavery - we're setting this law right here and now as it's a base for further laws later when we have techs.
+	if (sourceCountry->getLaws().contains("slavery_laws") && sourceCountry->getLaws().at("slavery_laws") == "slavery_outlawed")
+		processedData.laws.emplace("law_slavery_banned");
+
+	// (ex-)colonial countries require colonization to continue expanding.
+	if (sourceCountry->isColony())
+	{
+		processedData.laws.emplace("law_colonial_resettlement"); // exploatation is more for africa, imho.
+		processedData.techs.emplace("colonization");
+		processedData.techs.emplace("international_relations");
+		processedData.techs.emplace("tech_bureaucracy");
+		processedData.techs.emplace("urbanization");
+	}
+
+	// If source was a republic we mush add democracy immediately, or we risk not getting republic law later.
+	if (sourceCountry->getGovernmentType() == "republic")
+	{
+		processedData.techs.emplace("rationalism"); // rationalism is needed for democracy.
+		processedData.techs.emplace("democracy");
+	}
+
+	// Sericulture can't be researched in Vic3. Vanilla grants it to those who grow silk, and so do we.
+	if (sourceCountry->ownsRawMaterial("silk"))
+		processedData.techs.emplace("sericulture");
+
+	// TODO: EU5 - custom flags and revolutionary colors, once flags are crafted.
 }
 
 void V3::Country::convertColors()
@@ -590,22 +618,6 @@ void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMappe
 									  << " will be a principality.";
 }
 
-void V3::Country::convertCountryType(const ClayManager& clayManager)
-{
-	// TODO: EU5 - westernization will decide this properly. Until then, a vanilla tag keeps its vanilla type (unless it's decentralized,
-	// as there's a real EU5 country here now), and everyone else is recognized if they live in Europe, and unrecognized otherwise.
-	if (vanillaData && !vanillaData->vanillaType.empty() && vanillaData->vanillaType != "decentralized")
-	{
-		processedData.type = vanillaData->vanillaType;
-		return;
-	}
-
-	if (!processedData.capitalStateName.empty() && clayManager.stateIsInRegion(processedData.capitalStateName, "europe_strategic_regions"))
-		processedData.type = "recognized";
-	else
-		processedData.type = "unrecognized";
-}
-
 bool V3::Country::isVanillaForcedDecentralized() const
 {
 	if (!vanillaData)
@@ -710,6 +722,144 @@ std::optional<V3::Tech> V3::Country::getTechFromMap(const std::string& techName,
 		return std::nullopt;
 	}
 	return techMap.at(techName);
+}
+
+double V3::Country::getTotalTechs() const
+{
+	if (!sourceCountry)
+		return 0;
+	const auto advances = sourceCountry->getAdmTech() + sourceCountry->getDipTech() + sourceCountry->getMilTech();
+	return advances / ADVANCES_PER_TECH + processedData.ideaEffect.getTechMod();
+}
+
+void V3::Country::determineWesternizationWealthAndLiteracy(const double topTech,
+	 const double topInstitutions,
+	 const mappers::CultureMapper& cultureMapper,
+	 const Configuration::EUROCENTRISM eurocentrism,
+	 const mappers::PopulationSetupMapper& populationSetupMapper)
+{
+	if (!sourceCountry)
+		return; // don't do non-imports.
+
+	calculateBaseLiteracy();
+	calculateWesternization(topTech, topInstitutions, cultureMapper, eurocentrism);
+	adjustLiteracy(cultureMapper, eurocentrism);
+	applyLiteracyAndWealthEffects(populationSetupMapper);
+	determineCountryType();
+}
+
+void V3::Country::determineCountryType()
+{
+	// Colonies should always be colonial, as it affects triggers
+	if (sourceCountry->isColony())
+	{
+		processedData.type = "colonial";
+	}
+	else if (!processedData.westernized)
+	{
+		// 20 is the cutoff so american natives that heavily invest into tech
+		// end up with more than 20 civLevel score and remain unrecognized.
+		if (processedData.civLevel <= 20)
+		{
+			processedData.type = "decentralized";
+			setDecentralizedEffects();
+		}
+		else
+			processedData.type = "unrecognized";
+	}
+	else
+	{
+		processedData.type = "recognized";
+	}
+}
+
+void V3::Country::calculateWesternization(const double topTech,
+	 const double topInstitutions,
+	 const mappers::CultureMapper& cultureMapper,
+	 const Configuration::EUROCENTRISM eurocentrism)
+{
+	// This is base calc, from EU5 advances. Even western countries in severe tech deficit will have a lower civLevel score.
+	// default cutoff point for civilization is ... 6! techs/ideas behind (total). (31 - 6) * 4 = 100 which is civilized, assuming no institution deficit.
+	processedData.civLevel = (getTotalTechs() + 31.0 - topTech) * 4;
+	processedData.civLevel += (static_cast<double>(sourceCountry->getInstitutions().size()) - topInstitutions) * 8;
+
+	// If we're eurocentric, we're *ignoring* tech deficits and artificially deflating whatever score was achieved earlier for non-western countries.
+	if (eurocentrism == Configuration::EUROCENTRISM::EuroCentric)
+	{
+		if (processedData.cultures.empty())
+			Log(LogLevel::Warning) << "Trying to determine westernization of " << tag << " with no cultures!";
+		else
+		{
+			const auto eurociv = cultureMapper.getWesternizationScoreForCulture(*processedData.cultures.begin());
+			if (eurociv == 10)
+			{
+				processedData.civLevel = 100;
+			}
+			else
+			{
+				// Try to preserve eu5 centralized countries that suffer from *shit* tech.
+				if (processedData.civLevel >= 20)
+					processedData.civLevel = std::min(processedData.civLevel, eurociv * 10.0);
+				else
+					processedData.civLevel = std::max(processedData.civLevel, eurociv * 10.0);
+			}
+			processedData.industryFactor = cultureMapper.getIndustryScoreForCulture(*processedData.cultures.begin()) / 5.0; // ranges 0.0-2.0
+		}
+	}
+
+	if (processedData.civLevel < 0)
+	{
+		processedData.civLevel = 0;
+	}
+	if (processedData.civLevel >= 100)
+	{
+		processedData.civLevel = 100;
+		processedData.westernized = true;
+	}
+}
+
+void V3::Country::calculateBaseLiteracy()
+{
+	// EU4ToVic3 made literacy up out of religion, modifiers and universities, as EU4 had none. EU5 pops are literate or not, so we just ask
+	// them, and add (or take away) whatever our idea effects say.
+	processedData.literacy = sourceCountry->getLiteracy() / 100.0 + static_cast<double>(processedData.ideaEffect.literacy) / 100.0;
+	processedData.literacy = std::clamp(processedData.literacy, 0.0, 1.0);
+}
+
+void V3::Country::adjustLiteracy(const mappers::CultureMapper& cultureMapper, const Configuration::EUROCENTRISM eurocentrism)
+{
+	// EU4ToVic3 also capped literacy by date and civLevel, as its literacy was made up for an 1836-ish world. EU5's literacy is that of its
+	// date and its people already, so all we do is the eurocentric cultural mod.
+	if (eurocentrism == Configuration::EUROCENTRISM::EuroCentric && !processedData.cultures.empty())
+		processedData.literacy *= 1 + (static_cast<double>(cultureMapper.getLiteracyScoreForCulture(*processedData.cultures.begin())) - 5.0) * 10.0 / 100.0;
+	processedData.literacy = std::clamp(processedData.literacy, 0.0, 1.0);
+}
+
+void V3::Country::applyLiteracyAndWealthEffects(const mappers::PopulationSetupMapper& populationSetupMapper)
+{
+	auto literacyEffect = populationSetupMapper.getLiteracyEffectForLiteracy(processedData.literacy);
+	if (literacyEffect.empty())
+		Log(LogLevel::Warning) << "Literacy effect for " << tag << " is empty! Something's wrong!";
+	else
+		processedData.populationEffects.emplace(literacyEffect);
+
+	const auto& averageDev = sourceCountry->getAverageDevelopment();
+	auto wealthEffect = populationSetupMapper.getWealthEffectForDev(averageDev);
+	if (wealthEffect.empty())
+		Log(LogLevel::Warning) << "Wealth effect for " << tag << " is empty! Something's wrong!";
+	else
+		processedData.populationEffects.emplace(wealthEffect);
+}
+
+void V3::Country::setTechs(const mappers::TechSetupMapper& techSetupMapper, const double productionScore, const double militaryScore, const double societyScore)
+{
+	auto productionTechs = techSetupMapper.getTechsForScoreTrack("production", productionScore);
+	auto militaryTechs = techSetupMapper.getTechsForScoreTrack("military", militaryScore);
+	auto societyTechs = techSetupMapper.getTechsForScoreTrack("society", societyScore);
+
+	processedData.techs.insert(productionTechs.begin(), productionTechs.end());
+	processedData.techs.insert(militaryTechs.begin(), militaryTechs.end());
+	processedData.techs.insert(societyTechs.begin(), societyTechs.end());
 }
 
 double V3::Country::yearCapFactor(const date& targetDate)

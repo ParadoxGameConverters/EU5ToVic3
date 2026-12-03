@@ -59,6 +59,8 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	countrySetupLoader.loadCountrySetups(modFS, namedColorLoader.getColorFactory());
 	Log(LogLevel::Info) << "\t\tLocalizations";
 	localizationLoader.loadLocalizations(modFS);
+	Log(LogLevel::Info) << "\t\tAdvances";
+	advanceLoader.loadAdvances(modFS);
 	// TODO: EU5 - unit types, once we know what armies look like in the save.
 	Log(LogLevel::Progress) << "16 %";
 
@@ -272,6 +274,8 @@ void EU5::World::crosslinkDatabases()
 	countryManager.linkDiplomacy(diplomacyManager);
 	Log(LogLevel::Info) << "-> Loading Countries into Wars.";
 	warManager.linkCountries(countryManager);
+	Log(LogLevel::Info) << "-> Loading Advances into Countries.";
+	countryManager.linkAdvances(advanceLoader);
 }
 
 void EU5::World::countHeads() const

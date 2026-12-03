@@ -1,4 +1,5 @@
 #include "CountryManager/EU5Country.h"
+#include "ProvinceManager/EU5Location.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
 
@@ -159,4 +160,97 @@ TEST(EU5World_CountryTests, overlordCanBeSet)
 
 	EXPECT_EQ("SWE", country.getOverlord());
 	EXPECT_EQ("vassal", country.getSubjectType());
+}
+
+namespace
+{
+std::shared_ptr<EU5::Location> prepLocation(const int id, const std::string& data, const std::vector<std::string>& pops)
+{
+	auto location = std::make_shared<EU5::Location>(id, "loc" + std::to_string(id));
+	std::stringstream input(data);
+	location->parseData(input);
+	for (const auto& popData: pops)
+	{
+		std::stringstream popInput(popData);
+		location->addPop(EU5::Pop(popInput));
+	}
+	return location;
+}
+} // namespace
+
+TEST(EU5World_CountryTests, literacyIsThatOfOurPeopleWeightedBySize)
+{
+	EU5::Country country("SWE", 3);
+	country.addLocation(prepLocation(1, "development = 20", {"size = 3 literacy = 10", "size = 1 literacy = 50"}));
+	country.addLocation(prepLocation(2, "development = 10", {"size = 0 literacy = 100", "size = 2 literacy = 250"})); // nobody, and a liar.
+
+	// (3*10 + 1*50 + 2*100) / 6. A literacy over 100 is 100.
+	EXPECT_NEAR(280.0 / 6, country.getLiteracy(), 0.0001);
+	EXPECT_DOUBLE_EQ(15, country.getAverageDevelopment());
+}
+
+TEST(EU5World_CountryTests, countryWithoutPeopleIsIlliterateAndUndeveloped)
+{
+	const EU5::Country country("SWE", 3);
+
+	EXPECT_DOUBLE_EQ(0, country.getLiteracy());
+	EXPECT_DOUBLE_EQ(0, country.getAverageDevelopment());
+}
+
+TEST(EU5World_CountryTests, rawMaterialsCanBePinged)
+{
+	EU5::Country country("CHI", 3);
+	country.addLocation(prepLocation(1, "raw_material = silk", {}));
+	country.addLocation(prepLocation(2, "raw_material = clay", {}));
+
+	EXPECT_TRUE(country.ownsRawMaterial("silk"));
+	EXPECT_FALSE(country.ownsRawMaterial("wine"));
+}
+
+TEST(EU5World_CountryTests, societalValuesLeanOnlyWhenTheyLeanFarEnough)
+{
+	std::stringstream input;
+	input << "government={ societal_values={ serfdom_vs_free_subjects=-60 centralization_vs_decentralization=85 ";
+	input << "spiritualist_vs_humanist=10 mercantilism_vs_free_trade=-999 broken=-50 } }\n";
+	const EU5::Country country(input, 3);
+
+	// a little humanist is not humanist, -999 is "doesn't apply to us", and a value without a _vs_ is no value.
+	EXPECT_THAT(country.getSocietalValueLeanings(), testing::UnorderedElementsAre("serfdom", "decentralization"));
+}
+
+TEST(EU5World_CountryTests, governmentElementsBagEverythingAboutOurGovernment)
+{
+	std::stringstream input;
+	input << "government={ type=monarchy\n";
+	input << "\timplemented_laws={ feudal_de_jure_law={ date=1333.4.1 object=by_tradition } }\n";
+	input << "\timplemented_reforms={ { date=1333.4.1 object=alsno_stadga } }\n";
+	input << "\timplemented_privileges={ { date=1333.4.1 object=auxilium_et_consilium } }\n";
+	input << "\tsocietal_values={ aristocracy_vs_plutocracy=-75 }\n";
+	input << "}\n";
+	const EU5::Country country(input, 3);
+
+	EXPECT_THAT(country.getGovernmentElements(),
+		 testing::UnorderedElementsAre("monarchy", "feudal_de_jure_law", "by_tradition", "alsno_stadga", "auxilium_et_consilium", "aristocracy"));
+}
+
+TEST(EU5World_CountryTests, greatPowersAreTheTopEight)
+{
+	std::stringstream gp("great_power_rank=8");
+	std::stringstream notGP("great_power_rank=9");
+	std::stringstream unranked("");
+
+	EXPECT_TRUE(EU5::Country(gp, 1).isGP());
+	EXPECT_FALSE(EU5::Country(notGP, 2).isGP());
+	EXPECT_FALSE(EU5::Country(unranked, 3).isGP());
+}
+
+TEST(EU5World_CountryTests, colonialSubjectsAreColonies)
+{
+	EU5::Country colony("CNA", 1);
+	colony.setOverlord("CAS", "colonial_nation");
+	EU5::Country vassal("NAV", 2);
+	vassal.setOverlord("CAS", "vassal");
+
+	EXPECT_TRUE(colony.isColony());
+	EXPECT_FALSE(vassal.isColony());
 }

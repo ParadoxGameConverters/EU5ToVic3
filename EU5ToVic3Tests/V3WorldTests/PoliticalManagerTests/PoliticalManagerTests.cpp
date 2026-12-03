@@ -9,6 +9,7 @@
 #include "PoliticalManager/Country/Country.h"
 #include "PoliticalManager/PoliticalManager.h"
 #include "PopManager/PopManager.h"
+#include "ProvinceManager/EU5Location.h"
 #include "ProvinceManager/ProvinceManager.h"
 #include "ProvinceMapper/ProvinceMapper.h"
 #include "ReligionLoader/ReligionLoader.h"
@@ -285,4 +286,121 @@ TEST(V3World_PoliticalManagerTests, WorldPopCountSumsCountries)
 	EXPECT_EQ(11000, politicalManager.getCountry("GA2")->getPopCount());
 	EXPECT_EQ(1000, politicalManager.getCountry("GA9")->getPopCount());
 	EXPECT_EQ(12000, politicalManager.getWorldPopCount());
+}
+
+namespace
+{
+std::shared_ptr<V3::Country> prepTechCountry(const std::string& tag,
+	 const double techs,
+	 const int age,
+	 const std::string& institutions,
+	 const double literacy,
+	 const double development)
+{
+	std::stringstream input("institutions={ " + institutions + " }");
+	const auto eu5Country = std::make_shared<EU5::Country>(input, 1);
+	eu5Country->setTag(tag);
+	eu5Country->setTechs(techs, techs, techs);
+	eu5Country->setAge(age);
+	const auto location = std::make_shared<EU5::Location>(1, "loc_" + tag);
+	std::stringstream locationInput("development = " + std::to_string(development));
+	location->parseData(locationInput);
+	std::stringstream popInput("size = 10 literacy = " + std::to_string(literacy));
+	location->addPop(EU5::Pop(popInput));
+	eu5Country->addLocation(location);
+
+	const auto country = std::make_shared<V3::Country>();
+	country->setTag(tag);
+	country->setSourceCountry(eu5Country);
+	const auto state = std::make_shared<V3::State>();
+	state->setStateName("STATE_" + tag);
+	country->addSubState(std::make_shared<V3::SubState>(state, V3::ProvinceMap{}));
+	return country;
+}
+
+V3::PoliticalManager prepTechWorld()
+{
+	// A is the world leader, deep in the age of revolutions. D is nearly as good but stuck in the age of traditions. B is half as advanced
+	// as A. C knows nothing at all.
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadTechSetupMapperRules("TestFiles/configurables/tech_setup.txt");
+	politicalManager.loadPopulationSetupMapperRules("TestFiles/configurables/population_setup.txt");
+	politicalManager.addCountry({"AAA", prepTechCountry("AAA", 30, 6, "feudalism=yes legalism=yes meritocracy=yes", 55, 20)});
+	politicalManager.addCountry({"DDD", prepTechCountry("DDD", 29, 1, "feudalism=yes legalism=yes meritocracy=yes", 12, 5)});
+	politicalManager.addCountry({"BBB", prepTechCountry("BBB", 15, 6, "feudalism=yes legalism=yes meritocracy=yes", 12, 5)});
+	politicalManager.addCountry({"CCC", prepTechCountry("CCC", 0, 0, "", 0, 0)});
+	return politicalManager;
+}
+} // namespace
+
+TEST(V3World_PoliticalManagerTests, WesternizationFollowsEU5AdvancesAndInstitutions)
+{
+	auto politicalManager = prepTechWorld();
+	const mappers::CultureMapper cultureMapper;
+	politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::VanillaImport);
+
+	// 3 advances are a tech. AAA is the leader with 30 techs: (30 + 31 - 30) * 4 is way over 100.
+	const auto& aaa = politicalManager.getCountry("AAA")->getProcessedData();
+	EXPECT_TRUE(aaa.westernized);
+	EXPECT_EQ("recognized", aaa.type);
+	EXPECT_DOUBLE_EQ(100, aaa.civLevel);
+	// BBB is 15 techs behind: (15 + 31 - 30) * 4 = 64.
+	const auto& bbb = politicalManager.getCountry("BBB")->getProcessedData();
+	EXPECT_FALSE(bbb.westernized);
+	EXPECT_EQ("unrecognized", bbb.type);
+	EXPECT_DOUBLE_EQ(64, bbb.civLevel);
+	// DDD is a third of a tech behind: still way over 100.
+	EXPECT_EQ("recognized", politicalManager.getCountry("DDD")->getProcessedData().type);
+	// CCC has nothing, and is missing 3 institutions on top of it.
+	EXPECT_EQ("decentralized", politicalManager.getCountry("CCC")->getProcessedData().type);
+	EXPECT_THAT(politicalManager.getCountry("CCC")->getProcessedData().laws, testing::UnorderedElementsAre("law_debt_slavery"));
+}
+
+TEST(V3World_PoliticalManagerTests, LiteracyAndWealthComeFromEU5PopsAndDevelopment)
+{
+	auto politicalManager = prepTechWorld();
+	const mappers::CultureMapper cultureMapper;
+	politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::VanillaImport);
+
+	const auto& aaa = politicalManager.getCountry("AAA")->getProcessedData();
+	EXPECT_DOUBLE_EQ(0.55, aaa.literacy);
+	EXPECT_THAT(aaa.populationEffects, testing::UnorderedElementsAre("effect_literacy_high", "effect_wealth_high"));
+	const auto& ddd = politicalManager.getCountry("DDD")->getProcessedData();
+	EXPECT_THAT(ddd.populationEffects, testing::UnorderedElementsAre("effect_literacy_low", "effect_wealth_low"));
+}
+
+TEST(V3World_PoliticalManagerTests, TechIsHandedOutByRankScaledByTheAgeWeAreIn)
+{
+	auto politicalManager = prepTechWorld();
+	const mappers::CultureMapper cultureMapper;
+	politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::VanillaImport);
+	politicalManager.setupTech();
+
+	// Ranks: CCC 25%, BBB 50%, DDD 75%, AAA 100%. The age scales that: DDD in age 1 of 6 is at 12.5%, CCC in age 0 at nothing.
+	EXPECT_THAT(politicalManager.getCountry("AAA")->getProcessedData().techs,
+		 testing::UnorderedElementsAre("tech_p0", "tech_p20", "tech_p90", "tech_m0", "tech_m90", "tech_s0", "tech_s90"));
+	EXPECT_THAT(politicalManager.getCountry("BBB")->getProcessedData().techs, testing::UnorderedElementsAre("tech_p0", "tech_p20", "tech_m0", "tech_s0"));
+	EXPECT_THAT(politicalManager.getCountry("DDD")->getProcessedData().techs, testing::UnorderedElementsAre("tech_p0", "tech_m0", "tech_s0"));
+	EXPECT_THAT(politicalManager.getCountry("CCC")->getProcessedData().techs, testing::UnorderedElementsAre("tech_p0", "tech_m0", "tech_s0"));
+}
+
+TEST(V3World_PoliticalManagerTests, EurocentrismOverridesTechWithCulture)
+{
+	// With eurocentrism on, culture decides: a westernization 10 culture is civilized no matter what.
+	auto politicalManager = prepTechWorld();
+	mappers::CultureMapper cultureMapper;
+	std::stringstream rules("link = { westernization = 10 literacy = 10 industry = 10 traits = { heritage_good } }");
+	cultureMapper.loadWesternizationRules(rules);
+	mappers::CultureDef goodCulture;
+	goodCulture.name = "goodculture";
+	goodCulture.heritage = "heritage_good";
+	cultureMapper.setV3CultureDefinitions({{"goodculture", goodCulture}});
+	auto data = politicalManager.getCountry("CCC")->getProcessedData();
+	data.cultures = {"goodculture"};
+	politicalManager.getCountry("CCC")->setProcessedData(data);
+
+	politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::EuroCentric);
+
+	EXPECT_EQ("recognized", politicalManager.getCountry("CCC")->getProcessedData().type);
+	EXPECT_DOUBLE_EQ(2.0, politicalManager.getCountry("CCC")->getProcessedData().industryFactor);
 }

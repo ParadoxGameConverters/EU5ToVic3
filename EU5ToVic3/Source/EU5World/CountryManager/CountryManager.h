@@ -17,6 +17,7 @@ class ProvinceManager;
 class CharacterManager;
 class DiplomacyManager;
 class EU5LocalizationLoader;
+class AdvanceLoader;
 class CountryManager: commonItems::parser
 {
   public:
@@ -35,6 +36,7 @@ class CountryManager: commonItems::parser
 	void linkLocations(const ProvinceManager& provinceManager) const;
 	void linkCharacters(const CharacterManager& characterManager) const;
 	void linkDiplomacy(const DiplomacyManager& diplomacyManager) const;
+	void linkAdvances(const AdvanceLoader& advanceLoader) const;
 	void injectLocalizations(const EU5LocalizationLoader& localizationLoader) const;
 	void filterDeadNations();
 

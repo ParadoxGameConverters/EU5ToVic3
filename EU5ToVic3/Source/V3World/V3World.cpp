@@ -41,11 +41,11 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 		 sourceWorld.getLocalizationLoader());
 	cultureMapper.loadMappingRules("configurables/culture_map.txt");
 	cultureMapper.loadColonialRules("configurables/colonial_regions.txt");
-	// TODO: EU5 - westernization.txt speaks pre-1.8 Vic3 culture traits. Westernization itself waits on EU5 advances.
-	Log(LogLevel::Info) << "><  Westernization rules are not ported yet.";
-	// TODO: EU5 - population setup, idea effects, tech setup, laws, diplomacy, character traits, colonial tags, major formables,
-	// IG ideologies, AI strategies and secret goals. Their configurables still speak EU4.
-	Log(LogLevel::Info) << "><  Political mappers beyond country tiers are not ported yet.";
+	cultureMapper.loadWesternizationRules("configurables/westernization.txt");
+	politicalManager.loadPopulationSetupMapperRules("configurables/population_setup.txt");
+	politicalManager.loadIdeaEffectMapperRules("configurables/idea_effects.txt");
+	politicalManager.loadTechSetupMapperRules("configurables/tech_setup.txt");
+	// TODO: EU5 - diplomacy, colonial tags and major formables wait for their phases.
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
 	popManager.loadMinorityPopRules("configurables/minority_pops.txt");
 	// TODO: EU5 - slave_culture_map.txt, once EU5 slaves are understood.
@@ -124,11 +124,9 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 		 sourceWorld.getLocalizationLoader());
 
 	Log(LogLevel::Progress) << "56 %";
-	// TODO: EU5 - determineAndApplyWesternization
-	Log(LogLevel::Info) << "><  Westernization is not ported yet.";
+	politicalManager.determineAndApplyWesternization(cultureMapper, configBlock.euroCentric);
 	Log(LogLevel::Progress) << "57 %";
-	// TODO: EU5 - setupTech
-	Log(LogLevel::Info) << "><  Technology is not ported yet.";
+	politicalManager.setupTech();
 	Log(LogLevel::Progress) << "58 %";
 	// TODO: EU5 - setupLaws, convertDiplomacy, power blocs, rivals, truces
 	Log(LogLevel::Info) << "><  Laws, diplomacy, power blocs, rivals and truces are not ported yet.";

@@ -1,7 +1,9 @@
 #ifndef V3_COUNTRY_H
 #define V3_COUNTRY_H
 #include "Color.h"
+#include "Configuration.h"
 #include "Date.h"
+#include "IdeaEffectsMapper/IdeaEffectsMapper.h"
 #include "Loaders/TechLoader/Tech.h"
 #include "Parser.h"
 #include <map>
@@ -13,16 +15,13 @@
 
 extern commonItems::Color::Factory laFabricaDeColor;
 
-/* V3 Country, ported from EU4ToVic3 as far as a first playable conversion needs it: vanilla definitions, the source country,
- * substates, pop counts, the V3-side tech/law queries substates use for infrastructure and buildings, and the minimal
- * convertFromEU5Country (color, names, capital, cultures, religion, tier, type).
+/* V3 Country, ported from EU4ToVic3: vanilla definitions, the source country, substates, pop counts, conversion from EU5 (color, names,
+ * capital, cultures, religion, tier), westernization, literacy, wealth and techs, and the V3-side tech/law queries substates use for
+ * infrastructure and buildings.
  *
  * TODO: EU5 - deferred until their mappers and the EU5 source side exist:
- *  - westernization, literacy and wealth (determineWesternizationWealthAndLiteracy and friends). Until then country type is
- *    a stand-in: the vanilla tag's own type if it has one, recognized in Europe, unrecognized elsewhere.
- *  - techs from tech_setup.txt (setTechs), laws, institutions, isolationism
- *  - characters, relations, rivals, truces, overlords, AI strategies and secret goals
- *  - flags, custom colors, discrimination levels, IG ideologies, idea effects
+ *  - relations, rivals, truces, overlords (diplomacy phase)
+ *  - flags, custom colors
  *  - economy: sectors, bureaucracy usage, distributeGovAdmins
  */
 
@@ -37,6 +36,8 @@ namespace mappers
 class CountryTierMapper;
 class CultureMapper;
 class ReligionMapper;
+class PopulationSetupMapper;
+class TechSetupMapper;
 } // namespace mappers
 namespace V3
 {
@@ -82,8 +83,12 @@ struct ProcessedData
 	std::set<std::string> effects;
 	std::set<std::string> populationEffects;
 	std::set<std::string> laws;
+	bool wasGP = false;
+	double literacy = 0;
 	double civLevel = 0;
-	double industryFactor = 1.0;
+	bool westernized = false;
+	double industryFactor = 1.0; // Modifier changed if EuroCentrism enabled
+	mappers::IdeaEffect ideaEffect;
 	std::set<std::string> techs;
 	std::vector<std::string> vanillaHistoryElements;		  // stanzas from vanilla country histories, ready for direct dump.
 	std::vector<std::string> vanillaPopulationElements;	  // stanzas from vanilla population histories, ready for direct dump.
@@ -111,7 +116,15 @@ class Country: commonItems::parser
 		 const mappers::ReligionMapper& religionMapper,
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::ReligionLoader& religionLoader,
+		 const mappers::IdeaEffectsMapper& ideaEffectMapper,
 		 const mappers::CountryTierMapper& countryTierMapper);
+	void determineWesternizationWealthAndLiteracy(double topTech,
+		 double topInstitutions,
+		 const mappers::CultureMapper& cultureMapper,
+		 Configuration::EUROCENTRISM eurocentrism,
+		 const mappers::PopulationSetupMapper& populationSetupMapper);
+	void setTechs(const mappers::TechSetupMapper& techSetupMapper, double productionScore, double militaryScore, double societyScore);
+	[[nodiscard]] double getTotalTechs() const; // EU5 advances in EU4-sized techs, plus whatever idea effects add. 0 without a source.
 	void copyVanillaData(const LocalizationLoader& v3LocLoader);
 	void generateDecentralizedData(const LocalizationLoader& v3LocLoader);
 
@@ -182,7 +195,11 @@ class Country: commonItems::parser
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::ReligionLoader& religionLoader);
 	void convertTier(const mappers::CountryTierMapper& countryTierMapper);
-	void convertCountryType(const ClayManager& clayManager);
+	void calculateBaseLiteracy();
+	void calculateWesternization(double topTech, double topInstitutions, const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
+	void adjustLiteracy(const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
+	void applyLiteracyAndWealthEffects(const mappers::PopulationSetupMapper& populationSetupMapper);
+	void determineCountryType();
 	[[nodiscard]] std::optional<Tech> getTechFromMap(const std::string& techName, const std::map<std::string, Tech>& techMap) const;
 
 	std::string tag;

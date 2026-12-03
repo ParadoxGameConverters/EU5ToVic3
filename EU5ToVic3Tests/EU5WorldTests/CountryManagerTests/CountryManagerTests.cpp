@@ -1,3 +1,4 @@
+#include "AdvanceLoader/AdvanceLoader.h"
 #include "CharacterManager/CharacterManager.h"
 #include "CommonFunctions.h"
 #include "CountryManager/CountryManager.h"
@@ -213,4 +214,40 @@ TEST(EU5World_CountryManagerTests, deadNationsAreDropped)
 	EXPECT_TRUE(countryManager.getCountry("FIN"));
 	EXPECT_FALSE(countryManager.getCountry("DUMMY"));
 	EXPECT_FALSE(countryManager.getCountry(761));
+}
+
+TEST(EU5World_CountryManagerTests, advancesCanBeLinked)
+{
+	std::stringstream input;
+	input << "tags={ 3=SWE 4=DAN }\n";
+	input << "database={\n";
+	input << "\t3={ researched_advances={ alphabet=yes pikes=yes brewery=yes muskets=yes lost_mod_advance=yes not_yet=no } }\n";
+	input << "\t4={ }\n";
+	input << "}\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(input);
+
+	std::stringstream advances;
+	advances << "alphabet = { age = age_1_traditions }\n";
+	advances << "pikes = { age = age_1_traditions unlock_unit = pikemen }\n";
+	advances << "brewery = { age = age_2_renaissance unlock_building = brewery }\n";
+	advances << "muskets = { age = age_3_discovery unlock_unit = musketeers }\n";
+	advances << "not_yet = { age = age_6_revolutions }\n";
+	EU5::AdvanceLoader advanceLoader;
+	advanceLoader.loadAdvances(advances);
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	countryManager.linkAdvances(advanceLoader);
+	std::cout.rdbuf(stdOutBuf);
+
+	// Every advance weighs as much as its age.
+	const auto& sweden = countryManager.getCountry("SWE");
+	EXPECT_DOUBLE_EQ(1, sweden->getAdmTech());
+	EXPECT_DOUBLE_EQ(2, sweden->getDipTech());
+	EXPECT_DOUBLE_EQ(4, sweden->getMilTech()); // 1 + 3
+	EXPECT_EQ(3, sweden->getAge());
+	EXPECT_EQ(0, countryManager.getCountry("DAN")->getAge());
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 researched advances are unknown to the installation (lost_mod_advance and others)."));
 }

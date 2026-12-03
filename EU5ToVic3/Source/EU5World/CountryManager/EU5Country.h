@@ -85,6 +85,20 @@ class Country: commonItems::parser
 	[[nodiscard]] const auto& getAllies() const { return allies; }
 	[[nodiscard]] const auto& getRivals() const { return rivals; }
 	[[nodiscard]] bool hasCores() const { return !coreLocationIDs.empty(); }
+	[[nodiscard]] auto getAdmTech() const { return admTech; } // age-weighted advances, see AdvanceLoader.
+	[[nodiscard]] auto getDipTech() const { return dipTech; }
+	[[nodiscard]] auto getMilTech() const { return milTech; }
+	[[nodiscard]] auto getAge() const { return age; } // the latest age we researched anything from, 0 if nothing at all.
+	[[nodiscard]] bool isGP() const;
+	[[nodiscard]] double getLiteracy() const;				 // 0-100, our people's literacy, weighted by pop size.
+	[[nodiscard]] double getAverageDevelopment() const; // over our locations.
+	[[nodiscard]] bool ownsRawMaterial(const std::string& rawMaterial) const;
+	// societal_values={ serfdom_vs_free_subjects=-60 } means we lean towards serfdom. Each value we lean on far enough gives us its side's
+	// name: serfdom, free_subjects, centralization, decentralization...
+	[[nodiscard]] std::set<std::string> getSocietalValueLeanings() const;
+	// Everything about how we're governed, in one bag: government type, laws, policies, reforms, privileges, societal value leanings.
+	// Their names don't overlap, so mappers voting on EU5 concepts can just look for theirs in here.
+	[[nodiscard]] std::set<std::string> getGovernmentElements() const;
 
 	void setTag(const std::string& theTag) { tag = theTag; }
 	void setID(const int theID) { countryID = theID; }
@@ -105,6 +119,13 @@ class Country: commonItems::parser
 	void addSubject(const std::string& theSubject) { subjects.emplace(theSubject); }
 	void addAlly(const std::string& theAlly) { allies.emplace(theAlly); }
 	void addRival(const std::string& theRival) { rivals.emplace(theRival); }
+	void setAge(const int theAge) { age = theAge; }
+	void setTechs(const double theAdmTech, const double theDipTech, const double theMilTech)
+	{
+		admTech = theAdmTech;
+		dipTech = theDipTech;
+		milTech = theMilTech;
+	}
 
   private:
 	void registerKeys();
@@ -165,6 +186,10 @@ class Country: commonItems::parser
 	std::set<std::string> subjects;
 	std::set<std::string> allies;
 	std::set<std::string> rivals;
+	double admTech = 0;
+	double dipTech = 0;
+	double milTech = 0;
+	int age = 0;
 };
 } // namespace EU5
 

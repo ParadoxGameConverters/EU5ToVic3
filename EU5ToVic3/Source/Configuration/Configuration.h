@@ -16,6 +16,12 @@ class Configuration: commonItems::parser
 		Dynamic = 2
 	};
 
+	enum class EUROCENTRISM
+	{
+		EuroCentric = 1,
+		VanillaImport = 2
+	};
+
 	enum class POPULATION
 	{
 		Save = 1,	// EU5 pops as they are in the save, summed into Vic3 states.
@@ -26,11 +32,13 @@ class Configuration: commonItems::parser
 	{
 		STARTDATE startDate = STARTDATE::Vanilla;
 		POPULATION population = POPULATION::Save;
+		EUROCENTRISM euroCentric = EUROCENTRISM::VanillaImport;
 		double populationMultiplier = 1.0;
 	} configBlock;
 
 	void setOutputName(const std::filesystem::path& name) { outputName = name; }
 	void setVanillaStartDate() { configBlock.startDate = STARTDATE::Vanilla; }
+	void setEurocentric() { configBlock.euroCentric = EUROCENTRISM::EuroCentric; }
 
 	[[nodiscard]] const auto& getEU5SaveGamePath() const { return EU5SaveGamePath; }
 	[[nodiscard]] const auto& getEU5Path() const { return EU5Path; }
