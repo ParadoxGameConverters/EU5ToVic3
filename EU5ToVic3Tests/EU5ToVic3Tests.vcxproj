@@ -290,6 +290,18 @@
     <CopyFileToFolders Include="TestFiles\vic3installation\game\gfx\coat_of_arms\colored_emblems\ce_circle.dds">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/vic3installation/game/gfx/coat_of_arms/colored_emblems</DestinationFolders>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns\pattern_eu5_only.dds">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/game/main_menu/gfx/coat_of_arms/patterns</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns\pattern_solid.dds">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/game/main_menu/gfx/coat_of_arms/patterns</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems\ce_eu5_only.dds">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/game/main_menu/gfx/coat_of_arms/colored_emblems</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems\ce_lion.dds">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/game/main_menu/gfx/coat_of_arms/colored_emblems</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\coat_of_arms\coat_of_arms\00_test_coas.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/vic3installation/game/common/coat_of_arms/coat_of_arms</DestinationFolders>
     </CopyFileToFolders>

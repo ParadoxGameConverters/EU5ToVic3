@@ -172,6 +172,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 
 	Log(LogLevel::Progress) << "63 %";
 	flagCrafter.loadAvailableFlags(allFS); // Decentralized World's coats go into the mod with ours.
+	flagCrafter.loadEU5Textures(sourceWorld.getEU5ModFS());
 	flagCrafter.loadSubstitutionRules("configurables/coa_substitutions.txt");
 	Log(LogLevel::Progress) << "64 %";
 	flagCrafter.distributeAvailableFlags(politicalManager.getCountries(),

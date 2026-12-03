@@ -34,6 +34,16 @@ void outFlagDefinition(std::ostream& output, const std::string& tag, const V3::C
 			output << "\t\tpriority = 20\n"; // A theocracy is a monarchy too, as far as Vic3's monarchy trigger knows.
 			output << "\t\ttrigger = { coa_def_theocracy_flag_trigger = yes }\n";
 		}
+		else if (flagType == V3::FlagCrafter::Communist)
+		{
+			output << "\t\tpriority = 1500\n"; // Whatever else we are, communists first. Vic3's own say so.
+			output << "\t\ttrigger = { coa_def_communist_flag_trigger = yes }\n";
+		}
+		else if (flagType == V3::FlagCrafter::Fascist)
+		{
+			output << "\t\tpriority = 1500\n";
+			output << "\t\ttrigger = { coa_def_fascist_flag_trigger = yes }\n";
+		}
 		output << "\t}\n";
 	}
 	output << "}\n";

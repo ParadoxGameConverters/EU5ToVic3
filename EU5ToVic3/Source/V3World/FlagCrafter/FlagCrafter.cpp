@@ -6,7 +6,9 @@
 #include "FlagNameLoader/FlagNameLoader.h"
 #include "Log.h"
 #include "PoliticalManager/Country/Country.h"
+#include <cmath>
 #include <numeric>
+#include <ranges>
 #include <regex>
 
 extern commonItems::Color::Factory laFabricaDeColor;
@@ -57,6 +59,18 @@ void V3::FlagCrafter::loadAvailableFlags(const commonItems::ModFilesystem& modFS
 
 	Log(LogLevel::Info) << "<> Loaded " << knownFlags.size() << " coats of arms, " << knownFlagLists.size() << " flag definition lists and "
 							  << knownTextures["patterns"].size() + knownTextures["colored_emblems"].size() + knownTextures["textured_emblems"].size() << " textures.";
+}
+
+void V3::FlagCrafter::loadEU5Textures(const commonItems::ModFilesystem& eu5FS)
+{
+	// Like the coats themselves, the textures live in EU5's main_menu (and maybe in_game).
+	auto counter = 0;
+	for (const auto& root: {"main_menu", "in_game"})
+		for (const auto& folder: {"patterns", "colored_emblems", "textured_emblems"})
+			for (const auto& file: eu5FS.GetAllFilesInFolder(std::string(root) + "/gfx/coat_of_arms/" + folder))
+				if (eu5Textures[folder].emplace(file.filename().string(), file).second)
+					++counter;
+	Log(LogLevel::Info) << "<> Found " << counter << " EU5 coat of arms textures.";
 }
 
 void V3::FlagCrafter::distributeAvailableFlags(const std::map<std::string, std::shared_ptr<Country>>& countries,
@@ -148,8 +162,9 @@ void V3::FlagCrafter::distributeAvailableFlags(const std::map<std::string, std::
 							  << generatedEU5Counter + generatedCounter << " got a generated one (" << generatedEU5Counter
 							  << " of them EU5 countries without a usable coat, " << cantonCounter << " colonies with their overlord's in the canton).";
 	Log(LogLevel::Info) << "<> Wrote up " << coatsOfArms.size() << " coats of arms. EU5 textures Vic3 lacks: " << renamedTextures
-							  << " are Vic3's own under another extension, " << substitutedTextures << " got a stand-in from coa_substitutions.txt, "
-							  << fallbackTextures << " had none and fell back to a plain one. " << convertedColors << " colors spelled out as rgb.";
+							  << " are Vic3's own under another extension, " << copiedTextures << " come along from EU5, " << substitutedTextures
+							  << " got a stand-in from coa_substitutions.txt, " << fallbackTextures << " had none and fell back to a plain one. " << convertedColors
+							  << " colors spelled out as rgb.";
 }
 
 void V3::FlagCrafter::loadSubstitutionRules(const std::filesystem::path& filePath)
@@ -202,12 +217,16 @@ bool V3::FlagCrafter::tryAssigningEU5Flag(const std::shared_ptr<Country>& countr
 		return false;
 	country->addFlag(Default, *coaKey);
 
-	// Would EU5 fly something else for another government? Then so will Vic3.
+	// Would EU5 fly something else for another government? Then so will Vic3. What we fly now is what we'd fly under our own government.
 	for (const auto& [government, flagType]:
 		 std::vector<std::pair<std::string, FLAGTYPE>>{{"republic", Republic}, {"monarchy", Monarchy}, {"theocracy", Theocracy}})
 	{
 		if (government == context.governmentType)
+		{
+			if (flagType != Theocracy)
+				country->addFlag(flagType, *coaKey);
 			continue;
+		}
 		auto variantContext = context;
 		variantContext.governmentType = government;
 		const auto& variantKey = flagDefinitionLoader.getCoAKey(flagKey, variantContext);
@@ -217,7 +236,164 @@ bool V3::FlagCrafter::tryAssigningEU5Flag(const std::shared_ptr<Country>& countr
 			country->addFlag(flagType, *variantCoA);
 	}
 
+	// Vic3's four: a monarchy flies the coat as it is, the rest we craft from it if EU5 has nothing better.
+	country->addFlag(Monarchy, *coaKey);
+	for (const auto flagType: {Republic, Communist, Fascist})
+		if (!country->getFlags().contains(flagType))
+			if (const auto& variant = craftVariant(flagType, *coaKey); variant)
+				country->addFlag(flagType, *variant);
+
 	return true;
+}
+
+std::optional<std::pair<V3::Emblem, bool>> V3::FlagCrafter::getMainCharge(const CoatOfArms& coa) const
+{
+	// The biggest thing drawn on the coat is what people know it by: a lion, an eagle, a crescent. Bands, crosses and borders divide the field,
+	// they're no charges, and there's no telling them apart but by name.
+	static const std::regex fieldDivision(
+		 R"(.*(color|band|border|stripe|pale|fess|bend|chevron|canton|quarter|split|frame|cross|saltire|gironny|chief|fimbriated|half|third|diagonal|horizontal|vertical|bar).*)");
+	std::optional<std::pair<Emblem, bool>> charge;
+	auto chargeSize = 0.0;
+	for (const auto& [emblems, textured]: {std::pair{&coa.coloredEmblems, false}, std::pair{&coa.texturedEmblems, true}})
+		for (const auto& emblem: *emblems)
+		{
+			if (std::regex_match(emblem.texture, fieldDivision))
+				continue;
+			auto size = 1.0;
+			if (!emblem.instances.empty() && emblem.instances.front().scale.size() == 2)
+				size = std::abs(emblem.instances.front().scale[0] * emblem.instances.front().scale[1]);
+			if (!charge || size > chargeSize)
+			{
+				charge = std::pair{emblem, textured};
+				chargeSize = size;
+			}
+		}
+	return charge;
+}
+
+std::string V3::FlagCrafter::namedColor(const std::string& name, const commonItems::Color& fallback) const
+{
+	if (laFabricaDeColor.getRegisteredColors().contains(name))
+		return "\"" + name + "\"";
+	return toRgbLiteral(fallback);
+}
+
+std::optional<std::string> V3::FlagCrafter::craftVariant(const FLAGTYPE flagType, const std::string& baseCoAKey)
+{
+	const std::map<FLAGTYPE, std::string> suffixes{{Republic, "_crafted_republic"}, {Communist, "_crafted_communist"}, {Fascist, "_crafted_fascist"}};
+	if (!suffixes.contains(flagType) || !coatsOfArms.contains(baseCoAKey))
+		return std::nullopt;
+	const auto variantKey = baseCoAKey + suffixes.at(flagType);
+	if (coatsOfArms.contains(variantKey))
+		return variantKey;
+
+	// The variant paints with the base coat's own colors. Its charge's colorN mean the base coat's colors too, so we spell them out.
+	const auto base = coatsOfArms.at(baseCoAKey);
+	const auto white = namedColor("white", commonItems::Color(std::array{255, 255, 255}));
+	const auto black = namedColor("black", commonItems::Color(std::array{0, 0, 0}));
+	const auto red = namedColor("red", commonItems::Color(std::array{200, 20, 20}));
+	const auto yellow = namedColor("yellow", commonItems::Color(std::array{240, 200, 20}));
+	auto baseColor = [&base](const std::string& colorKey, const std::string& fallback) {
+		if (const auto& colorItr = base.colors.find(colorKey); colorItr != base.colors.end() && !colorItr->second.starts_with("color"))
+			return colorItr->second;
+		return fallback;
+	};
+	const auto color1 = baseColor("color1", white);
+	const auto color2 = baseColor("color2", color1 == white ? black : white);
+	const auto color3 = baseColor("color3", color1);
+
+	std::optional<Emblem> charge;
+	auto texturedCharge = false;
+	if (const auto& mainCharge = getMainCharge(base); mainCharge)
+	{
+		charge = mainCharge->first;
+		texturedCharge = mainCharge->second;
+	}
+	if (charge)
+	{
+		for (auto& color: charge->colors | std::views::values)
+			if (color == "color1" || color == "color2" || color == "color3")
+				color = baseColor(color, color == "color1" ? color1 : color2);
+		charge->mask.clear();
+		charge->instances = {EmblemInstance{{0.5, 0.5}, {0.45, 0.45}, {}, std::nullopt, std::nullopt}};
+	}
+	auto placeCharge = [this](const std::string& texture, const std::string& color, const std::vector<double>& position, const double scale) {
+		std::optional<Emblem> emblem;
+		if (const auto& known = findKnownTexture("colored_emblems", texture); known)
+		{
+			emblem = Emblem();
+			emblem->texture = *known;
+			emblem->colors["color1"] = color;
+			emblem->colors["color2"] = color;
+			emblem->instances.emplace_back(EmblemInstance{position, {scale, scale}, {}, std::nullopt, std::nullopt});
+		}
+		return emblem;
+	};
+
+	CoatOfArms variant;
+	variant.pattern = getFallbackPattern();
+	if (flagType == Republic)
+	{
+		// A tricolor of the coat's colors, its charge in the middle.
+		variant.colors["color1"] = color2;
+		if (const auto& bands = placeCharge("ce_tricolor_vertical.dds", color1, {0.5, 0.5}, 1.0); bands)
+		{
+			auto tricolor = *bands;
+			tricolor.colors["color2"] = color3;
+			tricolor.instances.clear();
+			variant.coloredEmblems.emplace_back(tricolor);
+		}
+		if (charge)
+		{
+			(texturedCharge ? variant.texturedEmblems : variant.coloredEmblems).emplace_back(*charge);
+		}
+		else
+		{
+			// Nothing to tell us apart by but the whole coat, so it goes in the canton.
+			CoatOfArms canton;
+			canton.parent = baseCoAKey;
+			canton.instances.emplace_back(EmblemInstance{{}, {0.5, 0.5}, {0.0, 0.0}, std::nullopt, std::nullopt});
+			variant.subs.emplace_back(canton);
+		}
+	}
+	else if (flagType == Communist)
+	{
+		// Red, with the coat's charge in gold and a star in the canton. No charge, the hammer and sickle.
+		variant.colors["color1"] = red;
+		if (charge && !texturedCharge)
+		{
+			for (auto& color: charge->colors | std::views::values)
+				color = yellow;
+			variant.coloredEmblems.emplace_back(*charge);
+			if (const auto& star = placeCharge("ce_star_05.dds", yellow, {0.15, 0.2}, 0.2); star)
+				variant.coloredEmblems.emplace_back(*star);
+		}
+		else if (const auto& hammer = placeCharge("ce_hammer_and_sickle.dds", yellow, {0.5, 0.5}, 0.5); hammer)
+		{
+			variant.coloredEmblems.emplace_back(*hammer);
+		}
+	}
+	else if (flagType == Fascist)
+	{
+		// The coat's first color, a white disc, and the charge in black on it. No charge, a stylized eagle.
+		variant.colors["color1"] = color1 == white ? black : color1;
+		if (const auto& disc = placeCharge("ce_circle.dds", white, {0.5, 0.5}, 0.55); disc)
+			variant.coloredEmblems.emplace_back(*disc);
+		if (charge && !texturedCharge)
+		{
+			for (auto& color: charge->colors | std::views::values)
+				color = black;
+			charge->instances.front().scale = {0.4, 0.4};
+			variant.coloredEmblems.emplace_back(*charge);
+		}
+		else if (const auto& eagle = placeCharge("ce_eagle_fascist_stylized.dds", black, {0.5, 0.5}, 0.4); eagle)
+		{
+			variant.coloredEmblems.emplace_back(*eagle);
+		}
+	}
+
+	coatsOfArms[variantKey] = variant;
+	return variantKey;
 }
 
 void V3::FlagCrafter::craftCustomFlag(const std::shared_ptr<Country>& country)
@@ -329,7 +505,8 @@ V3::CoatOfArms V3::FlagCrafter::translateCoA(const EU5::CoatOfArms& eu5CoA,
 		else
 		{
 			Log(LogLevel::Warning) << "EU5 coat of arms " << eu5Key << " has pattern " << eu5CoA.getPattern()
-										  << " that Vic3 lacks and coa_substitutions.txt doesn't know. Using " << getFallbackPattern() << ".";
+										  << " that neither Vic3 nor the EU5 installation has, and coa_substitutions.txt doesn't know. Using " << getFallbackPattern()
+										  << ".";
 			coa.pattern = getFallbackPattern();
 		}
 	}
@@ -358,7 +535,8 @@ V3::CoatOfArms V3::FlagCrafter::translateCoA(const EU5::CoatOfArms& eu5CoA,
 		else if (const auto& fallbackEmblem = getFallbackEmblem(); fallbackEmblem)
 		{
 			Log(LogLevel::Warning) << "EU5 coat of arms " << eu5Key << " has emblem " << eu5Emblem.getTexture()
-										  << " that Vic3 lacks and coa_substitutions.txt doesn't know. Drawing " << *fallbackEmblem << " instead.";
+										  << " that neither Vic3 nor the EU5 installation has, and coa_substitutions.txt doesn't know. Drawing " << *fallbackEmblem
+										  << " instead.";
 			emblem.texture = *fallbackEmblem;
 			if (folder == "textured_emblems")
 			{
@@ -375,7 +553,7 @@ V3::CoatOfArms V3::FlagCrafter::translateCoA(const EU5::CoatOfArms& eu5CoA,
 		else
 		{
 			Log(LogLevel::Warning) << "EU5 coat of arms " << eu5Key << " has emblem " << eu5Emblem.getTexture()
-										  << " that Vic3 lacks, and Vic3 has no plain emblem to draw instead. Dropping it.";
+										  << " that neither Vic3 nor the EU5 installation has, and Vic3 has no plain emblem to draw instead. Dropping it.";
 			return;
 		}
 		emblem.mask = eu5Emblem.getMask();
@@ -433,7 +611,7 @@ std::optional<std::string> V3::FlagCrafter::translateTexture(const std::string& 
 		if (const auto& textureItr = folderItr->second.find(texture); textureItr != folderItr->second.end())
 			return textureItr->second;
 
-	// We never bring EU5's own pictures along. Vic3 has it, or a stand-in, or nothing.
+	// Vic3 has it, or EU5 does and we bring it along, or a stand-in, or nothing.
 	auto& resolved = resolvedTextures[folder][texture];
 
 	// Vic3 has it? Lovely. Same texture in another format (EU5's pattern_solid.dds is Vic3's pattern_solid.tga) is just as lovely.
@@ -444,6 +622,16 @@ std::optional<std::string> V3::FlagCrafter::translateTexture(const std::string& 
 		resolved = known;
 		return resolved;
 	}
+
+	// EU5's own, straight from the installation.
+	if (const auto& folderItr = eu5Textures.find(folder); folderItr != eu5Textures.end())
+		if (const auto& textureItr = folderItr->second.find(texture); textureItr != folderItr->second.end())
+		{
+			++copiedTextures;
+			eu5TexturesToCopy[folder].emplace(texture, textureItr->second);
+			resolved = texture;
+			return resolved;
+		}
 
 	// Someone picked a Vic3 stand-in for it.
 	if (const auto& substitute = coaSubstitutionMapper.getVic3Texture(folder, texture); substitute)

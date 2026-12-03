@@ -73,6 +73,7 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 
 	Log(LogLevel::Info) << "<- Writing Coats of Arms";
 	exportCoAs(outputName, world.getFlagCrafter().getCoatsOfArms());
+	exportEU5Textures(outputName, world.getFlagCrafter().getEU5TexturesToCopy());
 	Log(LogLevel::Progress) << "89 %";
 
 	Log(LogLevel::Info) << "<- Writing Flag Definitions";

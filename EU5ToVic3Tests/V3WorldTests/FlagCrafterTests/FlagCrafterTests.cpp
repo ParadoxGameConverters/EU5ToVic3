@@ -42,8 +42,9 @@ std::shared_ptr<V3::Country> country(const std::string& tag, const std::optional
 }
 
 // SWE and NOR are vanilla Vic3 flags (a flag definition list and a bare coat), BJA has an EU5 coat with a republican variant, FLC has a
-// flag code naming a Vic3 coat, XXX flies a flag EU5 never heard of, and DWT is a made up tribe with nothing but a map color.
-std::tuple<V3::FlagCrafter, std::map<std::string, std::shared_ptr<V3::Country>>> distributeFlags()
+// flag code naming a Vic3 coat, BJR flies BJA_republic with no variants of its own, XXX flies a flag EU5 never heard of, and DWT is a made up tribe with
+// nothing but a map color.
+std::tuple<V3::FlagCrafter, std::map<std::string, std::shared_ptr<V3::Country>>> distributeFlags(const bool withEU5Textures = false)
 {
 	const auto eu5Colors = prepEU5Colors();
 	EU5::CoatOfArmsLoader coatOfArmsLoader;
@@ -73,6 +74,7 @@ std::tuple<V3::FlagCrafter, std::map<std::string, std::shared_ptr<V3::Country>>>
 	std::map<std::string, std::shared_ptr<V3::Country>> countries{{"SWE", country("SWE", "flag = SWE")},
 		 {"NOR", country("NOR", "")},
 		 {"BJA", country("BJA", "flag = BJA government = { type = monarchy }")},
+		 {"BJR", country("BJR", "flag = BJA_republic government = { type = monarchy }")},
 		 {"FLC", country("FLC", "flag = FLC")},
 		 {"XXX", country("XXX", "flag = NOPE")},
 		 {"DWT", dwt},
@@ -87,6 +89,8 @@ std::tuple<V3::FlagCrafter, std::map<std::string, std::shared_ptr<V3::Country>>>
 
 	V3::FlagCrafter flagCrafter;
 	flagCrafter.loadAvailableFlags(vic3FS);
+	if (withEU5Textures)
+		flagCrafter.loadEU5Textures(eu5FS);
 	flagCrafter.loadSubstitutionRules(substitutionRules);
 	flagCrafter.distributeAvailableFlags(countries,
 		 countryMapper,
@@ -119,9 +123,13 @@ TEST(V3World_FlagCrafterTests, eu5CoatsAreCarriedOverWithGovernmentVariants)
 {
 	const auto [flagCrafter, countries] = distributeFlags();
 
-	// BJA is a monarchy. EU5 would fly BJA_republic if it were a republic, so Vic3 will too.
+	// BJA is a monarchy, so it flies BJA as one. EU5 would fly BJA_republic if it were a republic, so Vic3 will too. The rest we craft.
 	EXPECT_THAT(countries.at("BJA")->getFlags(),
-		 testing::UnorderedElementsAre(testing::Pair(V3::FlagCrafter::Default, "eu5_BJA"), testing::Pair(V3::FlagCrafter::Republic, "eu5_BJA_republic")));
+		 testing::UnorderedElementsAre(testing::Pair(V3::FlagCrafter::Default, "eu5_BJA"),
+			  testing::Pair(V3::FlagCrafter::Monarchy, "eu5_BJA"),
+			  testing::Pair(V3::FlagCrafter::Republic, "eu5_BJA_republic"),
+			  testing::Pair(V3::FlagCrafter::Communist, "eu5_BJA_crafted_communist"),
+			  testing::Pair(V3::FlagCrafter::Fascist, "eu5_BJA_crafted_fascist")));
 
 	ASSERT_TRUE(flagCrafter.getCoatsOfArms().contains("eu5_BJA"));
 	const auto& coa = flagCrafter.getCoatsOfArms().at("eu5_BJA");
@@ -129,7 +137,7 @@ TEST(V3World_FlagCrafterTests, eu5CoatsAreCarriedOverWithGovernmentVariants)
 	EXPECT_THAT(coa.colors,
 		 testing::UnorderedElementsAre(testing::Pair("color1", "\"blue\""), // Vic3 knows blue.
 			  testing::Pair("color2", "rgb { 10 20 30 }")));					  // Vic3 doesn't know map_blue_bjarkey, EU5 tells us what it is.
-	// te_eu5_only is EU5's own picture and nobody named a stand-in. We don't copy EU5's textures, so it becomes a plain charge in color2,
+	// te_eu5_only is EU5's own picture and nobody named a stand-in. Not even EU5 has it here, so it becomes a plain charge in color2,
 	// drawn first, as textured emblems are.
 	EXPECT_TRUE(coa.texturedEmblems.empty());
 	ASSERT_EQ(2, coa.coloredEmblems.size());
@@ -155,8 +163,8 @@ TEST(V3World_FlagCrafterTests, eu5OnlyTexturesBecomeVic3StandIns)
 	// Nobody has a stand-in for pattern_eu5_only, so it's a plain field.
 	EXPECT_EQ("pattern_solid.tga", republic.pattern);
 	EXPECT_THAT(log.str(),
-		 testing::HasSubstr("[WARNING] EU5 coat of arms BJA_republic has pattern pattern_eu5_only.dds that Vic3 lacks and coa_substitutions.txt "
-								  "doesn't know. Using pattern_solid.tga."));
+		 testing::HasSubstr("[WARNING] EU5 coat of arms BJA_republic has pattern pattern_eu5_only.dds that neither Vic3 nor the EU5 installation has, "
+								  "and coa_substitutions.txt doesn't know. Using pattern_solid.tga."));
 	// coa_substitutions.txt says Vic3's lion stands in for ce_eu5_only. It keeps its colors.
 	ASSERT_EQ(1, republic.coloredEmblems.size());
 	EXPECT_EQ("ce_lion.dds", republic.coloredEmblems[0].texture);
@@ -192,8 +200,8 @@ TEST(V3World_FlagCrafterTests, subParentsTravelAlongAndLostEmblemsBecomePlainCha
 		 testing::HasSubstr("[WARNING] coa_substitutions.txt swaps colored_emblems ce_missing_everywhere.dds for ce_vic3_lacks_this.dds, which "
 								  "Vic3 doesn't have. Check the file, ignoring that line."));
 	EXPECT_THAT(log.str(),
-		 testing::HasSubstr("[WARNING] EU5 coat of arms sub_quartered has emblem ce_missing_everywhere.dds that Vic3 lacks and "
-								  "coa_substitutions.txt doesn't know. Drawing ce_circle.dds instead."));
+		 testing::HasSubstr("[WARNING] EU5 coat of arms sub_quartered has emblem ce_missing_everywhere.dds that neither Vic3 nor the EU5 installation has, "
+								  "and coa_substitutions.txt doesn't know. Drawing ce_circle.dds instead."));
 }
 
 TEST(V3World_FlagCrafterTests, theFlaglessGetAGeneratedCoat)
@@ -243,4 +251,66 @@ TEST(V3World_FlagCrafterTests, generatedColonyCoatsCarryTheirOverlordsInTheCanto
 
 	// Non-colonies get no canton.
 	EXPECT_TRUE(flagCrafter.getCoatsOfArms().at("converter_XXX").subs.empty());
+}
+
+TEST(V3World_FlagCrafterTests, eu5TexturesVic3LacksComeAlongFromTheInstallation)
+{
+	const auto [flagCrafter, countries] = distributeFlags(true);
+
+	// pattern_eu5_only and ce_eu5_only are EU5's own, so they're drawn as they are, and copied. No stand-in lion.
+	const auto& republic = flagCrafter.getCoatsOfArms().at("eu5_BJA_republic");
+	EXPECT_EQ("pattern_eu5_only.dds", republic.pattern);
+	ASSERT_EQ(1, republic.coloredEmblems.size());
+	EXPECT_EQ("ce_eu5_only.dds", republic.coloredEmblems[0].texture);
+
+	const auto& textures = flagCrafter.getEU5TexturesToCopy();
+	ASSERT_TRUE(textures.contains("patterns"));
+	EXPECT_THAT(textures.at("patterns"), testing::ElementsAre(testing::Key("pattern_eu5_only.dds")));
+	ASSERT_TRUE(textures.contains("colored_emblems"));
+	EXPECT_THAT(textures.at("colored_emblems"), testing::ElementsAre(testing::Key("ce_eu5_only.dds"))); // Vic3 has its own lion.
+	EXPECT_EQ("ce_eu5_only.dds", textures.at("colored_emblems").at("ce_eu5_only.dds").filename().string());
+
+	// Without them, there's nothing to copy.
+	const auto [plainFlagCrafter, plainCountries] = distributeFlags();
+	EXPECT_TRUE(plainFlagCrafter.getEU5TexturesToCopy().empty());
+}
+
+TEST(V3World_FlagCrafterTests, coatsWithoutVariantsGetAllFourCrafted)
+{
+	const auto [flagCrafter, countries] = distributeFlags(true);
+
+	// BJR flies BJA_republic, which has no variants in EU5. It flies it as a monarchy, and we craft the rest around its main charge.
+	EXPECT_THAT(countries.at("BJR")->getFlags(),
+		 testing::UnorderedElementsAre(testing::Pair(V3::FlagCrafter::Default, "eu5_BJA_republic"),
+			  testing::Pair(V3::FlagCrafter::Monarchy, "eu5_BJA_republic"),
+			  testing::Pair(V3::FlagCrafter::Republic, "eu5_BJA_republic_crafted_republic"),
+			  testing::Pair(V3::FlagCrafter::Communist, "eu5_BJA_republic_crafted_communist"),
+			  testing::Pair(V3::FlagCrafter::Fascist, "eu5_BJA_republic_crafted_fascist")));
+
+	// Republic: the coat's color2 (white, as it has none) between bands of its color1, and its charge in the middle in its own colors.
+	const auto& republic = flagCrafter.getCoatsOfArms().at("eu5_BJA_republic_crafted_republic");
+	EXPECT_EQ("pattern_solid.tga", republic.pattern);
+	EXPECT_EQ("\"white\"", republic.colors.at("color1"));
+	ASSERT_EQ(1, republic.coloredEmblems.size()); // Vic3 here has no tricolor bands to draw.
+	EXPECT_EQ("ce_eu5_only.dds", republic.coloredEmblems[0].texture);
+	EXPECT_THAT(republic.coloredEmblems[0].colors, testing::ElementsAre(testing::Pair("color1", "\"white\"")));
+	ASSERT_EQ(1, republic.coloredEmblems[0].instances.size());
+	EXPECT_THAT(republic.coloredEmblems[0].instances[0].position, testing::ElementsAre(0.5, 0.5));
+
+	// Communist: red, the charge in gold.
+	const auto& communist = flagCrafter.getCoatsOfArms().at("eu5_BJA_republic_crafted_communist");
+	EXPECT_EQ("\"red\"", communist.colors.at("color1"));
+	ASSERT_EQ(1, communist.coloredEmblems.size()); // and no star, as Vic3 here has none.
+	EXPECT_EQ("ce_eu5_only.dds", communist.coloredEmblems[0].texture);
+	EXPECT_THAT(communist.coloredEmblems[0].colors, testing::ElementsAre(testing::Pair("color1", "rgb { 240 200 20 }")));
+
+	// Fascist: the coat's red, a white disc, and the charge on it in black.
+	const auto& fascist = flagCrafter.getCoatsOfArms().at("eu5_BJA_republic_crafted_fascist");
+	EXPECT_EQ("\"red\"", fascist.colors.at("color1"));
+	ASSERT_EQ(2, fascist.coloredEmblems.size());
+	EXPECT_EQ("ce_circle.dds", fascist.coloredEmblems[0].texture);
+	EXPECT_THAT(fascist.coloredEmblems[0].colors, testing::Contains(testing::Pair("color1", "\"white\"")));
+	EXPECT_EQ("ce_eu5_only.dds", fascist.coloredEmblems[1].texture);
+	EXPECT_THAT(fascist.coloredEmblems[1].colors, testing::ElementsAre(testing::Pair("color1", "\"black\"")));
+	EXPECT_THAT(fascist.coloredEmblems[1].instances[0].scale, testing::ElementsAre(0.4, 0.4));
 }

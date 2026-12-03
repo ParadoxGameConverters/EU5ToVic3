@@ -20,14 +20,16 @@
  *  2. A flag_code from country_mappings.txt that names a Vic3 coat of arms gets used.
  *  3. The EU5 country's own coat of arms: the save's flag key, through EU5's flag definition lists as far as we can evaluate them, into a
  *     coat of arms that we translate to Vic3 (and its subs' parents with it). If EU5 would show a different coat for a monarchy, a republic
- *     or a theocracy, those become Vic3 flag variants with Vic3's own government triggers, as EU4ToVic3 did with its _republic/_monarchy.
+ *     or a theocracy, those become Vic3 flag variants with Vic3's own government triggers. Every carried coat gets the four Vic3 variants
+ *     EU4ToVic3 had: monarchy and republic (EU5's own if it has one, otherwise a tricolor of the coat's colors with its main charge), and
+ *     communist and fascist, crafted from the coat's colors and charge.
  *  4. Anyone still flagless (generated decentralized nations, broken saves) gets a plain coat made from their map color. Never nothing.
  *
  * Translating a coat: patterns and emblems Vic3 has by name stay. If Vic3 has it under another extension (pattern_solid.dds vs .tga) we
- * use Vic3's. Otherwise configurables/coa_substitutions.txt names a Vic3 stand-in (a lion for a lion holding an axe). We never copy EU5's
- * own textures into the mod - not ours to hand around, and they'd weigh over a hundred megabytes. Only when nobody has a stand-in (a
- * removed mod's texture) do we fall back: pattern_solid for patterns, a plain roundel for emblems. Named colors Vic3 knows stay named, the
- * rest become rgb literals of EU5's values. Our coats are prefixed eu5_ so they never collide with Vic3's own.
+ * use Vic3's. Otherwise we take EU5's own texture from the user's EU5 installation into the mod - only those our coats draw with, so
+ * Vic3 doesn't end up with a pile of identical lions. Only a texture EU5 doesn't have either (a removed mod's) gets a Vic3 stand-in from
+ * configurables/coa_substitutions.txt, and failing that a fallback: pattern_solid for patterns, a plain roundel for emblems. Named colors Vic3 knows stay
+ * named, the rest become rgb literals of EU5's values. Our coats are prefixed eu5_ so they never collide with Vic3's own.
  */
 
 namespace EU5
@@ -52,7 +54,9 @@ class FlagCrafter
 		Default,
 		Republic,
 		Monarchy,
-		Theocracy
+		Theocracy,
+		Communist,
+		Fascist
 	};
 
 	FlagCrafter() = default;
@@ -60,6 +64,7 @@ class FlagCrafter
 	void loadAvailableFlags(const commonItems::ModFilesystem& modFS);
 	void loadSubstitutionRules(const std::filesystem::path& filePath);
 	void loadSubstitutionRules(std::istream& theStream);
+	void loadEU5Textures(const commonItems::ModFilesystem& eu5FS);
 	void distributeAvailableFlags(const std::map<std::string, std::shared_ptr<Country>>& countries,
 		 const mappers::CountryMapper& countryMapper,
 		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
@@ -69,6 +74,7 @@ class FlagCrafter
 		 const date& currentDate);
 
 	[[nodiscard]] const auto& getCoatsOfArms() const { return coatsOfArms; }
+	[[nodiscard]] const auto& getEU5TexturesToCopy() const { return eu5TexturesToCopy; }
 
   private:
 	[[nodiscard]] bool tryAssigningFlagViaValue(const std::shared_ptr<Country>& country, const std::string& value) const;
@@ -78,6 +84,9 @@ class FlagCrafter
 		 const commonItems::Color::Factory& eu5ColorFactory,
 		 const EU5::CoAContext& baseContext);
 	void craftCustomFlag(const std::shared_ptr<Country>& country);
+	[[nodiscard]] std::optional<std::string> craftVariant(FLAGTYPE flagType, const std::string& baseCoAKey);
+	[[nodiscard]] std::optional<std::pair<Emblem, bool>> getMainCharge(const CoatOfArms& coa) const; // the charge, and if it's textured
+	[[nodiscard]] std::string namedColor(const std::string& name, const commonItems::Color& fallback) const;
 
 	[[nodiscard]] std::optional<std::string> importEU5CoA(const std::string& eu5Key,
 		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
@@ -94,9 +103,11 @@ class FlagCrafter
 
 	mappers::CoASubstitutionMapper coaSubstitutionMapper;
 
-	std::set<std::string> knownFlags;									// Vic3 coats of arms
-	std::set<std::string> knownFlagLists;								// Vic3 flag definition lists, by tag
-	std::map<std::string, std::set<std::string>> knownTextures; // folder -> texture file names, Vic3's (and the blankMod's)
+	std::set<std::string> knownFlags;																		// Vic3 coats of arms
+	std::set<std::string> knownFlagLists;																	// Vic3 flag definition lists, by tag
+	std::map<std::string, std::set<std::string>> knownTextures;										// folder -> texture file names, Vic3's (and the blankMod's)
+	std::map<std::string, std::map<std::string, std::filesystem::path>> eu5Textures;			// folder -> texture file name -> where it is in EU5
+	std::map<std::string, std::map<std::string, std::filesystem::path>> eu5TexturesToCopy; // the ones our coats draw with
 
 	std::map<std::string, CoatOfArms> coatsOfArms;															 // eu5_SWE -> the coat we'll write
 	std::set<std::string> failedCoAs;																			 // EU5 keys we couldn't carry over, so we don't try twice.
@@ -105,6 +116,7 @@ class FlagCrafter
 
 	// Distinct EU5 textures, by how we got them a Vic3 one.
 	int renamedTextures = 0;
+	int copiedTextures = 0;
 	int substitutedTextures = 0;
 	int fallbackTextures = 0;
 	int convertedColors = 0;

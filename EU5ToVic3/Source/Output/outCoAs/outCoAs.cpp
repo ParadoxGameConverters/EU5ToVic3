@@ -103,3 +103,28 @@ void OUT::exportCoAs(const std::filesystem::path& outputName, const std::map<std
 				 "output" / outputName / "common/coat_of_arms/coat_of_arms" / file,
 				 std::filesystem::copy_options::overwrite_existing);
 }
+
+void OUT::exportEU5Textures(const std::filesystem::path& outputName, const std::map<std::string, std::map<std::string, std::filesystem::path>>& textures)
+{
+	auto counter = 0;
+	std::uintmax_t bytes = 0;
+	for (const auto& [folder, files]: textures)
+	{
+		const auto target = "output" / outputName / "gfx/coat_of_arms" / folder;
+		std::filesystem::create_directories(target);
+		for (const auto& [fileName, source]: files)
+		{
+			std::error_code error;
+			std::filesystem::copy_file(source, target / fileName, std::filesystem::copy_options::overwrite_existing, error);
+			if (error)
+			{
+				Log(LogLevel::Warning) << "Could not copy EU5 texture " << source.string() << ": " << error.message()
+											  << ". Coats drawing with it will show a hole.";
+				continue;
+			}
+			bytes += std::filesystem::file_size(target / fileName, error);
+			++counter;
+		}
+	}
+	Log(LogLevel::Info) << "<< " << counter << " EU5 coat of arms textures copied (" << bytes / (1024 * 1024) << " MB).";
+}
