@@ -25,6 +25,9 @@ void EU5::SaveCulture::registerKeys()
 	registerKeyword("language", [this](std::istream& theStream) {
 		language = commonItems::getString(theStream);
 	});
+	registerKeyword("merged_culture_group", [this](std::istream& theStream) {
+		mergedCultureGroup = commonItems::getString(theStream);
+	});
 	registerKeyword("size", [this](std::istream& theStream) {
 		size = commonItems::getDouble(theStream);
 	});

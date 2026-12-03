@@ -4,6 +4,8 @@
 #include "LanguageParser.h"
 #include "ModLoader/ModFilesystem.h"
 #include "Parser.h"
+#include <memory>
+#include <vector>
 
 /* EU5 cultures are flat. A culture belongs to any number of culture groups (and groups are little more than names with modifiers),
  * and speaks a language or a dialect of one. Languages belong to language families. These are four separate databases in
@@ -12,6 +14,7 @@
 
 namespace EU5
 {
+class SaveCulture;
 class CultureLoader: commonItems::parser
 {
   public:
@@ -24,6 +27,10 @@ class CultureLoader: commonItems::parser
 	void loadCultureGroups(std::istream& theStream);
 	void loadLanguages(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
 	void loadLanguageFamilies(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
+
+	// Cultures that exist only in the save: merged ones (italian_group, german_group) and leftovers of removed mods. They become regular
+	// cultures here, so that the mappers can map them by group and language like any other.
+	void injectSaveCultures(const std::vector<std::shared_ptr<SaveCulture>>& saveCultures);
 
 	[[nodiscard]] const auto& getCultures() const { return cultures; }
 	[[nodiscard]] const auto& getCultureGroupNames() const { return cultureGroupNames; }

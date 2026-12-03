@@ -19,6 +19,7 @@ class CultureParser: commonItems::parser
 
 	void setColor(const commonItems::Color& theColor) { color = theColor; }
 	void setCultureGroups(const std::vector<std::string>& theGroups) { cultureGroups = theGroups; }
+	void setLanguage(const std::string& theLanguage) { language = theLanguage; }
 
   private:
 	void registerKeys(const commonItems::Color::Factory& colorFactory);

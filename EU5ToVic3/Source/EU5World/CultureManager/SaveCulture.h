@@ -21,6 +21,7 @@ class SaveCulture: commonItems::parser
 	[[nodiscard]] const auto& getName() const { return name; }
 	[[nodiscard]] const auto& getDefinition() const { return definition; }
 	[[nodiscard]] const auto& getLanguage() const { return language; }
+	[[nodiscard]] const auto& getMergedCultureGroup() const { return mergedCultureGroup; }
 	[[nodiscard]] const auto& getColor() const { return color; }
 	[[nodiscard]] auto getSize() const { return size; }
 	[[nodiscard]] auto isDynamic() const { return dynamic; }
@@ -32,8 +33,9 @@ class SaveCulture: commonItems::parser
 
 	int cultureID = 0;
 	std::string name;
-	std::string definition; // culture_definition, the common/cultures entry this one stems from.
-	std::string language;	// a language or a dialect
+	std::string definition;			  // culture_definition, the common/cultures entry this one stems from.
+	std::string language;			  // a language or a dialect
+	std::string mergedCultureGroup; // set when a whole culture group merged into this one, as Italians and Germans do late in the game.
 	std::optional<commonItems::Color> color;
 	double size = 0; // thousands of people, as with pops.
 	bool dynamic = false;

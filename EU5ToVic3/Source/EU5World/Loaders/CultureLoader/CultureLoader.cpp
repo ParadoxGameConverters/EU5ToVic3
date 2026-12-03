@@ -1,5 +1,6 @@
 #include "CultureLoader.h"
 #include "CommonRegexes.h"
+#include "CultureManager/SaveCulture.h"
 #include "Log.h"
 #include "ParserHelpers.h"
 #include <algorithm>
@@ -154,6 +155,47 @@ void EU5::CultureLoader::verifyCultures()
 	for (const auto& [languageName, language]: languages)
 		if (!language.getFamily().empty() && !languageFamilies.contains(language.getFamily()))
 			Log(LogLevel::Warning) << "Language " << languageName << " belongs to an unknown language family " << language.getFamily() << ".";
+}
+
+void EU5::CultureLoader::injectSaveCultures(const std::vector<std::shared_ptr<SaveCulture>>& saveCultures)
+{
+	// A save culture is its culture_definition (italian_group stems from some Tuscan one) with its own language and color. A merged one
+	// also belongs to the group it merged, first and foremost, so that the group rules catch it whatever its definition says.
+	auto counter = 0;
+	for (const auto& saveCulture: saveCultures)
+	{
+		if (!saveCulture || saveCulture->getName().empty() || cultures.contains(saveCulture->getName()))
+			continue;
+
+		CultureParser culture;
+		if (const auto& definitionItr = cultures.find(saveCulture->getDefinition()); definitionItr != cultures.end())
+			culture = definitionItr->second;
+		else
+			Log(LogLevel::Warning) << "Save culture " << saveCulture->getName() << " stems from " << saveCulture->getDefinition()
+										  << " which we don't know. It's going by its language alone.";
+
+		if (!saveCulture->getLanguage().empty())
+			culture.setLanguage(saveCulture->getLanguage());
+		if (saveCulture->getColor())
+			culture.setColor(*saveCulture->getColor());
+		if (const auto& mergedGroup = saveCulture->getMergedCultureGroup(); !mergedGroup.empty())
+		{
+			if (cultureGroupNames.contains(mergedGroup))
+			{
+				std::vector<std::string> groups{mergedGroup};
+				for (const auto& group: culture.getCultureGroups())
+					if (group != mergedGroup)
+						groups.emplace_back(group);
+				culture.setCultureGroups(groups);
+			}
+			else
+				Log(LogLevel::Warning) << "Save culture " << saveCulture->getName() << " merged an unknown culture group " << mergedGroup << ".";
+		}
+
+		cultures.emplace(saveCulture->getName(), culture);
+		++counter;
+	}
+	Log(LogLevel::Info) << "<> " << counter << " save cultures joined the installation's.";
 }
 
 std::optional<std::vector<std::string>> EU5::CultureLoader::getCultureGroups(const std::string& culture) const

@@ -1,4 +1,5 @@
 #include "CultureLoader/CultureLoader.h"
+#include "CultureManager/SaveCulture.h"
 #include "NamedColorLoader/NamedColorLoader.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
@@ -226,4 +227,29 @@ TEST(EU5World_CultureLoaderTests, installationIsVerifiedAndPatchedUp)
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Language martian_language belongs to an unknown language family martian_language_family."));
 
 	EXPECT_THAT(log.str(), testing::HasSubstr("<> 6 cultures, 3 culture groups, 3 languages, 2 dialects and 2 language families loaded."));
+}
+
+TEST(EU5World_CultureLoaderTests, saveCulturesJoinAsTheirDefinitionsWithTheirOwnLanguageAndMergedGroup)
+{
+	// Late in the game whole culture groups merge: latin_group here becomes one culture, stemming from breton. It speaks its own dialect
+	// and belongs to the group it merged before anything else. A culture from a removed mod has nothing to stem from but its language.
+	auto loader = prepStreamLoader();
+	std::stringstream mergedInput("name=\"latin_group\" culture_definition=breton language=norman_dialect merged_culture_group=latin_group");
+	std::stringstream orphanInput("name=\"modded\" culture_definition=gone_with_the_mod language=french_language");
+	std::stringstream knownInput("name=\"french\" culture_definition=french language=norman_dialect");
+	const auto merged = std::make_shared<EU5::SaveCulture>(mergedInput, 2087);
+	const auto orphan = std::make_shared<EU5::SaveCulture>(orphanInput, 2088);
+	const auto known = std::make_shared<EU5::SaveCulture>(knownInput, 1);
+
+	loader.injectSaveCultures({merged, orphan, known});
+
+	ASSERT_TRUE(loader.containsCulture("latin_group"));
+	EXPECT_THAT(*loader.getCultureGroups("latin_group"), ElementsAre("latin_group", "french_group"));
+	EXPECT_EQ("norman_dialect", *loader.getDialect("latin_group"));
+	EXPECT_EQ("french_language", *loader.getLanguage("latin_group"));
+	ASSERT_TRUE(loader.containsCulture("modded"));
+	EXPECT_TRUE(loader.getCultureGroups("modded")->empty());
+	EXPECT_EQ("french_language", *loader.getLanguage("modded"));
+	// The installation's own cultures stay as they are.
+	EXPECT_EQ("francien_dialect", *loader.getDialect("french"));
 }

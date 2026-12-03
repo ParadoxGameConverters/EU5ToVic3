@@ -85,6 +85,7 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 
 	Log(LogLevel::Info) << "-> Telling Natives From Newcomers";
 	cultureManager.flagDynamicCultures(cultureLoader);
+	cultureLoader.injectSaveCultures(cultureManager.getDynamicCultures());
 	religionManager.flagDynamicReligions(religionLoader);
 	Log(LogLevel::Progress) << "18 %";
 
