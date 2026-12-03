@@ -297,9 +297,10 @@ std::shared_ptr<V3::Country> prepTechCountry(const std::string& tag,
 	 const int age,
 	 const std::string& institutions,
 	 const double literacy,
-	 const double development)
+	 const double development,
+	 const double population = 0)
 {
-	std::stringstream input("institutions={ " + institutions + " }");
+	std::stringstream input("institutions={ " + institutions + " } last_months_population=" + std::to_string(population));
 	const auto eu5Country = std::make_shared<EU5::Country>(input, 1);
 	eu5Country->setTag(tag);
 	eu5Country->setTechs(techs, techs, techs);
@@ -322,14 +323,14 @@ std::shared_ptr<V3::Country> prepTechCountry(const std::string& tag,
 
 V3::PoliticalManager prepTechWorld()
 {
-	// A is the world leader, deep in the age of revolutions. D is nearly as good but stuck in the age of traditions. B is half as advanced
-	// as A. C knows nothing at all.
+	// A is the world leader, deep in the age of revolutions. D is nearly as good but stuck in the age of traditions. B has 60% of what A
+	// has. C knows nothing at all.
 	V3::PoliticalManager politicalManager;
 	politicalManager.loadTechSetupMapperRules("TestFiles/configurables/tech_setup.txt");
 	politicalManager.loadPopulationSetupMapperRules("TestFiles/configurables/population_setup.txt");
 	politicalManager.addCountry({"AAA", prepTechCountry("AAA", 30, 6, "feudalism=yes legalism=yes meritocracy=yes", 55, 20)});
 	politicalManager.addCountry({"DDD", prepTechCountry("DDD", 29, 1, "feudalism=yes legalism=yes meritocracy=yes", 12, 5)});
-	politicalManager.addCountry({"BBB", prepTechCountry("BBB", 15, 6, "feudalism=yes legalism=yes meritocracy=yes", 12, 5)});
+	politicalManager.addCountry({"BBB", prepTechCountry("BBB", 18, 6, "feudalism=yes legalism=yes meritocracy=yes", 12, 5)});
 	politicalManager.addCountry({"CCC", prepTechCountry("CCC", 0, 0, "", 0, 0)});
 	return politicalManager;
 }
@@ -341,12 +342,12 @@ TEST(V3World_PoliticalManagerTests, WesternizationFollowsEU5AdvancesAndInstituti
 	const mappers::CultureMapper cultureMapper;
 	politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::VanillaImport);
 
-	// Deficit is measured against the leader. Up to 30% behind is 100, 60% behind is 0. AAA is the leader, nothing behind: way over 100.
+	// Deficit is measured against the leading pack. Nobody has people here, so that is the leader, AAA. Up to 20% behind is 100, 50% is 0.
 	const auto& aaa = politicalManager.getCountry("AAA")->getProcessedData();
 	EXPECT_TRUE(aaa.westernized);
 	EXPECT_EQ("recognized", aaa.type);
 	EXPECT_DOUBLE_EQ(100, aaa.civLevel);
-	// BBB has half of what AAA has, 50% behind: a third of the way from 60% to 30%.
+	// BBB is 40% behind: a third of the way from 50% to 20%.
 	const auto& bbb = politicalManager.getCountry("BBB")->getProcessedData();
 	EXPECT_FALSE(bbb.westernized);
 	EXPECT_EQ("unrecognized", bbb.type);
@@ -360,14 +361,17 @@ TEST(V3World_PoliticalManagerTests, WesternizationFollowsEU5AdvancesAndInstituti
 
 TEST(V3World_PoliticalManagerTests, LateGameTechDeficitIsMeasuredAgainstTheLeader)
 {
-	// By 1600 a leader has hundreds of advance points. 270 against 200 is a quarter behind, and that's still westernized, while 100 is far
-	// behind. Counting the deficit in techs, both would end up decentralized.
+	// By 1782 a lone bishopric has 600 advance points and the rest of Europe some 450. The bar is the leading pack: going down from the
+	// top until a tenth of the world's people is counted, that's 450. France at 400 is 11% behind and westernized. Mali at 200 is nothing.
+	// Against the bishopric, France would be a third behind, and counting the deficit in techs, everyone would end up decentralized.
 	V3::PoliticalManager politicalManager;
 	politicalManager.loadTechSetupMapperRules("TestFiles/configurables/tech_setup.txt");
 	politicalManager.loadPopulationSetupMapperRules("TestFiles/configurables/population_setup.txt");
-	politicalManager.addCountry({"ERF", prepTechCountry("ERF", 270, 4, "feudalism=yes legalism=yes", 30, 10)});
-	politicalManager.addCountry({"FRA", prepTechCountry("FRA", 200, 4, "feudalism=yes legalism=yes", 30, 10)});
-	politicalManager.addCountry({"MAL", prepTechCountry("MAL", 100, 4, "feudalism=yes", 10, 5)});
+	politicalManager.addCountry({"ERF", prepTechCountry("ERF", 600, 4, "feudalism=yes legalism=yes", 30, 10, 5)});
+	politicalManager.addCountry({"FRA", prepTechCountry("FRA", 400, 4, "feudalism=yes legalism=yes", 30, 10, 2000)});
+	politicalManager.addCountry({"MAL", prepTechCountry("MAL", 200, 4, "feudalism=yes legalism=yes", 10, 5, 500)});
+	for (const auto& tag: {"EU1", "EU2", "EU3", "EU4", "EU5", "EU6", "EU7"})
+		politicalManager.addCountry({tag, prepTechCountry(tag, 450, 4, "feudalism=yes legalism=yes", 30, 10, 300)});
 	const mappers::CultureMapper cultureMapper;
 
 	politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::VanillaImport);

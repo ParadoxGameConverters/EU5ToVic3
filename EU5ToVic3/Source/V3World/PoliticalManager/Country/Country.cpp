@@ -34,9 +34,10 @@ constexpr double ADDITIONAL_PRIMARY_CULTURE_SHARE = 0.35;
 constexpr int MIN_STATES_FOR_ADDITIONAL_PRIMARY_CULTURE = 3;
 // EU4ToVic3 measured tech deficit in techs: 6 behind the leader was civilized, 31 behind was nothing. EU5 advances weigh as much as their
 // age, so by 1600 the leader runs hundreds of points ahead, and France 70 points behind a German bishopric came out decentralized.
-// We measure the deficit as a share of the leader's tech instead. Up to 30% behind is fully westernized, 60% behind is nothing.
-constexpr double FULLY_WESTERNIZED_TECH_DEFICIT = 0.30;
-constexpr double UNWESTERNIZED_TECH_DEFICIT = 0.60;
+// We measure the deficit as a share of the leader's tech instead, and the leader is the leading pack (see PoliticalManager), not the one
+// bishopric. Up to 20% behind is fully westernized, 50% behind is nothing.
+constexpr double FULLY_WESTERNIZED_TECH_DEFICIT = 0.20;
+constexpr double UNWESTERNIZED_TECH_DEFICIT = 0.50;
 // Missing every institution the leader has costs half of the civLevel. EU4ToVic3's 8 per institution was made for EU4's handful of them.
 constexpr double INSTITUTION_DEFICIT_WEIGHT = 50.0;
 

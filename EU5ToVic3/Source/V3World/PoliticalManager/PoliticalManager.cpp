@@ -14,11 +14,41 @@
 #include "PopManager/PopManager.h"
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <numeric>
 #include <ranges>
 
 namespace
 {
+// Westernization measures tech deficit against the leading pack: the most advanced tenth of the world's people.
+constexpr double LEADING_PACK_SHARE = 0.1;
+
+double determineLeadingPackTech(std::vector<std::pair<double, double>> techsAndPopulations)
+{
+	/* EU4ToVic3 measured everyone against the single best. In EU5 that's a one-province bishopric or imperial city that researches like
+	 * mad: by 1782 the Papacy had 580 advance points while France had 400, and there are dozens of such minors. Counting countries doesn't
+	 * help, the top tenth of them is still all minors. Counting people does. We go down from the most advanced until we have a tenth of
+	 * the world's people, and that's the bar. Anyone above it is as good as the leader.
+	 */
+	if (techsAndPopulations.empty())
+		return 0;
+	std::ranges::sort(techsAndPopulations, std::greater{});
+	const auto totalPopulation = std::accumulate(techsAndPopulations.begin(), techsAndPopulations.end(), 0.0, [](double sum, const auto& entry) {
+		return sum + entry.second;
+	});
+	if (totalPopulation <= 0)
+		return techsAndPopulations.front().first; // Nobody to count. The leader it is.
+
+	auto population = 0.0;
+	for (const auto& [techs, countryPopulation]: techsAndPopulations)
+	{
+		population += countryPopulation;
+		if (population >= totalPopulation * LEADING_PACK_SHARE)
+			return techs;
+	}
+	return techsAndPopulations.back().first;
+}
+
 // Vic3 1.15 subject pact types. EU4ToVic3 counted only the first six; colonies, chartered companies and crown lands are subjects all the same.
 const std::set<std::string> subjectTypes =
 	 {"dominion", "protectorate", "tributary", "personal_union", "puppet", "vassal", "colony", "chartered_company", "crown_land"};
@@ -354,8 +384,8 @@ void V3::PoliticalManager::convertAllCountries(const ClayManager& clayManager,
 void V3::PoliticalManager::determineAndApplyWesternization(const mappers::CultureMapper& cultureMapper, const Configuration::EUROCENTRISM eurocentrism)
 {
 	Log(LogLevel::Info) << "-> Determining Westernization.";
-	double topTech = 0;
 	double topInstitutions = 0;
+	std::vector<std::pair<double, double>> landedTechs; // techs, population
 
 	// Determine top tech/institutions.
 	for (const auto& country: countries | std::views::values)
@@ -365,13 +395,13 @@ void V3::PoliticalManager::determineAndApplyWesternization(const mappers::Cultur
 		const auto& sourceCountry = country->getSourceCountry();
 		if (sourceCountry->getLocations().empty())
 			continue; // dead nations are stuck.
-		const auto totalTechs = country->getTotalTechs();
-		if (totalTechs > topTech)
-			topTech = totalTechs;
+		landedTechs.emplace_back(country->getTotalTechs(), std::max(sourceCountry->getPopulation(), 0.0));
 		const auto currInstitutions = static_cast<double>(sourceCountry->getInstitutions().size());
 		if (currInstitutions > topInstitutions)
 			topInstitutions = currInstitutions;
 	}
+	const auto topTech = determineLeadingPackTech(landedTechs);
+	Log(LogLevel::Info) << "<> The leading pack stands at " << topTech << " techs, " << topInstitutions << " institutions.";
 
 	// and distribute tech level.
 	int civs = 0;
