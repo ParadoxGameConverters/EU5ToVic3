@@ -53,11 +53,10 @@ void OUT::outCountryLocs(std::ostream& output,
 	for (const auto& country: countries | std::views::values)
 	{
 		const auto& tag = country->getTag();
-		// EU5 countries go by their EU5 names, even on vanilla tags: CHI held by the Yuan is Yuan. Everyone else keeps what Vic3 calls them.
-		const auto fromEU5 = country->getSourceCountry() != nullptr;
-		if (fromEU5 || !isKnown(knownLocs, tag, language))
+		// A vanilla tag goes by its vanilla name, even when an EU5 country took it over. Only tags Vic3 has no names for get ours.
+		if (!isKnown(knownLocs, tag, language))
 			output << " " << tag << ": \"" << sanitize(country->getName(language)) << "\"\n";
-		if (fromEU5 || !isKnown(knownLocs, tag + "_ADJ", language))
+		if (!isKnown(knownLocs, tag + "_ADJ", language))
 			output << " " << tag << "_ADJ: \"" << sanitize(country->getAdjective(language)) << "\"\n";
 		// Always overwrite flavor to avoid anachronistic loc.
 		output << " " << tag << "_FLAVOR_TEXT: \"$GENERIC_FLAVOR_TEXT$\"\n";

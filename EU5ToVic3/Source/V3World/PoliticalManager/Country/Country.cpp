@@ -20,6 +20,10 @@
 
 namespace
 {
+// A second (or third) primary culture is rare in Vic3. We grant one only when a culture other than our own makes up at least this share of
+// our people. Ivo's call was somewhere at 30-40%. EU5 accepted cultures don't enter into this at all, same as in EU4ToVic3.
+constexpr double ADDITIONAL_PRIMARY_CULTURE_SHARE = 0.35;
+
 commonItems::Color generateDecentralizedColors(const std::string& tag)
 {
 	if (tag.size() < 3)
@@ -348,30 +352,36 @@ void V3::Country::convertFromEU5Country(const ClayManager& clayManager,
 
 void V3::Country::convertColors()
 {
-	// EU4ToVic3 went with vanilla colors first ("Red Venice FTW"). EU5's map colors are what the player looked at for the past 500 years,
-	// so they win here, and vanilla only fills in what EU5 doesn't have.
-	if (sourceCountry->getColor())
-		processedData.color = sourceCountry->getColor();
-	else if (vanillaData && vanillaData->color && !isVanillaForcedDecentralized())
+	// color - using eu5 colors so people don't lose their shit over red venice and orange england.
+	// Strike that. Red Venice FTW.
+	// A vanilla tag keeps its vanilla colors (Decentralized World keeps vanilla's colors for the tags it borrows). Only countries Vic3 doesn't
+	// know - generated tags and tags without vanilla data - get EU5's.
+	if (vanillaData && vanillaData->color)
 		processedData.color = vanillaData->color;
-	else
-	{
-		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " has no color. Painting " << tag << " ourselves.";
-		processedData.color = generateDecentralizedColors(tag);
-	}
-
-	// Vanilla unit colors are as good as any, EU5 ones don't map onto Vic3 unit colors anyway.
 	if (vanillaData && vanillaData->primaryUnitColor)
 		processedData.primaryUnitColor = vanillaData->primaryUnitColor;
 	if (vanillaData && vanillaData->secondaryUnitColor)
 		processedData.secondaryUnitColor = vanillaData->secondaryUnitColor;
 	if (vanillaData && vanillaData->tertiaryUnitColor)
 		processedData.tertiaryUnitColor = vanillaData->tertiaryUnitColor;
+	if (!processedData.color && sourceCountry->getColor())
+		processedData.color = sourceCountry->getColor();
+	if (!processedData.color)
+	{
+		// EU4ToVic3 left this to the game. The game assigns black, and we'd rather not.
+		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " has no color. Painting " << tag << " ourselves.";
+		processedData.color = generateDecentralizedColors(tag);
+	}
+
+	// Maybe we're a colonial nation? In that case our colors will be within 1-2 of the overlord. We neeed to fluctuate.
+	if (!sourceCountry->getOverlord().empty() && sourceCountry->isColony() && processedData.color)
+		processedData.color->RandomlyFluctuate(30);
 }
 
 void V3::Country::convertLocalizations()
 {
-	// EU5 locs. These came through country_name, so CHI ruled by the Yuan is Yuan, not China.
+	// EU5 locs. These came through country_name, so CHI ruled by the Yuan is Yuan, not China. They only reach the output for tags Vic3 has no
+	// names for: a vanilla tag goes by its vanilla name, same as in EU4ToVic3.
 	processedData.name = sourceCountry->getName("english");
 	processedData.adjective = sourceCountry->getAdjective("english");
 	processedData.namesByLanguage = sourceCountry->getAllNameLocalizations();
@@ -492,13 +502,32 @@ void V3::Country::convertCulture(const ClayManager& clayManager,
 {
 	// Cultures can be tricky. We may have neocultures generated for our pops, meaning we need to account for being a neoculture country.
 	// We also can easily have a primary culture with 0 actual pops in our country.
-	// EU4ToVic3 ignored accepted cultures completely. EU5 accepted cultures are a deliberate choice of the player though, and Vic3 allows
-	// several primary cultures, so we keep those our people actually belong to (see census below).
+	// Again, as for Vic2 and EU4ToVic3, we're *ignoring* accepted cultures completely.
 
-	if (!sourceCountry->getPrimaryCulture().empty())
+	if (sourceCountry->getPrimaryCulture().empty())
+		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " had no primary culture!";
+	else if (processedData.capitalStateName.empty())
 	{
-		// Is by any chance the capital in some colonial region, where the eu5 primary culture is an invasive species?
-		// We leave such questions to the cultureMapper.
+		// We already resurrected dead capitals... Default.
+		// TODO: Try to figure out where's a majority of cores? Maybe?
+		const auto& cultureMatch = cultureMapper.cultureMatch(clayManager,
+			 cultureLoader,
+			 religionLoader,
+			 sourceCountry->getPrimaryCulture(),
+			 sourceCountry->getReligion(),
+			 "",
+			 tag,
+			 false,
+			 false);
+		if (cultureMatch)
+			processedData.cultures.emplace(*cultureMatch);
+		else
+			Log(LogLevel::Warning) << "Could not set primary culture for " << tag << "!";
+	}
+	else
+	{
+		// We have a capital. This is good. Is by any chance the capital in some colonial region, where the eu5 primary culture is an invasive
+		// species? We leave such questions to the cultureMapper.
 		const auto& cultureMatch = cultureMapper.suspiciousCultureMatch(clayManager,
 			 cultureLoader,
 			 religionLoader,
@@ -509,32 +538,16 @@ void V3::Country::convertCulture(const ClayManager& clayManager,
 		if (cultureMatch)
 			processedData.cultures.emplace(*cultureMatch);
 	}
-	else
-		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " had no primary culture!";
 
+	// Our people may disagree. A culture that's a big chunk of everyone living here is a primary culture too, whatever EU5 thought of it.
 	const auto census = getCensus();
 	const auto totalPeople = std::accumulate(census.begin(), census.end(), 0.0, [](double sum, const auto& entry) {
 		return sum + entry.second;
 	});
-
-	// Accepted cultures make the cut when at least 5% of our people belong to them. An accepted culture with no people here
-	// would only invite (and annoy) emigrants from elsewhere.
-	for (const auto& acceptedCulture: sourceCountry->getAcceptedCultures())
-	{
-		const auto& cultureMatch = cultureMapper.cultureMatch(clayManager,
-			 cultureLoader,
-			 religionLoader,
-			 acceptedCulture,
-			 sourceCountry->getReligion(),
-			 processedData.capitalStateName,
-			 tag,
-			 false,
-			 true);
-		if (!cultureMatch || processedData.cultures.contains(*cultureMatch))
-			continue;
-		if (totalPeople > 0 && census.contains(*cultureMatch) && census.at(*cultureMatch) / totalPeople >= 0.05)
-			processedData.cultures.emplace(*cultureMatch);
-	}
+	if (!processedData.cultures.empty() && totalPeople > 0)
+		for (const auto& [culture, people]: census)
+			if (!processedData.cultures.contains(culture) && people / totalPeople >= ADDITIONAL_PRIMARY_CULTURE_SHARE)
+				processedData.cultures.emplace(culture);
 
 	if (!processedData.cultures.empty())
 		return;

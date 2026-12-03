@@ -79,6 +79,8 @@ class Country: commonItems::parser
 	[[nodiscard]] const auto& getConsort() const { return consort; }
 	[[nodiscard]] const auto& getOverlord() const { return overlord; }
 	[[nodiscard]] const auto& getSubjectType() const { return subjectType; }
+	// EU5's colonial subjects. EU4 had colonial nations as a government flag, EU5 has them as subject types.
+	[[nodiscard]] bool isColony() const { return subjectType == "colonial_nation" || subjectType == "conquistador"; }
 	[[nodiscard]] const auto& getSubjects() const { return subjects; }
 	[[nodiscard]] const auto& getAllies() const { return allies; }
 	[[nodiscard]] const auto& getRivals() const { return rivals; }

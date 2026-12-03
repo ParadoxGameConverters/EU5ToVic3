@@ -580,7 +580,7 @@ TEST(V3World_CountryTests, EU5CountryCanBeConverted)
 	convert(country, conversion);
 
 	const auto& data = country.getProcessedData();
-	EXPECT_EQ(commonItems::Color(std::array{10, 20, 30}), data.color); // EU5 colors win.
+	EXPECT_EQ(commonItems::Color(std::array{10, 20, 30}), data.color); // no vanilla data, so EU5 colors.
 	EXPECT_EQ("Sweden", country.getName("english"));
 	EXPECT_EQ("Schweden", country.getName("german"));
 	EXPECT_EQ("Sweden", country.getName("french")); // english stands in.
@@ -610,22 +610,77 @@ TEST(V3World_CountryTests, ApostrophesAndQuotesInEU5NamesAreDefused)
 	EXPECT_EQ("`Kauaian`", country.getAdjective("english"));
 }
 
-TEST(V3World_CountryTests, AcceptedCulturesNeedPeopleToMatter)
+TEST(V3World_CountryTests, AcceptedCulturesAreIgnored)
 {
+	// Same as EU4ToVic3: EU5 accepted cultures mean nothing to Vic3, not even when a few of our people belong to them.
 	auto conversion = prepConversion();
 	const auto eu5Country = prepEU5Country("SWE", "");
 	eu5Country->setPrimaryCulture("culture1");
-	eu5Country->addAcceptedCulture("culture2"); // 10% of our people
-	eu5Country->addAcceptedCulture("culture3"); // 2% of our people (as vic3culture)
+	eu5Country->addAcceptedCulture("culture2"); // 30% of our people, not enough.
+	eu5Country->addAcceptedCulture("culture3"); // nobody here.
 
 	V3::Country country;
 	country.setTag("SWE");
 	country.setSourceCountry(eu5Country);
-	country.addSubState(
-		 makeSubState("STATE_TEST_1", {people("culture1", "catholic", 88), people("culture2", "catholic", 10), people("vic3culture", "catholic", 2)}));
+	country.addSubState(makeSubState("STATE_TEST_1", {people("culture1", "catholic", 70), people("culture2", "catholic", 30)}));
 	convert(country, conversion);
 
+	EXPECT_THAT(country.getProcessedData().cultures, testing::UnorderedElementsAre("culture1"));
+}
+
+TEST(V3World_CountryTests, AnyCultureOfAtLeastAThirdOfOurPeopleIsPrimaryToo)
+{
+	// 35% and up of our people make a culture ours, accepted or not. Dual primary cultures are rare in Vic3, and should stay rare.
+	auto conversion = prepConversion();
+	const auto eu5Country = prepEU5Country("SWE", "");
+	eu5Country->setPrimaryCulture("culture1");
+
+	V3::Country country;
+	country.setTag("SWE");
+	country.setSourceCountry(eu5Country);
+	country.addSubState(makeSubState("STATE_TEST_1", {people("culture1", "catholic", 25), people("culture2", "catholic", 40)}));
+	country.addSubState(makeSubState("STATE_TEST_2", {people("culture2", "catholic", 5), people("vic3culture", "catholic", 30)}));
+	convert(country, conversion);
+
+	// culture2 is 45%, vic3culture 30% and culture1 25%. culture1 is ours by EU5's word regardless.
 	EXPECT_THAT(country.getProcessedData().cultures, testing::UnorderedElementsAre("culture1", "culture2"));
+}
+
+TEST(V3World_CountryTests, VanillaTagsKeepVanillaColorsWhileOthersTakeEU5Colors)
+{
+	auto conversion = prepConversion();
+	std::stringstream vanillaDefinition("color = { 1 2 3 } primary_unit_color = { 4 5 6 } country_type = recognized");
+	V3::Country swe;
+	swe.setTag("SWE");
+	swe.initializeCountry(vanillaDefinition);
+	swe.setSourceCountry(prepEU5Country("SWE", "color = rgb { 10 20 30 }"));
+	convert(swe, conversion);
+
+	V3::Country x01;
+	x01.setTag("X01");
+	x01.setSourceCountry(prepEU5Country("SVE", "color = rgb { 10 20 30 }"));
+	convert(x01, conversion);
+
+	EXPECT_EQ(commonItems::Color(std::array{1, 2, 3}), swe.getProcessedData().color); // Red Venice FTW.
+	EXPECT_EQ(commonItems::Color(std::array{4, 5, 6}), swe.getProcessedData().primaryUnitColor);
+	EXPECT_EQ(commonItems::Color(std::array{10, 20, 30}), x01.getProcessedData().color);
+	EXPECT_FALSE(x01.getProcessedData().primaryUnitColor);
+}
+
+TEST(V3World_CountryTests, ColonialSubjectsFluctuateAwayFromTheirOverlordsColor)
+{
+	auto conversion = prepConversion();
+	const auto eu5Country = prepEU5Country("C01", "color = rgb { 100 100 100 }");
+	eu5Country->setOverlord("CAS", "colonial_nation");
+	ASSERT_TRUE(eu5Country->isColony());
+
+	V3::Country country;
+	country.setTag("C01");
+	country.setSourceCountry(eu5Country);
+	convert(country, conversion);
+
+	ASSERT_TRUE(country.getProcessedData().color);
+	EXPECT_NE(commonItems::Color(std::array{100, 100, 100}), *country.getProcessedData().color);
 }
 
 TEST(V3World_CountryTests, EU5CountryWithNothingFallsBackOnItsPeople)

@@ -50,23 +50,43 @@ TEST(Output_OutLocalizationsTests, KnownCountriesKeepVanillaLocsInLanguagesVanil
 	EXPECT_THAT(english.str(), testing::HasSubstr(" SWE_FLAVOR_TEXT: \"$GENERIC_FLAVOR_TEXT$\"\n"));
 }
 
-TEST(Output_OutLocalizationsTests, EU5CountriesAlwaysGoByTheirEU5Names)
+TEST(Output_OutLocalizationsTests, EU5CountriesOnVanillaTagsGoByVanillaNames)
 {
-	// CHI held by the Yuan is Yuan, whatever vanilla calls CHI. Here SWE is held by EU5 "Svea".
+	// EU5 "Svea" took over vanilla SWE. Same as in EU4ToVic3, Sweden stays Sweden.
 	const auto eu5Country = std::make_shared<EU5::Country>("SWE", 1);
 	auto swe = std::make_shared<V3::Country>();
 	swe->setTag("SWE");
 	swe->setSourceCountry(eu5Country);
 	V3::ProcessedData data;
-	data.namesByLanguage = {{"english", "Svea \"the Great\""}};
+	data.namesByLanguage = {{"english", "Svea"}};
 	data.adjectivesByLanguage = {{"english", "Svean"}};
 	swe->setProcessedData(data);
 
 	std::stringstream output;
 	OUT::outCountryLocs(output, "english", {{"SWE", swe}}, prepKnownLocs());
 
-	EXPECT_THAT(output.str(), testing::HasSubstr(" SWE: \"Svea 'the Great'\"\n"));
-	EXPECT_THAT(output.str(), testing::HasSubstr(" SWE_ADJ: \"Svean\"\n"));
+	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr("Svea")));
+	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr(" SWE:")));
+	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr(" SWE_ADJ:")));
+}
+
+TEST(Output_OutLocalizationsTests, EU5CountriesOnTagsVicDoesNotKnowGoByTheirEU5Names)
+{
+	// Generated tags have no vanilla names, so EU5's it is - quotes defused.
+	const auto eu5Country = std::make_shared<EU5::Country>("SVE", 1);
+	auto x01 = std::make_shared<V3::Country>();
+	x01->setTag("X01");
+	x01->setSourceCountry(eu5Country);
+	V3::ProcessedData data;
+	data.namesByLanguage = {{"english", "Svea \"the Great\""}};
+	data.adjectivesByLanguage = {{"english", "Svean"}};
+	x01->setProcessedData(data);
+
+	std::stringstream output;
+	OUT::outCountryLocs(output, "english", {{"X01", x01}}, prepKnownLocs());
+
+	EXPECT_THAT(output.str(), testing::HasSubstr(" X01: \"Svea 'the Great'\"\n"));
+	EXPECT_THAT(output.str(), testing::HasSubstr(" X01_ADJ: \"Svean\"\n"));
 }
 
 TEST(Output_OutLocalizationsTests, CultureLocsFallBackSensibly)
