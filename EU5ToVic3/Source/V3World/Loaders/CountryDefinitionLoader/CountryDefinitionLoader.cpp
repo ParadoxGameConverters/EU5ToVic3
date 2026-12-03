@@ -35,6 +35,8 @@ void V3::CountryDefinitionLoader::registerKeys()
 		newCountry->initializeCountry(theStream);
 		if (!newCountry->isCountryDynamic()) // don't use their dynamic tags! Just ignore them.
 			countries[countryTag] = newCountry;
+		else
+			dynamicTags.emplace(countryTag); // ... but remember them, so nobody else gets handed one.
 	});
 }
 

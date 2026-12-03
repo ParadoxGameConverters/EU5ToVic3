@@ -9,43 +9,28 @@ void mappers::CountryTierMapper::loadMappingRules(const std::filesystem::path& f
 	registerKeys();
 	parseFile(filePath);
 	clearRegisteredKeywords();
-	Log(LogLevel::Info) << "<> " << vanillaMappings.size() + vnMappings.size() << " rules loaded.";
+	Log(LogLevel::Info) << "<> " << mappings.size() << " rules loaded.";
+}
+
+void mappers::CountryTierMapper::loadMappingRules(std::istream& theStream)
+{
+	registerKeys();
+	parseStream(theStream);
+	clearRegisteredKeywords();
 }
 
 void mappers::CountryTierMapper::registerKeys()
 {
-	registerKeyword("vanilla", [this](std::istream& theStream) {
-		vanillaGame = true;
-		gameTypeParser.parseStream(theStream);
-	});
-	registerKeyword("vn", [this](std::istream& theStream) {
-		vanillaGame = false;
-		gameTypeParser.parseStream(theStream);
-	});
-	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-
-	gameTypeParser.registerRegex(commonItems::catchallRegex, [this](const std::string& tierName, std::istream& theStream) {
+	registerRegex(commonItems::catchallRegex, [this](const std::string& tierName, std::istream& theStream) {
 		const auto mapping = CountryTierMapping(theStream, tierName);
-		if (vanillaGame)
-			vanillaMappings.emplace_back(mapping);
-		else
-			vnMappings.emplace_back(mapping);
+		mappings.emplace_back(mapping);
 	});
 }
 
-std::optional<std::string> mappers::CountryTierMapper::matchCountryTier(const int rank, const size_t size, const bool vn) const
+std::optional<std::string> mappers::CountryTierMapper::matchCountryTier(const std::string& rank, const size_t size) const
 {
-	if (!vn)
-	{
-		for (const auto& mapping: vanillaMappings)
-			if (const auto& match = mapping.matchTier(rank, size); match)
-				return *match;
-	}
-	else
-	{
-		for (const auto& mapping: vnMappings)
-			if (const auto& match = mapping.matchTier(rank, size); match)
-				return *match;
-	}
+	for (const auto& mapping: mappings)
+		if (const auto& match = mapping.matchTier(rank, size); match)
+			return *match;
 	return std::nullopt;
 }

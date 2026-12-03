@@ -58,27 +58,38 @@ bool mappers::CountryMapper::tagIsNonCanon(const std::string& tag) const
 
 std::string mappers::CountryMapper::generateNewTag()
 {
+	// A 1337 observer save has 1693 living countries, and Decentralized World already holds some 570 of the A00..X99 tags.
+	// Two digits alone won't stretch, so once they run out we go on with a digit and a letter (X0A, X0B...), still non-canon.
 	while (generatedV3TagPrefix >= 'A')
 	{
 		std::ostringstream generatedV3TagStream;
-		generatedV3TagStream << generatedV3TagPrefix << std::setfill('0') << std::setw(2) << generatedV3TagSuffix;
+		generatedV3TagStream << generatedV3TagPrefix;
+		if (!generatingAlphaSuffixes)
+			generatedV3TagStream << std::setfill('0') << std::setw(2) << generatedV3TagSuffix;
+		else
+			generatedV3TagStream << generatedV3TagSuffix / 26 << static_cast<char>('A' + generatedV3TagSuffix % 26);
 		auto v3Tag = generatedV3TagStream.str();
 
 		++generatedV3TagSuffix;
-		if (generatedV3TagSuffix > 99)
+		if (generatedV3TagSuffix > (generatingAlphaSuffixes ? 259 : 99))
 		{
 			generatedV3TagSuffix = 0;
 			--generatedV3TagPrefix;
+			if (generatedV3TagPrefix < 'A' && !generatingAlphaSuffixes)
+			{
+				generatingAlphaSuffixes = true;
+				generatedV3TagPrefix = 'X';
+			}
 		}
 
-		if (!tagIsAlreadyAssigned(v3Tag) && !knownVanillaV3Tags.contains(v3Tag))
+		if (!tagIsAlreadyAssigned(v3Tag) && !knownVanillaV3Tags.contains(v3Tag) && !reservedV3Tags.contains(v3Tag))
 		{
 			dynamicallyGeneratedTags.emplace(v3Tag);
 			return v3Tag;
 		}
 	}
 
-	// 2400 generated tags and none free. That's not bad input any more, there's no sane output left to make.
+	// 8640 generated tags and none free. That's not bad input any more, there's no sane output left to make.
 	throw std::runtime_error("Ran out of valid generated V3 tags.");
 }
 
@@ -189,6 +200,11 @@ std::string mappers::CountryMapper::mapToTag(const std::string& eu5Tag, const st
 	{
 		if (tagIsAlreadyAssigned(*v3Tag)) // it it taken already?
 			newTag = generateNewTag();
+		else if (reservedV3Tags.contains(*v3Tag)) // Decentralized World owns it, or vanilla keeps it for dynamic countries.
+		{
+			Log(LogLevel::Warning) << "Country mapping for " << eu5Tag << " points to reserved tag " << *v3Tag << ". Generating a new one.";
+			newTag = generateNewTag();
+		}
 		else
 			newTag = *v3Tag;
 	}

@@ -296,15 +296,29 @@ TEST(Mappers_CountryMapperTests, newTagCanBeRequested)
 	EXPECT_EQ("X02", tag);
 }
 
-TEST(Mappers_CountryMapperTests, tagGeneratorThrowsAfterExhaustingValidPrefixes)
+TEST(Mappers_CountryMapperTests, tagGeneratorMovesOnToLettersAfterDigits)
 {
 	mappers::CountryMapper mapper;
 
 	std::string tag;
 	for (auto index = 0; index < ('X' - 'A' + 1) * 100; ++index)
 		tag = mapper.requestNewV3Tag();
+	EXPECT_EQ("A99", tag); // two digits are done.
 
-	EXPECT_EQ("A99", tag);
+	EXPECT_EQ("X0A", mapper.requestNewV3Tag()); // so on with a digit and a letter.
+	EXPECT_EQ("X0B", mapper.requestNewV3Tag());
+	EXPECT_TRUE(mapper.tagIsNonCanon("X0B"));
+}
+
+TEST(Mappers_CountryMapperTests, tagGeneratorThrowsAfterExhaustingValidPrefixes)
+{
+	mappers::CountryMapper mapper;
+
+	std::string tag;
+	for (auto index = 0; index < ('X' - 'A' + 1) * (100 + 260); ++index)
+		tag = mapper.requestNewV3Tag();
+
+	EXPECT_EQ("A9Z", tag);
 	EXPECT_THROW(
 		 {
 			 const auto exhaustedTag = mapper.requestNewV3Tag();
@@ -344,4 +358,50 @@ TEST(Mappers_CountryMapperTests, relinkingUnknownTagComplainsAndDoesNothing)
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Relinking eu5 tag NON failed, it was never linked!)"));
 	EXPECT_FALSE(mapper.getV3Tag("NON"));
 	EXPECT_FALSE(mapper.getEU5Tag("X01"));
+}
+
+TEST(Mappers_CountryMapperTests, tagGeneratorSkipsReservedTags)
+{
+	mappers::CountryMapper mapper;
+	mapper.registerReservedV3Tag("X00"); // Decentralized World holds this one.
+	mapper.registerReservedV3Tag("X01");
+
+	EXPECT_TRUE(mapper.tagIsReserved("X00"));
+	EXPECT_FALSE(mapper.tagIsReserved("X02"));
+	EXPECT_EQ("X02", mapper.requestNewV3Tag());
+}
+
+TEST(Mappers_CountryMapperTests, rulesPointingAtReservedTagsGenerateANewTag)
+{
+	std::stringstream input;
+	input << "link = { eu5 = SWE vic3 = Z01 } # some DW tag nobody should take\n";
+	input << "link = { eu5 = DAN vic3 = DEN }\n";
+	mappers::CountryMapper mapper;
+	mapper.loadMappingRules(input);
+	mapper.registerReservedV3Tag("Z01");
+
+	const auto swe = std::make_shared<EU5::Country>("SWE", 1);
+	const auto dan = std::make_shared<EU5::Country>("DAN", 2);
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const auto sweTag = mapper.assignV3TagToEU5Country(swe);
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_EQ("X00", sweTag);
+	EXPECT_EQ("DEN", mapper.assignV3TagToEU5Country(dan));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country mapping for SWE points to reserved tag Z01. Generating a new one."));
+}
+
+TEST(Mappers_CountryMapperTests, unmappedEU5TagsNeverLandOnKnownVanillaTags)
+{
+	mappers::CountryMapper mapper;
+	mapper.registerKnownVanillaV3Tag("X00"); // vanilla knows these, even if nobody converts them.
+	mapper.registerKnownVanillaV3Tag("X01");
+
+	const auto country = std::make_shared<EU5::Country>("NEW", 1); // a new EU5 tag, no rules for it.
+
+	EXPECT_EQ("X02", mapper.assignV3TagToEU5Country(country));
+	EXPECT_EQ("X02", mapper.assignV3TagToEU5Country(country)); // and asking again changes nothing.
 }

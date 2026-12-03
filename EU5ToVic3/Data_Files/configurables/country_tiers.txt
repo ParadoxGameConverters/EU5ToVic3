@@ -1,0 +1,14 @@
+# This is a map of EU5 country ranks to Vic3 tiers. Size means MAX Vic3 substates the country holds, so
+# grand_principality = { rank = rank_kingdom size = 3 }
+# means an EU5 kingdom present in up to 3 Vic3 states (substates) would map to grand_principality.
+# First match wins, ranks must match exactly. EU5 ranks are rank_county, rank_duchy, rank_kingdom and rank_empire.
+# A country without a rank (and many EU5 countries have none in the save) or with a rank not listed here becomes a principality.
+
+city_state = { rank = rank_county size = 1 }
+principality = { rank = rank_county }
+principality = { rank = rank_duchy size = 3 }
+grand_principality = { rank = rank_duchy }
+grand_principality = { rank = rank_kingdom size = 3 }
+kingdom = { rank = rank_kingdom }
+empire = { rank = rank_empire size = 20 }
+hegemony = { rank = rank_empire }

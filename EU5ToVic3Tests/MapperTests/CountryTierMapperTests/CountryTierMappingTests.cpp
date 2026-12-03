@@ -6,30 +6,41 @@ TEST(Mappers_CountryTierMappingTests, NoMatchReturnNull)
 {
 	const mappers::CountryTierMapping mapping;
 
-	EXPECT_FALSE(mapping.matchTier(1, 1));
+	EXPECT_FALSE(mapping.matchTier("rank_county", 1));
+	EXPECT_FALSE(mapping.matchTier("", 1)); // a blank mapping must not match a blank rank.
 }
 
 TEST(Mappers_CountryTierMappingTests, MatchSucceedsOnRank)
 {
 	std::stringstream input;
-	input << "rank = 4";
+	input << "rank = rank_kingdom";
 	const mappers::CountryTierMapping mapping(input, "theRank");
 
-	EXPECT_FALSE(mapping.matchTier(5, 0));
+	EXPECT_FALSE(mapping.matchTier("rank_empire", 0));
+	EXPECT_FALSE(mapping.matchTier("rank_duchy", 0)); // ranks are names now, not a ladder.
 
-	ASSERT_TRUE(mapping.matchTier(4, 0));
-	EXPECT_EQ("theRank", *mapping.matchTier(4, 0));
+	ASSERT_TRUE(mapping.matchTier("rank_kingdom", 0));
+	EXPECT_EQ("theRank", *mapping.matchTier("rank_kingdom", 99));
 }
 
 TEST(Mappers_CountryTierMappingTests, MatchSucceedsOnRankAndSize)
 {
 	std::stringstream input;
-	input << "rank = 4 size = 5";
+	input << "rank = rank_kingdom size = 5";
 	const mappers::CountryTierMapping mapping(input, "theRank");
 
-	EXPECT_FALSE(mapping.matchTier(4, 10));
+	EXPECT_FALSE(mapping.matchTier("rank_kingdom", 10));
 
-	ASSERT_TRUE(mapping.matchTier(4, 5));
-	ASSERT_TRUE(mapping.matchTier(4, 2));
-	EXPECT_EQ("theRank", *mapping.matchTier(4, 5));
+	ASSERT_TRUE(mapping.matchTier("rank_kingdom", 5));
+	ASSERT_TRUE(mapping.matchTier("rank_kingdom", 2));
+	EXPECT_EQ("theRank", *mapping.matchTier("rank_kingdom", 5));
+}
+
+TEST(Mappers_CountryTierMappingTests, NegativeSizeIsIgnored)
+{
+	std::stringstream input;
+	input << "rank = rank_county size = -3 garbage = { 1 2 }";
+	const mappers::CountryTierMapping mapping(input, "theRank");
+
+	EXPECT_EQ("theRank", *mapping.matchTier("rank_county", 7));
 }

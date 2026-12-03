@@ -12,19 +12,21 @@ mappers::CountryTierMapping::CountryTierMapping(std::istream& theStream, std::st
 void mappers::CountryTierMapping::registerKeys()
 {
 	registerKeyword("size", [this](std::istream& theStream) {
-		size = commonItems::getInt(theStream);
+		const auto theSize = commonItems::getInt(theStream);
+		if (theSize >= 0) // a negative size is a typo, and would otherwise wrap around into "any size".
+			size = static_cast<size_t>(theSize);
 	});
 	registerKeyword("rank", [this](std::istream& theStream) {
-		rank = commonItems::getInt(theStream);
+		rank = commonItems::getString(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-std::optional<std::string> mappers::CountryTierMapping::matchTier(const int incRank, const size_t incSize) const
+std::optional<std::string> mappers::CountryTierMapping::matchTier(const std::string& incRank, const size_t incSize) const
 {
-	if (size && incSize > *size)
+	if (rank.empty() || incRank != rank)
 		return std::nullopt;
-	if (incRank > rank)
+	if (size && incSize > *size)
 		return std::nullopt;
 	return name;
 }
