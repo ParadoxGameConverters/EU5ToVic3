@@ -93,13 +93,11 @@ TEST(Output_OutCountriesTests, SocialHierarchyIsWrittenIntoTheDefinition)
 	EXPECT_EQ("REPLACE_OR_CREATE:BNG ?= {\n\tsocial_hierarchy = british_indian_caste_system\n}\n\n", output.str());
 }
 
-TEST(Output_OutCountriesTests, InterestGroupsAndInstitutionsAreWritten)
+TEST(Output_OutCountriesTests, RulingInterestGroupsAndInstitutionsAreWritten)
 {
 	auto country = prepCountry();
 	auto data = country.getProcessedData();
 	data.ideaEffect.rulingInterestGroups = {"ig_landowners", "ig_devout"};
-	data.ideaEffect.boostedInterestGroups = {"ig_landowners"};
-	data.ideaEffect.suppressedInterestGroups = {"ig_intelligentsia"};
 	data.institutions = {{"institution_schools", 1}};
 	country.setProcessedData(data);
 
@@ -111,8 +109,6 @@ TEST(Output_OutCountriesTests, InterestGroupsAndInstitutionsAreWritten)
 	expected << "\t\teffect_starting_politics_traditional = yes\n";
 	expected << "\t\tactivate_law = law_type:law_monarchy\n";
 	expected << "\t\tset_ruling_interest_groups = {\n\t\t\tig_devout ig_landowners \n\t\t}\n";
-	expected << "\t\tig:ig_landowners ?= {\n\t\t\tset_bolstering = yes\n\t\t}\n"; // not set_ig_bolstering, that's pre-1.15.
-	expected << "\t\tig:ig_intelligentsia ?= {\n\t\t\tset_suppression = yes\n\t\t}\n";
 	expected << "\t\tset_institution_investment_level = {\n\t\t\tinstitution = institution_schools\n\t\t\tlevel = 1\n\t\t}\n";
 	expected << "\t}\n";
 	EXPECT_EQ(expected.str(), output.str());

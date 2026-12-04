@@ -15,8 +15,6 @@ struct IdeaEffect
 	int dip = 0;
 	int mil = 0;
 	std::set<std::string> rulingInterestGroups;
-	std::set<std::string> boostedInterestGroups;
-	std::set<std::string> suppressedInterestGroups;
 };
 class IdeaEffectsMapper: commonItems::parser
 {

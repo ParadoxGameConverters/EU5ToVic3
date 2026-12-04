@@ -17,6 +17,7 @@
 #include "TraitDefinitionLoader/TraitDefinitionLoader.h"
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <numeric>
 #include <ranges>
 #include <sstream>
@@ -25,9 +26,37 @@ namespace
 {
 std::string normalizeString(const std::string& input)
 {
+	// Loc keys take letters, digits, underscores and dashes. Whatever else survives normalizing (Chṳ̂n comes out as Ch0^n) becomes an underscore.
 	auto toReturn = commonItems::normalizeUTF8Path(input);
-	std::replace(toReturn.begin(), toReturn.end(), ' ', '_');
-	std::replace(toReturn.begin(), toReturn.end(), '\'', '_');
+	std::ranges::replace_if(
+		 toReturn,
+		 [](const unsigned char c) {
+			 return !std::isalnum(c) && c != '_' && c != '-';
+		 },
+		 '_');
+	return toReturn;
+}
+
+std::string resolveReferences(const std::string& text, const EU5::EU5LocalizationLoader& eu5Locs)
+{
+	// Some names point elsewhere: name_bernard.walloon_dialect = "$name_bernard$".
+	std::string toReturn;
+	size_t position = 0;
+	while (position < text.size())
+	{
+		const auto open = text.find('$', position);
+		const auto close = open == std::string::npos ? std::string::npos : text.find('$', open + 1);
+		if (close == std::string::npos)
+		{
+			toReturn += text.substr(position);
+			break;
+		}
+		toReturn += text.substr(position, open - position);
+		const auto& key = text.substr(open + 1, close - open - 1);
+		if (const auto& loc = eu5Locs.getTextForKey(key, "english"); loc && loc->find('$') == std::string::npos)
+			toReturn += *loc;
+		position = close + 1;
+	}
 	return toReturn;
 }
 
@@ -70,6 +99,7 @@ std::string localizeName(const std::string& name, const std::vector<std::string>
 			if (text.empty())
 				if (const auto& loc = eu5Locs.getTextForKey(part, "english"); loc)
 					text = *loc;
+			text = resolveReferences(text, eu5Locs);
 			if (text.empty())
 				continue; // A key nobody localized is no name at all.
 		}

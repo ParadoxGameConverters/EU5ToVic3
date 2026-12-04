@@ -725,6 +725,39 @@ TEST(V3World_SubStateTests, WorkforceCapsBuildingCapacity)
 	EXPECT_EQ(1, subState.getBuildingCapacity(factory, {}, {}, {}, {}));
 }
 
+TEST(V3World_SubStateTests, ResourceBuildingsStopAtTheStateCap)
+{
+	// Home Counties can hold 6 logging camps, however many we already built.
+	auto homeState = std::make_shared<V3::State>();
+	std::stringstream stateInput("arable_land = 40 arable_resources = { building_rye_farm } capped_resources = { building_logging_camp = 6 }");
+	homeState->loadState(stateInput);
+	V3::SubState subState;
+	subState.setHomeState(homeState);
+	subState.setOwner(std::make_shared<V3::Country>());
+	subState.setCPBudget(1000);
+	subState.setResource("building_logging_camp", 6);
+	subState.setResource("bg_agriculture", 1);
+
+	auto loggingGroup = std::make_shared<V3::BuildingGroup>();
+	std::stringstream groupInput("capped_by_resources = yes");
+	loggingGroup->loadBuildingGroup(groupInput);
+	loggingGroup->setName("bg_logging");
+	V3::BuildingGroups buildingGroups;
+	buildingGroups.addBuildingGroup(loggingGroup);
+
+	const std::map<std::string, int> costTiers{{"construction_cost_low", 50}};
+	auto loggingCamp = std::make_shared<V3::Building>();
+	std::stringstream buildingInput("building_group = bg_logging required_construction = construction_cost_low");
+	loggingCamp->loadBuilding(buildingInput, costTiers);
+	loggingCamp->setName("building_logging_camp");
+	loggingCamp->setLevel(5);
+	subState.addBuilding(loggingCamp);
+
+	EXPECT_TRUE(subState.hasValidBuildings(buildingGroups, {}, {}, {})); // one more fits
+	loggingCamp->setLevel(6);
+	EXPECT_FALSE(subState.hasValidBuildings(buildingGroups, {}, {}, {})); // and that's it
+}
+
 TEST(V3World_SubStateTests, TreasuryCapsGovernmentFundedCapacity)
 {
 	const auto country = std::make_shared<V3::Country>();

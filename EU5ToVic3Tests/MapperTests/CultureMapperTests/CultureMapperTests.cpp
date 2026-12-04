@@ -30,7 +30,7 @@ EU5::CultureLoader prepCultureLoader()
 	languages << "	female_names = { name_mary }\n";
 	languages << "	dynasty_names = { name_dynasty }\n";
 	languages << "	lowborn = { muller Kant }\n";
-	languages << "	dialects = { named_dialect = { female_names = { name_anne } } }\n";
+	languages << "	dialects = { named_dialect = { female_names = { name_anne name_bertha name_chun } } }\n";
 	languages << "}\n";
 	cultureLoader.loadLanguages(languages, colorFactory);
 
@@ -88,6 +88,9 @@ EU5::EU5LocalizationLoader prepLocs()
 	input << " name_mary: \"Mary\"\n";
 	input << " name_anne: \"Anne\"\n";
 	input << " name_anne.named_dialect: \"Anja\"\n";
+	input << " name_berta: \"Berta\"\n";
+	input << " name_bertha.named_dialect: \"$name_berta$\"\n"; // pointing elsewhere
+	input << " name_chun: \"Chṳ̂n\"\n";
 	input << " name_dynasty: \"von Dynasty\"\n";
 	EU5::EU5LocalizationLoader locs;
 	locs.loadLocalizations(input);
@@ -548,8 +551,10 @@ TEST(Mappers_CultureMapperTests, generatedCulturesTakeNamesFromTheirEU5LanguageA
 	// raw where they're raw, and dropped where nobody localized them.
 	EXPECT_THAT(def.maleCommonFirstNames, testing::UnorderedElementsAre("eu5_Johann", "eu5_Johann_George", "eu5_Jean-Baptiste"));
 	EXPECT_THAT(def.maleRegalFirstNames, testing::UnorderedElementsAre("eu5_Johann", "eu5_Johann_George", "eu5_Jean-Baptiste"));
-	// Female names come from the dialect, which has its own.
-	EXPECT_THAT(def.femaleCommonFirstNames, testing::UnorderedElementsAre("eu5_Anja"));
+	// Female names come from the dialect, which has its own. One points to another name, and one has letters no loc key can carry.
+	EXPECT_THAT(def.femaleCommonFirstNames, testing::UnorderedElementsAre("eu5_Anja", "eu5_Berta", "eu5_Ch0_n"));
+	EXPECT_EQ("Berta", def.nameLocBlock.at("eu5_Berta"));
+	EXPECT_EQ("Chṳ̂n", def.nameLocBlock.at("eu5_Ch0_n"));
 	// Dynasties for nobles, lowborn names for commoners.
 	EXPECT_THAT(def.nobleLastNames, testing::UnorderedElementsAre("eu5_von_Dynasty"));
 	EXPECT_THAT(def.commonLastNames, testing::UnorderedElementsAre("eu5_Muller", "eu5_Kant"));

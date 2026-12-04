@@ -47,24 +47,12 @@ mappers::IdeaEffect mappers::IdeaEffectsMapper::getEffectForIdeas(const std::set
 			--interestGroupCounter[noIg];
 	}
 
-	// EU4ToVic3 had bolstering and suppression switched off, as Vic3 1.8 dropped them. 1.15 has them back as set_bolstering and
-	// set_suppression, and they cost authority every week. So we bolster only the IG our government favors most, and suppress only the
-	// one it dislikes most. Ties go to whoever comes first alphabetically, so the result doesn't depend on the order of the ideas.
-	std::optional<std::pair<std::string, int>> favorite;
-	std::optional<std::pair<std::string, int>> nemesis;
+	// No bolstering or suppression: Vic3 1.15 only bolsters and suppresses political movements, and there are none in history files.
 	for (const auto& [ig, count]: interestGroupCounter)
 	{
 		if (count >= 2)
 			effect.rulingInterestGroups.emplace(ig);
-		if (count > 0 && (!favorite || count > favorite->second))
-			favorite = std::pair(ig, count);
-		if (count < 0 && (!nemesis || count < nemesis->second))
-			nemesis = std::pair(ig, count);
 	}
-	if (favorite)
-		effect.boostedInterestGroups.emplace(favorite->first);
-	if (nemesis)
-		effect.suppressedInterestGroups.emplace(nemesis->first);
 
 	return effect;
 }

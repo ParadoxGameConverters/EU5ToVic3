@@ -62,11 +62,6 @@ void OUT::outHistoryCountry(std::ostream& output, const V3::Country& country)
 			output << ig << " ";
 		output << "\n\t\t}\n";
 	}
-	// Vic3 1.15 renamed set_ig_bolstering and set_ig_suppression. ?= as a mod may have dropped the interest group.
-	for (const auto& ig: ideaEffect.boostedInterestGroups)
-		output << "\t\tig:" << ig << " ?= {\n\t\t\tset_bolstering = yes\n\t\t}\n";
-	for (const auto& ig: ideaEffect.suppressedInterestGroups)
-		output << "\t\tig:" << ig << " ?= {\n\t\t\tset_suppression = yes\n\t\t}\n";
 	for (const auto& element: country.getProcessedData().vanillaHistoryElements)
 		output << "\t\t" << element << "\n";
 	for (const auto& [institution, level]: country.getProcessedData().institutions)

@@ -14,8 +14,6 @@ TEST(Mappers_IdeaEffectsMapperTests, NonsenseIdeasReturnEmptyEffect)
 	EXPECT_EQ(0, effect.adm);
 	EXPECT_EQ(0, effect.dip);
 	EXPECT_EQ(0, effect.mil);
-	EXPECT_TRUE(effect.boostedInterestGroups.empty());
-	EXPECT_TRUE(effect.suppressedInterestGroups.empty());
 }
 
 TEST(Mappers_IdeaEffectsMapperTests, effectCanBeCalculatedFromEU5GovernmentElements)
@@ -34,10 +32,7 @@ TEST(Mappers_IdeaEffectsMapperTests, effectCanBeCalculatedFromEU5GovernmentEleme
 	EXPECT_EQ(6, effect.adm);
 	EXPECT_EQ(-2, effect.dip);
 	EXPECT_EQ(-2, effect.mil);
-	// iggroup2 and iggroup3 are liked once each, the first one wins. noiggroup2 is disliked twice, noiggroup1 once. Bolstering and
-	// suppression cost authority, so one of each.
-	EXPECT_THAT(effect.boostedInterestGroups, testing::UnorderedElementsAre("iggroup2"));
-	EXPECT_THAT(effect.suppressedInterestGroups, testing::UnorderedElementsAre("noiggroup2"));
+	// Nobody is liked twice, so nobody rules.
 	EXPECT_TRUE(effect.rulingInterestGroups.empty());
 }
 
@@ -52,6 +47,4 @@ TEST(Mappers_IdeaEffectsMapperTests, doubleBoostedInterestGroupBecomesRuling)
 	const auto effect = mapper.getEffectForIdeas({"aristocracy", "primacy_of_nobility"});
 
 	EXPECT_THAT(effect.rulingInterestGroups, testing::UnorderedElementsAre("iggroup1"));
-	EXPECT_THAT(effect.boostedInterestGroups, testing::UnorderedElementsAre("iggroup1"));
-	EXPECT_TRUE(effect.suppressedInterestGroups.empty());
 }

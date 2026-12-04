@@ -1,0 +1,39 @@
+﻿# Standard of living modifiers for the religions 00_converter_religions.txt adds. Vanilla has none for them, and the
+# converter exports them only for the religions it generates itself.
+
+REPLACE_OR_CREATE:nestorian_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_nestorian_standard_of_living_add = 1
+}
+REPLACE_OR_CREATE:nestorian_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_nestorian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:jain_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_jain_standard_of_living_add = 1
+}
+REPLACE_OR_CREATE:jain_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_jain_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:zoroastrian_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_zoroastrian_standard_of_living_add = 1
+}
+REPLACE_OR_CREATE:zoroastrian_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_zoroastrian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:mardukism_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_mardukism_standard_of_living_add = 1
+}
+REPLACE_OR_CREATE:mardukism_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_mardukism_standard_of_living_add = 1
+}
+
