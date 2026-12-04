@@ -60,11 +60,13 @@ class CountryManager: commonItems::parser
 	// Colonial powers hand their land on each colonial continent to their own colonies there, as far as their land reaches them.
 	// Extreme: first each colonizer's colonies within one EU5 region unite into one, and that one also takes whatever of the
 	// colonizer's land in its region no colony reached.
+	// Absorb: colonies and subjects there that border the colonizer's land at home, or one already absorbed, join the colonizer.
 	void cleanUpColonies(const mappers::ColonialCleanupMapper& colonialCleanupMapper,
 		 const RegionManager& regionManager,
 		 const ProvinceManager& provinceManager,
 		 const mappers::CoastalMapper& locationAdjacencies,
-		 bool extreme) const;
+		 bool extreme,
+		 bool absorb = false) const;
 	// Empty nations always go. Landless ones go by the option: none, the dead whose people nobody else holds on their cores, or all.
 	void filterDeadNations(Configuration::DEADCORES removeType, const ProvinceManager& provinceManager);
 

@@ -602,6 +602,69 @@ TEST(EU5World_CountryManagerTests, extremeCleanupFoldsFiefdomsIntoTheColonyOrInt
 	EXPECT_THAT(countryManager.getCountry("FRA")->getSubjects(), testing::UnorderedElementsAre("NFR", "GUA", "SCO"));
 }
 
+TEST(EU5World_CountryManagerTests, coloniesNextDoorJoinTheirOverlordWhenAbsorbing)
+{
+	std::stringstream countryInput;
+	countryInput << "tags={ 1=RUS 2=SIB 3=YAK 4=KAM 5=ALK }\n";
+	countryInput << "database={\n";
+	countryInput << "\t1={ country_name=RUS capital=1 }\n";
+	countryInput << "\t2={ country_name=SIB capital=3 }\n";
+	countryInput << "\t3={ country_name=YAK capital=4 }\n";
+	countryInput << "\t4={ country_name=KAM capital=5 }\n";
+	countryInput << "\t5={ country_name=ALK capital=6 }\n";
+	countryInput << "}\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(countryInput);
+
+	EU5::ProvinceManager provinceManager;
+	const std::vector<std::string> names{"moscow", "perm", "tobolsk", "yakutsk", "kamchatka", "sitka"};
+	for (auto id = 1; id <= 6; ++id)
+		provinceManager.registerLocation(id, names[id - 1]);
+	std::stringstream locationInput("locations={ 1={ owner=1 } 2={ owner=1 } 3={ owner=2 } 4={ owner=3 } 5={ owner=4 } 6={ owner=5 } }");
+	provinceManager.loadProvinces(locationInput);
+	provinceManager.linkCountries(countryManager);
+	countryManager.linkLocations(provinceManager);
+
+	// Siberia is a colony, Yakutia and Kamchatka fiefdoms, Alaska a colony overseas.
+	std::stringstream diplomacyInput;
+	diplomacyInput << "dependency={ first=1 second=2 named_targets={ { flag=subject_type target={ type=subject_type object=colonial_nation } } } }\n";
+	diplomacyInput << "dependency={ first=1 second=3 named_targets={ { flag=subject_type target={ type=subject_type object=fiefdom } } } }\n";
+	diplomacyInput << "dependency={ first=1 second=4 named_targets={ { flag=subject_type target={ type=subject_type object=fiefdom } } } }\n";
+	diplomacyInput << "dependency={ first=1 second=5 named_targets={ { flag=subject_type target={ type=subject_type object=colonial_nation } } } }\n";
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.loadDiplomacy(diplomacyInput);
+	diplomacyManager.linkCountries(countryManager);
+	countryManager.linkDiplomacy(diplomacyManager);
+
+	EU5::RegionManager regionManager;
+	std::stringstream regionInput;
+	regionInput << "europe = { eastern_europe = { russian_region = { moscow_area = { moscow_province = { moscow perm } } } } }\n";
+	regionInput << "asia = { north_asia = { siberia_region = { siberia_area = { siberia_province = { tobolsk yakutsk kamchatka } } } } }\n";
+	regionInput << "america = { north_america = { alaska_region = { alaska_area = { alaska_province = { sitka } } } } }\n";
+	regionManager.loadRegions(regionInput);
+
+	// Perm at home touches Tobolsk, Tobolsk touches Yakutsk. Kamchatka and Sitka touch nobody.
+	std::stringstream adjacencyInput("perm = { tobolsk } tobolsk = { perm yakutsk } yakutsk = { tobolsk }");
+	mappers::CoastalMapper locationAdjacencies;
+	locationAdjacencies.loadAdjacencies(adjacencyInput);
+
+	std::stringstream cleanupInput("region = north_america region = north_asia");
+	mappers::ColonialCleanupMapper colonialCleanupMapper;
+	colonialCleanupMapper.loadColonialCleanup(cleanupInput);
+
+	countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceManager, locationAdjacencies, false, true);
+
+	// Siberia borders Russia, Yakutia borders Siberia. Both are Russia now.
+	EXPECT_EQ(4, countryManager.getCountry("RUS")->getLocations().size());
+	EXPECT_EQ("RUS", provinceManager.getSeenLocationByID(3)->getOwnerTag());
+	EXPECT_EQ("RUS", provinceManager.getSeenLocationByID(4)->getOwnerTag());
+	EXPECT_TRUE(countryManager.getCountry("SIB")->getLocations().empty());
+	EXPECT_TRUE(countryManager.getCountry("YAK")->getLocations().empty());
+
+	// Kamchatka and Alaska border nothing of Russia's and stay apart.
+	EXPECT_THAT(countryManager.getCountry("RUS")->getSubjects(), testing::UnorderedElementsAre("KAM", "ALK"));
+}
+
 TEST(EU5World_CountryManagerTests, landlessNationsAreDroppedByChoice)
 {
 	// Sweden holds Roskilde, full of Danes, and Turku, full of Swedes. Denmark and Finland have a core there each, and no land.

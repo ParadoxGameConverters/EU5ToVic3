@@ -115,7 +115,8 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 			 regionManager,
 			 provinceManager,
 			 locationAdjacencies,
-			 theConfiguration->configBlock.colonialCleanup == Configuration::COLONIALCLEANUP::Extreme);
+			 theConfiguration->configBlock.colonialCleanup == Configuration::COLONIALCLEANUP::Extreme,
+			 theConfiguration->configBlock.absorbColonies);
 	}
 	Log(LogLevel::Progress) << "25 %";
 

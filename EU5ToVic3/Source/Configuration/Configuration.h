@@ -66,6 +66,7 @@ class Configuration: commonItems::parser
 		ECONOMY economy = ECONOMY::CivLevel;
 		bool downTiers = true;
 		COLONIALCLEANUP colonialCleanup = COLONIALCLEANUP::Cleanup;
+		bool absorbColonies = false;
 		double populationMultiplier = 1.0;
 	} configBlock;
 

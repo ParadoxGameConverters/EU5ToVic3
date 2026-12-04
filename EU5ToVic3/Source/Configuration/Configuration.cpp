@@ -178,6 +178,10 @@ void Configuration::registerKeys()
 			configBlock.colonialCleanup = COLONIALCLEANUP::Cleanup;
 		Log(LogLevel::Info) << "Colonial Cleanup: " << colonialCleanupString;
 	});
+	registerKeyword("absorb_colonies", [this](std::istream& theStream) {
+		configBlock.absorbColonies = commonItems::getString(theStream) == "yes";
+		Log(LogLevel::Info) << "Absorb Colonies Next Door: " << (configBlock.absorbColonies ? "yes" : "no");
+	});
 	registerKeyword("population_multiplier", [this](std::istream& theStream) {
 		const auto populationMultiplierString = commonItems::getString(theStream);
 		try

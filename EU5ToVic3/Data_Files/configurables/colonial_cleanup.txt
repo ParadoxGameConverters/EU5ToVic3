@@ -3,8 +3,11 @@
 # its own colonies (colonial_nation and conquistador subjects) on that same continent: each colony takes the land that
 # reaches it through its overlord's own territory. Land that touches none of them stays with the overlord.
 # Regions can be EU5 sub_continents, regions or areas.
+# Siberia (north_asia) is overland, not overseas. With the absorb_colonies option, colonies and subjects there that border their
+# overlord at home (or one already absorbed) join the overlord instead.
 
 region = north_america
 region = south_america
 region = australasia
 region = southern_africa
+region = north_asia

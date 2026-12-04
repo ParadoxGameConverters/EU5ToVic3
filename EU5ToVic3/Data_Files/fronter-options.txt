@@ -160,6 +160,25 @@ option = {
 	}
 }
 option = {
+	name = absorb_colonies
+	displayName = ABSORBCOLONIES
+	tooltip = ABSORBCOLONIESTIP
+	radioSelector = {
+		radioOption = {
+			name = no
+			displayName = ABSORBCOLONIES2
+			tooltip = ABSORBCOLONIES2TIP
+			default = true
+		}
+		radioOption = {
+			name = yes
+			displayName = ABSORBCOLONIES1
+			tooltip = ABSORBCOLONIES1TIP
+			default = false
+		}
+	}
+}
+option = {
 	name = formblocs
 	displayName = FORMBLOCS
 	tooltip = FORMBLOCSTIP
