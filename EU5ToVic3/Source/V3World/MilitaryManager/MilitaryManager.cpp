@@ -73,6 +73,16 @@ std::string stripComments(const std::string& text)
 }
 
 // Scales counts by ratio and rounds them so they still add up to the rounded scaled total. Largest remainders get the leftovers.
+// What the army law allows of a building in every state. Nothing if no law of ours says, and then there's nothing to hold us back.
+std::optional<int> getLawCap(const V3::Country& country, const std::string& building, const std::map<std::string, V3::Law>& lawsMap)
+{
+	std::optional<int> cap;
+	for (const auto& law: country.getProcessedData().laws)
+		if (const auto& itr = lawsMap.find(law); itr != lawsMap.end() && itr->second.maxBuildingLevels.contains(building))
+			cap = cap.value_or(0) + itr->second.maxBuildingLevels.at(building);
+	return cap;
+}
+
 template <typename Key> std::map<Key, int> scale(const std::map<Key, int>& counts, const double ratio)
 {
 	auto total = 0;
@@ -130,7 +140,8 @@ void V3::MilitaryManager::convertForces(const EU5::World& sourceWorld,
 	 const std::map<std::string, std::shared_ptr<Country>>& countries,
 	 const ClayManager& clayManager,
 	 const mappers::ProvinceMapper& provinceMapper,
-	 const mappers::UnitTypeMapper& unitTypeMapper)
+	 const mappers::UnitTypeMapper& unitTypeMapper,
+	 const std::map<std::string, Law>& lawsMap)
 {
 	Log(LogLevel::Info) << "-> Raising Armies and Fleets.";
 	regiments.clear();
@@ -177,7 +188,7 @@ void V3::MilitaryManager::convertForces(const EU5::World& sourceWorld,
 		else
 			addRegiments(tag, stateName, *category, subunit->isLevy(), 1);
 	}
-	raiseForces(countries, clayManager, unitTypeMapper);
+	raiseForces(countries, clayManager, unitTypeMapper, lawsMap);
 }
 
 void V3::MilitaryManager::addRegiments(const std::string& tag, const std::string& stateName, const std::string& category, const bool levy, const int count)
@@ -194,7 +205,8 @@ void V3::MilitaryManager::addShips(const std::string& tag, const std::string& st
 
 void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_ptr<Country>>& countries,
 	 const ClayManager& clayManager,
-	 const mappers::UnitTypeMapper& unitTypeMapper)
+	 const mappers::UnitTypeMapper& unitTypeMapper,
+	 const std::map<std::string, Law>& lawsMap)
 {
 	formations.clear();
 	const auto armyRatio = eu5Regiments > 0 ? static_cast<double>(vanillaBattalions) / eu5Regiments : 0.0;
@@ -204,6 +216,9 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 
 	auto battalionCounter = 0;
 	auto shipCounter = 0;
+	auto movedCounter = 0;
+	auto conscriptedCounter = 0;
+	auto droppedCounter = 0;
 	for (const auto& [tag, country]: countries)
 	{
 		if (!regiments.contains(tag) && !ships.contains(tag))
@@ -222,28 +237,92 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 			return {};
 		};
 
-		std::map<std::string, MilitaryFormation> armies; // by hq region
+		// A battalion needs a level of barracks (conscripts one of a conscription center) in its state, and the army law caps those levels
+		// in every state. Vic3 disbands whatever doesn't fit, so we fit it ourselves: first into our other states, nearest first, then
+		// into the conscript pool.
+		const auto barrackCap = getLawCap(*country, "building_barrack", lawsMap);
+		const auto conscriptCap = getLawCap(*country, "building_conscription_center", lawsMap);
+		std::map<std::pair<std::string, bool>, int> used; // (state, conscript) -> battalions
+		std::vector<CombatUnit> placed;
+		const auto place = [&](const CombatUnit& unit) -> int {
+			const auto& cap = unit.conscript ? conscriptCap : barrackCap;
+			auto& taken = used[{unit.stateName, unit.conscript}];
+			const auto fits = cap ? std::min(unit.count, std::max(0, *cap - taken)) : unit.count;
+			if (fits > 0)
+			{
+				placed.emplace_back(CombatUnit{unit.type, unit.stateName, unit.conscript, fits});
+				taken += fits;
+			}
+			return unit.count - fits; // what's left over
+		};
+		const auto nearestStates = [&](const std::string& origin) {
+			std::vector<std::string> nearest{origin};
+			const auto& originRegion = clayManager.getStrategicRegionName(origin);
+			for (const auto sameRegion: {true, false})
+				for (const auto& stateName: ownedStates)
+					if (stateName != origin && (clayManager.getStrategicRegionName(stateName) == originRegion) == sameRegion)
+						nearest.emplace_back(stateName);
+			return nearest;
+		};
+
+		std::vector<CombatUnit> overflow;
 		if (regiments.contains(tag))
 			for (const auto& [key, count]: scale(regiments.at(tag), armyRatio))
 			{
 				const auto& [homeState, category, levy] = key;
 				const auto stateName = stationedIn(homeState);
 				const auto& type = unitTypeMapper.matchUnitType(category, techs);
-				const auto& region = clayManager.getStrategicRegionName(stateName);
-				if (stateName.empty() || !type || !region)
+				if (stateName.empty() || !type)
 					continue;
-				auto& army = armies[*region];
-				army.hqRegion = *region;
-				const auto conscript = levy;
-				const auto unitItr = std::ranges::find_if(army.combatUnits, [&](const auto& unit) {
-					return unit.type == *type && unit.stateName == stateName && unit.conscript == conscript;
-				});
-				if (unitItr != army.combatUnits.end())
-					unitItr->count += count;
-				else
-					army.combatUnits.emplace_back(CombatUnit{*type, stateName, conscript, count});
-				battalionCounter += count;
+				const CombatUnit unit{*type, stateName, levy, count};
+				if (const auto leftover = place(unit); leftover > 0)
+					overflow.emplace_back(CombatUnit{*type, stateName, levy, leftover});
 			}
+		for (auto unit: overflow)
+		{
+			const auto origin = unit.stateName;
+			const auto regular = !unit.conscript;
+			for (const auto conscripted: {false, true})
+			{
+				if (conscripted && !regular)
+					break; // A levy has nowhere else to go.
+				const auto asConscript = !regular || conscripted;
+				unit.conscript = asConscript;
+				for (const auto& stateName: nearestStates(origin))
+				{
+					if (unit.count == 0)
+						break;
+					unit.stateName = stateName;
+					const auto before = unit.count;
+					unit.count = place(unit);
+					if (conscripted)
+						conscriptedCounter += before - unit.count;
+					else if (stateName != origin)
+						movedCounter += before - unit.count;
+				}
+				if (unit.count == 0)
+					break;
+			}
+			droppedCounter += unit.count;
+		}
+
+		std::map<std::string, MilitaryFormation> armies; // by hq region
+		for (const auto& unit: placed)
+		{
+			const auto& region = clayManager.getStrategicRegionName(unit.stateName);
+			if (!region)
+				continue;
+			auto& army = armies[*region];
+			army.hqRegion = *region;
+			const auto unitItr = std::ranges::find_if(army.combatUnits, [&](const auto& other) {
+				return other.type == unit.type && other.stateName == unit.stateName && other.conscript == unit.conscript;
+			});
+			if (unitItr != army.combatUnits.end())
+				unitItr->count += unit.count;
+			else
+				army.combatUnits.emplace_back(unit);
+			battalionCounter += unit.count;
+		}
 		for (const auto& army: armies | std::views::values)
 			formations[tag].emplace_back(army);
 
@@ -277,4 +356,6 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 		}
 	}
 	Log(LogLevel::Info) << "<> Raised " << battalionCounter << " battalions and " << shipCounter << " ships for " << formations.size() << " countries.";
+	Log(LogLevel::Info) << "<> Barracks were full for " << movedCounter + conscriptedCounter + droppedCounter << " battalions: " << movedCounter
+							  << " moved to other states, " << conscriptedCounter << " made conscripts, " << droppedCounter << " fit nowhere.";
 }

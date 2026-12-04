@@ -93,7 +93,7 @@ TEST(V3World_MilitaryManagerTests, ForcesAreScaledToVanillaAndStationedAtHome)
 	// 8 ships for 4.
 	manager.addShips("GBR", "STATE_TEST_4", "navy_light_ship", 6);
 	manager.addShips("GBR", "STATE_TEST_1", "navy_light_ship", 2);
-	manager.raiseForces({{"GBR", gbr}}, clayManager, prepMapper());
+	manager.raiseForces({{"GBR", gbr}}, clayManager, prepMapper(), {});
 
 	ASSERT_TRUE(manager.getFormations().contains("GBR"));
 	const auto& formations = manager.getFormations().at("GBR");
@@ -120,7 +120,7 @@ TEST(V3World_MilitaryManagerTests, TechPicksTheUnitType)
 	V3::MilitaryManager manager;
 	manager.setVanillaForces(1, 0);
 	manager.addRegiments("TRI", "STATE_TEST_1", "army_light_infantry", false, 1);
-	manager.raiseForces({{"TRI", tribe}}, clayManager, prepMapper());
+	manager.raiseForces({{"TRI", tribe}}, clayManager, prepMapper(), {});
 
 	ASSERT_TRUE(manager.getFormations().contains("TRI"));
 	EXPECT_THAT(manager.getFormations().at("TRI")[0].combatUnits,
@@ -136,7 +136,54 @@ TEST(V3World_MilitaryManagerTests, LandlessCountriesAndUnmappedUnitsRaiseNothing
 	manager.setVanillaForces(2, 0);
 	manager.addRegiments("GBR", "STATE_TEST_1", "army_auxiliary", false, 1);
 	manager.addRegiments("EXI", "STATE_TEST_1", "army_light_infantry", false, 1);
-	manager.raiseForces({{"GBR", gbr}, {"EXI", exiles}}, clayManager, prepMapper());
+	manager.raiseForces({{"GBR", gbr}, {"EXI", exiles}}, clayManager, prepMapper(), {});
 
 	EXPECT_TRUE(manager.getFormations().empty());
+}
+
+TEST(V3World_MilitaryManagerTests, FullBarracksSendTroopsToOtherStatesThenToConscription)
+{
+	const auto clayManager = prepClay();
+	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1", "STATE_TEST_2", "STATE_TEST_4"}, {"line_infantry"});
+	gbr->addLaw("law_national_militia");
+	V3::Law militia;
+	militia.maxBuildingLevels = {{"building_barrack", 5}, {"building_conscription_center", 3}};
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(22, 0);
+
+	// 20 regulars and 2 levies in STATE_TEST_1, which has room for 5 and 3. The regulars fill STATE_TEST_2 next door (region_a),
+	// then STATE_TEST_4 further away (region_c). The last 5 are conscripted the same way: 1 at home, 3 next door, 1 further away.
+	manager.addRegiments("GBR", "STATE_TEST_1", "army_light_infantry", false, 20);
+	manager.addRegiments("GBR", "STATE_TEST_1", "army_light_infantry", true, 2);
+	manager.raiseForces({{"GBR", gbr}}, clayManager, prepMapper(), {{"law_national_militia", militia}});
+
+	const auto& formations = manager.getFormations().at("GBR");
+	ASSERT_EQ(2, formations.size());
+	EXPECT_EQ("region_a", formations[0].hqRegion);
+	EXPECT_THAT(formations[0].combatUnits,
+		 testing::UnorderedElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", false, 5},
+			  V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", true, 3},
+			  V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_2", false, 5},
+			  V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_2", true, 3}));
+	EXPECT_EQ("region_c", formations[1].hqRegion);
+	EXPECT_THAT(formations[1].combatUnits,
+		 testing::UnorderedElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_4", false, 5},
+			  V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_4", true, 1}));
+}
+
+TEST(V3World_MilitaryManagerTests, WhatFitsNowhereIsDisbanded)
+{
+	const auto clayManager = prepClay();
+	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1"}, {"line_infantry"});
+	gbr->addLaw("law_national_militia");
+	V3::Law militia;
+	militia.maxBuildingLevels = {{"building_barrack", 1}, {"building_conscription_center", 1}};
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(5, 0);
+	manager.addRegiments("GBR", "STATE_TEST_1", "army_light_infantry", false, 5);
+	manager.raiseForces({{"GBR", gbr}}, clayManager, prepMapper(), {{"law_national_militia", militia}});
+
+	EXPECT_THAT(manager.getFormations().at("GBR")[0].combatUnits,
+		 testing::UnorderedElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", false, 1},
+			  V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", true, 1}));
 }

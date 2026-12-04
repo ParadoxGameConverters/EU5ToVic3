@@ -1,5 +1,6 @@
 #ifndef MILITARY_MANAGER_H
 #define MILITARY_MANAGER_H
+#include "Loaders/LawLoader/Law.h"
 #include "ModLoader/ModFilesystem.h"
 #include <map>
 #include <memory>
@@ -64,14 +65,16 @@ class MilitaryManager
 		 const std::map<std::string, std::shared_ptr<Country>>& countries,
 		 const ClayManager& clayManager,
 		 const mappers::ProvinceMapper& provinceMapper,
-		 const mappers::UnitTypeMapper& unitTypeMapper);
+		 const mappers::UnitTypeMapper& unitTypeMapper,
+		 const std::map<std::string, Law>& lawsMap);
 
 	// The steps of convertForces. Regiments and ships are tallied by V3 tag and the state of their home, then scaled and raised.
 	void addRegiments(const std::string& tag, const std::string& stateName, const std::string& category, bool levy, int count);
 	void addShips(const std::string& tag, const std::string& stateName, const std::string& category, int count);
 	void raiseForces(const std::map<std::string, std::shared_ptr<Country>>& countries,
 		 const ClayManager& clayManager,
-		 const mappers::UnitTypeMapper& unitTypeMapper);
+		 const mappers::UnitTypeMapper& unitTypeMapper,
+		 const std::map<std::string, Law>& lawsMap);
 
 	[[nodiscard]] auto getVanillaBattalions() const { return vanillaBattalions; }
 	[[nodiscard]] auto getVanillaShips() const { return vanillaShips; }

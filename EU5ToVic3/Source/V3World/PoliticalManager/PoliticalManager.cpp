@@ -745,6 +745,8 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU5::Agreement>& e
 					newAgreement.libertyDesire = *libertyDesire - 50;
 				// and record overlordship locally for further use.
 				country2->second->setOverlord(V3Tag1);
+				Log(LogLevel::Debug) << V3Tag2 << " (EU5 " << EU5Tag2 << ") becomes a " << newAgreement.type << " of " << V3Tag1 << " (EU5 " << EU5Tag1 << "), EU5 "
+											<< agreement.getAgreementType() << ".";
 			}
 
 			if (treatyArticles.contains(newAgreement.type))
