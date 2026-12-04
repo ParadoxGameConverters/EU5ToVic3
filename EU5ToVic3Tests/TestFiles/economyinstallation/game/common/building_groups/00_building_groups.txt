@@ -11,6 +11,9 @@ bg_military = {
 bg_army = {
 	parent_group = bg_military
 }
+bg_technology = {
+	parent_group = bg_government
+}
 # These pay their own way.
 bg_manufacturing = {
 	category = urban

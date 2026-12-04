@@ -154,6 +154,63 @@ void V3::EconomyManager::hardcodePorts(const Country& country,
 	}
 }
 
+void V3::EconomyManager::foundUniversities(Country& country,
+	 const std::map<std::string, Building>& countryBuildings,
+	 const std::map<std::string, std::shared_ptr<Sector>>& sectors) const
+{
+	// Vanilla 1836 has 74 university levels in 42 states, one or two in most. Negotiation never got near that: the scholarly sector is a
+	// sliver of the budget and art academies took it. So universities are founded where EU5 kept its schools, like ports, before anything
+	// else is built, one level for every schools_per_university levels of them, at most max_universities_per_state a state. The scholarly
+	// sector pays the construction, the treasury the upkeep.
+	const auto& universityIter = countryBuildings.find("building_university");
+	if (universityIter == countryBuildings.end())
+		return;
+	std::shared_ptr<Sector> sector;
+	if (const auto& sectorName = nationalBudgets.getSectorName("building_university"); sectorName && sectors.contains(*sectorName))
+		sector = sectors.at(*sectorName);
+
+	std::vector<std::pair<double, std::shared_ptr<SubState>>> schools;
+	for (const auto& subState: country.getSubStates())
+	{
+		double levels = 0;
+		for (const auto& [sourceData, dataWeight]: subState->getSourceProvinceData())
+			for (const auto& [eu5Building, buildingLevels]: sourceData.buildingLevels)
+				if (buildingMapper.getVic3Buildings(eu5Building).contains("building_university"))
+					levels += dataWeight * std::max(buildingLevels, 1);
+		if (levels > 0)
+			schools.emplace_back(levels, subState);
+	}
+	// The best schools first, while there are people and money left.
+	std::ranges::sort(schools, [](const auto& lhs, const auto& rhs) {
+		return lhs.first > rhs.first;
+	});
+
+	for (const auto& [levels, subState]: schools)
+	{
+		const int wanted = std::min(static_cast<int>(levels / econDefines.getSchoolsPerUniversity()), econDefines.getMaxUniversitiesPerState());
+		Log(LogLevel::Debug) << country.getTag() << " has " << levels << " levels of schools in " << subState->getHomeStateName() << ", " << wanted
+									<< " universities.";
+		if (wanted <= 0)
+			continue;
+		auto university = std::make_shared<Building>(universityIter->second);
+		int founded = 0;
+		while (founded < wanted && university->getWorkersPerLevel() <= subState->getAvailableWorkforce() &&
+				 university->getUpkeepPerLevel() <= country.getTreasuryHeadroom())
+		{
+			++founded;
+			subState->addEmployment(university->getWorkersPerLevel());
+			country.spendTreasury(university->getUpkeepPerLevel());
+			subState->spendCPBudget(university->getConstructionCost());
+			if (sector)
+				sector->spendCP(university->getConstructionCost());
+		}
+		if (founded == 0)
+			continue;
+		university->setLevel(founded);
+		subState->addBuilding(university);
+	}
+}
+
 void V3::EconomyManager::integrateHardcodedBuildings(const Country& country,
 	 const double defaultRatio,
 	 const std::map<std::string, std::tuple<int, double>>& estimatedPMs,
@@ -362,6 +419,7 @@ void V3::EconomyManager::buildBuildings(const std::map<std::string, Law>& lawsMa
 		country->setTreasuryHeadroom(calcIncome(*country) * (1 - econDefines.getBudgetMargin()));
 		establishBureaucracy(*country, countryBuildings, lawsMap, basicPMs, defines);
 		hardcodePorts(*country, countryBuildings, basicPMs);
+		foundUniversities(*country, countryBuildings, sectors);
 		country->setTreasuryHeadroom(calcIncome(*country) * (1 - econDefines.getBudgetMargin()) - projectBudget(*country).expenses);
 		integrateHardcodedBuildings(*country, defines.getWorkingAdultRatioBase(), estimatedPMs, lawsMap, popTypeLoader.getPopTypes(), market);
 
@@ -852,11 +910,11 @@ std::vector<std::shared_ptr<V3::SubState>> V3::EconomyManager::prepareSubStatesB
 	auto subStatesByBudget(country->getSubStates());
 	std::sort(subStatesByBudget.begin(), subStatesByBudget.end(), SubState::greaterBudget);
 
-	// Only buildings some sector of the national budget pays for are up for negotiation. Ports and administrations were placed
-	// already, and whatever national_budget.txt leaves out (barracks, navies, trade centers) we leave to the player.
+	// Only buildings some sector of the national budget pays for are up for negotiation. Ports, administrations and universities were
+	// placed already, and whatever national_budget.txt leaves out (barracks, navies, trade centers) we leave to the player.
 	std::map<std::string, Building> negotiableBuildings;
 	for (const auto& [buildingName, building]: countryBuildings)
-		if (nationalBudgets.getSectorName(buildingName))
+		if (nationalBudgets.getSectorName(buildingName) && buildingName != "building_university")
 			negotiableBuildings.emplace(buildingName, building);
 
 	// Make buildings from template buildings

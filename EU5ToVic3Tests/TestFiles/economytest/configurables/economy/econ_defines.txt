@@ -9,3 +9,5 @@ tax_per_thousand = 2
 unincorporated_tax_factor = 0.5
 wealth_tax_step = 0.25
 budget_margin = 0.1
+schools_per_university = 2
+max_universities_per_state = 3

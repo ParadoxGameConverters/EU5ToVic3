@@ -85,6 +85,9 @@ class EconomyManager
 		 const Vic3DefinesLoader& defines) const;
 	void setPMs() const;
 	void balanceTreasuries() const;
+	void foundUniversities(Country& country, // Part of buildBuildings, public for its tests.
+		 const std::map<std::string, Building>& countryBuildings,
+		 const std::map<std::string, std::shared_ptr<Sector>>& sectors) const;
 	void investCapital(const std::map<std::string, std::shared_ptr<Country>>& countries) const;
 
 	[[nodiscard]] const auto& getCentralizedCountries() const { return centralizedCountries; }

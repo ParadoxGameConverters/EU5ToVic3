@@ -27,3 +27,8 @@ building_port = {
 	production_method_groups = { pmg_base_building_port }
 	required_construction = construction_cost_low
 }
+building_university = {
+	building_group = bg_technology
+	production_method_groups = { pmg_base_building_government_administration }
+	required_construction = construction_cost_low
+}

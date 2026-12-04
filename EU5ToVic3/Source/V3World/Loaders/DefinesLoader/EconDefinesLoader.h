@@ -26,6 +26,8 @@ class EconDefinesLoader: commonItems::parser
 	[[nodiscard]] const auto& getUnincorporatedTaxFactor() const { return unincorporatedTaxFactor; }
 	[[nodiscard]] const auto& getWealthTaxStep() const { return wealthTaxStep; }
 	[[nodiscard]] const auto& getBudgetMargin() const { return budgetMargin; }
+	[[nodiscard]] const auto& getSchoolsPerUniversity() const { return schoolsPerUniversity; }
+	[[nodiscard]] const auto& getMaxUniversitiesPerState() const { return maxUniversitiesPerState; }
 
   private:
 	void registerKeys();
@@ -48,6 +50,10 @@ class EconDefinesLoader: commonItems::parser
 	double unincorporatedTaxFactor = 0.5; // unincorporated people pay this much of that.
 	double wealthTaxStep = 0.25;			  // each starting wealth step above low adds this much to taxes.
 	double budgetMargin = 0.1;				  // projected expenses may use up at most (1 - margin) of projected income.
+
+	// Universities, see EconomyManager::foundUniversities.
+	double schoolsPerUniversity = 2; // EU5 school levels (universities, madrasas, confucian schools...) for one Vic3 university level.
+	int maxUniversitiesPerState = 3; // no state gets more university levels than this.
 };
 } // namespace V3
 #endif // ECON_DEFINES_LOADER_H

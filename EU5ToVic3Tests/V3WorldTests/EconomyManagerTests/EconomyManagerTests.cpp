@@ -1,4 +1,5 @@
 #include "ClayManager/State/Province.h"
+#include "ClayManager/State/SourceProvinceData.h"
 #include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
 #include "CountryManager/EU5Country.h"
@@ -238,4 +239,62 @@ TEST(V3World_EconomyManagerTests, countriesWithoutPeopleOrSourceAreNotCentralize
 
 	ASSERT_EQ(1, economyManager.getCentralizedCountries().size());
 	EXPECT_EQ("DDD", economyManager.getCentralizedCountries()[0]->getTag());
+}
+
+namespace
+{
+// A state whose EU5 locations held this many levels of schools.
+std::shared_ptr<V3::SubState> makeSchoolState(const std::string& stateName, const int schoolLevels)
+{
+	const auto subState = makeSubState(stateName, 100000);
+	V3::SourceProvinceData data;
+	data.buildingLevels.emplace("university", schoolLevels);
+	subState->setSourceProvinceData({{data, 1.0}});
+	return subState;
+}
+
+int universityLevels(const std::shared_ptr<V3::SubState>& subState)
+{
+	int levels = 0;
+	for (const auto& building: subState->getBuildings())
+		if (building->getName() == "building_university")
+			levels += building->getLevel();
+	return levels;
+}
+} // namespace
+
+TEST(V3World_EconomyManagerTests, universitiesAreFoundedWhereEU5KeptItsSchools)
+{
+	const auto templates = loadTestBuildings();
+	const auto oxford = makeSchoolState("STATE_OXFORD", 7);	 // 7 levels of schools, 2 per university: 3, the most a state gets.
+	const auto bologna = makeSchoolState("STATE_BOLOGNA", 2); // 1.
+	const auto village = makeSchoolState("STATE_VILLAGE", 1); // Half a university is no university.
+	const auto nowhere = makeSchoolState("STATE_NOWHERE", 0); // No schools at all.
+	const auto country = makeCountry("AAA", {oxford, bologna, village, nowhere});
+	country->setTreasuryHeadroom(1000);
+	const auto economyManager = prepEconomy({{"AAA", country}});
+
+	economyManager.foundUniversities(*country, templates, {});
+
+	EXPECT_EQ(3, universityLevels(oxford));
+	EXPECT_EQ(1, universityLevels(bologna));
+	EXPECT_EQ(0, universityLevels(village));
+	EXPECT_EQ(0, universityLevels(nowhere));
+}
+
+TEST(V3World_EconomyManagerTests, universitiesAreFoundedOnlyWhileTheTreasuryCanPayThem)
+{
+	auto templates = loadTestBuildings();
+	templates.at("building_university").setUpkeepPerLevel(10);
+	const auto oxford = makeSchoolState("STATE_OXFORD", 6);	 // wants 3.
+	const auto bologna = makeSchoolState("STATE_BOLOGNA", 4); // wants 2.
+	const auto country = makeCountry("AAA", {oxford, bologna});
+	country->setTreasuryHeadroom(35); // pays for 3 levels.
+	const auto economyManager = prepEconomy({{"AAA", country}});
+
+	economyManager.foundUniversities(*country, templates, {});
+
+	EXPECT_EQ(3, universityLevels(oxford)); // the best schools first.
+	EXPECT_EQ(0, universityLevels(bologna));
+	EXPECT_DOUBLE_EQ(5, country->getTreasuryHeadroom());
 }

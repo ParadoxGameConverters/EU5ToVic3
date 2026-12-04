@@ -73,3 +73,9 @@ wealth_tax_step = 0.25
 # (0 <-> 1)
 # Projected expenses may use at most (1 - budget_margin) of projected income.
 budget_margin = 0.1
+
+## Universities (EconomyManager::foundUniversities). Founded before anything else, where EU5 kept its schools: universities, madrasas,
+## confucian schools and the like, see buildings_map.txt. One Vic3 level per this many EU5 school levels in a state.
+schools_per_university = 2
+# And no more than this many levels in one state. Vanilla 1836 has 74 levels in 42 states, five at most.
+max_universities_per_state = 3

@@ -59,5 +59,11 @@ void V3::EconDefinesLoader::registerKeys()
 	registerKeyword("budget_margin", [this](std::istream& theStream) {
 		budgetMargin = commonItems::getDouble(theStream);
 	});
+	registerKeyword("schools_per_university", [this](std::istream& theStream) {
+		schoolsPerUniversity = commonItems::getDouble(theStream);
+	});
+	registerKeyword("max_universities_per_state", [this](std::istream& theStream) {
+		maxUniversitiesPerState = commonItems::getInt(theStream);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
