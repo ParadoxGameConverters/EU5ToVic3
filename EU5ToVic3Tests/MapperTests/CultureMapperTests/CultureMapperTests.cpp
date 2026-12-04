@@ -6,6 +6,7 @@
 #include "ProvinceMapper/ProvinceMapper.h"
 #include "ReligionLoader/ReligionLoader.h"
 #include "gtest/gtest.h"
+#include <algorithm>
 #include <gmock/gmock-matchers.h>
 
 namespace
@@ -552,9 +553,14 @@ TEST(Mappers_CultureMapperTests, generatedCulturesTakeNamesFromTheirEU5LanguageA
 	EXPECT_THAT(def.maleCommonFirstNames, testing::UnorderedElementsAre("eu5_Johann", "eu5_Johann_George", "eu5_Jean-Baptiste"));
 	EXPECT_THAT(def.maleRegalFirstNames, testing::UnorderedElementsAre("eu5_Johann", "eu5_Johann_George", "eu5_Jean-Baptiste"));
 	// Female names come from the dialect, which has its own. One points to another name, and one has letters no loc key can carry.
-	EXPECT_THAT(def.femaleCommonFirstNames, testing::UnorderedElementsAre("eu5_Anja", "eu5_Berta", "eu5_Ch0_n"));
+	// How such letters normalize depends on the platform (Ch0_n on Windows, Ch__n on Linux), so we look the key up by its text.
+	const auto chun = std::ranges::find_if(def.nameLocBlock, [](const auto& entry) {
+		return entry.second == "Chṳ̂n";
+	});
+	ASSERT_NE(def.nameLocBlock.end(), chun);
+	EXPECT_TRUE(chun->first.starts_with("eu5_Ch") && chun->first.ends_with("_n"));
+	EXPECT_THAT(def.femaleCommonFirstNames, testing::UnorderedElementsAre("eu5_Anja", "eu5_Berta", chun->first));
 	EXPECT_EQ("Berta", def.nameLocBlock.at("eu5_Berta"));
-	EXPECT_EQ("Chṳ̂n", def.nameLocBlock.at("eu5_Ch0_n"));
 	// Dynasties for nobles, lowborn names for commoners.
 	EXPECT_THAT(def.nobleLastNames, testing::UnorderedElementsAre("eu5_von_Dynasty"));
 	EXPECT_THAT(def.commonLastNames, testing::UnorderedElementsAre("eu5_Muller", "eu5_Kant"));

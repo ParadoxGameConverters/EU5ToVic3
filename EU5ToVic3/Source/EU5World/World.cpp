@@ -12,6 +12,7 @@
 #include "ParserHelpers.h"
 #include "rakaly.h"
 #include "zip.h"
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
