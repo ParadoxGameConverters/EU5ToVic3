@@ -94,7 +94,7 @@ void V3::EconomyManager::establishBureaucracy(const Country& country,
 
 	// EU4ToVic3 gave 10% extra for trade routes. Trade routes are gone, and a surplus is clerks on the payroll doing nothing.
 	// Nor do we hire clerks the treasury can't pay. A bureaucracy deficit hurts, a bankrupt state hurts a lot more.
-	double target = country.calculateBureaucracyUsage(lawsMap, defines);
+	double target = country.calculateBureaucracyTarget(lawsMap, defines);
 	if (govAdmin.getUpkeepPerLevel() > 0)
 		target = std::min(target, std::floor(std::max(0.0, country.getTreasuryHeadroom()) / govAdmin.getUpkeepPerLevel()) * PMGeneration);
 	country.distributeGovAdmins(target, PMGeneration, techMap.getTechs(), govAdmin);

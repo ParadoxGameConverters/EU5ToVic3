@@ -271,6 +271,7 @@ class Country: commonItems::parser
 	[[nodiscard]] bool isCountryDynamic() const { return dynamicCountry; }
 
 	[[nodiscard]] double calculateBureaucracyUsage(const std::map<std::string, Law>& lawsMap, const Vic3DefinesLoader& defines) const;
+	[[nodiscard]] double calculateBureaucracyTarget(const std::map<std::string, Law>& lawsMap, const Vic3DefinesLoader& defines) const;
 	// Hands out government administrations generating at most target bureaucracy, never employing more people than a substate has to spare.
 	void distributeGovAdmins(double target, int PMGeneration, const std::map<std::string, Tech>& techMap, const Building& blueprint) const;
 

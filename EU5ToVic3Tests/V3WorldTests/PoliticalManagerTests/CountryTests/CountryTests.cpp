@@ -7,6 +7,7 @@
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMapper/CultureMapper.h"
 #include "EconomyManager/Building/Building.h"
+#include "Loaders/DefinesLoader/Vic3DefinesLoader.h"
 #include "Loaders/LawLoader/LawLoader.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
 #include "Loaders/TechLoader/TechLoader.h"
@@ -929,6 +930,31 @@ TEST(V3World_CountryTests, noTargetNoGovAdmins)
 
 	EXPECT_TRUE(subState->getBuildings().empty());
 	EXPECT_TRUE(empty->getBuildings().empty());
+}
+
+TEST(V3World_CountryTests, administrationCoversWhatTheFreeBureaucracyDoesNotAndOnlyTheWesternizedInFull)
+{
+	// 15 generals at 10 each use 150 bureaucracy. The game gives 100 free.
+	V3::ProcessedData data;
+	for (auto i = 0; i < 15; ++i)
+	{
+		V3::Character general;
+		general.general = true;
+		data.characters.emplace_back(general);
+	}
+	V3::Country unwesternized;
+	unwesternized.setProcessedData(data);
+	data.westernized = true;
+	V3::Country westernized;
+	westernized.setProcessedData(data);
+	data.characters.resize(5); // 50, under the free 100.
+	V3::Country small;
+	small.setProcessedData(data);
+
+	const V3::Vic3DefinesLoader defines;
+	EXPECT_DOUBLE_EQ(50, westernized.calculateBureaucracyTarget({}, defines));
+	EXPECT_DOUBLE_EQ(37.5, unwesternized.calculateBureaucracyTarget({}, defines)); // three quarters
+	EXPECT_DOUBLE_EQ(0, small.calculateBureaucracyTarget({}, defines));
 }
 
 TEST(V3World_CountryTests, citizenshipLawDecidesWhoIsDiscriminated)

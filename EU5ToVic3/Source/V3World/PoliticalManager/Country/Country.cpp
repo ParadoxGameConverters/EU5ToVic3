@@ -41,6 +41,12 @@ constexpr double UNWESTERNIZED_TECH_DEFICIT = 0.50;
 // Missing every institution the leader has costs half of the civLevel. EU4ToVic3's 8 per institution was made for EU4's handful of them.
 constexpr double INSTITUTION_DEFICIT_WEIGHT = 50.0;
 
+// Every country gets this much bureaucracy for free (base_values in 00_code_static_modifiers.txt). Administration covers the rest.
+constexpr double FREE_BUREAUCRACY = 100.0;
+// An administration costs paper and clerks many countries can ill afford, vanilla Qing being the worst of it. A bureaucracy deficit
+// costs some taxes, a surplus costs money every week and the AI tears it down anyway, so only the westernized are fully covered.
+constexpr double UNWESTERNIZED_BUREAUCRACY_COVERAGE = 0.75;
+
 commonItems::Color generateDecentralizedColors(const std::string& tag)
 {
 	if (tag.size() < 3)
@@ -1123,6 +1129,14 @@ int V3::Country::getVanillaPopCount() const
 	return std::accumulate(subStates.begin(), subStates.end(), 0, [](int sum, const auto& substate) {
 		return sum + substate->getVanillaPopCount();
 	});
+}
+
+double V3::Country::calculateBureaucracyTarget(const std::map<std::string, Law>& lawsMap, const Vic3DefinesLoader& defines) const
+{
+	const auto target = std::max(0.0, calculateBureaucracyUsage(lawsMap, defines) - FREE_BUREAUCRACY);
+	if (processedData.westernized)
+		return target;
+	return target * UNWESTERNIZED_BUREAUCRACY_COVERAGE;
 }
 
 double V3::Country::calculateBureaucracyUsage(const std::map<std::string, Law>& lawsMap, const Vic3DefinesLoader& defines) const
