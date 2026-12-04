@@ -428,7 +428,7 @@ TEST(EU5World_CountryManagerTests, colonialPowersHandTheirNewWorldLandToTheirCol
 	mappers::ColonialCleanupMapper colonialCleanupMapper;
 	colonialCleanupMapper.loadColonialCleanup(cleanupInput);
 
-	countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceMapper, coastalMapper);
+	countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceManager, provinceMapper, coastalMapper, false);
 
 	// Everything reaching Salvador through Portuguese land is Brazilian now, cores and all.
 	const auto& brazil = countryManager.getCountry("BRZ");
@@ -445,6 +445,80 @@ TEST(EU5World_CountryManagerTests, colonialPowersHandTheirNewWorldLandToTheirCol
 	EXPECT_EQ("POR", provinceManager.getSeenLocationByID(8)->getOwnerTag());
 	EXPECT_TRUE(portugal->getCoreLocationIDs().empty());
 	EXPECT_EQ(1, countryManager.getCountry("CAS")->getLocations().size());
+}
+
+TEST(EU5World_CountryManagerTests, extremeCleanupLeavesOneColonyPerRegionAndColonizer)
+{
+	std::stringstream countryInput;
+	countryInput << "tags={ 1=GBR 2=MAS 3=VIR 4=TEX }\n";
+	countryInput << "database={\n";
+	countryInput << "\t1={ country_name=GBR capital=1 }\n";
+	countryInput << "\t2={ country_name=MAS capital=2 }\n";
+	countryInput << "\t3={ country_name=VIR capital=3 }\n";
+	countryInput << "\t4={ country_name=TEX capital=5 }\n";
+	countryInput << "}\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(countryInput);
+
+	EU5::ProvinceManager provinceManager;
+	const std::vector<std::string> names{"london", "boston", "jamestown", "richmond", "austin", "hartford", "philadelphia", "el_paso", "havana"};
+	for (auto id = 1; id <= 9; ++id)
+		provinceManager.registerLocation(id, names[id - 1]);
+	std::stringstream locationInput;
+	locationInput << "locations={ 1={ owner=1 } 2={ owner=2 } 3={ owner=3 } 4={ owner=3 } 5={ owner=4 }\n";
+	locationInput << "\t6={ owner=1 } 7={ owner=1 } 8={ owner=1 } 9={ owner=1 } }\n";
+	provinceManager.loadProvinces(locationInput);
+	provinceManager.linkCountries(countryManager);
+	countryManager.linkLocations(provinceManager);
+
+	// Massachusetts, Virginia and Texas are all English colonies.
+	std::stringstream diplomacyInput;
+	diplomacyInput << "dependency={ first=1 second=2 named_targets={ { flag=subject_type target={ type=subject_type object=colonial_nation } } } }\n";
+	diplomacyInput << "dependency={ first=1 second=3 named_targets={ { flag=subject_type target={ type=subject_type object=colonial_nation } } } }\n";
+	diplomacyInput << "dependency={ first=1 second=4 named_targets={ { flag=subject_type target={ type=subject_type object=colonial_nation } } } }\n";
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.loadDiplomacy(diplomacyInput);
+	diplomacyManager.linkCountries(countryManager);
+	countryManager.linkDiplomacy(diplomacyManager);
+
+	EU5::RegionManager regionManager;
+	std::stringstream regionInput;
+	regionInput << "europe = { western_europe = { british_isles_region = { england_area = { england_province = { london } } } } }\n";
+	regionInput << "america = { north_america = {\n";
+	regionInput << "\teast_coast_region = { east_coast_area = { east_coast_province = { boston jamestown richmond hartford philadelphia } } }\n";
+	regionInput << "\taridoamerica_region = { texas_area = { texas_province = { austin el_paso } } }\n";
+	regionInput << "\tcaribbean_region = { cuba_area = { cuba_province = { havana } } }\n";
+	regionInput << "} }\n";
+	regionManager.loadRegions(regionInput);
+
+	// Hartford touches Boston. Philadelphia, El Paso and Havana touch nobody.
+	std::stringstream mappingInput;
+	mappingInput << "0.0.0 = {\n";
+	for (auto id = 1; id <= 9; ++id)
+		mappingInput << "\tlink = { eu5 = " << names[id - 1] << " vic3 = x00000" << id << " }\n";
+	mappingInput << "}\n";
+	mappers::ProvinceMapper provinceMapper;
+	provinceMapper.loadProvinceMappings(mappingInput);
+	std::stringstream adjacencyInput("x000002 = { x000006 } x000006 = { x000002 }");
+	mappers::CoastalMapper coastalMapper;
+	coastalMapper.loadAdjacencies(adjacencyInput);
+
+	std::stringstream cleanupInput("region = north_america");
+	mappers::ColonialCleanupMapper colonialCleanupMapper;
+	colonialCleanupMapper.loadColonialCleanup(cleanupInput);
+
+	countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceManager, provinceMapper, coastalMapper, true);
+
+	// Virginia is the bigger of the two east coast colonies, so it takes Massachusetts, Hartford beyond it, and Philadelphia nobody reached.
+	EXPECT_TRUE(countryManager.getCountry("MAS")->getLocations().empty());
+	EXPECT_EQ(5, countryManager.getCountry("VIR")->getLocations().size()); // jamestown, richmond, boston, hartford, philadelphia
+	EXPECT_EQ("VIR", provinceManager.getSeenLocationByID(6)->getOwnerTag());
+	EXPECT_EQ("VIR", provinceManager.getSeenLocationByID(7)->getOwnerTag());
+
+	// Texas stays apart and takes El Paso. England has no colony in the Caribbean, so Havana stays English.
+	EXPECT_EQ("TEX", provinceManager.getSeenLocationByID(8)->getOwnerTag());
+	EXPECT_EQ("GBR", provinceManager.getSeenLocationByID(9)->getOwnerTag());
+	EXPECT_THAT(countryManager.getCountry("GBR")->getSubjects(), testing::UnorderedElementsAre("VIR", "TEX"));
 }
 
 TEST(EU5World_CountryManagerTests, landlessNationsAreDroppedByChoice)

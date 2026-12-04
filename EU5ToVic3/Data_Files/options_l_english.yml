@@ -49,6 +49,8 @@ l_english:
  COLONIALCLEANUPTIP: "In the Americas, Australia and southern Africa, colonial powers hand the land touching their colonies on the same continent over to those colonies. Only land no colony of theirs touches stays theirs."
  COLONIALCLEANUP1: "Yes, give the land to the colonies. [recommended]"
  COLONIALCLEANUP1TIP: "A map you can look at."
+ COLONIALCLEANUP3: "EXTREME! Invoke god-level intervention."
+ COLONIALCLEANUP3TIP: "Invoke god-level intervention to create sense of the New World bordergore. On top of the cleanup, each colonizer keeps a single colony per region (Texas and New England stay apart), and that colony also takes the colonizer's land in its region that no colony reached."
  COLONIALCLEANUP2: "No, keep the patchwork."
  COLONIALCLEANUP2TIP: "As it was in the save."
  FORMBLOCS: "Form Power Blocs at game start?"

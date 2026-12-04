@@ -170,8 +170,13 @@ void Configuration::registerKeys()
 	});
 	registerKeyword("colonial_cleanup", [this](std::istream& theStream) {
 		const auto colonialCleanupString = commonItems::getString(theStream);
-		configBlock.colonialCleanup = colonialCleanupString != "no";
-		Log(LogLevel::Info) << "Colonial Cleanup: " << (configBlock.colonialCleanup ? "yes" : "no");
+		if (colonialCleanupString == "no")
+			configBlock.colonialCleanup = COLONIALCLEANUP::None;
+		else if (colonialCleanupString == "extreme")
+			configBlock.colonialCleanup = COLONIALCLEANUP::Extreme;
+		else
+			configBlock.colonialCleanup = COLONIALCLEANUP::Cleanup;
+		Log(LogLevel::Info) << "Colonial Cleanup: " << colonialCleanupString;
 	});
 	registerKeyword("population_multiplier", [this](std::istream& theStream) {
 		const auto populationMultiplierString = commonItems::getString(theStream);

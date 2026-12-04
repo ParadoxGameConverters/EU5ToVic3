@@ -532,8 +532,10 @@ void EU5::CountryManager::eatCountry(Country& master, Country& target, const Pro
 
 void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& colonialCleanupMapper,
 	 const RegionManager& regionManager,
+	 const ProvinceManager& provinceManager,
 	 const mappers::ProvinceMapper& provinceMapper,
-	 const mappers::CoastalMapper& coastalMapper) const
+	 const mappers::CoastalMapper& coastalMapper,
+	 const bool extreme) const
 {
 	// EU5 has no location adjacencies we can read, so two locations touch if they map to the same or to adjacent Vic3 provinces.
 	auto getNeighbors = [&provinceMapper, &coastalMapper](const std::string& locationName) {
@@ -552,6 +554,7 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 
 	auto handedOver = 0;
 	auto keptBack = 0;
+	auto united = 0;
 	for (const auto& region: colonialCleanupMapper.getRegions())
 	{
 		for (const auto& country: countries | std::views::values)
@@ -559,6 +562,40 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 			// Only powers from elsewhere. Whoever has their capital here is at home, colony or not.
 			if (country->getLocations().empty() || country->getCapital().empty() || regionManager.locationIsInRegion(country->getCapital(), region))
 				continue;
+
+			// Our colonies on this continent, by the EU5 region their capital is in.
+			std::map<std::string, std::vector<std::shared_ptr<Country>>> coloniesByRegion;
+			std::vector<std::shared_ptr<Country>> colonies;
+			for (const auto& subjectTag: country->getSubjects())
+			{
+				const auto& subject = getCountry(subjectTag);
+				if (!subject || !subject->isColony() || subject->getLocations().empty())
+					continue;
+				colonies.emplace_back(subject);
+				if (!subject->getCapital().empty() && regionManager.locationIsInRegion(subject->getCapital(), region))
+					if (const auto& colonyRegion = regionManager.getParentRegionName(subject->getCapital()); colonyRegion)
+						coloniesByRegion[*colonyRegion].emplace_back(subject);
+			}
+
+			// Extreme: nobody can unite their colonies in game, so one region gets one colony per colonizer. The biggest one eats the rest.
+			// Texas and New England stay apart, eleven colonies along the east coast do not.
+			if (extreme)
+				for (auto& [colonyRegion, regionalColonies]: coloniesByRegion)
+				{
+					if (regionalColonies.size() < 2)
+						continue;
+					std::ranges::sort(regionalColonies, [](const auto& a, const auto& b) {
+						if (a->getLocations().size() != b->getLocations().size())
+							return a->getLocations().size() > b->getLocations().size();
+						return a->getTag() < b->getTag();
+					});
+					for (auto i = 1u; i < regionalColonies.size(); ++i)
+						eatCountry(*regionalColonies.front(), *regionalColonies[i], provinceManager);
+					Log(LogLevel::Info) << " - " << country->getTag() << " unites its " << regionalColonies.size() << " colonies in " << colonyRegion << " under "
+											  << regionalColonies.front()->getTag();
+					united += static_cast<int>(regionalColonies.size() - 1);
+					regionalColonies.resize(1);
+				}
 
 			std::map<std::string, std::shared_ptr<Location>> holdings;
 			for (const auto& location: country->getLocations())
@@ -570,15 +607,10 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 			// Every colony grows into our land from its own, one location at a time, all at once. Whoever gets somewhere first keeps it.
 			std::map<std::string, std::shared_ptr<Country>> claims;
 			std::queue<std::pair<std::string, std::shared_ptr<Country>>> frontier;
-			for (const auto& subjectTag: country->getSubjects())
-			{
-				const auto& subject = getCountry(subjectTag);
-				if (!subject || !subject->isColony())
-					continue;
-				for (const auto& location: subject->getLocations())
+			for (const auto& colony: colonies)
+				for (const auto& location: colony->getLocations())
 					if (regionManager.locationIsInRegion(location->getName(), region))
-						frontier.emplace(location->getName(), subject);
-			}
+						frontier.emplace(location->getName(), colony);
 			while (!frontier.empty())
 			{
 				const auto [locationName, colony] = frontier.front();
@@ -590,6 +622,19 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 						frontier.emplace(neighbor, colony);
 					}
 			}
+
+			// Extreme: what no colony reached goes to our colony in its region anyway, if we have one there.
+			if (extreme)
+				for (const auto& locationName: holdings | std::views::keys)
+				{
+					if (claims.contains(locationName))
+						continue;
+					const auto& locationRegion = regionManager.getParentRegionName(locationName);
+					if (!locationRegion)
+						continue;
+					if (const auto& regionalColonies = coloniesByRegion.find(*locationRegion); regionalColonies != coloniesByRegion.end())
+						claims.emplace(locationName, regionalColonies->second.front());
+				}
 
 			std::map<std::string, int> receipts;
 			for (const auto& [locationName, colony]: claims)
@@ -606,6 +651,8 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 			keptBack += static_cast<int>(holdings.size() - claims.size());
 		}
 	}
+	if (extreme)
+		Log(LogLevel::Info) << "<> " << united << " colonies united with their neighbors.";
 	Log(LogLevel::Info) << "<> " << handedOver << " colonial locations handed over to colonies, " << keptBack << " kept by their overlords.";
 }
 

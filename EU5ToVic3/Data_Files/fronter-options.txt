@@ -146,6 +146,12 @@ option = {
 			default = true
 		}
 		radioOption = {
+			name = extreme
+			displayName = COLONIALCLEANUP3
+			tooltip = COLONIALCLEANUP3TIP
+			default = false
+		}
+		radioOption = {
 			name = no
 			displayName = COLONIALCLEANUP2
 			tooltip = COLONIALCLEANUP2TIP

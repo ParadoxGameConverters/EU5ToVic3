@@ -103,7 +103,7 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	mappers::NationMergeMapper nationMergeMapper;
 	nationMergeMapper.loadNationMerge("configurables/merge_nations.txt");
 	countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager);
-	if (theConfiguration->configBlock.colonialCleanup)
+	if (theConfiguration->configBlock.colonialCleanup != Configuration::COLONIALCLEANUP::None)
 	{
 		Log(LogLevel::Info) << "-> Handing Colonial Holdings to the Colonies";
 		mappers::ColonialCleanupMapper colonialCleanupMapper;
@@ -112,7 +112,12 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 		provinceMapper.loadProvinceMappings("configurables/province_mappings.txt");
 		mappers::CoastalMapper coastalMapper;
 		coastalMapper.loadAdjacencies("configurables/province_adjacencies.txt");
-		countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceMapper, coastalMapper);
+		countryManager.cleanUpColonies(colonialCleanupMapper,
+			 regionManager,
+			 provinceManager,
+			 provinceMapper,
+			 coastalMapper,
+			 theConfiguration->configBlock.colonialCleanup == Configuration::COLONIALCLEANUP::Extreme);
 	}
 	Log(LogLevel::Progress) << "25 %";
 

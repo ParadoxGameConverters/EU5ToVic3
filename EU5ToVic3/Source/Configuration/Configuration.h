@@ -43,6 +43,13 @@ class Configuration: commonItems::parser
 		AllCores = 3	// Landless nations go.
 	};
 
+	enum class COLONIALCLEANUP
+	{
+		None = 1,	 // The New World stays the patchwork it was in the save.
+		Cleanup = 2, // Colonial powers hand the land reaching their colonies over to them.
+		Extreme = 3	 // As above, with one colony per region and colonizer, which also takes the colonizer's land there that nothing reaches.
+	};
+
 	enum class POPULATION
 	{
 		Save = 1,	// EU5 pops as they are in the save, summed into Vic3 states.
@@ -58,7 +65,7 @@ class Configuration: commonItems::parser
 		FORMBLOCS formBlocs = FORMBLOCS::Enabled;
 		ECONOMY economy = ECONOMY::CivLevel;
 		bool downTiers = true;
-		bool colonialCleanup = true; // Colonial powers hand their New World holdings over to their colonies there.
+		COLONIALCLEANUP colonialCleanup = COLONIALCLEANUP::Cleanup;
 		double populationMultiplier = 1.0;
 	} configBlock;
 

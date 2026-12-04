@@ -351,7 +351,7 @@ TEST(ConfigurationTests, EconomyAndDownTiersDefaultToWesternizationAndYesAndCanB
 	EXPECT_FALSE(configuration2.configBlock.downTiers);
 }
 
-TEST(ConfigurationTests, ColonialCleanupDefaultsToYesAndCanBeTurnedOff)
+TEST(ConfigurationTests, ColonialCleanupDefaultsToYesAndCanBeTurnedOffOrUpToExtreme)
 {
 	std::stringstream configurationInput;
 	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
@@ -365,8 +365,15 @@ TEST(ConfigurationTests, ColonialCleanupDefaultsToYesAndCanBeTurnedOff)
 	configurationInput2 << "colonial_cleanup = \"no\"\n";
 	const auto configuration2 = Configuration(configurationInput2, converterVersion);
 
-	EXPECT_TRUE(configuration.configBlock.colonialCleanup);
-	EXPECT_FALSE(configuration2.configBlock.colonialCleanup);
+	std::stringstream configurationInput3;
+	configurationInput3 << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput3 << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput3 << "colonial_cleanup = \"extreme\"\n";
+	const auto configuration3 = Configuration(configurationInput3, converterVersion);
+
+	EXPECT_EQ(Configuration::COLONIALCLEANUP::Cleanup, configuration.configBlock.colonialCleanup);
+	EXPECT_EQ(Configuration::COLONIALCLEANUP::None, configuration2.configBlock.colonialCleanup);
+	EXPECT_EQ(Configuration::COLONIALCLEANUP::Extreme, configuration3.configBlock.colonialCleanup);
 }
 
 TEST(ConfigurationTests, RemoveTypeDefaultsToDeadCoresAndCanBeSet)

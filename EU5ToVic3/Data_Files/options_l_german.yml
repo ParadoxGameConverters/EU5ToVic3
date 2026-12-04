@@ -49,6 +49,8 @@ l_german:
  COLONIALCLEANUPTIP: "In Amerika, Australien und im südlichen Afrika geben Kolonialmächte das Land, das an ihre Kolonien auf demselben Kontinent grenzt, an diese Kolonien ab."
  COLONIALCLEANUP1: "Ja, das Land den Kolonien geben. [empfohlen]"
  COLONIALCLEANUP1TIP: "Eine ansehnliche Karte."
+ COLONIALCLEANUP3: "EXTREM! Göttliches Eingreifen beschwören."
+ COLONIALCLEANUP3TIP: "Göttliches Eingreifen beschwören, um dem Grenzchaos der Neuen Welt einen Sinn zu geben. Zusätzlich zur Bereinigung behält jeder Kolonisator nur eine Kolonie pro Region (Texas und Neuengland bleiben getrennt), und diese Kolonie erhält auch das Land des Kolonisators in ihrer Region, das keine Kolonie erreicht hat."
  COLONIALCLEANUP2: "Nein, den Flickenteppich behalten."
  COLONIALCLEANUP2TIP: "Wie im Spielstand."
  FORMBLOCS: "Zu Spielbeginn Machtblöcke bilden?"
