@@ -36,7 +36,7 @@
 @portuguese_cultures = "eu5dialect = portuguese_dialect eu5dialect = galician_dialect"
 @french_cultures = "eu5language = french_language"
 @german_cultures = "eu5dialect = low_german_dialect eu5dialect = central_german_dialect eu5dialect = upper_german_dialect eu5dialect = alemannic_dialect"
-@canada_colony = "region = greater_canada"
+@canada_colony = "region = region_canada region = STATE_ALASKA region = STATE_YUKON_TERRITORY region = STATE_BRITISH_COLUMBIA region = STATE_NEW_BRUNSWICK" # As in colonial_regions. greater_canada would take in Oregon and Washington.
 @usa_north_colony = "region = new_england_old region = the_midwest_old region = pacific_coast_old region = great_plains_old"
 @usa_south_colony = "region = dixie_old"
 @australia_colony = "region = australasia"
@@ -78,14 +78,14 @@ link = { vic3 = afro_caribeno @african_cultures region = latin_america }
 link = { vic3 = anglo_canadian @english_cultures @canada_colony }
 link = { vic3 = australian @english_cultures @australia_colony }
 link = { vic3 = dixie @english_cultures @usa_south_colony }
-link = { vic3 = dixie @english_cultures region = mexico_old region = central_america region = caribbean_old owner = USA } # Golden Circle
+link = { vic3 = dixie @english_cultures region = mexico_old region = central_america_old region = caribbean_old owner = USA } # Golden Circle
 link = { vic3 = yankee @english_cultures @usa_north_colony }
 link = { vic3 = yankee @english_cultures region = north_america } # Fallback
 
 # Hispanophones abroad
 link = { vic3 = caribeno @spanish_cultures region = caribbean_old }
-link = { vic3 = central_american @spanish_cultures region = central_america }
-link = { vic3 = mexican @spanish_cultures region = mexico_old region = northern_mexico }
+link = { vic3 = mexican @spanish_cultures region = mexico_old region = northern_mexico region = STATE_YUCATAN region = STATE_CHIAPAS }
+link = { vic3 = central_american @spanish_cultures region = central_america_old } # Not central_america: today's strategic region_central_america holds Mexico and the Caribbean too.
 ### PDX created peruvian, bolivian, ecuadorian, chilean, venezuelan, argentine, uruguayan, paraguayan and colombian for when their
 ### respective countries gain independence. We should not map to them at the start.
 link = { vic3 = north_andean @spanish_cultures region = gran_colombia }
@@ -102,7 +102,7 @@ link = { vic3 = brazilian @portuguese_cultures region = brazil } # Fallback
 
 # Francophones abroad - Franco-Canadian, Cajun
 link = { vic3 = franco_canadian @french_cultures eu5 = walloon @canada_colony region = new_england_old region = the_midwest_old region = pacific_coast_old }
-link = { vic3 = cajun @french_cultures eu5 = walloon @usa_south_colony region = mexico_old region = central_america }
+link = { vic3 = cajun @french_cultures eu5 = walloon @usa_south_colony region = mexico_old region = central_america_old }
 
 # Swiss
 link = { vic3 = alemannic @german_cultures region = STATE_WEST_SWITZERLAND region = STATE_EAST_SWITZERLAND owner = SWI }

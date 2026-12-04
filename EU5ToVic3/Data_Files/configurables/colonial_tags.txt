@@ -106,6 +106,7 @@ link = { region = STATE_WESTERN_AUSTRALIA tag = WAS } # Western Australia
 link = { region = STATE_SOUTH_AUSTRALIA tag = SAS } # South Australia
 link = { region = STATE_NORTH_ISLAND tag = NZL } # New Zealand
 link = { region = STATE_VICTORIA tag = TAS } # Tasmania
+link = { region = STATE_TASMANIA tag = TAS } # Tasmania
 
 # Asia
 link = { region = STATE_LUZON tag = PHI } # Philippines
@@ -115,8 +116,8 @@ link = { region = region_canada tag = CAN } # Canada
 link = { region = region_atlantic_coast tag = USA } # USA
 link = { region = region_great_plains tag = USA } # USA
 link = { region = region_pacific_coast tag = CAL } # California
-link = { region = region_central_america tag = MEX } # Mexico
-link = { region = region_central_america tag = UCA } # Central America
+link = { region = mexico_old tag = MEX } # Mexico
+link = { region = central_america_old tag = UCA } # Central America
 link = { region = region_gran_colombia tag = GCO } # Gran Colombia
 link = { region = region_brazil tag = BRZ } # Brazil
 link = { region = region_andes tag = PEU } # Peru

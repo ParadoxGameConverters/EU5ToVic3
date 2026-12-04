@@ -26,7 +26,7 @@ usa_south_colony = {
 	split_name = "$PARENT$-Floridian"
 }
 australia_colony = {
-	region = region_oceania
+	region = australasia
 	alone_name = "Australian"
 	split_name = "$PARENT$-Australian"
 }
@@ -36,7 +36,7 @@ texas_colony = {
 	split_name = "$PARENT$-Texan"
 }
 mexico_colony = {
-	region = STATE_BAJA_CALIFORNIA region = region_mexico
+	region = STATE_BAJA_CALIFORNIA region = region_mexico region = STATE_YUCATAN region = STATE_CHIAPAS
 	alone_name = "Mexican"
 	split_name = "$PARENT$-Mexican" 
 }
@@ -71,7 +71,7 @@ caribbean_colony = {
 	split_name = "$PARENT$-Caraibic"
 }
 central_america_colony = {
-	region = region_central_america
+	region = STATE_HONDURAS region = STATE_NICARAGUA region = STATE_COSTA_RICA region = STATE_PANAMA region = STATE_SAN_SALVADOR region = STATE_GUATEMALA
 	alone_name = "Central American"
 	split_name = "$PARENT$-Centroamerican"
 }
