@@ -627,6 +627,7 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 	auto handedOver = 0;
 	auto keptBack = 0;
 	auto united = 0;
+	auto folded = 0;
 	for (const auto& region: colonialCleanupMapper.getRegions())
 	{
 		for (const auto& country: countries | std::views::values)
@@ -637,17 +638,35 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 
 			// Our colonies on this continent, by the EU5 region their capital is in.
 			std::map<std::string, std::vector<std::shared_ptr<Country>>> coloniesByRegion;
+			std::map<std::string, std::vector<std::shared_ptr<Country>>> otherSubjectsByRegion; // fiefdoms, vassals, tributaries
 			std::vector<std::shared_ptr<Country>> colonies;
 			for (const auto& subjectTag: country->getSubjects())
 			{
 				const auto& subject = getCountry(subjectTag);
-				if (!subject || !subject->isColony() || subject->getLocations().empty())
+				if (!subject || subject->getLocations().empty())
 					continue;
-				colonies.emplace_back(subject);
+				std::optional<std::string> subjectRegion;
 				if (!subject->getCapital().empty() && regionManager.locationIsInRegion(subject->getCapital(), region))
-					if (const auto& colonyRegion = regionManager.getParentRegionName(subject->getCapital()); colonyRegion)
-						coloniesByRegion[*colonyRegion].emplace_back(subject);
+					subjectRegion = regionManager.getParentRegionName(subject->getCapital());
+				if (subject->isColony())
+				{
+					colonies.emplace_back(subject);
+					if (subjectRegion)
+						coloniesByRegion[*subjectRegion].emplace_back(subject);
+				}
+				else if (subjectRegion && subject->getSubjectType() != "personal_union" && !subject->isTradeCompany())
+					otherSubjectsByRegion[*subjectRegion].emplace_back(subject);
 			}
+
+			// Extreme: our fiefdoms and other subjects there are as much a patchwork. They join our colony in their region, or, where we
+			// have none, one another under the biggest of them.
+			if (extreme)
+				for (const auto& [subjectRegion, subjects]: otherSubjectsByRegion)
+				{
+					auto& regionalColonies = coloniesByRegion[subjectRegion];
+					regionalColonies.insert(regionalColonies.end(), subjects.begin(), subjects.end());
+					colonies.insert(colonies.end(), subjects.begin(), subjects.end());
+				}
 
 			// Extreme: nobody can unite their colonies in game, so one region gets one colony per colonizer. The biggest one eats the rest.
 			// Texas and New England stay apart, eleven colonies along the east coast do not.
@@ -657,13 +676,19 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 					if (regionalColonies.size() < 2)
 						continue;
 					std::ranges::sort(regionalColonies, [](const auto& a, const auto& b) {
+						if (a->isColony() != b->isColony())
+							return a->isColony(); // A colony stays a colony, however small.
 						if (a->getLocations().size() != b->getLocations().size())
 							return a->getLocations().size() > b->getLocations().size();
 						return a->getTag() < b->getTag();
 					});
 					for (auto i = 1u; i < regionalColonies.size(); ++i)
+					{
+						if (!regionalColonies[i]->isColony())
+							++folded;
 						eatCountry(*regionalColonies.front(), *regionalColonies[i], provinceManager);
-					Log(LogLevel::Info) << " - " << country->getTag() << " unites its " << regionalColonies.size() << " colonies in " << colonyRegion << " under "
+					}
+					Log(LogLevel::Info) << " - " << country->getTag() << " unites its " << regionalColonies.size() << " subjects in " << colonyRegion << " under "
 											  << regionalColonies.front()->getTag();
 					united += static_cast<int>(regionalColonies.size() - 1);
 					regionalColonies.resize(1);
@@ -724,7 +749,8 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 		}
 	}
 	if (extreme)
-		Log(LogLevel::Info) << "<> " << united << " colonies united with their neighbors.";
+		Log(LogLevel::Info) << "<> " << united << " colonies and other subjects united with their neighbors, " << folded
+								  << " of them fiefdoms, vassals and such.";
 	Log(LogLevel::Info) << "<> " << handedOver << " colonial locations handed over to colonies, " << keptBack << " kept by their overlords.";
 }
 

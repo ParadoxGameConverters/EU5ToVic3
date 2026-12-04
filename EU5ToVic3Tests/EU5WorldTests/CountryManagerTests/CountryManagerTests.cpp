@@ -532,6 +532,76 @@ TEST(EU5World_CountryManagerTests, extremeCleanupLeavesOneColonyPerRegionAndColo
 	EXPECT_THAT(countryManager.getCountry("GBR")->getSubjects(), testing::UnorderedElementsAre("VIR", "TEX"));
 }
 
+TEST(EU5World_CountryManagerTests, extremeCleanupFoldsFiefdomsIntoTheColonyOrIntoOneAnother)
+{
+	std::stringstream countryInput;
+	countryInput << "tags={ 1=FRA 2=NFR 3=ERI 4=NIA 5=CAY 6=GUA 7=SCO }\n";
+	countryInput << "database={\n";
+	countryInput << "\t1={ country_name=FRA capital=1 }\n";
+	countryInput << "\t2={ country_name=NFR capital=2 }\n";
+	countryInput << "\t3={ country_name=ERI capital=3 }\n";
+	countryInput << "\t4={ country_name=NIA capital=4 }\n";
+	countryInput << "\t5={ country_name=CAY capital=6 }\n";
+	countryInput << "\t6={ country_name=GUA capital=7 }\n";
+	countryInput << "\t7={ country_name=SCO capital=9 }\n";
+	countryInput << "}\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(countryInput);
+
+	EU5::ProvinceManager provinceManager;
+	const std::vector<std::string> names{"paris", "montreal", "erie", "niagara", "buffalo", "cayenne", "guadeloupe", "martinique", "edinburgh"};
+	for (auto id = 1; id <= 9; ++id)
+		provinceManager.registerLocation(id, names[id - 1]);
+	std::stringstream locationInput;
+	locationInput << "locations={ 1={ owner=1 } 2={ owner=2 } 3={ owner=3 } 4={ owner=4 } 5={ owner=4 }\n";
+	locationInput << "\t6={ owner=5 } 7={ owner=6 } 8={ owner=6 } 9={ owner=7 } }\n";
+	provinceManager.loadProvinces(locationInput);
+	provinceManager.linkCountries(countryManager);
+	countryManager.linkLocations(provinceManager);
+
+	// New France is a colony. Erie and Niagara are fiefdoms beside it, Cayenne and Guadeloupe fiefdoms in the Caribbean, where France
+	// has no colony. Scotland is in a personal union, and at home anyway.
+	std::stringstream diplomacyInput;
+	diplomacyInput << "dependency={ first=1 second=2 named_targets={ { flag=subject_type target={ type=subject_type object=colonial_nation } } } }\n";
+	diplomacyInput << "dependency={ first=1 second=3 named_targets={ { flag=subject_type target={ type=subject_type object=fiefdom } } } }\n";
+	diplomacyInput << "dependency={ first=1 second=4 named_targets={ { flag=subject_type target={ type=subject_type object=fiefdom } } } }\n";
+	diplomacyInput << "dependency={ first=1 second=5 named_targets={ { flag=subject_type target={ type=subject_type object=fiefdom } } } }\n";
+	diplomacyInput << "dependency={ first=1 second=6 named_targets={ { flag=subject_type target={ type=subject_type object=vassal } } } }\n";
+	diplomacyInput << "dependency={ first=1 second=7 named_targets={ { flag=subject_type target={ type=subject_type object=personal_union } } } }\n";
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.loadDiplomacy(diplomacyInput);
+	diplomacyManager.linkCountries(countryManager);
+	countryManager.linkDiplomacy(diplomacyManager);
+
+	EU5::RegionManager regionManager;
+	std::stringstream regionInput;
+	regionInput << "europe = { western_europe = { france_region = { france_area = { france_province = { paris edinburgh } } } } }\n";
+	regionInput << "america = { north_america = {\n";
+	regionInput << "\tcanada_region = { canada_area = { canada_province = { montreal erie niagara buffalo } } }\n";
+	regionInput << "\tcaribbean_region = { antilles_area = { antilles_province = { cayenne guadeloupe martinique } } }\n";
+	regionInput << "} }\n";
+	regionManager.loadRegions(regionInput);
+
+	std::stringstream cleanupInput("region = north_america");
+	mappers::ColonialCleanupMapper colonialCleanupMapper;
+	colonialCleanupMapper.loadColonialCleanup(cleanupInput);
+
+	countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceManager, mappers::CoastalMapper{}, true);
+
+	// New France is the smallest of the three, but it's the colony, so it takes both fiefdoms.
+	EXPECT_EQ(4, countryManager.getCountry("NFR")->getLocations().size());
+	EXPECT_TRUE(countryManager.getCountry("ERI")->getLocations().empty());
+	EXPECT_TRUE(countryManager.getCountry("NIA")->getLocations().empty());
+
+	// No colony in the Caribbean, so the fiefdoms there join the biggest of them.
+	EXPECT_EQ(3, countryManager.getCountry("GUA")->getLocations().size());
+	EXPECT_TRUE(countryManager.getCountry("CAY")->getLocations().empty());
+	EXPECT_EQ("FRA", countryManager.getCountry("GUA")->getOverlord());
+
+	EXPECT_EQ(1, countryManager.getCountry("SCO")->getLocations().size());
+	EXPECT_THAT(countryManager.getCountry("FRA")->getSubjects(), testing::UnorderedElementsAre("NFR", "GUA", "SCO"));
+}
+
 TEST(EU5World_CountryManagerTests, landlessNationsAreDroppedByChoice)
 {
 	// Sweden holds Roskilde, full of Danes, and Turku, full of Swedes. Denmark and Finland have a core there each, and no land.
