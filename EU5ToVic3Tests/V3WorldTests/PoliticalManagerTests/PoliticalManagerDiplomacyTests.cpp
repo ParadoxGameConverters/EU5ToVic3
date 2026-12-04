@@ -373,6 +373,25 @@ TEST(V3World_PoliticalManagerTests, RivalsSourRelationsAndRivalOnlyTheirOwnKind)
 	EXPECT_FALSE(politicalManager.getCountry("SWE")->getRelations().contains("FIN"));
 }
 
+TEST(V3World_PoliticalManagerTests, SubjectsKeepNoRivals)
+{
+	// Subjects may not start diplomatic plays, so the game breaks their rivalries at once. Bad blood stays.
+	const auto swe = eu5Country("SWE", "");
+	swe->addRival("DAN");
+	const auto fin = eu5Country("FIN", "");
+	fin->addRival("NOV");
+	auto politicalManager = prepPoliticalManager({{"SWE", swe}, {"DAN", eu5Country("DAN", "")}, {"FIN", fin}, {"NOV", eu5Country("NOV", "")}});
+	politicalManager.getCountry("DAN")->setOverlord("NOR");
+	politicalManager.getCountry("FIN")->setOverlord("SWE");
+
+	politicalManager.convertRivals();
+
+	EXPECT_TRUE(politicalManager.getCountry("SWE")->getRivals().empty());
+	EXPECT_TRUE(politicalManager.getCountry("FIN")->getRivals().empty());
+	EXPECT_EQ(-100, politicalManager.getCountry("DAN")->getRelations().at("SWE").getRelations());
+	EXPECT_EQ(-100, politicalManager.getCountry("FIN")->getRelations().at("NOV").getRelations());
+}
+
 TEST(V3World_PoliticalManagerTests, TrucesRunOnInMonths)
 {
 	const auto swe = eu5Country("SWE", "");

@@ -122,6 +122,7 @@ struct ProcessedData
 	std::set<std::string> rivals;					 // filled by diplomacy.
 	std::map<std::string, int> truces;			 // filled by diplomacy: target, months left.
 	bool isHREmember = false;						 // the emperor too.
+	bool oldWorld = true;							 // capital in geographic_region_old_world, and no colony. Some laws want it.
 	bool isHREmperor = false;
 	std::vector<std::string> vanillaHistoryElements;		  // stanzas from vanilla country histories, ready for direct dump.
 	std::vector<std::string> vanillaPopulationElements;	  // stanzas from vanilla population histories, ready for direct dump.
@@ -229,6 +230,7 @@ class Country: commonItems::parser
 	void setPolStrategies(const std::map<std::string, int>& strategies) { processedData.polStrategies = strategies; }
 	void addGoal(const std::string& target, const std::string& goal) { processedData.targetSecretGoals.emplace(target, goal); }
 	void setDiscriminationLevel(const ProcessedData::DISCRIMINATION_LEVEL level) { processedData.discriminationLevel = level; }
+	void setOldWorld(const bool oldWorld) { processedData.oldWorld = oldWorld; }
 
 	[[nodiscard]] Relation& getRelation(const std::string& target);
 	[[nodiscard]] const auto& getRelations() const { return processedData.relations; }

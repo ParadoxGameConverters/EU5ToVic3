@@ -31,6 +31,9 @@ void mappers::LawMapping::registerKeys()
 		for (const auto& entry: commonItems::getStrings(theStream))
 			values.emplace(entry);
 	});
+	registerKeyword("old_world_only", [this](std::istream& theStream) {
+		oldWorldOnly = commonItems::getString(theStream) == "yes";
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 

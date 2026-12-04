@@ -21,6 +21,7 @@ class LawMapping: commonItems::parser
 	[[nodiscard]] const auto& getReforms() const { return reforms; }
 	[[nodiscard]] const auto& getPrivileges() const { return privileges; }
 	[[nodiscard]] const auto& getValues() const { return values; }
+	[[nodiscard]] auto isOldWorldOnly() const { return oldWorldOnly; }
 
 	// elements are EU5::Country::getGovernmentElements(): government type, laws, policies, reforms, privileges and value leanings.
 	[[nodiscard]] double getScore(const std::string& government, const std::set<std::string>& elements) const;
@@ -33,6 +34,7 @@ class LawMapping: commonItems::parser
 	std::set<std::string> reforms;
 	std::set<std::string> privileges;
 	std::set<std::string> values; // societal value leanings: serfdom, free_subjects...
+	bool oldWorldOnly = false;		// the game hides the law from colonies and new world countries.
 };
 } // namespace mappers
 

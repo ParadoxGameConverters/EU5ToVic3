@@ -911,8 +911,8 @@ void V3::Country::determineWesternizationWealthAndLiteracy(const double topTech,
 
 void V3::Country::determineCountryType()
 {
-	// Colonies should always be colonial, as it affects triggers
-	if (sourceCountry->isColony())
+	// Colonies should always be colonial, as it affects triggers. So should dominions, which the game only allows for colonial countries.
+	if (sourceCountry->isColony() || sourceCountry->getSubjectType() == "dominion")
 	{
 		processedData.type = "colonial";
 	}

@@ -100,7 +100,7 @@ class PoliticalManager
 	void determineAndApplyWesternization(const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
 	void attemptColonialTagReplacement(const mappers::ColonialRegionMapper& colonialRegionMapper, const ClayManager& clayManager);
 	void setupTech();
-	void setupLaws(const mappers::CultureMapper& cultureMapper);
+	void setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
 	[[nodiscard]] const auto& getLawsMap() const { return lawMapper.getLaws(); }
 
 	void convertDiplomacy(const std::vector<EU5::Agreement>& eu5Agreements, const date& conversionDate);

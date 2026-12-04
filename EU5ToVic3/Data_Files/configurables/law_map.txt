@@ -8,6 +8,8 @@
 #	privileges = { ... }	EU5 estate privileges (in_game/common/estate_privileges)
 #	values = { ... }		EU5 societal value leanings. A societal value that leans 30 or more to one side gives that side's name:
 #							serfdom_vs_free_subjects = -60 is "serfdom", centralization_vs_decentralization = 85 is "decentralization".
+#	old_world_only = yes	The law is only for countries with their capital in the old world that aren't colonies, as the game wants for
+#							peasant proprietorship.
 # The law with most votes wins. In case of a draw, the LESS progressive one is selected.
 #
 # For every law that has tech prerequisites or that's incompatible with something else - we will IGNORE
@@ -44,9 +46,7 @@ lawgroup_governance_principles = {
 		policies = { frequent_elections }
 		values = { liberalism }
 	}
-	law_chiefdom = { # tribes that never organized beyond the clan.
-		policies = { clan_council_policy strong_community_customs_policy }
-	}
+	# No law_chiefdom: the game keeps it to decentralized countries, and none of ours are. EU5 tribes go by their gov vote.
 }
 
 lawgroup_distribution_of_power = {
@@ -282,7 +282,8 @@ lawgroup_land_reform = {
 		gov = { monarchy republic theocracy tribe steppe_horde }
 		privileges = { nobles_land_rights }
 	}
-	law_peasant_proprietorship = {
+	law_peasant_proprietorship = { # old world only, the game says.
+		old_world_only = yes
 		privileges = { peasants_autonomous_villages peasants_yeomanry land_owning_farmers }
 		values = { free_subjects }
 	}

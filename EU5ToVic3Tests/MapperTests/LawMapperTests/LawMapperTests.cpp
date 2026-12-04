@@ -117,6 +117,45 @@ TEST(Mappers_LawMapperTests, BlockedLawsAreSkipped)
 		 mapper.grantLawFromGroup("lawgroup_governance_principles", *makeCountry("monarchy", {"law_autocracy"}, {"democracy"})));
 }
 
+TEST(Mappers_LawMapperTests, LawsBlockingUsAreSkippedToo)
+{
+	// We have private schools, which can't live with state religion. State religion doesn't know that, but we do.
+	std::stringstream rules;
+	rules << "lawgroup_church_and_state = {\n";
+	rules << "\tlaw_state_religion = { gov = { monarchy } }\n";
+	rules << "\tlaw_freedom_of_conscience = {}\n";
+	rules << "}\n";
+	mappers::LawMapper mapper;
+	mapper.loadMappingRules(rules);
+	mapper.loadLawDefinitions({{"law_state_religion", makeLaw("law_state_religion", "lawgroup_church_and_state", 0)},
+		 {"law_freedom_of_conscience", makeLaw("law_freedom_of_conscience", "lawgroup_church_and_state", 25)},
+		 {"law_private_schools", makeLaw("law_private_schools", "lawgroup_education_system", 25, {}, {"law_state_religion"})}});
+
+	EXPECT_EQ("law_state_religion", mapper.grantLawFromGroup("lawgroup_church_and_state", *makeCountry("monarchy")));
+	EXPECT_EQ("law_freedom_of_conscience", mapper.grantLawFromGroup("lawgroup_church_and_state", *makeCountry("monarchy", {"law_private_schools"})));
+}
+
+TEST(Mappers_LawMapperTests, OldWorldLawsStayInTheOldWorld)
+{
+	// Peasant proprietorship is for the old world. Free subjects in a colony get the next best thing.
+	std::stringstream rules;
+	rules << "lawgroup_land_reform = {\n";
+	rules << "\tlaw_peasant_proprietorship = { old_world_only = yes values = { free_subjects } }\n";
+	rules << "\tlaw_tenant_farmers = { gov = { monarchy } }\n";
+	rules << "}\n";
+	mappers::LawMapper mapper;
+	mapper.loadMappingRules(rules);
+	mapper.loadLawDefinitions({{"law_peasant_proprietorship", makeLaw("law_peasant_proprietorship", "lawgroup_land_reform", 25)},
+		 {"law_tenant_farmers", makeLaw("law_tenant_farmers", "lawgroup_land_reform", 0)}});
+
+	const auto oldWorld = makeCountry("monarchy");
+	const auto newWorld = makeCountry("monarchy");
+	newWorld->setOldWorld(false);
+
+	EXPECT_EQ("law_peasant_proprietorship", mapper.grantLawFromGroup("lawgroup_land_reform", *oldWorld));
+	EXPECT_EQ("law_tenant_farmers", mapper.grantLawFromGroup("lawgroup_land_reform", *newWorld));
+}
+
 TEST(Mappers_LawMapperTests, RequiresLawOrNeedsOneOfItsLaws)
 {
 	std::stringstream rules;

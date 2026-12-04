@@ -381,6 +381,26 @@ TEST(V3World_PoliticalManagerTests, LateGameTechDeficitIsMeasuredAgainstTheLeade
 	EXPECT_EQ("decentralized", politicalManager.getCountry("MAL")->getProcessedData().type);
 }
 
+TEST(V3World_PoliticalManagerTests, ColoniesAndDominionsAreColonial)
+{
+	// Vic3 only takes colonial countries for dominions, so EU5 dominions go colonial along with the colonies.
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadTechSetupMapperRules("TestFiles/configurables/tech_setup.txt");
+	politicalManager.loadPopulationSetupMapperRules("TestFiles/configurables/population_setup.txt");
+	politicalManager.addCountry({"GBR", prepTechCountry("GBR", 450, 4, "feudalism=yes legalism=yes", 30, 10, 2000)});
+	politicalManager.addCountry({"MAS", prepTechCountry("MAS", 450, 4, "feudalism=yes legalism=yes", 30, 10, 300)});
+	politicalManager.addCountry({"CAN", prepTechCountry("CAN", 450, 4, "feudalism=yes legalism=yes", 30, 10, 300)});
+	politicalManager.getCountry("MAS")->getSourceCountry()->setOverlord("GBR", "colonial_nation");
+	politicalManager.getCountry("CAN")->getSourceCountry()->setOverlord("GBR", "dominion");
+	const mappers::CultureMapper cultureMapper;
+
+	politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::VanillaImport);
+
+	EXPECT_EQ("recognized", politicalManager.getCountry("GBR")->getProcessedData().type);
+	EXPECT_EQ("colonial", politicalManager.getCountry("MAS")->getProcessedData().type);
+	EXPECT_EQ("colonial", politicalManager.getCountry("CAN")->getProcessedData().type);
+}
+
 TEST(V3World_PoliticalManagerTests, LiteracyAndWealthComeFromEU5PopsAndDevelopment)
 {
 	auto politicalManager = prepTechWorld();
@@ -479,7 +499,8 @@ TEST(V3World_PoliticalManagerTests, LawGroupsGoOnlyToThoseTheyAreFor)
 	cultureMapper.setV3CultureDefinitions({{"bengali", bengali}, {"japanese", japanese}});
 	cultureMapper.loadTraitDefinitions(lawFS); // heritage_bengali is South Asian, heritage_japanese East Asian.
 
-	politicalManager.setupLaws(cultureMapper);
+	const V3::ClayManager clayManager;
+	politicalManager.setupLaws(cultureMapper, clayManager);
 
 	// Hindu South Asians get castes, Japanese get the edo system, muslim Bengalis neither. The landlocked get no navy.
 	const auto& ind = politicalManager.getCountry("IND")->getProcessedData();

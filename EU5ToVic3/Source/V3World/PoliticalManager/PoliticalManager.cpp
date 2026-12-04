@@ -495,7 +495,7 @@ void V3::PoliticalManager::setupTech()
 	Log(LogLevel::Info) << "<> " << counter << " countries initialized.";
 }
 
-void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper)
+void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager)
 {
 	Log(LogLevel::Info) << "-> Setting up laws for landed EU5 countries.";
 	auto counter = 0;
@@ -507,6 +507,11 @@ void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper
 
 		// Who we are decides whether we have castes or an edo system, and with them, law groups for them.
 		country->determineSocialHierarchy(cultureMapper);
+		// Where we are decides some laws too. The game keeps peasant proprietorship from colonial countries (colonies and dominions)
+		// and from the new world.
+		const auto& capital = country->getProcessedData().capitalStateName;
+		country->setOldWorld(
+			 country->getProcessedData().type != "colonial" && (capital.empty() || clayManager.stateIsInRegion(capital, "geographic_region_old_world")));
 
 		// ORDER matters! We can set some laws without having other blocking them if we set them first.
 		// We go by what's *important*. Political first!
@@ -1107,8 +1112,10 @@ void V3::PoliticalManager::convertRivals()
 			r1.increaseRelations(-100);
 			r2.increaseRelations(-100);
 
-			// only create an actual rivalry if it's a same-westernization country, or it'll autobreak at game start.
-			if (country->getProcessedData().westernized == rivalCountry->getProcessedData().westernized)
+			// only create an actual rivalry if it's a same-westernization country, or it'll autobreak at game start. Subjects can't
+			// keep rivals at all, as they may not start diplomatic plays.
+			if (country->getProcessedData().westernized == rivalCountry->getProcessedData().westernized && country->getOverlord().empty() &&
+				 rivalCountry->getOverlord().empty())
 				newRivals.emplace(*rivalTag);
 			++counter;
 		}
