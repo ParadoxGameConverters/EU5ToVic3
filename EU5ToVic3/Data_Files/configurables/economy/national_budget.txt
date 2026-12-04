@@ -5,7 +5,7 @@
 
 # The national budget forms the country's opinion of what should be built, but still must face the realities of technology/resource availability and the desire of the states.
 # When a state asks to build logging camps, the nation will check if there still is an extraction budget left before giving its assent.
-# If the state and the nation can't agree on any building, the state's opinion will win out. The state builds what it wants and takes the cost out of the largest budget remaining.
+# If the state and the nation can't agree on any building, the state's opinion will win out. The state builds what it likes best of what the largest remaining budget pays for (or else what it likes best at all), and that budget pays.
 # This happens most often when there is budget for a resource that just does not exist in a state.
 
 # State: "I'd like to build a farm."
@@ -33,24 +33,33 @@
 
 # EU5ToVic3: compared to EU4ToVic3, the government-funded sectors (scholarly, construction) are small. Their wages come
 # out of the treasury every week, and EU4ToVic3's starting treasuries couldn't carry them. Navies are not built at all.
+#
+# Weights are calibrated on the 1828 EU5 save against vanilla 1836: each sector's share of the CP spent on buildings lands within
+# about 10% of vanilla's. Sectors that also catch leftover CP (extraction, light industry) sit lower than their vanilla share,
+# sectors whose buildings few states can build (shipwrights, western and tooling industry) sit higher.
 
 construction = {
-	weight = 0.15
+	weight = 0.3
 
 	building_construction_sector
 }
 
 infrastructure = {
-	weight = 2
+	weight = 0 # Railways need the railways tech, without it this budget would only spill into other sectors.
 
 	building_railway
+
+	add = {
+		value = 2
+		vic3_tech = railways
+	}
 }
 
 # No military sector. Vic3 1.15 barracks employ nobody themselves: their soldiers come with the combat units of military formations,
 # which we don't convert yet. Barracks would cost us nothing to build and the player a fortune to fill, so we leave them out entirely.
 
 farming = {
-	weight = 30 # This is not a mistake. It's just unfortunate.
+	weight = 17.5 # This is not a mistake. It's just unfortunate.
 
 	building_rye_farm
 	building_wheat_farm
@@ -61,13 +70,13 @@ farming = {
 }
 
 farming_livestock = {
-	weight = 15
+	weight = 7.5
 
 	building_livestock_ranch
 }
 
 extraction = {
-	weight = 6
+	weight = 1
 
 	building_logging_camp
 	building_fishing_wharf
@@ -81,7 +90,7 @@ extraction = {
 industrial_mining = {
 	industrial = yes
 
-	weight = 9
+	weight = 18
 
 	building_iron_mine
 	building_coal_mine
@@ -92,7 +101,7 @@ industrial_mining = {
 military_mining = {
 	industrial = yes
 
-	weight = 2
+	weight = 4.4
 
 	building_lead_mine
 	building_sulfur_mine
@@ -108,7 +117,7 @@ military_mining = {
 }
 
 plantation = {
-	weight = 15
+	weight = 25.5
 
 	building_coffee_plantation
 	building_cotton_plantation
@@ -131,13 +140,13 @@ plantation = {
 }
 
 whaling = {
-	weight = 0.4
+	weight = 0.6
 
 	building_whaling_station
 }
 
 shipwrights = {
-	weight = 4
+	weight = 13
 
 	industrial = yes
 
@@ -145,7 +154,7 @@ shipwrights = {
 }
 
 paper_industry = {
-	weight = 4
+	weight = 4.9
 
 	building_paper_mill
 
@@ -156,7 +165,7 @@ paper_industry = {
 }
 
 light_industry = {
-	weight = 16
+	weight = 24
 
 	building_textile_mill
 	building_furniture_manufactory
@@ -172,7 +181,7 @@ light_industry = {
 western_industry = {
 	industrial = yes
 
-	weight = 8
+	weight = 21
 
 	building_food_industry
 	building_arms_industry
@@ -192,7 +201,7 @@ western_industry = {
 tooling_industry = {
 	industrial = yes
 
-	weight = 2.5
+	weight = 10
 
 	building_tooling_workshop
 
@@ -205,7 +214,7 @@ tooling_industry = {
 scholarly = {
 	industrial = yes
 
-	weight = 1.5
+	weight = 2.8
 
 	building_art_academy
 	building_university
@@ -223,7 +232,7 @@ heavy_industry = {
 	building_explosives_factory
 
 	add = {
-		value = 4
+		value = 17
 		is_eu5_gp = yes
 	}
 	multiply = {

@@ -16,20 +16,19 @@
 
 ##### Rural production
 
-link = { eu5 = farming_village eu5 = granary eu5 = free_village eu5 = terraces eu5 = irrigation_systems eu5 = fortress_granary raw = wheat raw = legumes vic3 = { building_wheat_farm building_rye_farm } }
+# Farming villages and granaries stand everywhere and say nothing of the crop, so only the crops vote.
+link = { raw = wheat raw = legumes vic3 = { building_wheat_farm building_rye_farm } }
 link = { raw = rice vic3 = { building_rice_farm } }
 link = { raw = maize raw = potato vic3 = { building_maize_farm } }
 link = { raw = millet vic3 = { building_millet_farm } }
-link = { eu5 = fruit_orchard raw = fruit raw = olives vic3 = { building_wheat_farm building_maize_farm } }
 link = { raw = livestock raw = wool raw = horses raw = camels vic3 = { building_livestock_ranch } }
-link = { eu5 = winery raw = wine vic3 = { building_vineyard } }
+link = { eu5 = winery raw = wine raw = olives vic3 = { building_vineyard } } # Orchards and fruit grow everywhere and say nothing of the crop.
 link = { eu5 = fishing_village eu5 = wharf raw = fish vic3 = { building_fishing_wharf } }
-link = { eu5 = forest_village eu5 = lumber_mill eu5 = charcoal_maker eu5 = tar_kiln eu5 = eng_royal_forest raw = lumber vic3 = { building_logging_camp } }
+link = { eu5 = lumber_mill raw = lumber vic3 = { building_logging_camp } } # Forest villages, charcoal and tar stand in every wood.
 
 ##### Plantations
 
-link = { eu5 = fiber_crops_farm raw = fiber_crops raw = cotton vic3 = { building_cotton_plantation } }
-link = { eu5 = dyes_guild raw = dyes vic3 = { building_dye_plantation } }
+# No cotton or dyes: EU5 grows them in every Indian and Chinese province, and Vic3 1836 has far more tea, opium and indigo there.
 link = { raw = sugar vic3 = { building_sugar_plantation } }
 link = { raw = tobacco vic3 = { building_tobacco_plantation } }
 link = { raw = tea vic3 = { building_tea_plantation } }
