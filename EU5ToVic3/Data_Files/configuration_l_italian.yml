@@ -6,6 +6,8 @@ l_italian:
  EU5FOLDERTIP: "Il percorso in cui è installato Europa Universalis V"
  EU5DOC: "Cartella dei documenti di Europa Universalis V"
  EU5DOCTIP: "Un percorso in cui Europa Universalis V conserva file temporanei"
+ EU5STEAMMOD: "Cartella delle mod di Steam di Europa Universalis V"
+ EU5STEAMMODTIP: "Il percorso sul tuo computer in cui Europa Universalis V memorizza le mod di Steam Workshop"
  VIC3FOLDER: "Cartella di installazione di Victoria 3"
  VIC3FOLDERTIP: "Il percorso in cui è installato Victoria 3"
  VIC3MOD: "Cartella delle mod per Victoria 3"

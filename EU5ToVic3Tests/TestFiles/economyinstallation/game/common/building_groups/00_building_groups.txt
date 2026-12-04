@@ -1,0 +1,29 @@
+# The treasury pays for these, and for their children.
+bg_government = {
+	is_government_funded = yes
+}
+bg_bureaucracy = {
+	parent_group = bg_government
+}
+bg_military = {
+	is_government_funded = yes
+}
+bg_army = {
+	parent_group = bg_military
+}
+bg_technology = {
+	parent_group = bg_government
+}
+# These pay their own way.
+bg_manufacturing = {
+	category = urban
+}
+bg_light_industry = {
+	parent_group = bg_manufacturing
+	urbanization = 20
+}
+bg_urban_facilities = {
+	category = urban
+}
+bg_private_infrastructure = {
+}

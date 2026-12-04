@@ -1,0 +1,21 @@
+# avoid naming the same as Cultures and Languages
+
+french_group = {
+	country_modifier = {
+	}
+	character_modifier = {
+	}
+	location_modifier = {
+	}
+}
+
+latin_group = {
+	goods_demand_modifier = {
+		wine = 1.2
+	}
+}
+
+british_group = {
+}
+
+broken_group = none

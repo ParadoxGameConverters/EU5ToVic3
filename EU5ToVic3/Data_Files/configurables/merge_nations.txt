@@ -1,0 +1,114 @@
+### Merging nations, before anything else happens to them. ALL TAGS ARE EU5 TAGS!
+
+## Japan
+# The japanese_shogunate international organization (shogun, emperor and daimyos alike) folds into shogunate_master,
+# or into the shogun's own country if that one's gone.
+merge_shogunate = yes
+shogunate_master = JAP
+
+## Everyone else
+# Each block has a master, and "merge = yes" to enable it. Several "master =" lines are candidates: the first one holding
+# land is the master, the rest are fair game like anyone else. If none of them is around, or the biggest independent country
+# with its capital in the block's regions is bigger than it, that country is the master instead. The master eats:
+#	slave = TAG			that country, whatever its size or allegiance;
+#	region = name		every country whose capital lies in that EU5 location, province, area, region or superregion,
+#						that has fewer locations than the master, and is either independent or the master's own subject.
+# Masters of enabled blocks are never eaten through regions, only through slave = TAG.
+# Blocks go in order, so a master eats what's left after the blocks above it.
+
+## The Holy Roman Empire: some ten states, as the German Confederation and its neighbors had it in the 1830s.
+austria = {
+	merge = yes
+	master = HAB # Austria
+	region = austria_area
+	region = upper_austria_area
+	region = salzburg_area
+	region = styria_area
+	region = carinthia_area
+	region = tirol_area
+	region = bohemia_area
+	region = moravia_area
+}
+
+bavaria = {
+	merge = yes
+	master = BAV # Bavaria
+	master = UBV # Upper Bavaria, if Bavaria never reunited
+	master = LBV # Lower Bavaria, if not even that
+	region = bavaria_area
+	region = franconia_area
+}
+
+wurttemberg = {
+	merge = yes
+	master = WUR # Württemberg
+	region = swabia_area
+}
+
+baden = {
+	merge = yes
+	master = BDE # Baden
+	region = upper_rhine_area
+}
+
+hesse = {
+	merge = yes
+	master = HES # Hesse
+	region = hesse_area
+}
+
+saxony = {
+	merge = yes
+	master = SAX # Saxony
+	region = upper_saxony_area # Thuringia included
+}
+
+hanover = {
+	merge = yes
+	master = HAN # Hanover
+	master = BRU # Brunswick, who may hold Hanover as a fiefdom
+	master = LUN # Lüneburg
+	region = lower_saxony_area
+}
+
+prussia = {
+	merge = yes # Westphalia and the Rhineland went to Prussia in 1815.
+	master = PRU # Prussia
+	master = BRA # Brandenburg
+	region = brandenburg_area
+	region = pomerania_area
+	region = mecklenburg_area
+	region = holstein_area
+	region = westphalia_area
+	region = rhineland_area
+}
+
+netherlands = {
+	merge = yes
+	master = NED # Netherlands
+	master = HOL # Holland
+	master = UTR # Utrecht
+	master = GEL # Guelders
+	region = holland_area
+	region = friesland_area
+}
+
+belgium = {
+	merge = yes
+	master = BEL # Belgium
+	master = BRB # Brabant
+	master = FLA # Flanders
+	master = HAI # Hainaut
+	region = brabant_area
+	region = flanders_area
+	region = wallonia_area
+}
+
+switzerland = {
+	merge = yes
+	master = SWI # Switzerland
+	master = BRN # Bern
+	region = central_switzerland_area
+	region = eastern_switzerland_area
+	region = western_switzerland_area
+}

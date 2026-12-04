@@ -1,0 +1,5 @@
+geographic_region_ignored = {
+	short_key = "ignored"
+
+	state_regions = { STATE_TEST_1 }
+}

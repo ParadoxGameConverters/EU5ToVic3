@@ -1,0 +1,15 @@
+christian = {
+	color = religion_group_christian
+	allow_slaves_of_same_group = no
+	convert_slaves_at_start = no
+	clergy_goods_demand_modifier = {
+		wine = 10
+	}
+}
+
+muslim = {
+	color = map_nonexistent_color
+	convert_slaves_at_start = yes
+}
+
+broken_religion_group = none

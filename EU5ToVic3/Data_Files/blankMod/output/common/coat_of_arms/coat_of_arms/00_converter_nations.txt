@@ -1,0 +1,14 @@
+﻿# Coats of arms for the nations blankMod defines itself (common/country_definitions/99_converter_nations.txt).
+# Converted countries get theirs from the converter, in 99_converted_coas.txt.
+
+UT0 = { # United Tribes of Australia
+	pattern = "pattern_horizontal_split_01.tga"
+	color1 = "black"
+	color2 = "red"
+	colored_emblem = {
+		texture = "ce_circle.dds"
+		color1 = "yellow"
+		color2 = "yellow"
+		instance = { position = { 0.5 0.5 } scale = { 0.45 0.45 } }
+	}
+}

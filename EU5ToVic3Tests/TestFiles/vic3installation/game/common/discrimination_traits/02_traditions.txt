@@ -1,0 +1,9 @@
+tradition_trait_1 = {
+	type = tradition
+}
+
+tradition_trait_2 = {
+	type = tradition
+}
+
+broken_trait = yes

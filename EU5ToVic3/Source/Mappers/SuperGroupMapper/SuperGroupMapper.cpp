@@ -4,17 +4,13 @@
 #include "SuperGroupParser.h"
 #include <filesystem>
 
-void mappers::SuperGroupMapper::loadSuperGroups()
+void mappers::SuperGroupMapper::loadSuperGroups(const std::filesystem::path& filePath)
 {
 	Log(LogLevel::Info) << "-> Parsing starting supergroups.";
 	registerKeys();
-	if (commonItems::DoesFileExist("configurables/world_supergroups.txt"))
-		parseFile("configurables/world_supergroups.txt");
-	else if (commonItems::DoesFileExist("TestFiles/configurables/world_supergroups.txt"))
-		parseFile("TestFiles/configurables/world_supergroups.txt");
-	else
-		throw std::runtime_error("Where is configurables/world_supergroups.txt?");
+	parseFile(filePath);
 	clearRegisteredKeywords();
+	Log(LogLevel::Info) << "<> " << superGroups.size() << " supergroups loaded.";
 }
 
 void mappers::SuperGroupMapper::loadSuperGroups(std::istream& theStream)
@@ -27,7 +23,6 @@ void mappers::SuperGroupMapper::loadSuperGroups(std::istream& theStream)
 void mappers::SuperGroupMapper::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& superGroupName, std::istream& theStream) {
-		Log(LogLevel::Debug) << "sname " << superGroupName;
 		const SuperGroupParser newContinentsBlock(theStream);
 		superGroups.emplace(superGroupName, newContinentsBlock.getContinentNames());
 	});

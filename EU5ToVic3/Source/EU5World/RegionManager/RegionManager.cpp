@@ -1,6 +1,7 @@
 #include "RegionManager.h"
-#include "LocationManager/LocationManager.h"
 #include "Log.h"
+#include "Parser.h"
+#include "ProvinceManager/ProvinceManager.h"
 #include <filesystem>
 #include <fstream>
 #include <ranges>
@@ -13,22 +14,23 @@ void EU5::RegionManager::loadRegions(const commonItems::ModFilesystem& modsFS)
 	std::ifstream defStream(*definitionsFile);
 	if (!defStream.is_open())
 		throw std::runtime_error("Could not open " + definitionsFile->string() + "!");
+	commonItems::absorbBOM(defStream); // Otherwise the first continent drags the BOM into her name and nobody knows her.
 	registerKeys();
 	parseStream(defStream);
 	clearRegisteredKeywords();
 	defStream.close();
 
-	superGroupMapper.loadSuperGroups();
+	superGroupMapper.loadSuperGroups("configurables/world_supergroups.txt");
 	applySuperGroups();
 }
 
 void EU5::RegionManager::loadRegions(std::istream& theStream)
 {
+	commonItems::absorbBOM(theStream);
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
-	superGroupMapper.loadSuperGroups();
-	applySuperGroups();
+	// load supergroups manually with loadSuperGroups() and then applySuperGroups() when testing.
 }
 
 void EU5::RegionManager::registerKeys()
@@ -36,10 +38,10 @@ void EU5::RegionManager::registerKeys()
 	registerRegex(commonItems::catchallRegex, [this](const std::string& continentName, std::istream& theStream) {
 		auto newContinent = std::make_shared<Continent>(theStream);
 		continents.emplace(continentName, newContinent);
-		for (const auto& [subContinentName, subContinent]: newContinent->getSubContinents())
+		for (const auto& [superRegionName, superRegion]: newContinent->getSuperRegions())
 		{
-			subContinents.emplace(subContinentName, subContinent);
-			for (const auto& [regionName, region]: subContinent->getRegions())
+			superRegions.emplace(superRegionName, superRegion);
+			for (const auto& [regionName, region]: superRegion->getRegions())
 			{
 				regions.emplace(regionName, region);
 				for (const auto& [areaName, area]: region->getAreas())
@@ -61,8 +63,8 @@ bool EU5::RegionManager::locationIsInRegion(const std::string& location, const s
 		return regionItr->second->regionContainsLocation(location);
 
 	// "Regions" are such a fluid term.
-	if (const auto& subContinentItr = subContinents.find(regionName); subContinentItr != subContinents.end())
-		return subContinentItr->second->subContinentContainsLocation(location);
+	if (const auto& superRegionItr = superRegions.find(regionName); superRegionItr != superRegions.end())
+		return superRegionItr->second->superRegionContainsLocation(location);
 
 	// And sometimes they don't mean what people think they mean at all.
 	if (const auto& areaItr = areas.find(regionName); areaItr != areas.end())
@@ -108,13 +110,13 @@ std::optional<std::string> EU5::RegionManager::getParentRegionName(const std::st
 	return std::nullopt;
 }
 
-std::optional<std::string> EU5::RegionManager::getParentSubContinentName(const std::string& location) const
+std::optional<std::string> EU5::RegionManager::getParentSuperRegionName(const std::string& location) const
 {
-	for (const auto& [subContinentName, subContinent]: subContinents)
-		if (subContinent->subContinentContainsLocation(location))
-			return subContinentName;
+	for (const auto& [superRegionName, superRegion]: superRegions)
+		if (superRegion->superRegionContainsLocation(location))
+			return superRegionName;
 
-	Log(LogLevel::Warning) << "Location " << location << " has no parent subcontinent name!";
+	Log(LogLevel::Warning) << "Location " << location << " has no parent superregion name!";
 	return std::nullopt;
 }
 
@@ -145,8 +147,8 @@ bool EU5::RegionManager::regionNameIsValid(const std::string& regionName) const
 		return true;
 
 	// Who knows what the mapper needs. All kinds of stuff.
-	const auto& subContinentItr = subContinents.find(regionName);
-	if (subContinentItr != subContinents.end())
+	const auto& superRegionItr = superRegions.find(regionName);
+	if (superRegionItr != superRegions.end())
 		return true;
 
 	// And more stuff, what's the worst that could happen?

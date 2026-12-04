@@ -1,10 +1,10 @@
 # Version info
 
-version = "0.0A"
-name = "Aardwark"
+version = "0.1A"
+name = "Aardvark"
 source = "EU5"
-minSource = "0.0"
-maxSource = "1.0"
+minSource = "1.4"
+maxSource = "1.4"
 target = "Vic3"
-minTarget = "1.11"
-maxTarget = "1.11"
+minTarget = "1.15"
+maxTarget = "1.15"

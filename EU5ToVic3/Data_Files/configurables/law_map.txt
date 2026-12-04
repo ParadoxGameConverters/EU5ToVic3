@@ -1,0 +1,395 @@
+# How EU5 governments become Vic3 laws.
+#
+# For every Vic3 law group we vote. Every EU5 thing a country has and a law below lists is one vote for that law:
+#	gov = { ... }			EU5 government types: monarchy, republic, theocracy, tribe, steppe_horde. This is only a FALLBACK
+#							vote, worth next to nothing (0.01), so a country with nothing else to say still ends up somewhere sane.
+#	policies = { ... }		EU5 laws or the policies picked in them (in_game/common/laws): feudal_de_jure_law, by_tradition...
+#	reforms = { ... }		EU5 government reforms (in_game/common/government_reforms)
+#	privileges = { ... }	EU5 estate privileges (in_game/common/estate_privileges)
+#	values = { ... }		EU5 societal value leanings. A societal value that leans 30 or more to one side gives that side's name:
+#							serfdom_vs_free_subjects = -60 is "serfdom", centralization_vs_decentralization = 85 is "decentralization".
+#	old_world_only = yes	The law is only for countries with their capital in the old world that aren't colonies, as the game wants for
+#							peasant proprietorship.
+# The law with most votes wins. In case of a draw, the LESS progressive one is selected.
+#
+# For every law that has tech prerequisites or that's incompatible with something else - we will IGNORE
+# this selection if the country doesn't have appropriate tech or has selected something that conflicts.
+# eg. If a country never banned slavery, it won't be able to get law_multicultural, no matter how high its
+# tech, because law_multicultural requires law_slavery_banned. So, it will get the next best selection.
+#
+# If we find zero matches, we will assign the CHEAPEST law that we *can* assign (that's not blocked by something):
+# one without an institution if at all possible, and the least progressive of those. Only laws listed here are
+# ever considered, so a group lists exactly the laws that make sense to start a game with.
+#
+# Calibration (EU4ToVic3 handed out too-progressive laws, and its countries went bankrupt on institutions and factories nobody could
+# staff): the fallbacks are vanilla's "traditional" starting package (effect_starting_politics_traditional). Anything more modern
+# must be voted for by EU5, AND be unlocked by the techs the country got - which for early saves are few. Laws that come with an
+# institution (schools, police, health, home affairs, social security, colonial affairs, workplace safety) cost money every week,
+# so they're listed sparingly and only behind EU5 policies that mean the same thing.
+#
+# Groups are applied in a fixed order, see PoliticalManager::setupLaws. lawgroup_navy_model only goes to countries with a coast,
+# lawgroup_caste_hegemony only to countries with the british_indian_caste_system social hierarchy (Hindu South Asians), and
+# lawgroup_edo_social_system only to those with edo_system (Japanese and Ryukyuan).
+
+lawgroup_governance_principles = {
+	# NOTE: This group should really only rely on government types. A monarchy in EU5 should be a monarchy in Vic3.
+	law_monarchy = {
+		gov = { monarchy tribe steppe_horde }
+	}
+	law_theocracy = {
+		gov = { theocracy }
+	}
+	law_presidential_republic = { # needs democracy, which EU5 republics get when converted.
+		gov = { republic }
+	}
+	law_parliamentary_republic = {
+		policies = { frequent_elections }
+		values = { liberalism }
+	}
+	# No law_chiefdom: the game keeps it to decentralized countries, and none of ours are. EU5 tribes go by their gov vote.
+}
+
+lawgroup_distribution_of_power = {
+	law_autocracy = {
+		gov = { monarchy theocracy steppe_horde }
+		policies = { dop_favor_the_ruler absolute_rulership absolute_presidential_power_policy authoritarianism_policy yassa_decree_policy }
+		reforms = { autocracy }
+		values = { absolutism }
+	}
+	law_oligarchy = {
+		gov = { republic tribe }
+		policies = {
+			dop_traditional_distribution_of_power dop_favor_the_nobles dop_favor_the_clergy_catholic dop_favor_the_burghers
+			consolidated_power political_dynasties_policy dynastic_rule_policy board_of_admirals_policy jurchen_council
+		}
+		reforms = { merchant_republic signoria_reform dynastic_signoria_reform council_of_ten council_of_forty diarchy_republic }
+		values = { aristocracy }
+	}
+	law_landed_voting = { # needs democracy
+		policies = { landholders dop_law_english_parliament }
+		reforms = { magna_carta_reform veche_republic }
+	}
+	law_wealth_voting = { # needs democracy
+		policies = { citizenry dop_favor_the_commoners }
+		reforms = { compagna_communis }
+		values = { plutocracy }
+	}
+	law_census_voting = { # needs democracy
+		policies = { frequent_elections }
+		values = { liberalism }
+	}
+}
+
+lawgroup_slavery = {
+	law_slavery_banned = {
+		policies = { slavery_outlawed }
+		values = { free_subjects }
+	}
+	law_legacy_slavery = {
+		gov = { monarchy republic theocracy }
+	}
+	law_debt_slavery = {
+		gov = { tribe steppe_horde }
+	}
+	law_slave_trade = {
+		policies = { slavery_allowed force_slave_conversion }
+	}
+	law_colonial_slavery = {
+		policies = { encomienda_system_policy }
+	}
+}
+
+lawgroup_citizenship = {
+	law_subjecthood = { # needs a monarchy, theocracy or chiefdom.
+		gov = { monarchy theocracy tribe steppe_horde }
+	}
+	law_racial_segregation = {
+		gov = { republic }
+		policies = { all_cultures }
+	}
+	law_national_supremacy = {
+		policies = { blood_tax_of_foreigners limit_chinese_traditions }
+		values = { inward }
+	}
+	law_cultural_exclusion = {
+		policies = { allow_foreign_rituals integrate_foreign_traditions agrarian_constitution }
+		values = { outward }
+	}
+}
+
+lawgroup_caste_hegemony = {
+	law_hindu_caste_enforced = {
+		values = { aristocracy spiritualist }
+	}
+	law_hindu_caste_codified = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+		policies = { vedic_education rajya_policy }
+	}
+	law_hindu_caste_not_enforced = {
+		values = { free_subjects humanist }
+	}
+}
+
+lawgroup_edo_social_system = {
+	law_strict_edo_system = {
+		values = { aristocracy traditionalist }
+	}
+	law_intermediate_edo_system = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+	}
+	law_lax_edo_system = {
+		values = { free_subjects plutocracy }
+	}
+}
+
+lawgroup_church_and_state = {
+	law_state_religion = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+		policies = { state_patriarchate_policy combined_patriarchate_policy most_holy_synod_policy religious_tribe_policy }
+		values = { spiritualist }
+	}
+	law_people_of_the_book = { # islamic states only.
+		policies = { sharia_law sharia_law_policy muslim_marriage dhimmi_regulations_law }
+	}
+	law_freedom_of_conscience = { # needs rationalism, and no theocracy.
+		policies = { lip_service_policy complete_religious_autonomy_policy edict_of_nantes protestant_tolerance }
+		values = { humanist }
+	}
+}
+
+lawgroup_bureaucracy = {
+	law_hereditary_bureaucrats = {
+		gov = { monarchy tribe }
+		policies = { feudal_administration dynastic_administration_policy by_blood palaeologan_hereditary_transition }
+		values = { aristocracy decentralization }
+	}
+	law_appointed_bureaucrats = {
+		gov = { republic theocracy }
+		policies = {
+			central_councils unitary_administration centralized_bureaucracy_policy meritocratic_recruitment_policy nobles_of_the_robe_policy
+			administrative_clergy_policy sinicized_cabinet_policy meritocratic_rule_policy eyalet_division zabt_system_policy
+		}
+		reforms = { three_departments_system }
+		values = { centralization jurisprudence }
+	}
+	law_military_bureaucrats = {
+		gov = { steppe_horde }
+		policies = { steppe_warbands_policy }
+	}
+	law_elected_bureaucrats = {
+		policies = { frequent_elections republicanism_policy }
+		reforms = { veche_republic }
+	}
+}
+
+lawgroup_army_model = {
+	law_peasant_levies = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+		policies = { peasant_levies noble_levies expanded_levies_policy noble_levies_policy burghers_levies_policy paik_system alarde }
+	}
+	law_professional_army = { # needs military_drill
+		policies = { early_standing_army_policy new_model_army_policy elite_training_policy black_army_policy mercenary_army_policy }
+		values = { quality }
+	}
+	law_national_militia = { # needs mandatory_service
+		policies = { levee_en_masse_policy canton_system_policy allotment_system_policy military_settlements_policy }
+		values = { quantity }
+	}
+}
+
+lawgroup_navy_model = {
+	law_merchant_navy = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+		policies = { merchant_navy protect_trade_routes kilwan_merchant_navy dutch_trade_fleet }
+	}
+	law_professional_navy = { # needs military_drill
+		policies = { fleet_in_being wooden_wall grand_armada navy_audits }
+		values = { naval }
+	}
+	law_diplomatic_navy = { # needs military_drill
+		policies = { anti_piracy_policy }
+	}
+}
+
+lawgroup_internal_security = {
+	law_no_home_affairs = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+	}
+	law_secret_police = { # needs central_archives, costs an institution.
+		policies = { secret_police_policy cabinet_noir_policy oprichnik_policy jinyiwei_policy secretnoye_byuro_policy }
+	}
+	law_national_guard = { # needs law_enforcement, costs an institution.
+		policies = { home_security_policy }
+	}
+}
+
+lawgroup_economic_system = {
+	law_traditionalism = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+		values = { traditional_economy }
+	}
+	law_interventionism = { # needs manufacturies
+		policies = { cameralism_policy war_economy_policy royal_charter_policy }
+		values = { mercantilism }
+	}
+	law_laissez_faire = { # needs international_trade
+		policies = { free_trade_policy lockean_proviso_policy embrace_the_economic_theory_policy }
+		values = { free_trade }
+	}
+	law_agrarianism = { # needs romanticism
+		policies = { permanent_settlement_policy }
+	}
+}
+
+lawgroup_trade_policy = {
+	law_isolationism = {
+		gov = { tribe steppe_horde }
+		policies = { closed_borders_law }
+		values = { inward }
+	}
+	law_mercantilism = { # needs international_trade
+		gov = { monarchy republic theocracy }
+		values = { mercantilism outward }
+	}
+	law_free_trade = { # needs international_trade
+		policies = { free_trade_policy }
+		values = { free_trade }
+	}
+}
+
+lawgroup_taxation = {
+	law_consumption_based_taxation = {
+		gov = { tribe steppe_horde }
+		policies = { lenient_taxation }
+	}
+	law_land_based_taxation = {
+		gov = { monarchy republic theocracy }
+		policies = { efficient_tax_farming land_acquisition jagir_taxation feudal_de_jure_law iqta_law }
+		values = { traditional_economy }
+	}
+	law_per_capita_based_taxation = { # needs currency_standards
+		policies = { cameralism_policy }
+		values = { capital_economy }
+	}
+}
+
+lawgroup_land_reform = {
+	law_serfdom = {
+		privileges = { noble_serfdom_rights banal_lordship manorial_courts }
+		values = { serfdom }
+	}
+	law_tenant_farmers = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+		privileges = { nobles_land_rights }
+	}
+	law_peasant_proprietorship = { # old world only, the game says.
+		old_world_only = yes
+		privileges = { peasants_autonomous_villages peasants_yeomanry land_owning_farmers }
+		values = { free_subjects }
+	}
+}
+
+lawgroup_colonization = {
+	law_no_colonial_affairs = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+	}
+	law_frontier_colonization = { # needs colonization, costs an institution.
+		policies = { settled_colonies native_integration }
+	}
+	law_colonial_resettlement = { # needs colonization, costs an institution.
+		policies = { valladolid_las_casas portuguese_governorate_general }
+	}
+	law_colonial_exploitation = { # needs colonization, costs an institution.
+		policies = { trade_colonies native_subjugation encomienda_system_policy valladolid_sepulveda portuguese_colonial_captains }
+	}
+}
+
+lawgroup_policing = {
+	law_no_police = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+	}
+	law_local_police = { # needs tech_bureaucracy, costs an institution. Nothing in EU5 asks for it at start.
+	}
+}
+
+lawgroup_education_system = {
+	law_no_schools = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+		policies = { uneducated_masses_education oral_tradition_education epic_tradition_education }
+	}
+	law_religious_schools = { # needs rationalism, costs an institution.
+		policies = { theocratic_education clerical_institutions scottish_presbyterian_education personal_religious_education }
+	}
+	law_private_schools = { # needs academia, costs an institution.
+		policies = { education_of_the_people apprenticeships_education forums_of_thought }
+	}
+	law_public_schools = { # needs empiricism, costs an institution.
+		policies = { secular_education }
+	}
+}
+
+lawgroup_health_system = {
+	law_no_health_system = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+	}
+}
+
+lawgroup_free_speech = {
+	law_right_of_assembly = { # vanilla's baseline, no tech needed.
+		gov = { monarchy republic theocracy tribe steppe_horde }
+		policies = { no_censorship free_press }
+	}
+	law_censorship = { # needs law_enforcement
+		policies = { limited_censorship censored_press }
+	}
+	law_outlawed_dissent = { # needs political_agitation
+		policies = { strict_censorship state_press_only de_heretico_comburendo }
+	}
+}
+
+lawgroup_labor_rights = {
+	law_no_workers_rights = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+	}
+}
+
+lawgroup_childrens_rights = {
+	law_child_labor_allowed = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+	}
+}
+
+lawgroup_rights_of_women = {
+	law_no_womens_rights = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+	}
+}
+
+lawgroup_welfare = {
+	law_no_social_security = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+	}
+}
+
+lawgroup_migration = {
+	law_closed_borders = {
+		policies = { closed_borders_law }
+	}
+	law_migration_controls = {
+		gov = { monarchy republic theocracy tribe steppe_horde }
+	}
+	law_no_migration_controls = {
+		policies = { open_borders_law }
+	}
+}
+
+lawgroup_labour_associations = {
+	law_guild_system = { # vanilla's baseline. Can't live with law_laissez_faire, so laissez-faire countries fall back on combination acts.
+		gov = { monarchy republic theocracy tribe steppe_horde }
+		privileges = { formal_guilds }
+		policies = { arti_minori arti_mediane arti_maggiori }
+	}
+	law_combination_acts = {
+		policies = { free_trade_policy lockean_proviso_policy }
+	}
+}

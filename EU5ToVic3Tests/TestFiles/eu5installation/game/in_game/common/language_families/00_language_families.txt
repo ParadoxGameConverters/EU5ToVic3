@@ -1,0 +1,9 @@
+romance_language_family = {
+	color = map_romance_language_family
+}
+
+germanic_language_family = {
+	color = map_unknown_family_color
+}
+
+broken_language_family = 7

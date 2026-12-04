@@ -28,10 +28,54 @@ unincorporated_penalty = -0.3
 
 
 ## Only used in dev-based econ distribution settings
+# EU5 development per person (1828 save) runs ~0.0002 to ~0.013, median ~0.0009.
 # (0 <-> max)
 # At and below this point, per capita development CP penalties flatten
-min_dev_per_pop = 0.00001
+min_dev_per_pop = 0.0002
 
 # (min <-> 0.1)
 # At and above this point, there are no CP penalties based on per capita development
-max_dev_per_pop = 0.0001
+max_dev_per_pop = 0.003
+
+## EU5ToVic3 stability defines. EU4ToVic3's starting economies went bankrupt and couldn't staff their factories; these are the brakes.
+
+# (0 <-> INTMAX)
+# Number of people global_construction_points are meant for, about vanilla 1836's world population. Countries get CP per person, scaled
+# by civlevel, production tech and wealth, so a sparse 1337 world gets less built than 1836. 0 spends the whole pool regardless.
+reference_population = 1000000000
+
+# (0 <-> 1)
+# Share of a substate's working adults (population x WORKING_ADULT_RATIO_BASE, no women-in-workforce bonus) the buildings we place may
+# employ, urban centers they spawn included. The rest stays in subsistence buildings and has room to move into new jobs.
+max_employment_ratio = 0.65
+
+## Static starting treasury model (EconomyManager::projectBudget), all in GBP a week:
+##   income   = sum of substate population / 1000 x tax_per_thousand (x unincorporated_tax_factor if unincorporated)
+##   expenses = sum over government-funded buildings (bg_government, bg_military...) of levels x (wages + inputs of one level),
+##              wages = employees / 10000 x wage_weight x weekly_wage_rate, inputs at goods base price.
+##   Both income and wages are multiplied by (1 + wealth_tax_step x starting wealth tier: low 0, medium 1, high 2, very high 3).
+## Countries whose expenses exceed (1 - budget_margin) x income lose government-funded levels: army first, then universities,
+## then construction, administration last. Private industry pays its own way and its taxes are left out, so the model only errs low.
+
+# Weekly wage of 10 000 laborers (wage_weight 1). Vic3's starting wage rates land around here for agrarian countries.
+weekly_wage_rate = 400
+
+# Calibrated on vanilla 1836 (check_economy.py --vanilla): countries with any government buildings spend a median 0.62 GBP a week per
+# 1000 people on them under this model. 0.84 puts that median country at 75% of its projected income, as vanilla is known to run.
+tax_per_thousand = 0.84
+
+# (0 <-> 1)
+unincorporated_tax_factor = 0.5
+
+# Each starting wealth tier above low adds this much to taxes and wages.
+wealth_tax_step = 0.25
+
+# (0 <-> 1)
+# Projected expenses may use at most (1 - budget_margin) of projected income.
+budget_margin = 0.1
+
+## Universities (EconomyManager::foundUniversities). Founded before anything else, where EU5 kept its schools: universities, madrasas,
+## confucian schools and the like, see buildings_map.txt. One Vic3 level per this many EU5 school levels in a state.
+schools_per_university = 2
+# And no more than this many levels in one state. Vanilla 1836 has 74 levels in 42 states, five at most.
+max_universities_per_state = 3

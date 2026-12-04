@@ -1,46 +1,34 @@
 #include "BuildingManager.h"
 #include "CommonRegexes.h"
+#include "Log.h"
+#include "ParserHelpers.h"
 
 void EU5::BuildingManager::loadBuildings(std::istream& theStream)
 {
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
+	databaseParser.clearRegisteredKeywords();
 }
 
 void EU5::BuildingManager::registerKeys()
 {
-	buildingDatabaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& theID, std::istream& theStream) {
-		commonItems::parser::getNextTokenWithoutMatching(theStream); // remove equals
-		theStream >> std::ws;
-		if (theStream.peek() != '{')
-		{
-			commonItems::parser::getNextTokenWithoutMatching(theStream); // consume the "none" sentinel
-			return;
-		}
-		const auto newBuildingID = std::stoi(theID);
-		const auto& newBuilding = std::make_shared<Building>(newBuildingID, theStream);
-		buildings.emplace(newBuildingID, newBuilding);
-		buildingIDsByLocation[newBuilding->getLocationID()].push_back(newBuildingID);
-	});
-	buildingDatabaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-
-	registerKeyword("database", [this](const std::string& unused, std::istream& theStream) {
-		buildingDatabaseParser.parseStream(theStream);
+	registerKeyword("database", [this](std::istream& theStream) {
+		databaseParser.parseStream(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-}
 
-std::shared_ptr<EU5::Building> EU5::BuildingManager::getBuildingByID(int theBuildingID) const
-{
-	if (const auto& itr = buildings.find(theBuildingID); itr != buildings.end())
-		return itr->second;
-	return nullptr;
-}
-
-std::vector<int> EU5::BuildingManager::getBuildingIDsAtLocation(int theLocationID) const
-{
-	if (const auto& itr = buildingIDsByLocation.find(theLocationID); itr != buildingIDsByLocation.end())
-		return itr->second;
-	return {};
+	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& buildingID, std::istream& theStream) {
+		// Demolished buildings may leave 123=none behind.
+		const auto newBuilding = std::make_shared<Building>(theStream, std::stoll(buildingID));
+		if (newBuilding->foundScalar())
+			return;
+		if (newBuilding->getType().empty())
+		{
+			Log(LogLevel::Warning) << "Building " << buildingID << " has no type. Dropping it.";
+			return;
+		}
+		buildings.emplace(newBuilding->getID(), newBuilding);
+	});
+	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

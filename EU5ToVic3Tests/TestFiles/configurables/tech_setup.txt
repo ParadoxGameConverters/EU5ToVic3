@@ -1,0 +1,13 @@
+production = {
+	tech_p0 = 0
+	tech_p20 = 20
+	tech_p90 = 90
+}
+military = {
+	tech_m0 = 0
+	tech_m90 = 90
+}
+society = {
+	tech_s0 = 0
+	tech_s90 = 90
+}

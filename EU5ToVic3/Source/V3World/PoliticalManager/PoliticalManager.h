@@ -1,0 +1,188 @@
+#ifndef POLITICAL_MANAGER_H
+#define POLITICAL_MANAGER_H
+#include "AISecretGoalMapper/AISecretGoalMapper.h"
+#include "AIStrategyMapper/AIStrategyMapper.h"
+#include "CharacterTraitMapper/CharacterTraitMapper.h"
+#include "ColonialTagMapper/ColonialTagMapper.h"
+#include "Configuration.h"
+#include "CountryTierMapper/CountryTierMapper.h"
+#include "Diplomacy/Agreement.h"
+#include "Diplomacy/PowerBloc.h"
+#include "Diplomacy/Treaty.h"
+#include "DiplomaticMapper/DiplomaticMapper.h"
+#include "IGIdeologiesMapper/IGIdeologiesMapper.h"
+#include "IdeaEffectsMapper/IdeaEffectsMapper.h"
+#include "LawMapper/LawMapper.h"
+#include "Loaders/MajorFormablesLoader/MajorFormablesLoader.h"
+#include "Loaders/VanillaCharacterLoader/VanillaCharacterLoader.h"
+#include "Loaders/VanillaCountryHistoryLoader/VanillaCountryHistoryLoader.h"
+#include "Loaders/VanillaDiplomacyLoader/VanillaDiplomacyLoader.h"
+#include "Loaders/VanillaDiplomaticPlayLoader/VanillaDiplomaticPlayLoader.h"
+#include "Loaders/VanillaPopulationHistoryLoader/VanillaPopulationHistoryLoader.h"
+#include "ModLoader/ModFilesystem.h"
+#include "PopulationSetupMapper/PopulationSetupMapper.h"
+#include "TechSetupMapper/TechSetupMapper.h"
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
+#include <vector>
+
+/* PoliticalManager, ported from EU4ToVic3: the country container, vanilla countries, EU5 country import, decentralized countries for
+ * leftover clay, conversion of all three kinds of countries, westernization, tech, laws, and diplomacy: subjects, treaties, power blocs
+ * (the HRE among them), rivals and truces.
+ *
+ * Releasables are dead countries with cores: they get whole states where they hold most of one, and the faith of their people there.
+ *
+ * Major formables are fitted to the world: they take in converted cultures of their heritage living on their land, and their territory
+ * grows to the states nearby where their cultures are most of the people. The rest of each block goes out as vanilla wrote it.
+ *
+ * Incorporation, treaty ports and colonial claims are EU4ToVic3's: states away from the capital's region are incorporated only if
+ * they're someone's homeland the citizenship law accepts, lone port provinces far from home become treaty ports, and colonial nations
+ * claim the decentralized land around them.
+ *
+ * Colonial tag replacement is EU4ToVic3's too. colonial_tags.txt speaks only Vic3 (capital states and colonial regions), so it is copied
+ * as is. EU5 colonial nations come with dynamic tags (AAA56) and are mapped to generated ones (X12), which is what gets replaced.
+ */
+
+namespace EU5
+{
+class Country;
+class Agreement;
+class CultureLoader;
+class ReligionLoader;
+class EU5LocalizationLoader;
+} // namespace EU5
+namespace mappers
+{
+class CountryMapper;
+class CultureMapper;
+class ReligionMapper;
+} // namespace mappers
+namespace V3
+{
+struct Demographic;
+class Country;
+class SubState;
+class PopManager;
+class ClayManager;
+class LocalizationLoader;
+class PoliticalManager
+{
+  public:
+	using CulturalSubStates = std::map<std::string, std::vector<std::shared_ptr<SubState>>>; // culture -> substates
+
+	PoliticalManager() = default;
+
+	void initializeVanillaCountries(const commonItems::ModFilesystem& modFS, const commonItems::ModFilesystem& vanillaFS);
+	void loadCountryTierMapperRules(const std::filesystem::path& filePath);
+	void loadPopulationSetupMapperRules(const std::filesystem::path& filePath);
+	void loadIdeaEffectMapperRules(const std::filesystem::path& filePath);
+	void loadTechSetupMapperRules(const std::filesystem::path& filePath);
+	void loadColonialTagMapperRules(const std::filesystem::path& filePath);
+	void loadLawMapperRules(const std::filesystem::path& filePath);
+	void loadLawDefinitions(const commonItems::ModFilesystem& modFS);
+	void loadIGIdeologiesMapperRules(const std::filesystem::path& filePath);
+	void loadAIStrategies(const std::filesystem::path& filePath);
+	void loadAISecretGoals(const std::filesystem::path& filePath);
+	void loadCharacterTraitMapperRules(const std::filesystem::path& filePath);
+	void loadDiplomaticMapperRules(const std::filesystem::path& filePath);
+	void loadDiplomaticMapperRules(std::istream& theStream);
+	void loadCountryMapper(const std::shared_ptr<mappers::CountryMapper>& theCountryMapper);
+	void importEU5Countries(const std::map<std::string, std::shared_ptr<EU5::Country>>& eu5Countries);
+	void generateDecentralizedCountries(const ClayManager& clayManager, const PopManager& popManager);
+	void convertAllCountries(const ClayManager& clayManager,
+		 mappers::CultureMapper& cultureMapper,
+		 const mappers::ReligionMapper& religionMapper,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader,
+		 const LocalizationLoader& v3LocLoader,
+		 bool downTiers = false) const;
+	void determineAndApplyWesternization(const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
+	void attemptColonialTagReplacement(const mappers::ColonialRegionMapper& colonialRegionMapper, const ClayManager& clayManager);
+	void setupTech();
+	void setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
+	[[nodiscard]] const auto& getLawsMap() const { return lawMapper.getLaws(); }
+
+	void convertDiplomacy(const std::vector<EU5::Agreement>& eu5Agreements, const date& conversionDate);
+	[[nodiscard]] const auto& getAgreements() const { return agreements; }
+	[[nodiscard]] const auto& getTreaties() const { return treaties; }
+	void createPowerBlocs();
+	void createHREPowerBloc(bool HREexists, bool decentralized, const std::map<std::string, std::string>& HRELocalizations);
+	[[nodiscard]] const auto& getPowerBlocs() const { return powerBlocs; }
+	void convertRivals();
+	void convertTruces(const date& lastEU5Date);
+
+	void expandReleasablesFootprint(const ClayManager& clayManager);
+	void alterReleasablesReligion();
+	// Major formations (GER, ITA, SCA...) take in converted cultures that share their heritage and live on their land, and their
+	// territory grows to wherever their cultures have homelands nearby.
+	void loadMajorFormables(const commonItems::ModFilesystem& modFS) { majorFormablesLoader.loadMajorFormables(modFS); }
+	void alterMajorFormables(const ClayManager& clayManager, const mappers::CultureMapper& cultureMapper);
+	[[nodiscard]] const auto& getMajorFormables() const { return majorFormablesLoader.getMajorFormables(); }
+
+	void incorporateStates(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
+	void designateTreatyPorts(const ClayManager& clayManager);
+	void distributeColonialClaims(const ClayManager& clayManager);
+
+	void alterIGIdeologies(const mappers::CultureMapper& cultureMapper, const mappers::ReligionMapper& religionMapper, const ClayManager& clayManager);
+	void generateAIStrategies(const ClayManager& clayManager);
+	void generateAISecretGoals(const ClayManager& clayManager);
+	void convertCharacters(const date& conversionDate,
+		 Configuration::STARTDATE startDate,
+		 const ClayManager& clayManager,
+		 mappers::CultureMapper& cultureMapper,
+		 const mappers::ReligionMapper& religionMapper,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader,
+		 const EU5::EU5LocalizationLoader& eu5LocLoader);
+	void addCountry(const std::pair<std::string, std::shared_ptr<Country>>& country) { countries.emplace(country); }
+
+	[[nodiscard]] const auto& getCountries() const { return countries; }
+	[[nodiscard]] std::shared_ptr<Country> getCountry(const std::string& v3Tag) const;
+	[[nodiscard]] int getWorldPopCount() const;
+	[[nodiscard]] static int getCountriesPopCount(std::vector<std::shared_ptr<Country>> theCountries);
+	[[nodiscard]] bool isTagDecentralized(const std::string& v3Tag) const;
+	[[nodiscard]] bool isTagVanillaDecentralized(const std::string& v3Tag) const; // decentralized in vanilla Vic3 itself, not just in DW.
+	[[nodiscard]] bool isTagDWOnly(const std::string& v3Tag) const;					// a Decentralized World tag vanilla doesn't know.
+
+  private:
+	void generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates);
+	static CulturalSubStates sortSubStatesByCultures(const ClayManager& clayManager, const PopManager& popManager);
+	static std::string getDominantDemographic(const std::vector<Demographic>& demographics);
+	void setupInstitutions(const std::shared_ptr<Country>& country) const;
+	void grantLawFromGroup(const std::string& lawGroup, const std::shared_ptr<Country>& country) const;
+	[[nodiscard]] bool addTreatyArticle(const Agreement& agreement);
+	[[nodiscard]] bool isEU5CountryConvertedAndLanded(const std::string& eu5Tag) const;
+	[[nodiscard]] bool isValidForColonialReplacement(const std::string& tag) const;
+	void changeTag(const std::string& replacement, const std::string& tag);
+	[[nodiscard]] static std::string generatePowerBlockSuffix(const std::string& tag, const std::string& identity);
+
+	std::map<std::string, std::shared_ptr<Country>> countries;
+	std::vector<Agreement> agreements;
+	std::vector<Treaty> treaties;
+	std::vector<PowerBloc> powerBlocs;
+
+	std::set<std::string> dynamicTags; // vanilla's D00..D99, reserved for countries spawned mid-game.
+
+	std::shared_ptr<mappers::CountryMapper> countryMapper;
+	mappers::CountryTierMapper countryTierMapper;
+	MajorFormablesLoader majorFormablesLoader;
+	mappers::PopulationSetupMapper populationSetupMapper;
+	mappers::IdeaEffectsMapper ideaEffectMapper;
+	mappers::TechSetupMapper techSetupMapper;
+	mappers::ColonialTagMapper colonialTagMapper;
+	mappers::LawMapper lawMapper;
+	mappers::IGIdeologiesMapper igIdeologiesMapper;
+	mappers::AIStrategyMapper aiStrategyMapper;
+	mappers::AISecretGoalMapper aiSecretGoalMapper;
+	mappers::CharacterTraitMapper characterTraitMapper;
+	mappers::DiplomaticMapper diplomaticMapper;
+	VanillaDiplomacyLoader vanillaDiplomacyLoader;
+	VanillaCountryHistoryLoader vanillaCountryHistoryLoader;
+	VanillaPopulationHistoryLoader vanillaPopulationHistoryLoader;
+	VanillaCharacterLoader vanillaCharacterLoader;
+	VanillaDiplomaticPlayLoader vanillaDiplomaticPlayLoader;
+};
+} // namespace V3
+#endif // POLITICAL_MANAGER_H

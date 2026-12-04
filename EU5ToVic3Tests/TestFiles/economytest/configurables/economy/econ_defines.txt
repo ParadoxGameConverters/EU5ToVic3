@@ -1,0 +1,13 @@
+global_construction_points = 100000
+reference_population = 10000000
+state_trait_strength = 0.5
+packet_factor = -0.1
+unincorporated_penalty = -0.3
+max_employment_ratio = 0.65
+weekly_wage_rate = 400
+tax_per_thousand = 2
+unincorporated_tax_factor = 0.5
+wealth_tax_step = 0.25
+budget_margin = 0.1
+schools_per_university = 2
+max_universities_per_state = 3

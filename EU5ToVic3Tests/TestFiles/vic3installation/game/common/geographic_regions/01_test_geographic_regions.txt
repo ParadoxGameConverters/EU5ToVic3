@@ -1,0 +1,41 @@
+# A continent, made of whole strategic regions.
+geographic_region_test_continent = {
+	short_key = "test_continent"
+
+	strategic_regions = { sr:region_a sr:region_b }
+}
+
+# A strategic region and a loose state from elsewhere, overlapping the continent.
+geographic_region_mixed = {
+	short_key = "mixed"
+
+	strategic_regions = { sr:region_c }
+	state_regions = { STATE_TEST_1 }
+}
+
+# The short_key needn't match the key.
+geographic_region_lowlands = {
+	short_key = "low_countries"
+
+	state_regions = { STATE_TEST_LAND1 STATE_TEST_LAND2 }
+}
+
+# A short_key clashing with a strategic region's name. The strategic region wins.
+geographic_region_imposter = {
+	short_key = "region_b"
+
+	state_regions = { STATE_TEST_4 }
+}
+
+# Garbage: a commented-out strategic region, a nonexistent one, a missing sr: prefix, and a nonexistent state.
+geographic_region_broken = {
+	short_key = "broken"
+
+	strategic_regions = { sr:region_inner sr:region_nonsense region_c }
+	state_regions = { STATE_TEST_3 STATE_NONSENSE }
+}
+
+geographic_region_junk = 123
+
+geographic_region_empty = {
+}

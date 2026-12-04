@@ -1,5 +1,7 @@
-﻿nonheritage_trait_1 = {
+# Pre-1.15 style, still understood.
+legacy_heritage_trait = {
+	heritage = yes
 }
 
-nonheritage_trait_2 = {
+descriptive_trait_1 = {
 }

@@ -1,30 +1,71 @@
 #include "CultureManager.h"
 #include "CommonRegexes.h"
+#include "CultureLoader/CultureLoader.h"
+#include "Log.h"
+#include "ParserHelpers.h"
+#include <ranges>
 
 void EU5::CultureManager::loadCultures(std::istream& theStream)
 {
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
+	databaseParser.clearRegisteredKeywords();
 }
 
 void EU5::CultureManager::registerKeys()
 {
-	cultureDatabaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& theID, std::istream& theStream) {
-		const auto newCultureID = std::stoi(theID);
-		cultures.emplace(newCultureID, std::make_shared<Culture>(newCultureID, theStream));
-	});
-	cultureDatabaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-
-	registerKeyword("database", [this](const std::string& unused, std::istream& theStream) {
-		cultureDatabaseParser.parseStream(theStream);
+	registerKeyword("database", [this](std::istream& theStream) {
+		databaseParser.parseStream(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& cultureID, std::istream& theStream) {
+		// Deleted entries are left behind as 123=none. Those we skip.
+		const auto newCulture = std::make_shared<SaveCulture>(theStream, std::stoi(cultureID));
+		if (newCulture->foundScalar())
+			return;
+		if (newCulture->getName().empty())
+		{
+			Log(LogLevel::Warning) << "Culture " << cultureID << " has neither name nor definition. Dropping it.";
+			return;
+		}
+		cultures.emplace(newCulture->getID(), newCulture);
+	});
+	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-std::shared_ptr<EU5::Culture> EU5::CultureManager::getCultureByID(int theCultureID) const
+void EU5::CultureManager::flagDynamicCultures(const CultureLoader& cultureLoader) const
 {
-	if (const auto& itr = cultures.find(theCultureID); itr != cultures.end())
-		return itr->second;
+	auto counter = 0;
+	for (const auto& culture: cultures | std::views::values)
+		if (!cultureLoader.containsCulture(culture->getName()))
+		{
+			culture->setDynamic();
+			++counter;
+		}
+	Log(LogLevel::Info) << "<> " << counter << " cultures are unknown to the installation and will need generating.";
+}
+
+std::shared_ptr<EU5::SaveCulture> EU5::CultureManager::getCulture(const int theID) const
+{
+	if (const auto& cultureItr = cultures.find(theID); cultureItr != cultures.end())
+		return cultureItr->second;
 	return nullptr;
+}
+
+std::optional<std::string> EU5::CultureManager::getCultureName(const int theID) const
+{
+	if (const auto& culture = getCulture(theID); culture)
+		return culture->getName();
+	return std::nullopt;
+}
+
+std::vector<std::shared_ptr<EU5::SaveCulture>> EU5::CultureManager::getDynamicCultures() const
+{
+	std::vector<std::shared_ptr<SaveCulture>> dynamicCultures;
+	for (const auto& culture: cultures | std::views::values)
+		if (culture->isDynamic())
+			dynamicCultures.emplace_back(culture);
+	return dynamicCultures;
 }

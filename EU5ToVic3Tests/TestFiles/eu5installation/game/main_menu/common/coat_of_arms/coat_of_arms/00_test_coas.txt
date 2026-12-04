@@ -1,0 +1,48 @@
+@half = @[1/2]
+@quarter = @[half / 2]
+
+BJA = { # Bjarkey
+	pattern = "pattern_solid.dds"
+	color1 = "blue"
+	color2 = "map_blue_bjarkey"
+	colored_emblem = {
+		texture = "ce_lion.dds"
+		color1 = color2
+		instance = { position = { @half @quarter } scale = { 0.5 -0.5 } rotation = 45 }
+	}
+	textured_emblem = {
+		texture = "te_eu5_only.dds"
+	}
+}
+
+BJA_republic = {
+	pattern = "pattern_eu5_only.dds"
+	color1 = "red"
+	colored_emblem = {
+		texture = "ce_eu5_only.dds"
+		color1 = "white"
+	}
+	sub = {
+		parent = "sub_quartered"
+		color1 = "blue"
+		instance = { offset = { 0.0 0.0 } scale = { 0.5 0.5 } }
+	}
+}
+
+sub_quartered = {
+	pattern = "pattern_solid.dds"
+	colored_emblem = {
+		texture = "ce_missing_everywhere.dds"
+		color1 = "white"
+	}
+	textured_emblem = {
+		texture = "te_missing_everywhere.dds"
+		instance = { position = { 0.25 0.25 } }
+	}
+}
+
+template = {
+	template_split_charge = {
+		pattern = list "simple"
+	}
+}

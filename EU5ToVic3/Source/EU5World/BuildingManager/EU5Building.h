@@ -2,51 +2,33 @@
 #define EU5_BUILDING_H
 #include "Parser.h"
 #include <optional>
-#include <set>
-#include <string>
+
+/* A building in building_manager={ database={ 0={ type=brewery level=1 location=1 owner=3 ... } } }. Location and owner are IDs. */
 
 namespace EU5
 {
 class Building: commonItems::parser
 {
   public:
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
 	Building() = default;
-	Building(int theBuildingID, std::istream& theStream);
+	Building(std::istream& theStream, long long theID);
 
-	[[nodiscard]] int getID() const { return buildingID; }
+	[[nodiscard]] auto getID() const { return buildingID; }
 	[[nodiscard]] const auto& getType() const { return type; }
-	[[nodiscard]] int getLevel() const { return level; }
-	[[nodiscard]] int getLocationID() const { return locationID; }
-	[[nodiscard]] int getOwnerEstateID() const { return ownerEstateID; }
-	[[nodiscard]] std::optional<int> getPopID() const { return popID; }
-	[[nodiscard]] double getEmployed() const { return employed; }
-	[[nodiscard]] int getEmploymentRequirement() const { return employmentRequirement; }
-	[[nodiscard]] const auto& getEmploymentRequirementStatus() const { return employmentRequirementStatus; }
-	[[nodiscard]] int getEstablishmentProgress() const { return establishmentProgress; }
-	[[nodiscard]] double getLastMonthsProfit() const { return lastMonthsProfit; }
-	[[nodiscard]] double getUpkeep() const { return upkeep; }
-	[[nodiscard]] bool getOpen() const { return open; }
-	[[nodiscard]] bool getSubsidized() const { return subsidized; }
-	[[nodiscard]] const auto& getProductionMethods() const { return productionMethods; }
+	[[nodiscard]] auto getLevel() const { return level; }
+	[[nodiscard]] const auto& getLocationID() const { return locationID; }
+	[[nodiscard]] const auto& getOwnerID() const { return ownerID; }
 
   private:
 	void registerKeys();
 
-	int buildingID = 0;
+	long long buildingID = 0;
 	std::string type;
-	int level = 0;
-	int locationID = 0;
-	int ownerEstateID = 0;
-	std::optional<int> popID;
-	double employed = 0;
-	int employmentRequirement = 100;
-	std::string employmentRequirementStatus;
-	int establishmentProgress = 0;
-	double lastMonthsProfit = 0;
-	double upkeep = 0;
-	bool open = true;
-	bool subsidized = false;
-	std::set<std::string> productionMethods;
+	int level = 1;
+	std::optional<int> locationID;
+	std::optional<int> ownerID; // a country
 };
 } // namespace EU5
 

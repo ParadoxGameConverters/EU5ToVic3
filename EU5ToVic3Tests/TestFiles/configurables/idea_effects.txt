@@ -1,0 +1,1 @@
+humanist = { literacy = 10 adm = 1 }

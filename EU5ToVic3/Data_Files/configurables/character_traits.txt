@@ -1,0 +1,161 @@
+# Ruler/Heir/Consort and General/Admiral/Explorer conversion rules. EU5 commanders are characters with a GENERAL, ADMIRAL or EXPLORER role.
+
+personalities = {
+	# No, personalities have nothing to do with skills (adm/dip/mil).
+	# Available vic3 personalities:
+	# ---direct persistent cautious arrogant bigoted tolerant reckless tactful ambitious imperious wrathful reserved cruel meticulous
+	# ---charismatic romantic brave innovative hedonist pious imposing honorable ruthless compliant aesthete scandalous
+	# A character gets the personality of its first EU5 trait that has one. If none of them do, it gets none.
+
+	# eu5 ruler traits -> vic3 personality
+	just = direct
+	righteous = honorable
+	tolerant = tolerant
+	kind_hearted = charismatic
+	free_thinker = innovative
+	well_connected = charismatic
+	calm = cautious
+	careful = cautious
+	secretive = tactful
+	intricate_web_weaver = tactful
+	well_advised = meticulous
+	benevolent = persistent
+	zealot = bigoted
+	pious = pious
+	alms_giver = pious
+	ascetic = pious
+	proselytizer = bigoted
+	literalist = bigoted
+	unorthodox = innovative
+	mystic_seer = romantic
+	stargazer = romantic
+	hermit = reserved
+	reverend_teacher = reserved
+	theologian = pious
+	lawgiver = reserved
+	midas_touched = innovative
+	incorruptible = honorable
+	architectural_visionary = aesthete
+	scholar = innovative
+	entrepreneur = ambitious
+	industrious = ambitious
+	expansionist = ambitious
+	charismatic_negotiator = charismatic
+	silver_tongue = tactful
+	fierce_negotiator = charismatic
+	conqueror = wrathful
+	tactical_genius = meticulous
+	bold_fighter = brave
+	strict = direct
+	inspiring_leader = imposing
+	martial_educator = arrogant
+	efficient_administrator = meticulous
+	obsessive_perfectionist = meticulous
+	workaholic = persistent
+	babbling_buffoon = imperious
+	embezzler = hedonist
+	drunkard = hedonist
+	sinner = reckless
+	greedy = hedonist
+	corrupt = hedonist
+	cruel = cruel
+	malevolent = cruel
+	naive = compliant
+	craven = compliant
+	loose_lips = arrogant
+	arrogant = arrogant
+	stubborn = persistent
+	fickle = reckless
+	careless = reckless
+	deceitful = scandalous
+	honest = honorable
+	prominent = imposing
+	influential = imposing
+	worldly = tolerant
+
+	# eu5 commander traits -> vic3 personality. Rulers can have them too.
+	glory_seeker = ambitious
+	born_to_the_saddle = brave
+	defensive_planner = cautious
+	offensive_planner = reckless
+	battlefield_medic = persistent
+	ruthless = ruthless
+	inspirational_leader_general = charismatic
+	master_of_arms = imposing
+	goal_oriented = imposing
+	hardy_warrior = direct
+	aggressive_commander = wrathful
+	extortioner = imperious
+	ruthless_blockader = cruel
+	buccaneer = romantic
+	prize_hunter = arrogant
+	ironside = persistent
+	naval_engineer = meticulous
+	naval_showman = reckless
+	accomplished_sailor = charismatic
+	level_headed = reserved
+}
+
+conditions = {
+	# eu5 traits that are conditions of body and mind -> vic3 condition trait
+	sickly = sickly
+	scarred = scarred
+	maimed = wounded
+	one_eyed = wounded
+	disfigured = scarred
+	drunkard = alcoholic
+	embezzler = grifter
+	corrupt = grifter
+}
+
+global = {
+	# EU5 commander role -> vic3 trait. Every one of them gets it.
+	explorer = explorer
+}
+
+# EU5 skills run 0-100 each, so 300 total. Sum of skills, with majority in a type, gets this.
+# Use shortcodes: adm, dip, mil.
+
+ruler = { sum = 225 prim = adm trait = master_bureaucrat }
+ruler = { sum = 180 prim = adm trait = erudite }
+ruler = { sum = 225 prim = dip trait = masterful_diplomat }
+ruler = { sum = 180 prim = dip trait = experienced_diplomat }
+ruler = { sum = 135 prim = dip trait = basic_diplomat }
+ruler = { sum = 225 trait = expert_political_operator }
+ruler = { sum = 180 trait = experienced_political_operator }
+ruler = { sum = 135 trait = basic_political_operator }
+
+# Commanders have no fire/shock/maneuver/siege in EU5, only the same adm/dip/mil. Explorers use the admiral rules.
+# Military minds plan offensives, administrators hold the line, diplomats win the crowds.
+
+admiral = { sum = 225 prim = mil trait = expert_naval_commander }
+admiral = { sum = 180 prim = mil trait = experienced_naval_commander }
+admiral = { sum = 135 prim = mil trait = basic_naval_commander }
+admiral = { sum = 225 prim = adm trait = expert_convoy_raider }
+admiral = { sum = 180 prim = adm trait = experienced_convoy_raider }
+admiral = { sum = 135 prim = adm trait = convoy_raider_commander }
+admiral = { sum = 225 trait = celebrity_commander }
+admiral = { sum = 180 trait = popular_commander }
+admiral = { sum = 135 trait = traditionalist_commander }
+
+general = { sum = 225 prim = mil trait = expert_offensive_planner }
+general = { sum = 180 prim = mil trait = experienced_offensive_planner }
+general = { sum = 135 prim = mil trait = basic_offensive_planner }
+general = { sum = 225 prim = adm trait = expert_defensive_strategist }
+general = { sum = 180 prim = adm trait = experienced_defensive_strategist }
+general = { sum = 135 prim = adm trait = basic_defensive_strategist }
+general = { sum = 225 trait = celebrity_commander }
+general = { sum = 180 trait = popular_commander }
+general = { sum = 135 trait = resupply_commander }
+
+# fellows without a skill *can* (not always) get a bonus incompetency!
+incompetency = { alcoholic grifter inept inexperienced }
+
+# generals/admirals with mil 80+ *can* (not always) get a bonus veterancy!
+veterancy = { wounded scarred beetle_ear }
+
+# old people (70+) can also get a bonus age ... bonus!
+age = { kidney_stones senile cancer sickly }
+
+# some get these. Some don't. Most don't actually.
+disorders = { psychological_affliction syphilis expensive_tastes }

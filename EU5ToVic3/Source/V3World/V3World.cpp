@@ -1,9 +1,13 @@
 #include "V3World.h"
+#include "ClayManager/State/State.h"
+#include "CommonFunctions.h"
 #include "Configuration.h"
 #include "EU5World/World.h"
 #include "Log.h"
 #include "ModLoader/ModLoader.h"
-
+#include "OSCompatibilityLayer.h"
+#include "ProvinceManager/EU5Location.h"
+#include <ranges>
 
 V3::World::World(const Configuration& configuration, const EU5::World& sourceWorld):
 	 V3Path(configuration.getVic3Path()),
@@ -23,64 +27,237 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 
 	Log(LogLevel::Progress) << "45 %";
 	Log(LogLevel::Info) << "* Soaking up the shine *";
+	primeLaFabricaDeColor(configuration);
+	clayManager.loadAdjacencies("configurables/province_adjacencies.txt");
+	clayManager.initializeVanillaStates(dwFS);
+	clayManager.loadTerrainsIntoProvinces(dwFS);
+	clayManager.initializeSuperRegions(dwFS);
+	clayManager.loadStatesIntoSuperRegions();
+	provinceMapper.loadProvinceMappings("configurables/province_mappings.txt");
+	countryMapper = std::make_shared<mappers::CountryMapper>();
+	countryMapper->loadMappingRules("configurables/country_mappings.txt");
+	religionMapper.loadMappingRules("configurables/religion_map.txt");
+	religionMapper.expandReligionMappings(sourceWorld.getReligionLoader().getAllReligions());
+	religionMapper.generateReligionDefinitions(allFS,
+		 "configurables/religion_group_map.txt",
+		 sourceWorld.getReligionLoader().getAllReligions(),
+		 sourceWorld.getLocalizationLoader());
+	cultureMapper.loadMappingRules("configurables/culture_map.txt");
+	cultureMapper.loadColonialRules("configurables/colonial_regions.txt");
+	cultureMapper.loadWesternizationRules("configurables/westernization.txt");
+	politicalManager.loadPopulationSetupMapperRules("configurables/population_setup.txt");
+	politicalManager.loadIdeaEffectMapperRules("configurables/idea_effects.txt");
+	politicalManager.loadTechSetupMapperRules("configurables/tech_setup.txt");
+	politicalManager.loadColonialTagMapperRules("configurables/colonial_tags.txt");
+	politicalManager.loadLawMapperRules("configurables/law_map.txt");
+	politicalManager.loadLawDefinitions(allFS);
+	politicalManager.loadIGIdeologiesMapperRules("configurables/ig_ideologies.txt");
+	politicalManager.loadAIStrategies("configurables/ai_strategy_map.txt");
+	politicalManager.loadAISecretGoals("configurables/ai_secret_goal_map.txt");
+	politicalManager.loadCharacterTraitMapperRules("configurables/character_traits.txt");
+	politicalManager.loadDiplomaticMapperRules("configurables/diplomatic_map.txt");
+	politicalManager.loadMajorFormables(allFS);
+	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
+	popManager.loadMinorityPopRules("configurables/minority_pops.txt");
+	cultureMapper.expandCulturalMappings(clayManager, sourceWorld.getCultureLoader(), sourceWorld.getReligionLoader());
+	cultureMapper.catalogueNativeCultures(sourceWorld.getCultureLoader(), provinceMapper, clayManager);
+	localizationLoader.scrapeLocalizations(dwFS);
+	vanillaLocalizationLoader.scrapeLocalizations(blankModFS);
+	cultureMapper.loadCultureDefinitions(allFS);
+	cultureMapper.loadTraitDefinitions(allFS);
+	economyManager.loadMappersAndConfigs(allFS);
+	definesLoader.loadDefines(allFS);
+	unitTypeMapper.loadMappingRules("configurables/unit_map.txt");
+	unitTypeMapper.loadVic3UnitTypes(allFS);
+	militaryManager.countVanillaForces(vanillaFS);
+
 
 	Log(LogLevel::Info) << "*** Hello Vicky 3, creating world. ***";
 	Log(LogLevel::Progress) << "46 %";
+	// World consolidation: countries holding less than half a state join a neighbor before anything is cut into substates.
+	if (configBlock.worldConsolidation)
+	{
+		Log(LogLevel::Info) << "-> Folding State Fragments Into Their Neighbors";
+		std::map<std::string, std::vector<std::string>> locationStates;
+		for (const auto& country: sourceWorld.getCountryManager().getCountries() | std::views::values)
+			for (const auto& location: country->getLocations())
+				for (const auto& province: provinceMapper.getV3Provinces(location->getName()))
+					if (const auto& state = clayManager.getProvinceStateName(province); state)
+						locationStates[location->getName()].emplace_back(*state);
+		std::map<std::string, int> stateSizes;
+		for (const auto& [stateName, state]: clayManager.getStates())
+			stateSizes.emplace(stateName, static_cast<int>(state->getProvinces().size()));
+		sourceWorld.getCountryManager().mergeStateFragments(locationStates, stateSizes, sourceWorld.getProvinceManager());
+	}
+
 	// chunks and substate generation
+	clayManager.generateChunks(provinceMapper, sourceWorld.getProvinceManager());
+	clayManager.unDisputeChunkOwnership(sourceWorld.getCountryManager().getCountries());
+	clayManager.splitChunksIntoSubStates();
 
 	Log(LogLevel::Progress) << "47 %";
-	// initializing countries from eu4 and vanilla
+	// initializing countries from eu5 and vanilla
+	politicalManager.initializeVanillaCountries(dwFS, vanillaFS);
+	politicalManager.loadCountryMapper(countryMapper);
+	politicalManager.importEU5Countries(sourceWorld.getCountryManager().getCountries());
 
 	Log(LogLevel::Progress) << "48 %";
 	// assigning clay to countries
+	clayManager.assignSubStateOwnership(politicalManager.getCountries(), *countryMapper);
 
 	Log(LogLevel::Progress) << "49 %";
 	// soaking up vanilla pops
+	popManager.initializeVanillaPops(vanillaFS, configBlock.populationMultiplier);
+	popManager.initializeDWPops(dwFS, configBlock.populationMultiplier);
+	popManager.injectReligionsIntoVanillaPops(cultureMapper.getV3CultureDefinitions());
+	popManager.injectReligionsIntoDWPops(cultureMapper.getV3CultureDefinitions());
 
-	// inject vanilla substates into map holes.
+	// inject vanilla substates into map holes, Decentralized World where vanilla won't do.
+	clayManager.injectVanillaSubStates(vanillaFS, dwFS, politicalManager, popManager);
 
 	Log(LogLevel::Progress) << "50 %";
+	// Whatever's left gets shoved into substates now, before demographics, as in Save population those substates may carry EU5 people
+	// of unowned land - and decentralized countries generated for them want to know who these people are.
+	clayManager.shoveRemainingProvincesIntoSubStates();
+	if (configBlock.population == Configuration::POPULATION::Save)
+		clayManager.transferUnownedPeople();
+
 	// handling demographics
+	popManager.convertDemographics(clayManager, cultureMapper, religionMapper, sourceWorld.getCultureLoader(), sourceWorld.getReligionLoader());
 
 	Log(LogLevel::Progress) << "51 %";
 	// generating decentralized countries
+	politicalManager.generateDecentralizedCountries(clayManager, popManager);
 
 	Log(LogLevel::Progress) << "52 %";
-	// converting all 3 types of countries - generated decentralized, extinct/extant-VN vanilla-only, and EU4 imports.
+	// converting all 3 types of countries - generated decentralized, extinct vanilla-only, and EU5 imports.
+	politicalManager.convertAllCountries(clayManager,
+		 cultureMapper,
+		 religionMapper,
+		 sourceWorld.getCultureLoader(),
+		 sourceWorld.getReligionLoader(),
+		 localizationLoader,
+		 configBlock.downTiers);
 
 	Log(LogLevel::Progress) << "53 %";
+	politicalManager.attemptColonialTagReplacement(cultureMapper.getColonialRegionMapper(), clayManager);
 
 	Log(LogLevel::Progress) << "54 %";
+	popManager.generatePops(clayManager, configBlock.population, configBlock.populationMultiplier);
+	popManager.applyHomeLands(clayManager);
 
 	Log(LogLevel::Progress) << "55 %";
+	cultureMapper.generateCultureDefinitions("configurables/name_lists.txt",
+		 "configurables/name_list_map.txt",
+		 "configurables/culture_trait_heritage_map.txt",
+		 "configurables/culture_trait_language_map.txt",
+		 "configurables/culture_trait_tradition_map.txt",
+		 clayManager,
+		 sourceWorld.getCultureLoader(),
+		 sourceWorld.getReligionLoader(),
+		 sourceWorld.getLocalizationLoader());
 
 	Log(LogLevel::Progress) << "56 %";
+	politicalManager.determineAndApplyWesternization(cultureMapper, configBlock.euroCentric);
 	Log(LogLevel::Progress) << "57 %";
+	politicalManager.setupTech();
 	Log(LogLevel::Progress) << "58 %";
+	politicalManager.setupLaws(cultureMapper, clayManager);
+	politicalManager.convertDiplomacy(sourceWorld.getDiplomacyManager().getAgreements(), datingData.lastEU5Date);
+	if (configBlock.formBlocs == Configuration::FORMBLOCS::Enabled)
+	{
+		politicalManager.createPowerBlocs();
+	}
+	if (configBlock.formBlocs != Configuration::FORMBLOCS::Disabled)
+	{
+		politicalManager.createHREPowerBloc(!sourceWorld.getHREmperor().empty(), sourceWorld.isHREDecentralized(), sourceWorld.getHRELocalizations());
+	}
+	politicalManager.convertRivals();
+	politicalManager.convertTruces(datingData.lastEU5Date);
 
 	Log(LogLevel::Progress) << "59 %";
+	clayManager.squashAllSubStates(politicalManager);
 	Log(LogLevel::Progress) << "60 %";
+	clayManager.redistributeResourcesAndLandshares(static_cast<int>(definesLoader.getSplitStatePrimeLandWeight()));
 
 	Log(LogLevel::Progress) << "61 %";
+	cultureMapper.injectReligionsIntoCultureDefs(clayManager);
 	Log(LogLevel::Progress) << "62 %";
+	politicalManager.convertCharacters(datingData.lastEU5Date,
+		 configBlock.startDate,
+		 clayManager,
+		 cultureMapper,
+		 religionMapper,
+		 sourceWorld.getCultureLoader(),
+		 sourceWorld.getReligionLoader(),
+		 sourceWorld.getLocalizationLoader());
 
 	Log(LogLevel::Progress) << "63 %";
+	flagCrafter.loadAvailableFlags(allFS); // Decentralized World's coats go into the mod with ours.
+	flagCrafter.loadEU5Textures(sourceWorld.getEU5ModFS());
+	flagCrafter.loadSubstitutionRules("configurables/coa_substitutions.txt");
 	Log(LogLevel::Progress) << "64 %";
+	flagCrafter.distributeAvailableFlags(politicalManager.getCountries(),
+		 *countryMapper,
+		 sourceWorld.getCoatOfArmsLoader(),
+		 sourceWorld.getFlagDefinitionLoader(),
+		 sourceWorld.getNamedColorLoader().getColorFactory(),
+		 sourceWorld.getCurrentAge(),
+		 datingData.lastEU5Date);
 
 	Log(LogLevel::Progress) << "65 %";
+	// EU4ToVic3 extended major formables' culture lists with the countries that held their tags. We fit them to the world instead: their
+	// cultures take in our converted kin, and their land follows where those cultures live.
+	politicalManager.alterMajorFormables(clayManager, cultureMapper);
 	Log(LogLevel::Progress) << "66 %";
+	politicalManager.expandReleasablesFootprint(clayManager);
+	politicalManager.alterReleasablesReligion();
+	militaryManager.convertForces(sourceWorld, politicalManager.getCountries(), clayManager, provinceMapper, unitTypeMapper, politicalManager.getLawsMap());
 	Log(LogLevel::Progress) << "67 %";
 	Log(LogLevel::Progress) << "68 %";
+	clayManager.filterInvalidClaims(politicalManager);
 	Log(LogLevel::Progress) << "69 %";
+	politicalManager.alterIGIdeologies(cultureMapper, religionMapper, clayManager);
+	politicalManager.generateAIStrategies(clayManager);
+	politicalManager.generateAISecretGoals(clayManager);
 	Log(LogLevel::Progress) << "70 %";
+	popManager.liberateSlaves(politicalManager);
+	// EU5 pops bring their own cultures, slaves included. Unlike EU4ToVic3, we keep them.
+	politicalManager.incorporateStates(cultureMapper, clayManager);
+	politicalManager.designateTreatyPorts(clayManager);
+	politicalManager.distributeColonialClaims(clayManager);
+	clayManager.designatePortSites(politicalManager.getCountries());
 
 	// Place starting buildings for all centralized countries
 	Log(LogLevel::Progress) << "71 %";
+	economyManager.loadCentralizedStates(politicalManager.getCountries());
 	Log(LogLevel::Progress) << "72 %";
+	economyManager.assignCountryCPBudgets(politicalManager, configBlock.economy);
 	Log(LogLevel::Progress) << "73 %";
+	economyManager.balanceNationalBudgets();
 	Log(LogLevel::Progress) << "74 %";
+	economyManager.assignSubStateCPBudgets(configBlock.economy);
 	Log(LogLevel::Progress) << "75 %";
+	economyManager.buildBuildings(politicalManager.getLawsMap(),
+		 cultureMapper.getV3CultureDefinitions(),
+		 religionMapper.getV3ReligionDefinitions(),
+		 definesLoader);
 	Log(LogLevel::Progress) << "76 %";
+	economyManager.setPMs();
+	economyManager.balanceTreasuries(); // after PMs, they decide what a level costs; before investment, which needs final levels.
+	economyManager.investCapital(politicalManager.getCountries());
 
 	Log(LogLevel::Info) << "*** Goodbye, Vicky 3, and godspeed. ***";
+}
+
+void V3::World::primeLaFabricaDeColor(const Configuration& configuration)
+{
+	Log(LogLevel::Info) << "-> Loading colors.";
+	for (const auto& file: commonItems::GetAllFilesInFolder(configuration.getVic3Path() / "common/named_colors"))
+	{
+		if (file.extension() != ".txt")
+			continue;
+		namedColors.loadColors(configuration.getVic3Path() / "common/named_colors" / file);
+	}
+	Log(LogLevel::Info) << "<> Loaded " << laFabricaDeColor.getRegisteredColors().size() << " colors.";
 }

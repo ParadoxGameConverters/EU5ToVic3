@@ -1,8 +1,9 @@
-#include "LocationManager/LocationManager.h"
+#include "CommonFunctions.h"
+#include "ProvinceManager/ProvinceManager.h"
 #include "RegionManager/RegionManager.h"
 #include "gtest/gtest.h"
 
-// This is a collective mapper test for Area, Region, SubContinent and RegionManager.
+// This is a collective mapper test for Area, Region, SuperRegion and RegionManager.
 
 TEST(Mappers_RegionMapperTests, regionMapperCanBeEnabled)
 {
@@ -16,7 +17,7 @@ TEST(Mappers_RegionMapperTests, regionMapperCanBeEnabled)
 	EXPECT_FALSE(theMapper.getParentProvinceName("location"));
 	EXPECT_FALSE(theMapper.getParentAreaName("location"));
 	EXPECT_FALSE(theMapper.getParentRegionName("location"));
-	EXPECT_FALSE(theMapper.getParentSubContinentName("location"));
+	EXPECT_FALSE(theMapper.getParentSuperRegionName("location"));
 	EXPECT_FALSE(theMapper.getParentContinentName("location"));
 	EXPECT_FALSE(theMapper.getParentSuperGroupName("location"));
 }
@@ -95,12 +96,12 @@ TEST(Mappers_RegionMapperTests, correctParentLocationsReported)
 	EXPECT_EQ("uppland_province", *theMapper.getParentProvinceName("norrtalje"));
 	EXPECT_EQ("svealand_area", *theMapper.getParentAreaName("norrtalje"));
 	EXPECT_EQ("scandinavian_region", *theMapper.getParentRegionName("norrtalje"));
-	EXPECT_EQ("western_europe", *theMapper.getParentSubContinentName("norrtalje"));
+	EXPECT_EQ("western_europe", *theMapper.getParentSuperRegionName("norrtalje"));
 	EXPECT_EQ("europe", *theMapper.getParentContinentName("norrtalje"));
 	EXPECT_EQ("wardandi_province", *theMapper.getParentProvinceName("nannup"));
 	EXPECT_EQ("southwestern_australia_area", *theMapper.getParentAreaName("nannup"));
 	EXPECT_EQ("australia_region", *theMapper.getParentRegionName("nannup"));
-	EXPECT_EQ("australasia", *theMapper.getParentSubContinentName("nannup"));
+	EXPECT_EQ("australasia", *theMapper.getParentSuperRegionName("nannup"));
 	EXPECT_EQ("oceania", *theMapper.getParentContinentName("nannup"));
 }
 
@@ -119,7 +120,7 @@ TEST(Mappers_RegionMapperTests, wrongParentLocationsReturnNullopt)
 	EXPECT_FALSE(theMapper.getParentProvinceName("nonsense"));
 	EXPECT_FALSE(theMapper.getParentAreaName("nonsense"));
 	EXPECT_FALSE(theMapper.getParentRegionName("nonsense"));
-	EXPECT_FALSE(theMapper.getParentSubContinentName("nonsense"));
+	EXPECT_FALSE(theMapper.getParentSuperRegionName("nonsense"));
 	EXPECT_FALSE(theMapper.getParentContinentName("nonsense"));
 }
 
@@ -154,6 +155,11 @@ TEST(Mappers_RegionMapperTests, superGroupsCanBeAssignedAndPinged)
 				"bibbulman jarrah_karri munite mallee kaniyang "
 				"} } } } }\n";
 	theMapper.loadRegions(input);
+
+	mappers::SuperGroupMapper superGroupMapper;
+	superGroupMapper.loadSuperGroups("TestFiles/configurables/world_supergroups.txt");
+	theMapper.loadSuperGroups(superGroupMapper);
+	theMapper.applySuperGroups();
 
 	EXPECT_EQ("old_world", *theMapper.getParentSuperGroupName("stockholm"));
 	EXPECT_EQ("new_world", *theMapper.getParentSuperGroupName("nannup"));
@@ -196,4 +202,43 @@ TEST(Mappers_RegionMapperTests, brokenAndMissingSuperGroupDefaultsToIgnored)
 
 	EXPECT_EQ("this_is_ignored", theMapper.getParentSuperGroupName("stockholm"));
 	EXPECT_EQ("this_is_ignored", theMapper.getParentSuperGroupName("wardandi"));
+}
+
+TEST(Mappers_RegionMapperTests, byteOrderMarkDoesNotLeakIntoFirstContinent)
+{
+	EU5::RegionManager theMapper;
+	std::stringstream input;
+	input << commonItems::utf8BOM; // definitions.txt ships with one.
+	input << "europe = { western_europe = { scandinavian_region = { svealand_area = { uppland_province = { stockholm norrtalje } } } } }\n";
+	theMapper.loadRegions(input);
+
+	mappers::SuperGroupMapper superGroupMapper;
+	superGroupMapper.loadSuperGroups("TestFiles/configurables/world_supergroups.txt");
+	theMapper.loadSuperGroups(superGroupMapper);
+	theMapper.applySuperGroups();
+
+	EXPECT_TRUE(theMapper.regionNameIsValid("europe"));
+	EXPECT_EQ("europe", theMapper.getParentContinentName("stockholm"));
+	EXPECT_EQ("old_world", theMapper.getParentSuperGroupName("stockholm"));
+}
+
+TEST(Mappers_RegionMapperTests, namingFlagsAreNotMistakenForGeography)
+{
+	EU5::RegionManager theMapper;
+	std::stringstream input;
+	// EU5 sprinkles this flag on every level, and even among the locations of a province.
+	input << "europe = { not_eligible_for_dynamic_country_name = yes western_europe = { not_eligible_for_dynamic_country_name = yes\n";
+	input << "\tscandinavian_region = { not_eligible_for_dynamic_country_name = yes finland_area = { not_eligible_for_dynamic_country_name = yes\n";
+	input << "\t\ttavastland_province = { not_eligible_for_dynamic_country_name = yes hollola lohja }\n";
+	input << "\t\tfinland_province = { abo nystad }\n";
+	input << "} } } }\n";
+	theMapper.loadRegions(input);
+
+	EXPECT_EQ("tavastland_province", theMapper.getParentProvinceName("hollola"));
+	EXPECT_EQ("finland_province", theMapper.getParentProvinceName("abo"));
+	EXPECT_EQ("finland_area", theMapper.getParentAreaName("nystad"));
+	EXPECT_EQ("europe", theMapper.getParentContinentName("lohja"));
+	EXPECT_FALSE(theMapper.locationIsValid("not_eligible_for_dynamic_country_name"));
+	EXPECT_FALSE(theMapper.locationIsValid("yes"));
+	EXPECT_FALSE(theMapper.regionNameIsValid("not_eligible_for_dynamic_country_name"));
 }

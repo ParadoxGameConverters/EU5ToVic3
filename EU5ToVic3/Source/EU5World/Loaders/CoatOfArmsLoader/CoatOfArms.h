@@ -1,0 +1,53 @@
+#ifndef EU5_COAT_OF_ARMS_H
+#define EU5_COAT_OF_ARMS_H
+#include "Emblem.h"
+#include "EmblemInstance.h"
+#include "Parser.h"
+#include <map>
+#include <memory>
+
+/* EU5 coats of arms are the very same Jomini CoAs CK3 and Vic3 use, so this is CK3ToEU4's CoatOfArms, minus the rendering bits:
+ *
+ *		SWE = {
+ *			pattern = "pattern_solid.dds"
+ *			color1 = "blue"
+ *			color2 = "yellow"
+ *			colored_emblem = { texture = "ce_crown.dds" color1 = color2 instance = { position = { 0.5 0.5 } scale = { 0.3 0.3 } } }
+ *			sub = { parent = "sub_quartered" color1 = "red" instance = { offset = { 0.0 0.0 } scale = { 0.5 0.5 } } }
+ *		}
+ *
+ * A sub is itself a coat of arms, usually little more than a parent (another coat, by key) recolored and squeezed into its instances.
+ */
+
+namespace EU5
+{
+class CoatOfArms: commonItems::parser
+{
+  public:
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
+	CoatOfArms() = default;
+	explicit CoatOfArms(std::istream& theStream);
+
+	[[nodiscard]] const auto& getPattern() const { return pattern; }
+	[[nodiscard]] const auto& getColors() const { return colors; }
+	[[nodiscard]] const auto& getTexturedEmblems() const { return texturedEmblems; }
+	[[nodiscard]] const auto& getColoredEmblems() const { return coloredEmblems; }
+	[[nodiscard]] const auto& getSubs() const { return subs; }
+	[[nodiscard]] const auto& getInstances() const { return instances; }
+	[[nodiscard]] const auto& getParent() const { return parent; }
+
+  private:
+	void registerKeys();
+
+	std::string pattern;								 // pattern_solid.dds. Empty if missing or a template list.
+	std::map<std::string, std::string> colors; // color1 -> "red". Up to color5.
+	std::vector<Emblem> texturedEmblems;
+	std::vector<Emblem> coloredEmblems;
+	std::vector<std::shared_ptr<CoatOfArms>> subs; // These are sub-coatsofarms. They are recursive!
+	std::vector<EmblemInstance> instances;			  // Used to position sub-coats.
+	std::string parent;									  // Another coat by key, drawn underneath. Used in subs.
+};
+} // namespace EU5
+
+#endif // EU5_COAT_OF_ARMS_H

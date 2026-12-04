@@ -1,59 +1,99 @@
-#include "NamedColorsLoader/NamedColorsLoader.h"
+#include "NamedColorLoader/NamedColorLoader.h"
 #include "gtest/gtest.h"
-#include <sstream>
+#include <gmock/gmock-matchers.h>
 
-TEST(EU5_NamedColorsLoaderTests, NoInputLoadsNoColors)
+namespace
 {
-	laFabricaDeColor.clear();
-	std::stringstream input;
-	EU5::NamedColorsLoader colors;
-	colors.loadColors(input);
-
-	EXPECT_TRUE(laFabricaDeColor.getRegisteredColors().empty());
+const auto modFS = commonItems::ModFilesystem("TestFiles/eu5installation/game", {});
 }
 
-TEST(EU5_NamedColorsLoaderTests, ColorsCanBeLoaded)
+TEST(EU5World_NamedColorLoaderTests, loaderDefaultsToEmpty)
 {
-	std::stringstream input;
-	input << "red 		= hsv {		0.02 	0.8 	0.45 	}\n";
-	input << "blue 		= hsv {		0.58 	0.8 	0.4 	} \n";
-	input << "brown 		= hsv360 {	021 	074 	045		} \n";
+	const EU5::NamedColorLoader loader;
 
-	EU5::NamedColorsLoader colors;
-	colors.loadColors(input);
-
-	const auto& red = laFabricaDeColor.getColor("red");
-	const auto& blue = laFabricaDeColor.getColor("blue");
-	const auto& brown = laFabricaDeColor.getColor("brown");
-
-	EXPECT_EQ(3, laFabricaDeColor.getRegisteredColors().size());
-	EXPECT_EQ("= hsv { 0.02 0.8 0.45 }", red.outputHsv());
-	EXPECT_EQ("= hsv { 0.58 0.8 0.4 }", blue.outputHsv());
-	EXPECT_EQ("= hsv360 { 21 74 45 }", brown.outputHsv360());
-
-	laFabricaDeColor.clear();
+	EXPECT_TRUE(loader.getColorFactory().getRegisteredColors().empty());
 }
 
-TEST(EU5_NamedColorsLoaderTests, ColorsCanBeOverriddenByMods)
+TEST(EU5World_NamedColorLoaderTests, colorsCanBeLoadedFromStream)
 {
-	laFabricaDeColor.clear();
-	EU5::NamedColorsLoader colors;
-
 	std::stringstream input;
-	input << "red 		= hsv {		0.02 	0.8 	0.45 	}\n";
-	input << "gold 		= hsv {		0.58 	0.8 	0.4 	} \n";
-	colors.loadColors(input);
+	input << "colors = {\n";
+	input << "\tmap_FRA = rgb { 20 50 210 }\n";
+	input << "\tmap_ENG = hsv360 { 0 100 100 }\n";
+	input << "}\n";
+	EU5::NamedColorLoader loader;
+	loader.loadNamedColors(input);
 
-	std::stringstream input2;
-	input2 << "gold 		= hsv360 {	021 	074 	045		} \n";
-	colors.loadColors(input2);
+	EXPECT_EQ(2, loader.getColorFactory().getRegisteredColors().size());
+	EXPECT_EQ("= rgb { 20 50 210 }", loader.getColorFactory().getColor("map_FRA").outputRgb());
+	EXPECT_EQ("= rgb { 255 0 0 }", loader.getColorFactory().getColor("map_ENG").outputRgb());
+}
 
-	const auto& red = laFabricaDeColor.getColor("red");
-	const auto& gold = laFabricaDeColor.getColor("gold");
+TEST(EU5World_NamedColorLoaderTests, namedColorsCanReferenceEarlierNamedColors)
+{
+	std::stringstream input;
+	input << "colors = {\n";
+	input << "\tmap_FRA = rgb { 20 50 210 }\n";
+	input << "\tmap_BRI = map_FRA\n"; // Lazy modders are a thing.
+	input << "}\n";
+	EU5::NamedColorLoader loader;
+	loader.loadNamedColors(input);
 
-	EXPECT_EQ(2, laFabricaDeColor.getRegisteredColors().size());
-	EXPECT_EQ("= hsv { 0.02 0.8 0.45 }", red.outputHsv());
-	EXPECT_EQ("= hsv360 { 21 74 45 }", gold.outputHsv360());
+	EXPECT_EQ("= rgb { 20 50 210 }", loader.getColorFactory().getColor("map_BRI").outputRgb());
+}
 
-	laFabricaDeColor.clear();
+TEST(EU5World_NamedColorLoaderTests, brokenColorsAreSkippedWithWarnings)
+{
+	std::stringstream input;
+	input << "colors = {\n";
+	input << "\tbroken_color = rgb { 1 2 }\n";  // two components
+	input << "\tanother_broken_color = none\n"; // not a color at all
+	input << "\tmap_FRA = rgb { 20 50 210 }\n"; // and we keep going after.
+	input << "}\n";
+	input << "junk = 7\n";
+	EU5::NamedColorLoader loader;
+
+	std::stringstream log;
+	auto* coutBuffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	loader.loadNamedColors(input);
+	std::cout.rdbuf(coutBuffer);
+
+	EXPECT_EQ(1, loader.getColorFactory().getRegisteredColors().size());
+	EXPECT_TRUE(loader.getColorFactory().getRegisteredColors().contains("map_FRA"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Named color broken_color is broken"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Named color another_broken_color is broken"));
+}
+
+TEST(EU5World_NamedColorLoaderTests, colorsCanBeLoadedFromInstallation)
+{
+	EU5::NamedColorLoader loader;
+	loader.loadNamedColors(modFS);
+
+	// 11 in the file, 2 broken.
+	EXPECT_EQ(9, loader.getColorFactory().getRegisteredColors().size());
+	EXPECT_EQ("= rgb { 20 50 210 }", loader.getColorFactory().getColor("map_french").outputRgb());
+	EXPECT_EQ("= rgb { 204 204 0 }", loader.getColorFactory().getColor("religion_catholic").outputRgb());
+}
+
+TEST(EU5World_NamedColorLoaderTests, outOfRangeColorsAreClampedQuietly)
+{
+	std::stringstream input;
+	input << "colors = {\n";
+	input << "\tmap_SKO = rgb { 300 50 210 }\n";	  // Vanilla ships a few of these. Players can't do anything about it.
+	input << "\tmap_FRA = hsv360 { 0 100 100 }\n"; // and others go through untouched.
+	input << "\tmap_BRI = map_SKO\n";
+	input << "}\n";
+	EU5::NamedColorLoader loader;
+
+	std::stringstream log;
+	auto* coutBuffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	loader.loadNamedColors(input);
+	std::cout.rdbuf(coutBuffer);
+
+	EXPECT_EQ("= rgb { 255 50 210 }", loader.getColorFactory().getColor("map_SKO").outputRgb());
+	EXPECT_EQ("= rgb { 255 0 0 }", loader.getColorFactory().getColor("map_FRA").outputRgb());
+	EXPECT_EQ("= rgb { 255 50 210 }", loader.getColorFactory().getColor("map_BRI").outputRgb());
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("Clamping")));
 }

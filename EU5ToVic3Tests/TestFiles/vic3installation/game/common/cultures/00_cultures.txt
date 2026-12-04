@@ -1,11 +1,13 @@
-﻿vculture1={
+vculture1 = {
 	color = rgb{ 1 2 3 }
 	religion = religion_1
-	traits = { testtrait1 heritage_trait_1 nonheritage_trait_1 }
-	male_common_first_names= { mcfn1 mcfn2 }
+	heritage = heritage_trait_1
+	language = language_trait_1
+	traditions = { tradition_trait_1 }
+	male_common_first_names = { mcfn1 mcfn2 }
 	female_common_first_names = { fcfn1 fcfn2 }
 	noble_last_names = { nln1 nln2 }
-	common_last_names={ cln1 cln2 }
+	common_last_names = { cln1 cln2 }
 	male_regal_first_names = { mrfn1 mrfn2 }
 	female_regal_first_names = { frfn1 frfn2 }
 	regal_last_names = { rln1 rln2 }
@@ -15,14 +17,16 @@
 	graphics = graphtest
 }
 
-vculture2={
+vculture2 = {
 	color = rgb{ 4 5 6 }
 	religion = religion_1
-	traits = { testtrait2 heritage_trait_2 nonheritage_trait_1 nonheritage_trait_2}
-	male_common_first_names= { mcfn3 mcfn4 }
+	heritage = heritage_trait_2
+	language = language_trait_2
+	traditions = { tradition_trait_1 tradition_trait_2 }
+	male_common_first_names = { mcfn3 mcfn4 }
 	female_common_first_names = { fcfn3 fcfn4 }
 	noble_last_names = { nln3 nln4 }
-	common_last_names={ cln3 cln4 }
+	common_last_names = { cln3 cln4 }
 	male_regal_first_names = { mrfn3 mrfn4 }
 	female_regal_first_names = { frfn3 frfn4 }
 	regal_last_names = { rln3 rln4 }
@@ -30,4 +34,13 @@ vculture2={
 		1 = ethnotest2
 	}
 	graphics = graphtest2
+}
+
+vculture3 = {
+	color = rgb{ 7 8 9 }
+	religion = religion_2
+	heritage = heritage_trait_1
+	language = language_trait_1
+	traditions = { tradition_trait_2 }
+	graphics = graphtest
 }

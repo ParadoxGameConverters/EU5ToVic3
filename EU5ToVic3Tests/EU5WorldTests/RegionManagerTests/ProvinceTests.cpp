@@ -35,3 +35,12 @@ TEST(Mappers_ProvinceTests, provinceMismatchReturnsFalse)
 
 	EXPECT_FALSE(newProvince.provinceContainsLocation("d"));
 }
+
+TEST(Mappers_ProvinceTests, locationsCanBeLoadedFromStream)
+{
+	std::stringstream input;
+	input << "= { not_eligible_for_dynamic_country_name = yes a b\tc }"; // flag is not a location.
+	const EU5::Province newProvince(input);
+
+	EXPECT_THAT(newProvince.getLocations(), testing::UnorderedElementsAre("a", "b", "c"));
+}

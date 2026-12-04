@@ -1,1 +1,7 @@
 ﻿ABC = { some definition }
+SWE = {
+	flag_definition = {
+		coa = SWE
+		priority = 1
+	}
+}

@@ -1,0 +1,28 @@
+FRA = {
+	color = map_FRA
+	color2 = rgb { 16 41 202 }
+
+	unit_color0 = rgb { 0 38 94 }
+
+	culture_definition = french
+	religion_definition = catholic
+
+	description_category = military
+	difficulty = 3
+}
+
+#Alencon
+ALE = {
+	#color = map_FRA
+	color = rgb { 162 116 225 }
+
+	culture_definition = norman
+	religion_definition = catholic
+}
+
+BRT = {
+	color = map_nonexistent_color
+	culture_definition = breton
+}
+
+XXX = none

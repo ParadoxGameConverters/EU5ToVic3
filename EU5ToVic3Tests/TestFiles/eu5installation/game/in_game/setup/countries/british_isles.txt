@@ -1,0 +1,6 @@
+ENG = {
+	color = map_ENG
+	color2 = rgb { 255 255 255 }
+	culture_definition = english
+	religion_definition = catholic
+}

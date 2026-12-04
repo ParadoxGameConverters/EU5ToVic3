@@ -1,0 +1,47 @@
+#ifndef EU5_SAVE_CULTURE_H
+#define EU5_SAVE_CULTURE_H
+#include "Color.h"
+#include "Parser.h"
+
+/* A culture as the save knows it, in culture_manager={ database={ 1851={ name=swedish culture_definition=swedish ... } } }.
+ * Everything in the save refers to cultures by this ID. Vanilla runtime cultures mirror common/cultures one to one (name and
+ * culture_definition match), but runtime ones (or ones from mods that were removed mid-game) need not have a definition in the
+ * installation at all. Those we call dynamic and keep for generation on the Vic3 side.
+ */
+
+namespace EU5
+{
+class SaveCulture: commonItems::parser
+{
+  public:
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
+	SaveCulture() = default;
+	SaveCulture(std::istream& theStream, int theID);
+
+	[[nodiscard]] auto getID() const { return cultureID; }
+	[[nodiscard]] const auto& getName() const { return name; }
+	[[nodiscard]] const auto& getDefinition() const { return definition; }
+	[[nodiscard]] const auto& getLanguage() const { return language; }
+	[[nodiscard]] const auto& getMergedCultureGroup() const { return mergedCultureGroup; }
+	[[nodiscard]] const auto& getColor() const { return color; }
+	[[nodiscard]] auto getSize() const { return size; }
+	[[nodiscard]] auto isDynamic() const { return dynamic; }
+
+	void setDynamic() { dynamic = true; }
+
+  private:
+	void registerKeys();
+
+	int cultureID = 0;
+	std::string name;
+	std::string definition;			  // culture_definition, the common/cultures entry this one stems from.
+	std::string language;			  // a language or a dialect
+	std::string mergedCultureGroup; // set when a whole culture group merged into this one, as Italians and Germans do late in the game.
+	std::optional<commonItems::Color> color;
+	double size = 0; // thousands of people, as with pops.
+	bool dynamic = false;
+};
+} // namespace EU5
+
+#endif // EU5_SAVE_CULTURE_H

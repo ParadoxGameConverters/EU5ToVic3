@@ -1,7 +1,9 @@
-﻿heritage_trait_1 = {
-	heritage = yes
+heritage_trait_1 = {
+	type = heritage
+	trait_group = heritage_group_test
 }
 
 heritage_trait_2 = {
-	heritage = yes
+	type = heritage
+	trait_group = heritage_group_test
 }

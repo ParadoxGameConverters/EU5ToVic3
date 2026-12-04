@@ -1,0 +1,24 @@
+#ifndef TRAIT_DEFINITION_ENTRY_H
+#define TRAIT_DEFINITION_ENTRY_H
+#include "Parser.h"
+#include "TraitDef.h"
+
+namespace mappers
+{
+class TraitDefinitionEntry: commonItems::parser
+{
+  public:
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
+	explicit TraitDefinitionEntry(std::istream& theStream);
+
+	[[nodiscard]] const auto& getTraitDef() const { return traitDef; }
+
+  private:
+	void registerKeys();
+
+	TraitDef traitDef;
+};
+} // namespace mappers
+
+#endif // TRAIT_DEFINITION_ENTRY_H

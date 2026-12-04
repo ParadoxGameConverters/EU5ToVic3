@@ -1,0 +1,19 @@
+@third = @[1/3]
+@canton_scale_cross_x = @[ ( 333 / 768 ) + 0.001 ]
+
+SWE = {
+	pattern = "pattern_solid.tga"
+	color1 = "blue"
+}
+NOR = {
+	pattern = "pattern_solid.tga"
+	color1 = "red"
+	colored_emblem = {
+		texture = "ce_lion.dds"
+		instance = { position = { @third 0.5 } }
+	}
+}
+vanilla_blazon = {
+	pattern = "pattern_solid.tga"
+	color1 = "white"
+}

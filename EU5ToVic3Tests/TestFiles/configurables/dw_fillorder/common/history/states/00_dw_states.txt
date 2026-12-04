@@ -1,0 +1,27 @@
+﻿STATES = {
+	s:STATE_TEST_LAND3 = {
+		create_state = {
+			country = c:DWB # vanilla natives (CCC) live here, so DW stands aside
+			owned_provinces = { x000005 x000006 }
+		}
+	}
+	s:STATE_TEST_1 = {
+		create_state = {
+			country = c:DWA # vanilla has nothing here, DW steps in
+			owned_provinces = { x112233 x445566 } # x778899 is left for shoving
+		}
+		add_homeland = cu:dwculture
+	}
+	s:STATE_TEST_2 = {
+		create_state = {
+			country = c:TGA # forced decentralized, but an EU5 country took TGA
+			owned_provinces = { xDDEEFF }
+		}
+	}
+	s:STATE_TEST_3 = {
+		create_state = {
+			country = c:TAG # a real nation, never injected
+			owned_provinces = { x123456 }
+		}
+	}
+}

@@ -1,0 +1,97 @@
+#ifndef EU5_COUNTRY_MANAGER_H
+#define EU5_COUNTRY_MANAGER_H
+#include "Configuration.h"
+#include "EU5Country.h"
+#include "Parser.h"
+#include <map>
+#include <memory>
+
+/* countries={ tags={ 0=DUMMY 1=PIR 3=SWE ... } database={ 0={...} 3={...} } } - tags and countries arrive separately, keyed by the
+ * same ID, and the rest of the save speaks only in IDs. We keep both indices: by ID for the linker, by tag for everyone else.
+ */
+
+namespace mappers
+{
+class NationMergeMapper;
+class ColonialCleanupMapper;
+class CoastalMapper;
+} // namespace mappers
+namespace EU5
+{
+class CultureManager;
+class ReligionManager;
+class ProvinceManager;
+class CharacterManager;
+class DiplomacyManager;
+class InternationalOrganizationManager;
+class EU5LocalizationLoader;
+class AdvanceLoader;
+class RegionManager;
+class CountrySetupLoader;
+class CountryManager: commonItems::parser
+{
+  public:
+	CountryManager() = default;
+
+	void loadCountries(std::istream& theStream);
+
+	[[nodiscard]] const auto& getCountries() const { return countries; }
+	[[nodiscard]] const auto& getCountriesByID() const { return countriesByID; }
+	[[nodiscard]] std::shared_ptr<Country> getCountry(int theID) const;
+	[[nodiscard]] std::shared_ptr<Country> getCountry(const std::string& theTag) const;
+
+	// the weave
+	void linkCultures(const CultureManager& cultureManager) const;
+	void linkReligions(const ReligionManager& religionManager) const;
+	void linkLocations(const ProvinceManager& provinceManager) const;
+	void linkCharacters(const CharacterManager& characterManager) const;
+	void linkDiplomacy(const DiplomacyManager& diplomacyManager) const;
+	void linkInternationalOrganizations(const InternationalOrganizationManager& organizationManager) const;
+	void linkAdvances(const AdvanceLoader& advanceLoader) const;
+	void injectLocalizations(const EU5LocalizationLoader& localizationLoader) const;
+	// A country whose save color is not the setup color of its tag, flag or definition was repainted in EU5.
+	void flagCustomColors(const CountrySetupLoader& countrySetupLoader) const;
+	// A country going by the name of another tag (setup or formable) keeps that name over the vanilla Vic3 one.
+	void flagCustomNames(const CountrySetupLoader& countrySetupLoader) const;
+	void mergeNations(const mappers::NationMergeMapper& nationMergeMapper,
+		 const ProvinceManager& provinceManager,
+		 const RegionManager& regionManager,
+		 const InternationalOrganizationManager& organizationManager) const;
+	// Colonial powers hand their land on each colonial continent to their own colonies there, as far as their land reaches them.
+	// Extreme: first each colonizer's colonies within one EU5 region unite into one, and that one also takes whatever of the
+	// colonizer's land in its region no colony reached.
+	// Absorb: colonies and subjects there that border the colonizer's land at home, or one already absorbed, join the colonizer.
+	void cleanUpColonies(const mappers::ColonialCleanupMapper& colonialCleanupMapper,
+		 const RegionManager& regionManager,
+		 const ProvinceManager& provinceManager,
+		 const mappers::CoastalMapper& locationAdjacencies,
+		 bool extreme,
+		 bool absorb = false) const;
+	// Countries holding less than half a Vic3 state, all told, join a neighbor in one of their states: one of their people
+	// when free, one with the same overlord (or the overlord itself) when a subject. locationStates lists each EU5 location's Vic3
+	// provinces by the state they're in, stateSizes counts each state's provinces.
+	void mergeStateFragments(const std::map<std::string, std::vector<std::string>>& locationStates,
+		 const std::map<std::string, int>& stateSizes,
+		 const ProvinceManager& provinceManager) const;
+	// Empty nations always go. Landless ones go by the option: none, the dead whose people nobody else holds on their cores, or all.
+	void filterDeadNations(Configuration::DEADCORES removeType, const ProvinceManager& provinceManager);
+
+  private:
+	void registerKeys();
+	void assignTags();
+	void uniteShogunate(const std::string& shogunateMaster,
+		 const ProvinceManager& provinceManager,
+		 const InternationalOrganizationManager& organizationManager) const;
+	void eatCountry(Country& master, Country& target, const ProvinceManager& provinceManager) const;
+	[[nodiscard]] bool cultureSurvivesInCores(const Country& country, const ProvinceManager& provinceManager) const;
+
+	parser tagsParser;
+	parser databaseParser;
+
+	std::map<int, std::string> tags;
+	std::map<int, std::shared_ptr<Country>> countriesByID;
+	std::map<std::string, std::shared_ptr<Country>> countries;
+};
+} // namespace EU5
+
+#endif // EU5_COUNTRY_MANAGER_H

@@ -1,0 +1,8 @@
+# x01-x02 and x03 touch. x05 is an island. x07-x08 is another island. x09 sits inland, touching x10.
+x01 = { x02 }
+x02 = { x01 x03 }
+x03 = { x02 }
+x05 = { }
+x07 = { x08 }
+x08 = { x07 }
+x09 = { x10 }

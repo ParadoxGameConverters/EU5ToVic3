@@ -1,26 +1,16 @@
-lawgroup_1 = {
-	law_1 = {
-		forms = {}
-		ideas = {}
-		reforms = { reform1 }
-	}
+lawgroup_governance_principles = {
+	law_monarchy = { gov = { monarchy } }
 }
-lawgroup_2 = {
-	law_2 = {
-		forms = { form1 }
-		ideas = {}
-		reforms = { reform2 reform3 } 
-	}
-	law_3 = {
-		forms = { form2 }
-		ideas = { idea1 idea2}
-		reforms = { reform4 }
-	}
+lawgroup_navy_model = {
+	law_merchant_navy = { gov = { monarchy } }
 }
-lawgroup_3 = {
-	law_4 = {
-		forms = {}
-		ideas = { idea3 }
-		reforms = { reform5 }
-	}
+lawgroup_caste_hegemony = {
+	law_hindu_caste_codified = { gov = { monarchy } }
+}
+lawgroup_edo_social_system = {
+	law_intermediate_edo_system = { gov = { monarchy } }
+}
+lawgroup_education_system = {
+	law_no_schools = { gov = { republic } }
+	law_religious_schools = { gov = { monarchy } }
 }

@@ -1,0 +1,31 @@
+﻿# Base definitions of the non-vanilla religions the Decentralized World submod uses
+# (configurables/decentralized_world pops and country definitions, DW cultures sogdian/sumerian).
+# REPLACE_OR_CREATE so that (a) a future vanilla definition of the same key is overridden consistently and
+# (b) the converter's own generated religions (99_converted_religions.txt, which loads later) can replace
+# these with the source game's data and icons. Icons are vanilla placeholders: the converter's old
+# religion icon set was removed from blankMod, see blankmod_1.15_changes.md.
+
+REPLACE_OR_CREATE:nestorian = {
+	icon = "gfx/interface/icons/religion_icons/coptic.dds"
+	heritage = heritage_christian
+	color = { 214 112 153 }
+}
+
+REPLACE_OR_CREATE:jain = {
+	icon = "gfx/interface/icons/religion_icons/hindu.dds"
+	heritage = heritage_dharmic
+	color = { 0 76 153 }
+	taboos = { meat fish }
+}
+
+REPLACE_OR_CREATE:zoroastrian = {
+	icon = "gfx/interface/icons/religion_icons/animist.dds"
+	heritage = heritage_mazdan
+	color = { 127 178 51 }
+}
+
+REPLACE_OR_CREATE:mardukism = {
+	icon = "gfx/interface/icons/religion_icons/animist.dds"
+	heritage = heritage_indigenous
+	color = { 128 11 0 }
+}

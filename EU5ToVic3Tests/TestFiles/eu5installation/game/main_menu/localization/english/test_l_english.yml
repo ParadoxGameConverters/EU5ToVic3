@@ -1,0 +1,9 @@
+﻿l_english:
+ # Countries
+ FRA: "France"
+ FRA_ADJ: "French"
+ french: "Francien"
+ catholic: "Catholicism"
+ broken_line: "unterminated
+ this is not a key: "nor is this loc"
+ no_quotes: whatever

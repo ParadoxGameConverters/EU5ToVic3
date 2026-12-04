@@ -1,0 +1,8 @@
+military = {
+	weight = 1
+	building_barrack
+}
+light_industry = {
+	weight = 4
+	building_food_industry
+}

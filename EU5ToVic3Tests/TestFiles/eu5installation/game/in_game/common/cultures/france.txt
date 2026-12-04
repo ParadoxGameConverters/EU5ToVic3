@@ -1,0 +1,36 @@
+french = {
+	language = francien_dialect
+
+	color = map_french
+
+	tags = { french_gfx european_gfx }
+
+	opinions = {
+		english = enemy
+	}
+	culture_groups = {
+		french_group
+		latin_group
+	}
+}
+
+norman = {
+	language = norman_dialect
+	color = map_norman
+	culture_groups = {
+		french_group
+		nonsense_group
+	}
+}
+
+breton = {
+	language = french_language
+	culture_groups = { french_group }
+}
+
+broken_culture = none
+
+dalmatian = {
+	language = dalmatian_language
+	color = map_nonexistent_color
+}

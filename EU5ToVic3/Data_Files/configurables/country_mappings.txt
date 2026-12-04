@@ -1,0 +1,861 @@
+﻿# EU5 -> Vic3 country mappings.
+#
+# FORMAT
+# link = { eu5 = CAS vic3 = CAS } # Castile -> Castile
+#   EU5 tag CAS becomes Vic3 tag CAS. Trailing comments read "EU5 name -> Vic3 name".
+# link = { name = "Germany" vic3 = GER }
+#   Any EU5 country whose ENGLISH name (from the save's country_name loc key) is exactly "Germany" becomes GER.
+# link = { eu5 = FRA name = "France" vic3 = FRA }
+#   Tag OR name: either one matching is enough.
+# Also parsed, unused for EU5 so far: flag = <x> / reform = <x> (rule applies only if the country has one of them), and
+# flag_code = <x> (blazon for whatever the country maps to). EU5 has no EU4-style flags or reforms.
+#
+# MATCHING (CountryMapper::assignV3TagToEU5Country)
+# - Countries are processed in EU5 tag order (A..Z). For each one, rules are tried top to bottom; the FIRST rule whose tag or name
+#   matches decides. Rule order only matters for one country matching several rules (e.g. a name rule on top and its own tag rule).
+# - A Vic3 tag goes to one country only. If the target is already taken by an earlier (alphabetically) country, this country does
+#   NOT fall through to later rules: it gets a generated tag. So several EU5 tags on one Vic3 tag means "the first one alive wins".
+# - Targets that are Decentralized World-only tags or vanilla dynamic tags (D00..D99) are reserved and never handed out; such a
+#   rule logs a warning and the country gets a generated tag.
+# - No rule: a generated, non-canon tag (X00..A99, then X0A..). Its colour and name come from EU5; mapped (vanilla) tags keep the
+#   vanilla Vic3 colour and name.
+#
+# HOW THIS FILE IS MADE
+# EU4ToVic3's mappings re-keyed for EU5 (blankmod_tools/phase3c1_gen_country_mappings.py), then curated against EU5 1.x setup and
+# Vic3 1.15.3 (blankmod_tools/countrymap_gen.py): wrong EU4-tag carry-overs removed, 1:1 links added for every EU5 country that is
+# the same polity as a vanilla Vic3 country (or its direct successor where EU4ToVic3 did the same for the EU4 namesake).
+# Precursors that EU4ToVic3 deliberately leaves to generated tags stay generated (Muscovy, Brandenburg, Delhi...).
+
+## Formed and renamed nations, by English name (checked before any tag rule)
+link = { name = "Germany" vic3 = GER } # Germany -> Germany
+link = { name = "Britannia" vic3 = GBR } # Britannia -> Great Britain
+link = { name = "The United Crowns" vic3 = GBR } # The United Crowns -> Great Britain
+link = { name = "Scandinavia" vic3 = SCA } # Scandinavia -> Scandinavia
+link = { name = "Russia" vic3 = RUS } # Russia -> Russia
+link = { name = "Francia" vic3 = FRA } # Francia -> France
+link = { name = "Prussia" vic3 = PRU } # Prussia -> Prussia
+link = { name = "Republic of Westphalia" vic3 = WES } # Republic of Westphalia -> Westphalia
+link = { name = "Kingdom of Westphalia" vic3 = WES } # Kingdom of Westphalia -> Westphalia
+link = { name = "Pomerania" vic3 = POM } # Pomerania -> Pomerania
+link = { name = "United States" vic3 = USA } # United States -> America
+link = { name = "Confederate States" vic3 = CSA } # Confederate States -> Confederate States of America
+link = { name = "Free States" vic3 = FSA } # Free States -> Free States of America
+link = { name = "New Africa" vic3 = ASA } # New Africa -> New Africa
+link = { name = "Louisiana" vic3 = LOU } # Louisiana -> Louisiana
+link = { name = "Palmares" vic3 = AGJ } # Palmares -> Angola Janga
+link = { name = "Amazon" vic3 = AMZ } # Amazon -> Amazonia
+link = { name = "Guarani" vic3 = GNI } # Guarani -> Guarani
+link = { name = "Italy" vic3 = ITA } # Italy -> Italy
+link = { name = "Italia" vic3 = ITA } # Italia -> Italy
+link = { name = "Austria-Hungary" vic3 = KUK } # Austria-Hungary -> Danubian State
+
+## Scandinavia
+link = { eu5 = DAN name = "Denmark" vic3 = DEN } # Denmark -> Denmark
+link = { eu5 = FIN name = "Finland" vic3 = FIN } # Finland -> Finland
+link = { eu5 = GRL vic3 = GRN } # Greenland -> Greenland
+link = { eu5 = ICE name = "Iceland" vic3 = ICL } # Iceland -> Iceland
+link = { eu5 = NOR name = "Norway" vic3 = NOR } # Norway -> Norway
+link = { eu5 = SKE vic3 = SCN } # Scania -> Scania
+link = { eu5 = SMI name = "Sápmi" vic3 = SMI } # Sápmi -> Sapmi
+link = { eu5 = SWE name = "Sweden" vic3 = SWE } # Sweden -> Sweden
+
+## British Isles
+link = { eu5 = CRN name = "Cornwall" vic3 = CNW } # Cornwall -> Cornwall
+link = { eu5 = ENG name = "England" vic3 = ENG } # England -> England
+link = { eu5 = SCO name = "Scotland" vic3 = SCO } # Scotland -> Scotland
+link = { eu5 = ULS name = "Ulster" vic3 = ULS } # Ulster -> Ulster
+link = { eu5 = WLS name = "Wales" vic3 = WLS } # Wales -> Wales
+
+## Low Countries
+link = { eu5 = FLA name = "Flanders" vic3 = FLA } # Flanders -> Flanders
+link = { eu5 = LUX name = "Luxembourg" vic3 = LUX } # Luxembourg -> Luxembourg
+
+## France
+link = { eu5 = BRI name = "Brittany" vic3 = BRI } # Brittany -> Brittany
+link = { eu5 = FRA name = "France" vic3 = FRA } # France -> France
+link = { eu5 = SAV name = "Savoy" vic3 = SAV } # Savoy -> Savoy
+
+## Iberia
+link = { eu5 = ARA vic3 = ARN } # Aragon -> Aragon
+link = { eu5 = ATU vic3 = ASU } # Asturias -> Asturias
+link = { eu5 = CAS name = "Castille" vic3 = CAS } # Castile -> Castile
+link = { eu5 = CAT name = "Catalonia" vic3 = CAT } # Catalonia -> Catalonia
+link = { eu5 = GLC vic3 = GLI } # Galicia -> Galicia
+link = { eu5 = LON vic3 = LEO } # León -> León
+link = { eu5 = NAV name = "Navarra" vic3 = NAV } # Navarre -> Navarra
+link = { eu5 = POR name = "Portugal" vic3 = POR } # Portugal -> Portugal
+
+## Italy
+link = { eu5 = COR name = "Corsica" vic3 = COR } # Corsica -> Corsica
+link = { eu5 = FLO vic3 = TUS } # Florence -> Tuscany; Florence, core of the later Grand Duchy
+link = { eu5 = LUC name = "Lucca" vic3 = LUC } # Lucca -> Lucca
+link = { eu5 = MLO name = "Milan" vic3 = LOM } # Milan -> Lombardia
+link = { eu5 = MOD name = "Modena" vic3 = MOD } # Modena -> Modena
+link = { eu5 = NAP name = "Naples" vic3 = SIC } # Naples -> Two Sicilies
+link = { eu5 = PAP name = "The Papacy" vic3 = PAP } # Rome -> Rome
+link = { eu5 = PAR name = "Parma" vic3 = PAR } # Parma -> Parma
+link = { eu5 = SIC name = "Sicily" vic3 = SIC } # Sicily -> Two Sicilies; loses to Naples (alphabetical) while both live
+link = { eu5 = TTE vic3 = TRE } # Trieste -> Trieste
+link = { eu5 = VEN name = "Venice" vic3 = VEN } # Venice -> Venice
+
+## Northern Germany
+link = { eu5 = ANH name = "Anhalt" vic3 = ANH } # Anhalt -> Anhalt
+link = { eu5 = BRM vic3 = BRE } # Bremen -> Bremen; the city, not the archbishopric (EU5 BRE)
+link = { eu5 = BRU name = "Brunswick" vic3 = BRA } # Brunswick -> Brunswick
+link = { eu5 = FRN name = "Frankfurt" vic3 = FRM } # Frankfurt -> Frankfurt
+link = { eu5 = HAM name = "Hamburg" vic3 = HAM } # Hamburg -> Hamburg
+link = { eu5 = HES name = "Hesse" vic3 = HES } # Hesse -> Hesse
+link = { eu5 = LPP vic3 = LIP } # Lippe -> Lippe
+link = { eu5 = LUB vic3 = LUB } # Lübeck -> Lübeck
+link = { eu5 = MKL name = "Mecklemburg" vic3 = MEC } # Mecklenburg -> Mecklenburg
+link = { eu5 = NSA name = "Nassau" vic3 = NAS } # Nassau -> Nassau
+link = { eu5 = OLD name = "Oldenburg" vic3 = OLD } # Oldenburg -> Oldenburg
+link = { eu5 = SLV vic3 = SCH } # Schleswig -> Schleswig
+link = { eu5 = SWZ vic3 = SCW } # Schwarzburg -> Schwarzburg
+link = { eu5 = WDE vic3 = WLD } # Waldeck -> Waldeck
+link = { eu5 = WMA vic3 = WEI } # Weimar -> Saxe-Weimar
+
+## Southern Germany and Bohemia
+link = { eu5 = BDE vic3 = BAD } # Baden -> Baden
+link = { eu5 = BOH name = "Bohemia" vic3 = BOH } # Bohemia -> Bohemia
+link = { eu5 = HAB name = "Austria" vic3 = AUS } # Austria -> Austria
+link = { eu5 = HOH vic3 = HOH } # Hohenzollern -> Hohenzollern
+link = { eu5 = SWI name = "Switzerland" vic3 = SWI } # Switzerland -> Switzerland
+link = { eu5 = UBV vic3 = BAV } # Upper Bavaria -> Bavaria; Munich's half of the 1337 partition
+link = { eu5 = WUR name = "Württemberg" vic3 = WUR } # Württemberg -> Württemberg
+
+## Poland and Ruthenia
+link = { eu5 = HAL vic3 = GAL } # Halych -> Galicia-Lodomeria; Halych is Galicia proper; wins over Volhynia (alphabetical)
+link = { eu5 = POL name = "Poland" vic3 = POL } # Poland -> Poland
+link = { eu5 = VOL name = "Galicia-Volhynia" vic3 = GAL } # Volhynia -> Galicia-Lodomeria; fallback if Halych is gone
+
+## Baltics
+link = { eu5 = KRL name = "Karelia" vic3 = KRL } # Karelia -> Karelia
+link = { eu5 = LIT name = "Lithuania" vic3 = LIT } # Lithuania -> Lithuania
+
+## Russia
+link = { eu5 = PRM name = "Permia" vic3 = PRM } # Perm -> Perm
+
+## Carpathia
+link = { eu5 = HUN name = "Hungary" vic3 = HUN } # Hungary -> Hungary
+link = { eu5 = TRA name = "Transylvania" vic3 = TRS } # Transylvania -> Transylvania
+link = { eu5 = WAL name = "Wallachia" vic3 = WAL } # Wallachia -> Wallachia
+
+## Balkans
+link = { eu5 = ALB name = "Albania" vic3 = ALB } # Albania -> Albania
+link = { eu5 = BOS name = "Bosnia" vic3 = BOS } # Bosnia -> Bosnia-Herzegovina
+link = { eu5 = BUL name = "Bulgaria" vic3 = BUL } # Bulgaria -> Bulgaria
+link = { eu5 = BYZ name = "Byzantine Empire" vic3 = BYZ } # Byzantium -> Byzantium
+link = { eu5 = CEP name = "Cephalonia" vic3 = ION } # Cephalonia -> Ionian Islands
+link = { eu5 = CLI name = "Cilli" vic3 = SLO } # Cilli -> Slovenia
+link = { eu5 = CRO name = "Croatia" vic3 = CRO } # Croatia -> Croatia
+link = { eu5 = CRT vic3 = CRE } # Candia -> Crete; Venetian Candia, EU4ToVic3 maps EU4 CRT the same way
+link = { eu5 = SER name = "Serbia" vic3 = SER } # Serbia -> Serbia
+link = { eu5 = ZTA vic3 = MON } # Zeta -> Montenegro; Zeta, as EU4ToVic3's name rule
+
+## Anatolia
+link = { eu5 = CYP name = "Cyprus" vic3 = CYP } # Cyprus -> Cyprus
+link = { eu5 = TUR name = "Ottoman Turks" vic3 = TUR } # Ottomans -> Turkey
+
+## Caucasus
+link = { eu5 = ARM name = "Armenia" vic3 = ARM } # Armenia -> Armenia
+link = { eu5 = CIR name = "Circassia" vic3 = CIR } # Circassia -> Circassia
+link = { eu5 = GEO name = "Georgia" vic3 = GEO } # Georgia -> Georgia
+link = { eu5 = TRK vic3 = TKI } # Tarki -> Tarki
+
+## Arabia
+link = { eu5 = MEC vic3 = HDJ } # Mecca -> Hedjaz; Sharifate of Mecca
+link = { eu5 = OMA name = "Oman" vic3 = OMA } # Oman -> Oman
+link = { eu5 = SHM vic3 = JAB } # Shammar -> Jabal Shammar
+link = { eu5 = YEM name = "Yemen" vic3 = YEM } # Yemen -> Yemen
+
+## Egypt and Libya
+link = { eu5 = BQA vic3 = CYR } # Barqa -> Cyrenaica; Barqa is Cyrenaica
+link = { eu5 = FZA vic3 = FZN } # Fezzan -> Fezzan
+link = { eu5 = MAM vic3 = EGY } # Egypt -> Egypt
+link = { eu5 = TRP name = "Tripolitania" vic3 = TRI } # Tripoli -> Tripolitania
+
+## Maghreb
+link = { eu5 = AIT vic3 = AIT } # Ait Abbas -> Ait Abbas
+link = { eu5 = ALG name = "Alger" vic3 = ALD } # Algiers -> Algeria
+link = { eu5 = MOR vic3 = MOR } # Morocco -> Morocco
+link = { eu5 = MZB vic3 = MZB } # Mzab -> Mzab
+link = { eu5 = TGT name = "Touggourt" vic3 = TUG } # Touggourt -> Touggourt
+link = { eu5 = TUN name = "Tunis" vic3 = TUN } # Tunis -> Tunis
+
+## Persia
+link = { eu5 = HZP vic3 = LUR } # Hazaraspids -> Luristan; Hazaraspids, atabegs of Greater Luristan
+link = { eu5 = KHN vic3 = KHR } # Kharan -> Kharan
+link = { eu5 = KLA vic3 = KAL } # Kalāt -> Kalat
+link = { eu5 = KRT vic3 = HER } # Kartids -> Herat; Kartids of Herat
+link = { eu5 = MKR vic3 = MAK } # Makran -> Makran
+link = { eu5 = MZN vic3 = MAZ } # Tabaristan -> Mazandaran; Tabaristan is Mazandaran
+
+## Steppes
+link = { eu5 = BSH name = "Bashkiria" vic3 = BKR } # Bashkir -> Bashkiria
+link = { eu5 = CRI name = "Crimea" vic3 = CRI } # Crimea -> Crimea
+link = { eu5 = MGE vic3 = MGL } # Mongolia -> Mongolia
+
+## Siberia
+link = { eu5 = ALT vic3 = ALI } # Altai -> Altai; wins over Oirat (alphabetical)
+link = { eu5 = BRT name = "Buryatia" vic3 = BRY } # Buryatia -> Buryatia
+link = { eu5 = SAK vic3 = YAK } # Sakha -> Yakutia
+
+## India
+link = { eu5 = BND name = "Bundelkhand" vic3 = BUN } # Bundelkhand -> Orchha
+link = { eu5 = BST name = "Bastar" vic3 = BAS } # Bastar -> Bastar
+link = { eu5 = CTR vic3 = CHT } # Chitral -> Chitral
+link = { eu5 = DHU vic3 = JAI } # Dhundhar -> Dhundhar
+link = { eu5 = GWA name = "Gwalior" vic3 = GWA } # Gwalior -> Gwalior
+link = { eu5 = IDR name = "Idar" vic3 = IDA } # Idar -> Idar
+link = { eu5 = JNG vic3 = JUN } # Junagarh -> Junagadh
+link = { eu5 = JSL name = "Jaisalmer" vic3 = JAS } # Jaisalmer -> Jaisalmer
+link = { eu5 = KSH name = "Kashmir" vic3 = KAS } # Kashmir -> Kashmir
+link = { eu5 = KUT vic3 = KUT } # Kutch -> Kutch
+link = { eu5 = MEW vic3 = MEW } # Mewar -> Mewar
+link = { eu5 = MJU vic3 = MYB } # Mayurbhanj -> Mayurbhanj
+link = { eu5 = MRW vic3 = JOD } # Marwar -> Marwar
+link = { eu5 = NRS vic3 = NAR } # Narsinghpur -> Narsinghpur
+link = { eu5 = ORI name = "Orissa" vic3 = ORI } # Orissa -> Orissa
+link = { eu5 = PDU vic3 = COC } # Cochin -> Cochin
+link = { eu5 = PTN vic3 = PTN } # Patna -> Patna
+link = { eu5 = SND name = "Sindh" vic3 = SIN } # Sindh -> Sindh
+link = { eu5 = SWT vic3 = SWT } # Swat -> Swat
+link = { eu5 = VND name = "Venadu" vic3 = TRA } # Venad -> Travancore
+
+## Bengal and Himalaya
+link = { eu5 = AHO vic3 = ASM } # Ahom -> Assam; Ahom kingdom
+link = { eu5 = DGL name = "Maldives" vic3 = MLD } # Maldives -> Maldives
+link = { eu5 = GWL vic3 = GAR } # Garhwal -> Garhwal
+link = { eu5 = JNT vic3 = MGH } # Jaintia -> Khasi; EU4ToVic3's name rule
+
+## East Asia
+link = { eu5 = ANU vic3 = AIN } # Ainu -> Ainu Mosir
+link = { eu5 = CDL vic3 = YUN } # Dali -> Yunnan
+link = { eu5 = CHG vic3 = KYR } # Chagatai -> Kirgizia; EU4ToVic3 maps Chagatai (Moghulistan) to Kirgizia
+link = { eu5 = CHI vic3 = CHI } # China -> China; EU5 CHI is the mandate holder (Yuan in 1337)
+link = { eu5 = CSH vic3 = XIB } # Shùn -> Xibei
+link = { eu5 = JAP name = "Japan" vic3 = JAP } # Japan -> Japan
+link = { eu5 = KOR vic3 = KOR } # Goryeo -> Korea
+link = { eu5 = MAR vic3 = LAD } # Maryul -> Ladakh; Maryul is Ladakh
+link = { eu5 = OIR name = "Oirat" vic3 = ALI } # Oirat -> Altai
+link = { eu5 = SKK name = "Sikkim" vic3 = SIK } # Sikkim -> Sikkim
+link = { eu5 = TIB name = "Tibet" vic3 = TIB } # Tibet -> Tibet
+link = { eu5 = TVA vic3 = TUV } # Tuva -> Tuva
+link = { eu5 = YUA vic3 = MGL } # Yuán -> Mongolia; EU4ToVic3: Yuan without the mandate becomes Mongolia
+
+## South-East Asia
+link = { eu5 = ARK vic3 = ARK } # Launggyet -> Arakan; EU4ToVic3 maps Arakan the same
+link = { eu5 = DAI vic3 = DAI } # Đại Việt -> Dai Nam; EU4ToVic3 maps Dai Viet to Dai Nam
+link = { eu5 = DEG vic3 = DGR } # Degar -> Degar
+link = { eu5 = KHM vic3 = CAM } # Khmer -> Cambodia
+link = { eu5 = KMU vic3 = KHM } # Khmu -> Khmu
+link = { eu5 = KRN vic3 = KRN } # Karen -> Karen
+link = { eu5 = LNA vic3 = CMI } # Lan Na -> Chiang Mai
+link = { eu5 = MKA vic3 = KHN } # Möng Kawng -> Kachin
+link = { eu5 = MLB vic3 = MNP } # Kangleipak -> Manipur
+link = { eu5 = NAA vic3 = NGA } # Naga -> Naga
+link = { eu5 = PEG name = "Pegu" vic3 = HTH } # Hanthawaddy -> Hathawaddy
+link = { eu5 = VTN vic3 = VIE } # Vientiane -> Vientiane
+
+## Indonesia
+link = { eu5 = ATJ name = "Aceh" vic3 = ACE } # Aceh -> Aceh
+link = { eu5 = BEI name = "Brunei" vic3 = BRU } # Brunei -> Brunei
+link = { eu5 = BLI name = "Bali" vic3 = BAL } # Bali -> Bali
+link = { eu5 = BNE vic3 = SLW } # Bone -> Sulawesi
+link = { eu5 = BTN vic3 = BTN } # Buton -> Buton
+link = { eu5 = JMB vic3 = JMB } # Melayu -> Jambi; Melayu/Dharmasraya, the Jambi kingdom
+link = { eu5 = MAJ vic3 = JAV } # Majapahit -> Java; EU4ToVic3 maps Majapahit to Java
+link = { eu5 = MGD vic3 = MGD } # Wenduling -> Maguindanao
+link = { eu5 = MRP vic3 = KTI } # Kutai Martapura -> Kutai
+link = { eu5 = SMB vic3 = SMB } # Sambas -> Sambas
+link = { eu5 = SUL vic3 = SUL } # Lupah Sug -> Sulu
+link = { eu5 = TID vic3 = TID } # Tidore -> Tidore
+
+## Polynesia
+link = { eu5 = HAW vic3 = HAW } # Hawai'i -> Hawaii
+link = { eu5 = TOG vic3 = TNG } # Tu'i Tonga -> Tonga
+
+## Horn of Africa and Nubia
+link = { eu5 = AJU vic3 = AJR } # Ajuran -> Ajuran
+link = { eu5 = AWS vic3 = AWS } # Aussa -> Aussa
+link = { eu5 = BTI name = "Semien" vic3 = BGM } # Simien -> Begemder
+link = { eu5 = DAM name = "Damot" vic3 = WLG } # Damot -> Welega
+link = { eu5 = ETH name = "Abyssinia" vic3 = ETH } # Ethiopia -> Ethiopia
+link = { eu5 = GJJ vic3 = GJM } # Gojjam -> Gojjam
+link = { eu5 = GLE vic3 = GLD } # Geledi -> Geledi
+link = { eu5 = HDY vic3 = HDY } # Hadiya -> Hadiya
+link = { eu5 = SOA name = "Showa" vic3 = SHW } # Shewa -> Shewa
+link = { eu5 = WAR vic3 = WSG } # Warsangali -> Warsangali
+
+## East Africa
+link = { eu5 = AGH vic3 = AGC } # Angoche -> Angoche
+link = { eu5 = BNY vic3 = BNY } # Bunyoro -> Bunyoro
+link = { eu5 = BUG name = "Buganda" vic3 = BUG } # Buganda -> Buganda
+link = { eu5 = BUU name = "Burundi" vic3 = BRD } # Burundi -> Burundi
+link = { eu5 = CEW vic3 = CHW } # Chewa -> Chewa
+link = { eu5 = KRW name = "Karagwe" vic3 = KRG } # Karagwe -> Karagwe
+link = { eu5 = MBA vic3 = MBS } # Mombassa -> Mombasa
+link = { eu5 = MKU name = "Makua" vic3 = MKU } # Makua -> Makua
+link = { eu5 = MRA name = "Maravi" vic3 = MRV } # Maravi -> Maravi
+link = { eu5 = NKO name = "Ankore" vic3 = ANK } # Nkore -> Ankole
+link = { eu5 = RWA name = "Rwanda" vic3 = RWD } # Rwanda -> Rwanda
+link = { eu5 = SEN vic3 = SNA } # Sena -> Sena
+link = { eu5 = TKE vic3 = TKE } # Bateke -> Teke
+link = { eu5 = YAK name = "Yaka" vic3 = YKA } # Yaka -> Yaka
+link = { eu5 = ZMW vic3 = ZIM } # Zimbabwe -> Zimbabwe
+link = { eu5 = ZZB vic3 = ZAN } # Zanzibar -> Zanzibar; Zanzibar proper, not Kilwa (EU5 ZAN)
+
+## West Africa
+link = { eu5 = AHG vic3 = AHG } # Kel Ahaggar -> Kel Ahaggar
+link = { eu5 = AJJ vic3 = AJJ } # Kel Ajjer -> Kel Ajjer
+link = { eu5 = BEN name = "Benin" vic3 = BEN } # Benin -> Benin
+link = { eu5 = BOR vic3 = BRG } # Borgu -> Borgu
+link = { eu5 = DAH name = "Dahomey" vic3 = DAH } # Dahomey -> Dahomey
+link = { eu5 = GOB vic3 = HAU } # Gobir -> Gobir
+link = { eu5 = JOL vic3 = JLF } # Jolof -> Jolof
+link = { eu5 = KAB vic3 = KBU } # Kaabu -> Kaabu
+link = { eu5 = KAH vic3 = ADG } # Kel Adagh -> Kel Adagh
+link = { eu5 = KBO vic3 = BOR } # Kanem -> Bornu; EU4ToVic3 maps Kanem-Bornu to Bornu
+link = { eu5 = KNG name = "Kong" vic3 = KNG } # Kong -> Kong
+link = { eu5 = MAL vic3 = MAL } # Mali -> Mali
+link = { eu5 = OUA vic3 = MOS } # Wagadugu -> Mossi; Wagadugu, paramount Mossi kingdom
+link = { eu5 = OYO name = "Yorubaland" vic3 = OYO } # Oyo -> Oyo
+link = { eu5 = SON name = "Songhai" vic3 = GAO } # Songhai -> Gao
+link = { eu5 = WAD name = "Wadaï" vic3 = WAD } # Wadai -> Wadai
+
+## Central Africa
+link = { eu5 = CHO vic3 = CHK } # Chokwe -> Chokwe
+link = { eu5 = KUB vic3 = KBA } # Kuba -> Kuba
+link = { eu5 = LBA vic3 = LBA } # Luba -> Luba
+link = { eu5 = LEG vic3 = LGA } # Lega -> Lega
+link = { eu5 = LND vic3 = LND } # Lunda -> Lunda
+link = { eu5 = OVI vic3 = OVM } # Ovimbundu -> Ovimbundu
+
+## Southern Africa
+link = { eu5 = TWA vic3 = TSW } # Tswana -> Tswana
+link = { eu5 = VED vic3 = VND } # Venda -> Venda
+link = { eu5 = XHO vic3 = XHO } # Xhosa -> Xhosa
+
+## North America, east
+link = { eu5 = MCG vic3 = MSC } # Muscogee -> Muscogee
+
+## North America, centre
+link = { eu5 = LKT vic3 = LKT } # Lakota -> Lakota
+
+## Colombia
+link = { eu5 = ZIP vic3 = MUI } # Muyquyta -> Muisca; Muyquyta (Bacata), the Muisca zipazgo
+
+## Brazil
+link = { eu5 = TPA vic3 = TPI } # Tupinamba -> Tupinamba
+
+## Chaco
+link = { eu5 = MPC name = "Mapuche" vic3 = PAT } # Mapuche -> Mapuche
+
+## EU5 formable nations (in_game/common/formable_countries), mapped when formed
+link = { eu5 = ADU vic3 = ANL } # Andalusia -> Andalusia
+link = { eu5 = AIA vic3 = ARA } # Arabia -> Arabia
+link = { eu5 = AYU vic3 = SIA } # Ayutthaya -> Siam; EU4ToVic3 maps Ayutthaya to Siam
+link = { eu5 = AZT vic3 = NAH } # Aztecs -> Anahuac
+link = { eu5 = BAV vic3 = BAV } # Bavaria -> Bavaria
+link = { eu5 = BEJ vic3 = BJA } # Beja -> Beja
+link = { eu5 = BEL vic3 = BEL } # Belgium -> Belgium
+link = { eu5 = BNG vic3 = BGL } # Bengal -> Bengal
+link = { eu5 = CAN vic3 = CAN } # Canada -> Canada
+link = { eu5 = EGY vic3 = EGY } # Egypt -> Egypt
+link = { eu5 = GBR vic3 = GBR } # Great Britain -> Great Britain
+link = { eu5 = GER vic3 = GER } # Germany -> Germany
+link = { eu5 = GLD vic3 = GAL } # Galicia-Lodomeria -> Galicia-Lodomeria
+link = { eu5 = GRE vic3 = GRE } # Greece -> Greece
+link = { eu5 = GUJ vic3 = GUJ } # Gujarat -> Gujarat
+link = { eu5 = HAN vic3 = HAN } # Hanover -> Hanover
+link = { eu5 = HIN vic3 = MUG } # Hindustan -> Hindustan
+link = { eu5 = IRA vic3 = PER } # Persia -> Persia
+link = { eu5 = IRE vic3 = IRE } # Ireland -> Ireland
+link = { eu5 = IRO vic3 = IRO } # Haudenosaunee -> Haudenosaunee
+link = { eu5 = ITA vic3 = ITA } # Italy -> Italy
+link = { eu5 = KAZ vic3 = KAZ } # Kazakh -> Kazakhstan
+link = { eu5 = KON vic3 = KON } # Kongo -> Kongo
+link = { eu5 = KRS vic3 = KUR } # Kurdistan -> Kurdistan
+link = { eu5 = MAY vic3 = MAY } # Maya -> Maya
+link = { eu5 = MCH vic3 = MCH } # Manchu -> Manchuria
+link = { eu5 = MEX vic3 = MEX } # Mexico -> Mexico
+link = { eu5 = MGO vic3 = MGL } # Mongolia -> Mongolia
+link = { eu5 = MHR vic3 = MHR } # Marathas -> Maharashtra
+link = { eu5 = MOL vic3 = MOL } # Moldavia -> Moldavia
+link = { eu5 = MSI vic3 = MOS } # Mossi -> Mossi
+link = { eu5 = MUG vic3 = MUG } # Mughal -> Hindustan
+link = { eu5 = NED vic3 = NET } # Netherlands -> Netherlands
+link = { eu5 = NPL vic3 = NEP } # Nepal -> Nepal
+link = { eu5 = OCC vic3 = OCC } # Occitania -> Occitania
+link = { eu5 = PLC vic3 = PLC } # Poland-Lithuania -> Poland-Lithuania
+link = { eu5 = POM vic3 = POM } # Pomerania -> Pomerania
+link = { eu5 = PRU vic3 = PRU } # Prussia -> Prussia
+link = { eu5 = PUE vic3 = PUE } # Pueblo -> Pueblo
+link = { eu5 = PUN vic3 = PAN } # Punjab -> Punjab
+link = { eu5 = RJP vic3 = RAJ } # Rajputana -> Rajputana
+link = { eu5 = RMN vic3 = ROM } # Romania -> Romania
+link = { eu5 = RUS vic3 = RUS } # Russia -> Russia
+link = { eu5 = RYU vic3 = RYU } # Ryūkyū -> Ryukyu
+link = { eu5 = SAX vic3 = SAX } # Saxony -> Saxony
+link = { eu5 = SCA vic3 = SCA } # Scandinavia -> Scandinavia
+link = { eu5 = SHA vic3 = SHS } # Shan -> Shan
+link = { eu5 = SHL vic3 = HOL } # Holstein -> Holstein
+link = { eu5 = SIA vic3 = SIA } # Siam -> Siam
+link = { eu5 = SKO vic3 = SOK } # Sokoto -> Sokoto
+link = { eu5 = SLO vic3 = SLV } # Slovakia -> Slovakia; EU5 SLO is Slovakia (Vic3 SLO is Slovenia)
+link = { eu5 = SPA vic3 = SPA } # Spain -> Spain
+link = { eu5 = SRP vic3 = SAR } # Sardinia-Piedmont -> Sardinia-Piedmont
+link = { eu5 = TUS vic3 = TUS } # Tuscany -> Tuscany
+link = { eu5 = TWS vic3 = SIC } # Two Sicilies -> Two Sicilies
+link = { eu5 = UKR vic3 = UKR } # Ruthenia -> Ukraine
+link = { eu5 = USA vic3 = USA } # America -> America
+link = { eu5 = WES vic3 = WES } # Westphalia -> Westphalia
+
+## Name-only fallbacks: any EU5 country (often renamed or modded) with exactly this English name
+link = { name = "Suomi" vic3 = FIN } # Suomi -> Finland
+link = { name = "Scania" vic3 = SCN } # Scania -> Scania
+link = { name = "Skåne" vic3 = SCN } # Skåne -> Scania
+link = { name = "Belgium" vic3 = BEL } # Belgium -> Belgium
+link = { name = "Ireland" vic3 = IRE } # Ireland -> Ireland
+link = { name = "Netherlands" vic3 = NET } # Netherlands -> Netherlands
+link = { name = "Pictland" vic3 = SCO } # Pictland -> Scotland
+link = { name = "Spain" vic3 = SPA } # Spain -> Spain
+link = { name = "Hispania" vic3 = SPA } # Hispania -> Spain
+link = { name = "Wallonia" vic3 = WLL } # Wallonia -> Wallonia
+link = { name = "Baden" vic3 = BAD } # Baden -> Baden
+link = { name = "Bavaria" vic3 = BAV } # Bavaria -> Bavaria
+link = { name = "Bremen" vic3 = BRE } # Bremen -> Bremen
+link = { name = "Danzig" vic3 = DZG } # Danzig -> Danzig
+link = { name = "Gdańsk" vic3 = DZG } # Gdańsk -> Danzig
+link = { name = "Hannover" vic3 = HAN } # Hannover -> Hanover
+link = { name = "Holstein" vic3 = HOL } # Holstein -> Holstein
+link = { name = "Lübeck" vic3 = LUB } # Lübeck -> Lübeck
+link = { name = "The Hansa" vic3 = LUB } # The Hansa -> Lübeck
+link = { name = "Saxony" vic3 = SAX } # Saxony -> Saxony
+link = { name = "Lombardy" vic3 = LOM } # Lombardy -> Lombardia
+link = { name = "Lombardia" vic3 = LOM } # Lombardia -> Lombardia
+link = { name = "Lombardy-Venetia" vic3 = LOM } # Lombardy-Venetia -> Lombardia
+link = { name = "Kingdom of God" vic3 = ITA } # Kingdom of God -> Italy
+link = { name = "Grao-Para" vic3 = PRA } # Grao-Para -> Grão-Pará
+link = { name = "Grão-Pará" vic3 = PRA } # Grão-Pará -> Grão-Pará
+link = { name = "Sardinia-Piedmont" vic3 = SAR } # Sardinia-Piedmont -> Sardinia-Piedmont
+link = { name = "Two Sicilies" vic3 = SIC } # Two Sicilies -> Two Sicilies
+link = { name = "Trieste" vic3 = TRE } # Trieste -> Trieste
+link = { name = "Toscana" vic3 = TUS } # Toscana -> Tuscany
+link = { name = "Venezia" vic3 = VEN } # Venezia -> Venice
+link = { name = "Bohemian Commonwealth" vic3 = CZH } # Bohemian Commonwealth -> Czechoslovakia
+link = { name = "Czechoslovakia" vic3 = CZH } # Czechoslovakia -> Czechoslovakia
+link = { name = "Kraków" vic3 = KRA } # Kraków -> Krakow
+link = { name = "Estonia" vic3 = EST } # Estonia -> Estonia
+link = { name = "Latgalia" vic3 = LAT } # Latgalia -> Latvia
+link = { name = "Latvia" vic3 = LAT } # Latvia -> Latvia
+link = { name = "Slovakia" vic3 = SLV } # Slovakia -> Slovakia
+link = { name = "Ruthenia" vic3 = UKR } # Ruthenia -> Ukraine
+link = { name = "Hetmanate" vic3 = UKR } # Hetmanate -> Ukraine
+link = { name = "Krete" vic3 = CRE } # Krete -> Crete
+link = { name = "Hellas" vic3 = GRE } # Hellas -> Greece
+link = { name = "Hellenic League" vic3 = GRE } # Hellenic League -> Greece
+link = { name = "Kerkyra" vic3 = ION } # Kerkyra -> Ionian Islands
+link = { name = "Moldavia" vic3 = MOL } # Moldavia -> Moldavia
+link = { name = "Zeta" vic3 = MON } # Zeta -> Montenegro
+link = { name = "Romania" vic3 = ROM } # Romania -> Romania
+link = { name = "Slovenia" vic3 = SLO } # Slovenia -> Slovenia
+link = { name = "Turkey" vic3 = TUR } # Turkey -> Turkey
+link = { name = "Yugoslavia" vic3 = YUG } # Yugoslavia -> Yugoslavia
+link = { name = "Trucial States" vic3 = ABU } # Trucial States -> Trucial States
+link = { name = "Dhu Zabi" vic3 = ABU } # Dhu Zabi -> Trucial States
+link = { name = "Kabulistan" vic3 = KAB } # Kabulistan -> Kabul
+link = { name = "Zunbils" vic3 = KAF } # Zunbils -> Kafiristan
+link = { name = "Kafiristan" vic3 = KAF } # Kafiristan -> Kafiristan
+link = { name = "Afghanistan" vic3 = AFG } # Afghanistan -> Afghanistan
+link = { name = "Armenian Principalities" vic3 = ARM } # Armenian Principalities -> Armenia
+link = { name = "Old Armenia" vic3 = ARM } # Old Armenia -> Armenia
+link = { name = "Azerbaijan" vic3 = AZB } # Azerbaijan -> Azerbaijan
+link = { name = "Bukhara" vic3 = BUK } # Bukhara -> Bukhara
+link = { name = "Hedjaz" vic3 = HDJ } # Hedjaz -> Hedjaz
+link = { name = "Mesopotamia" vic3 = IRQ } # Mesopotamia -> Iraq
+link = { name = "Khiva" vic3 = KHI } # Khiva -> Khiva
+link = { name = "Kazakh" vic3 = KAZ } # Kazakh -> Kazakhstan
+link = { name = "Kazakhstan" vic3 = KAZ } # Kazakhstan -> Kazakhstan
+link = { name = "Mughals" vic3 = MUG } # Mughals -> Hindustan
+link = { name = "Nejd" vic3 = NEJ } # Nejd -> Nejd
+link = { name = "Saudi Arabia" vic3 = NEJ } # Saudi Arabia -> Nejd
+link = { name = "Persia" vic3 = PER } # Persia -> Persia
+link = { name = "Seljuk Empire" vic3 = PER } # Seljuk Empire -> Persia
+link = { name = "Gurkani" vic3 = PER } # Gurkani -> Persia
+link = { name = "Iran" vic3 = PER } # Iran -> Persia
+link = { name = "Fars" vic3 = PER } # Fars -> Persia
+link = { name = "Mahra" vic3 = MAH } # Mahra -> Mahra
+link = { name = "Pakistan" vic3 = PAK } # Pakistan -> Pakistan
+link = { name = "Baroda" vic3 = BER } # Baroda -> Baroda
+link = { name = "Bhopal" vic3 = BHO } # Bhopal -> Bhopal
+link = { name = "Jangladesh" vic3 = BIK } # Jangladesh -> Bikaner
+link = { name = "Dravida" vic3 = DRA } # Dravida -> Dravida Nadu
+link = { name = "Deccan Empire" vic3 = HYD } # Deccan Empire -> Hyderabad
+link = { name = "Indore" vic3 = IND } # Indore -> Indore
+link = { name = "Jaipur" vic3 = JAI } # Jaipur -> Dhundhar
+link = { name = "Kalat" vic3 = KAL } # Kalat -> Kalat
+link = { name = "Kasmira" vic3 = KAS } # Kasmira -> Kashmir
+link = { name = "Kutch" vic3 = KUT } # Kutch -> Kutch
+link = { name = "Ladakh" vic3 = LAD } # Ladakh -> Ladakh
+link = { name = "Maryül" vic3 = LAD } # Maryül -> Ladakh
+link = { name = "Makran" vic3 = MAK } # Makran -> Makran
+link = { name = "Mewar" vic3 = MEW } # Mewar -> Mewar
+link = { name = "Mysore" vic3 = MYS } # Mysore -> Mysore
+link = { name = "Nagaur" vic3 = NAG } # Nagaur -> Nagpur
+link = { name = "Nepal" vic3 = NEP } # Nepal -> Nepal
+link = { name = "Punjab" vic3 = PAN } # Punjab -> Punjab
+link = { name = "Bumthang" vic3 = BHU } # Bumthang -> Bhutan
+link = { name = "Lhomon" vic3 = BHU } # Lhomon -> Bhutan
+link = { name = "Lanfang" vic3 = LAN } # Lanfang -> Lanfang
+link = { name = "Burma" vic3 = BUR } # Burma -> Burma
+link = { name = "China" vic3 = CHI } # China -> China
+link = { name = "Dai Nam" vic3 = DAI } # Dai Nam -> Dai Nam
+link = { name = "Annam" vic3 = DAI } # Annam -> Dai Nam
+link = { name = "Vietnam" vic3 = DAI } # Vietnam -> Dai Nam
+link = { name = "Java" vic3 = JAV } # Java -> Java
+link = { name = "Luang Prabang" vic3 = LUA } # Luang Prabang -> Luang Prabang
+link = { name = "Champassak" vic3 = CHP } # Champassak -> Champasak
+link = { name = "Vientiane" vic3 = VIE } # Vientiane -> Vientiane
+link = { name = "Johor" vic3 = JOH } # Johor -> Johore
+link = { name = "Siam" vic3 = SIA } # Siam -> Siam
+link = { name = "Mongolia" vic3 = MGL } # Mongolia -> Mongolia
+link = { name = "Philippines" vic3 = PHI } # Philippines -> Philippines
+link = { name = "Great Jin" vic3 = MCH } # Great Jin -> Manchuria
+link = { name = "California" vic3 = CAL } # California -> California
+link = { name = "Canada" vic3 = CAN } # Canada -> Canada
+link = { name = "Cherokee" vic3 = CHE } # Cherokee -> Cherokee
+link = { name = "British Columbia" vic3 = COL } # British Columbia -> Columbia
+link = { name = "Costa Rica" vic3 = COS } # Costa Rica -> Costa Rica
+link = { name = "Cuba" vic3 = CUB } # Cuba -> Cuba
+link = { name = "Deseret" vic3 = DES } # Deseret -> Deseret
+link = { name = "Santo Domingo" vic3 = DOM } # Santo Domingo -> Santo Domingo
+link = { name = "El Salvador" vic3 = ELS } # El Salvador -> El Salvador
+link = { name = "Guatemala" vic3 = GUA } # Guatemala -> Guatemala
+link = { name = "Los Altos" vic3 = ALT } # Los Altos -> Los Altos
+link = { name = "Haiti" vic3 = HAI } # Haiti -> Haiti
+link = { name = "Mexico" vic3 = MEX } # Mexico -> Mexico
+link = { name = "Métis Confederacy" vic3 = MTC } # Métis Confederacy -> Métis
+link = { name = "Honduras" vic3 = HON } # Honduras -> Honduras
+link = { name = "New England" vic3 = NEN } # New England -> New England
+link = { name = "Newfoundland" vic3 = NEW } # Newfoundland -> Newfoundland
+link = { name = "Nicaragua" vic3 = NIC } # Nicaragua -> Nicaragua
+link = { name = "Panama" vic3 = PNM } # Panama -> Panama
+link = { name = "Quebec" vic3 = QUE } # Quebec -> Quebec
+link = { name = "Hudson Bay" vic3 = HBC } # Hudson Bay -> Hudson’s Bay Company
+link = { name = "Ontario" vic3 = ONT } # Ontario -> Ontario
+link = { name = "New Brunswick" vic3 = NBS } # New Brunswick -> New Brunswick
+link = { name = "Texas" vic3 = TEX } # Texas -> Texas
+link = { name = "Argentina" vic3 = ARG } # Argentina -> Argentina
+link = { name = "Bolivia" vic3 = BOL } # Bolivia -> Bolivia
+link = { name = "Brazil" vic3 = BRZ } # Brazil -> Brazil
+link = { name = "Chile" vic3 = CHL } # Chile -> Chile
+link = { name = "Colombia" vic3 = CLM } # Colombia -> Colombia
+link = { name = "Ecuador" vic3 = ECU } # Ecuador -> Ecuador
+link = { name = "Peru" vic3 = PEU } # Peru -> Peru
+link = { name = "Paraguay" vic3 = PRG } # Paraguay -> Paraguay
+link = { name = "Uruguay" vic3 = URU } # Uruguay -> Uruguay
+link = { name = "Venezuela" vic3 = VNZ } # Venezuela -> Venezuela
+link = { name = "Israel" vic3 = ISR } # Israel -> Israel
+link = { name = "Arabia" vic3 = ARA } # Arabia -> Arabia
+link = { name = "Arabian Empire" vic3 = ARA } # Arabian Empire -> Arabia
+link = { name = "Baltic Union" vic3 = UBD } # Baltic Union -> United Baltic Provinces
+link = { name = "White Rus" vic3 = BYE } # White Rus -> Belarus
+link = { name = "Belarus" vic3 = BYE } # Belarus -> Belarus
+link = { name = "West-Slavia" vic3 = PLC } # West-Slavia -> Poland-Lithuania
+link = { name = "Gran Colombia" vic3 = GCO } # Gran Colombia -> Gran Colombia
+link = { name = "Jan Mayen" vic3 = JAN } # Jan Mayen -> Jan Mayen
+link = { name = "Selk'nam" vic3 = SLK } # Selk'nam -> Selk’nam
+link = { name = "Greater Iberia" vic3 = IBE } # Greater Iberia -> Iberia
+link = { name = "Oregon" vic3 = ORG } # Oregon -> Oregon
+link = { name = "Comanche" vic3 = COM } # Comanche -> Comanche
+link = { name = "Indian Territory" vic3 = SEQ } # Indian Territory -> Indian Territory
+link = { name = "ThisLandIsYourLand" vic3 = SEQ } # ThisLandIsYourLand -> Indian Territory
+link = { name = "Lakota" vic3 = LKT } # Lakota -> Lakota
+link = { name = "Navajo" vic3 = NVJ } # Navajo -> Navajo
+link = { name = "Arapaho" vic3 = ARP } # Arapaho -> Arapaho
+link = { name = "Nez Percé" vic3 = NZP } # Nez Percé -> Nimíipuu
+link = { name = "Absaroka" vic3 = ABS } # Absaroka -> Absaroka
+link = { name = "Jamaica" vic3 = JAM } # Jamaica -> Jamaica
+link = { name = "Bahamas" vic3 = BAH } # Bahamas -> Bahamas
+link = { name = "Puerto Rico" vic3 = PCO } # Puerto Rico -> Puerto Rico
+link = { name = "Miskito" vic3 = MKT } # Miskito -> Miskitia
+link = { name = "Greenland" vic3 = GRN } # Greenland -> Greenland
+link = { name = "al-Andalus" vic3 = ANL } # al-Andalus -> Andalusia
+link = { name = "Andalusia" vic3 = ANL } # Andalusia -> Andalusia
+link = { name = "Malta" vic3 = MLT } # Malta -> Malta
+link = { name = "Perm" vic3 = PRM } # Perm -> Perm
+link = { name = "Hazarajat" vic3 = HZJ } # Hazarajat -> Hazarajat
+link = { name = "Turkmenistan" vic3 = TRC } # Turkmenistan -> Turkmenistan
+link = { name = "Turkmenia" vic3 = TRC } # Turkmenia -> Turkmenistan
+link = { name = "Sakha" vic3 = YAK } # Sakha -> Yakutia
+link = { name = "Toba" vic3 = TOB } # Toba -> Toba
+link = { name = "Kalimantan" vic3 = KLT } # Kalimantan -> Kalimantan
+link = { name = "Khmu" vic3 = KHM } # Khmu -> Khmu
+link = { name = "Ezo" vic3 = EZO } # Ezo -> Ezochi
+link = { name = "Emishi" vic3 = EZO } # Emishi -> Ezochi
+link = { name = "Oaxaca" vic3 = OAX } # Oaxaca -> Oaxaca
+link = { name = "Michoacán" vic3 = MCO } # Michoacán -> Michoacán
+link = { name = "Aymara" vic3 = AYM } # Aymara -> Aymara
+link = { name = "Wayuu" vic3 = WYU } # Wayuu -> Wayuu
+link = { name = "Pueblo" vic3 = PUE } # Pueblo -> Pueblo
+link = { name = "Nunavut" vic3 = NNV } # Nunavut -> Nunavut
+link = { name = "Navajoland" vic3 = NVL } # Navajoland -> Navajoland
+link = { name = "Athabaska" vic3 = ATB } # Athabaska -> Athabaska
+link = { name = "Cascadia" vic3 = CSC } # Cascadia -> Cascadia
+link = { name = "Council of Three Fires" vic3 = CTF } # Council of Three Fires -> Council of Three Fires
+link = { name = "Salish" vic3 = SLS } # Salish -> Séliš
+link = { name = "Pannakwati" vic3 = BNN } # Pannakwati -> Pannakwati
+link = { name = "Yat'siminoli" vic3 = SML } # Yat'siminoli -> Yat’siminoli
+link = { name = "Ute" vic3 = UTE } # Ute -> Ute
+link = { name = "Pawnee" vic3 = PWN } # Pawnee -> Pawnee
+link = { name = "Apache" vic3 = APC } # Apache -> Apache
+link = { name = "Blackfoot" vic3 = BLF } # Blackfoot -> Niitsitapi
+link = { name = "O'odham" vic3 = CCM } # O'odham -> O’odham Country
+link = { name = "Orinoco" vic3 = ORN } # Orinoco -> Orinoco
+link = { name = "Muisca" vic3 = MUI } # Muisca -> Muisca
+link = { name = "Sorbia" vic3 = SRB } # Sorbia -> Sorbia
+link = { name = "Polabia" vic3 = SRB } # Polabia -> Sorbia
+link = { name = "Yucatán" vic3 = YUC } # Yucatán -> Yucatán
+link = { name = "Rio Grande" vic3 = RIO } # Rio Grande -> Río Grande
+link = { name = "Piratini" vic3 = PNI } # Piratini -> Piratini
+link = { name = "Sri Lanka" vic3 = CEY } # Sri Lanka -> Sri Lanka
+link = { name = "Baluchistan" vic3 = BLH } # Baluchistan -> Baluchistan
+link = { name = "North German Confederation" vic3 = NGF } # North German Confederation -> North German Federation
+link = { name = "South German Confederation" vic3 = SGF } # South German Confederation -> South German Federation
+link = { name = "Occitania" vic3 = OCC } # Occitania -> Occitania
+link = { name = "Tuva" vic3 = TUV } # Tuva -> Tuva
+link = { name = "Volga-Ural" vic3 = IUS } # Volga-Ural -> Idel-Ural
+link = { name = "Syria" vic3 = SYR } # Syria -> Syria
+link = { name = "Urdunn" vic3 = EOT } # Urdunn -> Emirate of Transjordan
+link = { name = "Lebanon" vic3 = LEB } # Lebanon -> Lebanon
+link = { name = "Phoenicia" vic3 = LEB } # Phoenicia -> Lebanon
+link = { name = "Kurdistan" vic3 = KUR } # Kurdistan -> Kurdistan
+link = { name = "Galicia" vic3 = GLI } # Galicia -> Galicia
+link = { name = "Palestine" vic3 = PAL } # Palestine -> Palestine
+link = { name = "Turkestan" vic3 = TRH } # Turkestan -> Turkestan
+link = { name = "Saxe-Meiningen" vic3 = MEI } # Saxe-Meiningen -> Saxe-Meiningen
+link = { name = "Weimar" vic3 = WEI } # Weimar -> Saxe-Weimar
+link = { name = "Schwarzburg" vic3 = SCW } # Schwarzburg -> Schwarzburg
+link = { name = "Kassel" vic3 = HEK } # Kassel -> Hesse-Kassel
+link = { name = "Schaumburg-Lippe" vic3 = SCM } # Schaumburg-Lippe -> Schaumburg-Lippe
+link = { name = "Mecklemburg-Strelitz" vic3 = MST } # Mecklemburg-Strelitz -> Mecklenburg-Strelitz
+link = { name = "Zollern" vic3 = HOH } # Zollern -> Hohenzollern
+link = { name = "Waldeck" vic3 = WLD } # Waldeck -> Waldeck
+link = { name = "Indian Empire" vic3 = HND } # Indian Empire -> India
+link = { name = "India" vic3 = HND } # India -> India
+link = { name = "Michigan" vic3 = UOM } # Michigan -> Michigan
+link = { name = "Chechnya" vic3 = CHC } # Chechnya -> Chechnya
+link = { name = "Assyria" vic3 = ASS } # Assyria -> Assyria
+link = { name = "Kalmyk" vic3 = KLM } # Kalmyk -> Kalmykia
+link = { name = "Schleswig" vic3 = SCH } # Schleswig -> Schleswig
+link = { name = "Kishi Zhuz" vic3 = KZH } # Kishi Zhuz -> Kishi Zhuz
+link = { name = "Uly Zhuz" vic3 = UZH } # Uly Zhuz -> Uly Zhuz
+link = { name = "Orta Zhuz" vic3 = OZH } # Orta Zhuz -> Orta Zhuz
+link = { name = "Transcaucasia" vic3 = CAU } # Transcaucasia -> Transcaucasia
+link = { name = "Rhineland" vic3 = RHE } # Rhineland -> Rhineland
+link = { name = "Paris Commune" vic3 = PRC } # Paris Commune -> Paris Commune
+link = { name = "Tatarstan" vic3 = TAR } # Tatarstan -> Tatarstan
+link = { name = "Kazan" vic3 = TAR } # Kazan -> Tatarstan
+link = { name = "Kamchatka" vic3 = KMC } # Kamchatka -> Kamchatka
+link = { name = "Chukchi" vic3 = CKC } # Chukchi -> Chukotka
+link = { name = "Ural" vic3 = URL } # Ural -> Ural
+link = { name = "Yugra" vic3 = KNT } # Yugra -> Kanty-Mansi
+link = { name = "Udmurtia" vic3 = UDM } # Udmurtia -> Udmurtia
+link = { name = "Chuvasa" vic3 = CHV } # Chuvasa -> Chuvashia
+link = { name = "Mordvinia" vic3 = MRD } # Mordvinia -> Erzya-Moksha
+link = { name = "Mari-El" vic3 = MRI } # Mari-El -> Mari El
+link = { name = "Tajikistan" vic3 = TJI } # Tajikistan -> Tajikistan
+link = { name = "Uzbek" vic3 = UZB } # Uzbek -> Uzbekistan
+link = { name = "Uzbekistan" vic3 = UZB } # Uzbekistan -> Uzbekistan
+link = { name = "Kirgizia" vic3 = KYR } # Kirgizia -> Kirgizia
+link = { name = "Yenesei Kyrgyz" vic3 = KYR } # Yenesei Kyrgyz -> Kirgizia
+link = { name = "Kyrgyzstan" vic3 = KYR } # Kyrgyzstan -> Kirgizia
+link = { name = "Indonesia" vic3 = IDN } # Indonesia -> Indonesia
+link = { name = "Kandahar" vic3 = KAN } # Kandahar -> Kandahar
+link = { name = "Herat" vic3 = HER } # Herat -> Herat
+link = { name = "Chitral" vic3 = CHT } # Chitral -> Chitral
+link = { name = "Maimana" vic3 = MAI } # Maimana -> Maimana
+link = { name = "Kunduz" vic3 = KUN } # Kunduz -> Kunduz
+link = { name = "Bahawalpur" vic3 = BHW } # Bahawalpur -> Bahawalpur
+link = { name = "Abkhazia" vic3 = ABK } # Abkhazia -> Abkhazia
+link = { name = "Luristan" vic3 = LUR } # Luristan -> Luristan
+link = { name = "Mazandaran" vic3 = MAZ } # Mazandaran -> Mazandaran
+link = { name = "Benelux" vic3 = UNL } # Benelux -> United Netherlands
+link = { name = "Limburg" vic3 = LIM } # Limburg -> Limburg
+link = { name = "Garhwal" vic3 = GAR } # Garhwal -> Garhwal
+link = { name = "Patiala" vic3 = PTA } # Patiala -> Patiala
+link = { name = "Alwar" vic3 = ALW } # Alwar -> Alwar
+link = { name = "Naga" vic3 = NGA } # Naga -> Naga
+link = { name = "Tripura" vic3 = TIP } # Tripura -> Tipperah
+link = { name = "Khasi" vic3 = MGH } # Khasi -> Khasi
+link = { name = "Jaintia" vic3 = MGH } # Jaintia -> Khasi
+link = { name = "Koch" vic3 = COO } # Koch -> Cooch Behar
+link = { name = "Shan" vic3 = SHS } # Shan -> Shan
+link = { name = "Jhansi" vic3 = JHN } # Jhansi -> Jhansi
+link = { name = "Pudukottai" vic3 = PUD } # Pudukottai -> Pudukottai
+link = { name = "Kotah" vic3 = KOT } # Kotah -> Kotah
+link = { name = "Navanagar" vic3 = NAW } # Navanagar -> Nawanagar
+link = { name = "Dharmpur" vic3 = DHA } # Dharmpur -> Dharampur
+link = { name = "Junagarh" vic3 = JUN } # Junagarh -> Junagadh
+link = { name = "Bhavnagar" vic3 = BHV } # Bhavnagar -> Bhavnagar
+link = { name = "Palanpur" vic3 = PLP } # Palanpur -> Palanpur
+link = { name = "Satara" vic3 = SAT } # Satara -> Satara
+link = { name = "Kolhapur" vic3 = KHP } # Kolhapur -> Kolhapur
+link = { name = "Baghelkhand" vic3 = BAG } # Baghelkhand -> Rewah
+link = { name = "Surguja" vic3 = SUR } # Surguja -> Surguja
+link = { name = "Kurnool" vic3 = KNO } # Kurnool -> Kurnool
+link = { name = "Jeypore" vic3 = JEY } # Jeypore -> Jeypore
+link = { name = "Mayurbhanj" vic3 = MYB } # Mayurbhanj -> Mayurbhanj
+link = { name = "Patna" vic3 = PTN } # Patna -> Patna
+link = { name = "Narsinghpur" vic3 = NAR } # Narsinghpur -> Narsinghpur
+link = { name = "Kharan" vic3 = KHR } # Kharan -> Kharan
+link = { name = "Las Bela" vic3 = LBL } # Las Bela -> Las Bela
+link = { name = "Khairpur" vic3 = KPR } # Khairpur -> Khairpur
+link = { name = "Dir" vic3 = DIR } # Dir -> Dir
+link = { name = "Swat" vic3 = SWT } # Swat -> Swat
+link = { name = "Karnata" vic3 = CAR } # Karnata -> Carnatic
+link = { name = "Rajputana" vic3 = RAJ } # Rajputana -> Rajputana
+link = { name = "Maharashtra" vic3 = MHR } # Maharashtra -> Maharashtra
+link = { name = "Maharastra" vic3 = MHR } # Maharastra -> Maharashtra
+link = { name = "Gujarat" vic3 = GUJ } # Gujarat -> Gujarat
+link = { name = "Kochin" vic3 = COC } # Kochin -> Cochin
+link = { name = "Alaska" vic3 = ALK } # Alaska -> Alaska
+link = { name = "Bihar" vic3 = BIH } # Bihar -> Bihar
+link = { name = "Arakan" vic3 = ARK } # Arakan -> Arakan
+link = { name = "Hindustan" vic3 = IDS } # Hindustan -> Indusstan
+link = { name = "Indusstan" vic3 = IDS } # Indusstan -> Indusstan
+link = { name = "Muang Phuan" vic3 = MPH } # Muang Phuan -> Muang Phuan
+link = { name = "Degar" vic3 = DGR } # Degar -> Degar
+link = { name = "Xishuangbanna" vic3 = SCT } # Xishuangbanna -> Sip Song Chau Tai
+link = { name = "Constantine" vic3 = CON } # Constantine -> Constantine
+link = { name = "Egypt" vic3 = EGY } # Egypt -> Egypt
+link = { name = "Madagascar" vic3 = MAD } # Madagascar -> Madagascar
+link = { name = "Mascara" vic3 = MAS } # Mascara -> Mascara
+link = { name = "Liberia" vic3 = LIB } # Liberia -> Liberia
+link = { name = "Maghreb" vic3 = MGB } # Maghreb -> Maghreb
+link = { name = "Natal-Zululand" vic3 = NAL } # Natal-Zululand -> Natalia
+link = { name = "Oranje" vic3 = ORA } # Oranje -> Oranje
+link = { name = "South Africa" vic3 = SAF } # South Africa -> South Africa
+link = { name = "Cape Colony" vic3 = SAF } # Cape Colony -> South Africa
+link = { name = "Sokoto" vic3 = SOK } # Sokoto -> Sokoto
+link = { name = "Transvaal" vic3 = TRN } # Transvaal -> Transvaal
+link = { name = "Zanzibar" vic3 = ZAN } # Zanzibar -> Zanzibar
+link = { name = "Zulu" vic3 = ZUL } # Zulu -> Zulu
+link = { name = "Sierra Leone" vic3 = SIL } # Sierra Leone -> Sierra Leone
+link = { name = "Matabele" vic3 = MTB } # Matabele -> Ndebele
+link = { name = "Manica" vic3 = MNC } # Manica -> Manica
+link = { name = "Maseko" vic3 = MSK } # Maseko -> Maseko
+link = { name = "Namaqualand" vic3 = NAM } # Namaqualand -> Nama
+link = { name = "Hereroland" vic3 = HRO } # Hereroland -> Herero
+link = { name = "Barotse" vic3 = LZO } # Barotse -> Barotse
+link = { name = "Botswana" vic3 = TSW } # Botswana -> Tswana
+link = { name = "Griqualand" vic3 = WBL } # Griqualand -> Griqualand
+link = { name = "Kazembe" vic3 = KZM } # Kazembe -> Kazembe
+link = { name = "Ovimbundu" vic3 = OVM } # Ovimbundu -> Ovimbundu
+link = { name = "Mangbetu" vic3 = MNB } # Mangbetu -> Mangbetu
+link = { name = "Nyamwezi" vic3 = NYM } # Nyamwezi -> Unyamwezi
+link = { name = "Uhehe" vic3 = HHE } # Uhehe -> Hehe
+link = { name = "Hehe" vic3 = HHE } # Hehe -> Hehe
+link = { name = "Fura Jalon" vic3 = FTJ } # Fura Jalon -> Futa Jallon
+link = { name = "Futa Jallon" vic3 = FTJ } # Futa Jallon -> Futa Jallon
+link = { name = "Ashanti" vic3 = ASH } # Ashanti -> Ashanti
+link = { name = "Kongo" vic3 = KON } # Kongo -> Kongo
+link = { name = "Loango" vic3 = LNG } # Loango -> Loango
+link = { name = "Fang" vic3 = FNG } # Fang -> Fang
+link = { name = "Bangala" vic3 = BNG } # Bangala -> Bangala
+link = { name = "Basotho" vic3 = BST } # Basotho -> Basutoland
+link = { name = "Bobangi" vic3 = BOB } # Bobangi -> Bobangi
+link = { name = "Lega" vic3 = LGA } # Lega -> Lega
+link = { name = "Hemba" vic3 = HMB } # Hemba -> Hemba
+link = { name = "Luba" vic3 = LBA } # Luba -> Luba
+link = { name = "Massai" vic3 = MSI } # Massai -> Masai
+link = { name = "Turkana" vic3 = TRK } # Turkana -> Turkana
+link = { name = "Luo" vic3 = LUO } # Luo -> Luo
+link = { name = "Gogo" vic3 = GGO } # Gogo -> Gogo
+link = { name = "Sangu" vic3 = SNG } # Sangu -> Sangu
+link = { name = "Kikuyu" vic3 = KKY } # Kikuyu -> Kikuyu
+link = { name = "Dárfúr" vic3 = DFR } # Dárfúr -> Darfur
+link = { name = "Isaaq" vic3 = ISQ } # Isaaq -> Isaaq
+link = { name = "Dar al-Kuti" vic3 = DAK } # Dar al-Kuti -> Dar al Kuti
+link = { name = "Azande" vic3 = ZND } # Azande -> Azande
+link = { name = "Dar Fertit" vic3 = DFT } # Dar Fertit -> Dar Fertit
+link = { name = "Dinka" vic3 = DNK } # Dinka -> Dinka
+link = { name = "Nuer" vic3 = NUE } # Nuer -> Nuer
+link = { name = "Toposa" vic3 = TPS } # Toposa -> Toposa
+link = { name = "Afar" vic3 = AWS } # Afar -> Aussa
+link = { name = "Borana" vic3 = BRN } # Borana -> Borana
+link = { name = "Sidamo" vic3 = SDM } # Sidamo -> Sidamo
+link = { name = "Tigray" vic3 = TGR } # Tigray -> Tigray
+link = { name = "Gojjam" vic3 = GJM } # Gojjam -> Gojjam
+link = { name = "Wello" vic3 = WLO } # Wello -> Wello
+link = { name = "Bornu" vic3 = BOR } # Bornu -> Bornu
+link = { name = "Bagirmi" vic3 = BGI } # Bagirmi -> Bagirmi
+link = { name = "Air" vic3 = AIR } # Air -> Kel Air
+link = { name = "Cayor" vic3 = CAY } # Cayor -> Cayor
+link = { name = "Toro" vic3 = FTR } # Toro -> Futa Toro
+link = { name = "Mossi" vic3 = MOS } # Mossi -> Mossi
+link = { name = "Kaarta" vic3 = KRT } # Kaarta -> Kaarta
+link = { name = "Trarza" vic3 = TRZ } # Trarza -> Trarza
+link = { name = "Kaabu" vic3 = KBU } # Kaabu -> Kaabu
+link = { name = "Bundu" vic3 = BND } # Bundu -> Bundu
+link = { name = "Serer" vic3 = SRR } # Serer -> Serer
+link = { name = "Susu" vic3 = SSU } # Susu -> Susu
+link = { name = "Hausaland" vic3 = HAU } # Hausaland -> Gobir
+link = { name = "Baule" vic3 = BLE } # Baule -> Baule
+link = { name = "Kru" vic3 = KRU } # Kru -> Kru
+link = { name = "Kabadougou" vic3 = KBD } # Kabadougou -> Kabadougou
+link = { name = "Anyi" vic3 = AYI } # Anyi -> Anyi
+link = { name = "Eweland" vic3 = EWE } # Eweland -> Ewe
+link = { name = "Ibo" vic3 = IBO } # Ibo -> Igbo
+link = { name = "Igbo" vic3 = IBO } # Igbo -> Igbo
+link = { name = "Igboland" vic3 = IBO } # Igboland -> Igbo
+link = { name = "Duala" vic3 = DLA } # Duala -> Duala
+link = { name = "Tibesti" vic3 = TBI } # Tibesti -> Tubu
+link = { name = "Ahaggar" vic3 = AHG } # Ahaggar -> Kel Ahaggar
+link = { name = "Tuareg" vic3 = TUA } # Tuareg -> Tuat
+link = { name = "Ouarzazate" vic3 = OUA } # Ouarzazate -> Tagant
+link = { name = "Adagh" vic3 = ADG } # Adagh -> Kel Adagh
+link = { name = "Bassa" vic3 = BSS } # Bassa -> Bassa
+link = { name = "Tiris" vic3 = TIR } # Tiris -> Tiris
+link = { name = "Ibibioland" vic3 = IBL } # Ibibioland -> Ibibioland
+link = { name = "Kissi" vic3 = KSS } # Kissi -> Kissi
+link = { name = "Tivland" vic3 = TIV } # Tivland -> Tivland
+link = { name = "Sara" vic3 = SRA } # Sara -> Sara
+link = { name = "Equatoria" vic3 = EQU } # Equatoria -> Equatoria
+link = { name = "Beja" vic3 = BJA } # Beja -> Beja
+link = { name = "Nuba" vic3 = NBA } # Nuba -> Nuba
+link = { name = "Nubia" vic3 = SUD } # Nubia -> Sudan
+link = { name = "Sukuma" vic3 = SKM } # Sukuma -> Usukuma
+link = { name = "Chewa" vic3 = CHW } # Chewa -> Chewa
+link = { name = "Lomwe" vic3 = LMW } # Lomwe -> Lomwe
+link = { name = "Sena" vic3 = SNA } # Sena -> Sena
+link = { name = "Batonga" vic3 = BTG } # Batonga -> Batonga
+link = { name = "Xhosa" vic3 = XHO } # Xhosa -> Xhosa
+link = { name = "Uyao" vic3 = UYA } # Uyao -> Uyao
+link = { name = "Manding" vic3 = MDK } # Manding -> Mandinka
+link = { name = "Mali" vic3 = MAL } # Mali -> Mali
+link = { name = "Sahwari" vic3 = SAH } # Sahwari -> Sahrawi
+link = { name = "Gazaland" vic3 = GZA } # Gazaland -> Gaza
+link = { name = "Borgu" vic3 = BRG } # Borgu -> Borgu
+link = { name = "Bamum" vic3 = BMM } # Bamum -> Bamum
+link = { name = "Ngai Tau" vic3 = NTU } # Ngai Tau -> Ngāi Tahu
+link = { name = "Ngati Toa" vic3 = NTO } # Ngati Toa -> Ngāti Toa
+link = { name = "Kanak" vic3 = KNK } # Kanak -> Kanak
+link = { name = "Papua" vic3 = PPU } # Papua -> Papua
+link = { name = "Papua New Guinea" vic3 = PPU } # Papua New Guinea -> Papua
+link = { name = "Bulungan" vic3 = BLG } # Bulungan -> Bulungan
+link = { name = "Kutai" vic3 = KTI } # Kutai -> Kutai
+link = { name = "Micronesia" vic3 = MCR } # Micronesia -> Micronesia
+link = { name = "Vanuatu" vic3 = VNT } # Vanuatu -> Vanuatu
+link = { name = "Nauru" vic3 = NRU } # Nauru -> Nauru
+link = { name = " Aotearoa" vic3 = AOT } #  Aotearoa -> Aotearoa
+link = { name = "New South Wales" vic3 = NSW } # New South Wales -> New South Wales
+link = { name = "Western Australia" vic3 = WAS } # Western Australia -> Western Australia
+link = { name = "South Australia" vic3 = SAS } # South Australia -> South Australia
+link = { name = "Kaurna" vic3 = KAU } # Kaurna -> Kaurna
+link = { name = "Australia" vic3 = AST } # Australia -> Australia
+link = { name = "Tasmania" vic3 = TAS } # Tasmania -> Tasmania
+link = { name = "Holy Roman Empire" vic3 = HRE } # Holy Roman Empire -> Central Europe
+link = { name = "Savoy" vic3 = SAV } # Savoy -> Savoy

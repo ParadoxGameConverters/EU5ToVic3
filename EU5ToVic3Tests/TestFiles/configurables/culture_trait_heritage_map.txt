@@ -1,0 +1,8 @@
+link = { eu5group = additional_group heritage = testtrait3 ethnicity = testable3 graphics = gr3 }
+link = { eu5 = culture1 heritage = testtrait ethnicity = testable graphics = gr1 }
+link = { eu5group = culture_group heritage = testtrait2 ethnicity = testable2 graphics = gr2 }
+link = { eu5group = second_group heritage = testtrait4 ethnicity = testable4 graphics = gr4 }
+link = { eu5language = special_language heritage = testtrait5 ethnicity = testable5 graphics = gr5 }
+link = { eu5dialect = special_dialect heritage = testtrait6 ethnicity = testable6 graphics = gr6 }
+link = { eu5group = named_group heritage = testtrait7 }
+link = { eu5group = colonial_group heritage = testtrait8 }

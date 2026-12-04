@@ -1,0 +1,40 @@
+pm_simple_organization = {
+	country_modifiers = { workforce_scaled = { country_bureaucracy_add = 10 } }
+	building_modifiers = { level_scaled = { building_employment_clerks_add = 500 } }
+}
+pm_horizontal_drawer_cabinets = {
+	unlocking_technologies = { centralization }
+	country_modifiers = { workforce_scaled = { country_bureaucracy_add = 50 } }
+	building_modifiers = {
+		workforce_scaled = { goods_input_paper_add = 5 }
+		level_scaled = { building_employment_clerks_add = 1000 }
+	}
+}
+pm_general_training = {
+	building_modifiers = { level_scaled = { building_employment_soldiers_add = 1000 } }
+}
+pm_bakery = {
+	building_modifiers = { level_scaled = { building_employment_laborers_add = 1000 } }
+}
+pm_canneries = {
+	unlocking_technologies = { canning }
+	building_modifiers = { level_scaled = { building_employment_laborers_add = 2000 } }
+}
+pm_merchant_guilds_food = {
+	unlocking_laws = { law_traditionalism }
+	building_modifiers = { level_scaled = { building_employment_shopkeepers_add = 100 } }
+}
+pm_privately_owned_food = {
+	unlocking_laws = { law_laissez_faire }
+	disallowing_laws = { law_traditionalism }
+	building_modifiers = { level_scaled = { building_employment_capitalists_add = 50 } }
+}
+pm_market_stalls = {
+	building_modifiers = { level_scaled = { building_employment_shopkeepers_add = 1000 } }
+}
+pm_anchorage = {
+	building_modifiers = { level_scaled = { building_employment_laborers_add = 100 } }
+}
+pm_basic_port = {
+	building_modifiers = { level_scaled = { building_employment_laborers_add = 1000 } }
+}

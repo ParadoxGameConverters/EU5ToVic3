@@ -1,0 +1,5 @@
+﻿# Religious heritage for zoroastrian (common/religions/00_converter_religions.txt).
+REPLACE_OR_CREATE:heritage_mazdan = {
+	type = heritage
+	trait_group = heritage_group_eastern
+}

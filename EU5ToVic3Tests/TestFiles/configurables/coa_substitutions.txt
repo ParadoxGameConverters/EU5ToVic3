@@ -1,0 +1,13 @@
+# EU5 coat of arms textures Vic3 doesn't have, and what we draw instead. Test copy.
+
+colored_emblems = {
+	link = { eu5 = ce_lion_holding_axe.dds vic3 = ce_lion_rampant.dds } # name lion 0.60, image 0.70
+}
+
+textured_emblems = {
+	link = { eu5 = te_knight_lithuania.dds vic3 = te_vytis.dds } # image 0.81
+}
+
+patterns = {
+	link = { eu5 = placeholder_flag.dds vic3 = pattern_solid.tga } # placeholder, plain field
+}

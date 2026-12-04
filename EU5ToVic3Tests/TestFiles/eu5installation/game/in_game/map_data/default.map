@@ -1,0 +1,36 @@
+provinces = "locations.png"
+rivers = "rivers.png"
+adjacencies = "adjacencies.csv"
+setup = "definitions.txt"
+ports = "ports.csv"
+location_templates = "location_templates.txt"
+
+equator_y = 3340
+wrap_x = yes
+
+sound_toll = {
+	oresund = helsingor
+}
+
+volcanoes = {
+	klikitat #Mount St. Helens - 1480- 5
+}
+
+sea_zones = {
+	# Baltic Sea
+	stockholms_skargard tralhavet
+	alands_hav
+}
+
+lakes = {
+	malaren hjalmaren_lake # Sweden
+}
+
+impassable_mountains = {
+	#Europe
+	s_jamtland_wasteland
+}
+
+non_ownable = {
+	timimoun_qulaia_corridor
+}

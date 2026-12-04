@@ -1,0 +1,182 @@
+# EU5 has no idea groups. It has a government type, laws and the policies picked in them, government reforms, estate privileges and
+# societal values, and those say as much about a country as EU4's ideas did. This file links various effects to any of them.
+# If the effects are conflicting, they cancel out.
+#
+# Keys are EU5 names, any of:
+#	- government types: monarchy, republic, theocracy, tribe, steppe_horde
+#	- laws (feudal_de_jure_law) and their policies (by_tradition), from in_game/common/laws
+#	- government reforms (in_game/common/government_reforms) and estate privileges (in_game/common/estate_privileges)
+#	- societal value leanings. A societal value like serfdom_vs_free_subjects that leans 30 or more to one side gives that side's name:
+#	  serfdom or free_subjects. Same goes for centralization/decentralization, traditionalist/innovative, spiritualist/humanist,
+#	  aristocracy/plutocracy, belligerent/conciliatory, quality/quantity, offensive/defensive, land/naval, capital_economy/
+#	  traditional_economy, individualism/communalism, mercantilism/free_trade, outward/inward, absolutism/liberalism...
+#
+# literacy = <+-number> <- negative or positive literacy percentage, on top of the literacy of the country's EU5 pops.
+# eg. if a country's percentage would be 9%, and this would bump them to 11%, they might switch the rating from
+# baseline to very low literacy. Little in-game effect though.
+#
+# adm, dip, mil = <+-number> <- these count as extra (or missing) techs in this category (society, production, military).
+# This is relevant when scoring nations to assign starting tech. One tech is worth 3 age-weighted EU5 advances.
+#
+# ig = <group> <- having this means you are bolstering these guys.
+# noig = <group> <- this would suppress this interest group.
+# If an IG gets bolstered two or more times (more ig than noig), it also becomes one of the ruling IGs.
+# Vic3 1.15 interest groups: ig_landowners ig_devout ig_industrialists ig_petty_bourgeoisie ig_intelligentsia ig_armed_forces
+# ig_rural_folk ig_trade_unions
+#
+# Keep it lean. Bolstering costs authority in Vic3, and a country bolstering everyone bolsters no one.
+
+# Government types
+
+theocracy = {
+	ig = ig_devout
+}
+steppe_horde = {
+	ig = ig_armed_forces
+	mil = 1
+}
+republic = {
+	ig = ig_petty_bourgeoisie
+}
+
+# Societal values
+
+aristocracy = {
+	ig = ig_landowners
+}
+plutocracy = {
+	ig = ig_industrialists
+	dip = 1
+}
+spiritualist = {
+	ig = ig_devout
+	noig = ig_intelligentsia
+}
+humanist = {
+	ig = ig_intelligentsia
+	noig = ig_devout
+	literacy = 2
+}
+serfdom = {
+	ig = ig_landowners
+	noig = ig_rural_folk
+}
+free_subjects = {
+	ig = ig_rural_folk
+}
+innovative = {
+	ig = ig_intelligentsia
+	adm = 1
+	literacy = 2
+}
+belligerent = {
+	ig = ig_armed_forces
+}
+capital_economy = {
+	ig = ig_industrialists
+	dip = 1
+}
+free_trade = {
+	ig = ig_industrialists
+}
+liberalism = {
+	ig = ig_intelligentsia
+}
+quality = {
+	mil = 1
+}
+
+# Laws and policies
+
+theocratic_leadership = { # the law every theocracy has
+	ig = ig_devout
+}
+dop_favor_the_nobles = {
+	ig = ig_landowners
+}
+dop_favor_the_clergy_catholic = {
+	ig = ig_devout
+}
+dop_favor_the_burghers = {
+	ig = ig_industrialists
+}
+dop_favor_the_commoners = {
+	ig = ig_rural_folk
+}
+martial_society = {
+	mil = 1
+}
+maritime_society = {
+	dip = 1
+}
+civil_society = {
+	adm = 1
+}
+pietism_society = {
+	ig = ig_devout
+}
+strict_censorship = {
+	noig = ig_intelligentsia
+	literacy = -2
+}
+no_censorship = {
+	literacy = 1
+}
+education_of_the_people = {
+	literacy = 4
+}
+secular_education = {
+	literacy = 4
+	adm = 1
+}
+forums_of_thought = {
+	literacy = 2
+	adm = 1
+}
+mercenary_army_policy = {
+	ig = ig_armed_forces
+}
+early_standing_army_policy = {
+	ig = ig_armed_forces
+	mil = 1
+}
+
+# Estate privileges
+
+primacy_of_nobility = {
+	ig = ig_landowners
+}
+noble_serfdom_rights = {
+	ig = ig_landowners
+	noig = ig_rural_folk
+}
+noble_private_armies_privilege = {
+	ig = ig_landowners
+}
+clergy_powerful_dioceses = {
+	ig = ig_devout
+}
+clergy_in_administration = {
+	ig = ig_devout
+}
+magdeburg_rights = {
+	ig = ig_petty_bourgeoisie
+}
+trade_monopolies = {
+	ig = ig_industrialists
+}
+land_of_commerce = {
+	ig = ig_industrialists
+}
+commercial_advisory_council = {
+	ig = ig_industrialists
+}
+peasants_represented_in_parliament = {
+	ig = ig_rural_folk
+}
+peasants_autonomous_villages = {
+	ig = ig_rural_folk
+}
+jain_scholars = {
+	literacy = 2
+}

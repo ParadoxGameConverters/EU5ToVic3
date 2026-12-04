@@ -1,72 +1,102 @@
 # NOTE: These do not make more buildings appear, they just adjust State level CP spending priority.
 # Meaning States will want to spend a greater portion of their budget on boosted buildings.
 
-# EU4 Building -> V3 building(s) it boosts.
-# Ex. 1 link = { eu4 = building vic3 = { building } }
+# EU5 building (in_game/common/building_types) and/or EU5 location raw material -> V3 building(s) it boosts.
+# A substate made entirely of locations holding a mapped building gets the full nudge, levels count with diminishing returns.
+# Ex. 1 link = { eu5 = brewery vic3 = { building_food_industry } }
 # Ex. 2 link = {
-#   eu4 = building
-#    vic3 = { 
-#        building_1 
-#        building_2 
-#    } 
+#    eu5 = cloth_guild
+#    eu5 = fine_cloth_guild
+#    raw = cotton
+#    vic3 = {
+#        building_textile_mill
+#    }
 #}
+# Buildings without a sensible Vic3 counterpart (estates, temples, castles, markets, courts...) are deliberately left out.
 
+##### Rural production
 
-link = { eu4 = wharf vic3 = { building_fishing_wharf } }
-link = { eu4 = weapons vic3 = { building_arms_industry } }
-link = { eu4 = tradecompany vic3 = { building_port } }
-link = { eu4 = university vic3 = { building_university } }
-link = { eu4 = grand_shipyard vic3 = { building_shipyards } }
+# Farming villages and granaries stand everywhere and say nothing of the crop, so only the crops vote.
+link = { raw = wheat raw = legumes vic3 = { building_wheat_farm building_rye_farm } }
+link = { raw = rice vic3 = { building_rice_farm } }
+link = { raw = maize raw = potato vic3 = { building_maize_farm } }
+link = { raw = millet vic3 = { building_millet_farm } }
+link = { raw = livestock raw = wool raw = horses raw = camels vic3 = { building_livestock_ranch } }
+link = { eu5 = winery raw = wine raw = olives vic3 = { building_vineyard } } # Orchards and fruit grow everywhere and say nothing of the crop.
+link = { eu5 = fishing_village eu5 = wharf raw = fish vic3 = { building_fishing_wharf } }
+link = { eu5 = lumber_mill raw = lumber vic3 = { building_logging_camp } } # Forest villages, charcoal and tar stand in every wood.
 
-link = { 
-    eu4 = textile
-    vic3 = { 
-        building_textile_mills
-        building_furniture_manufacturies
-    } 
-}
+##### Plantations
 
-link = { 
-    eu4 = mills 
-    vic3 = { 
-        building_glassworks
-        building_paper_mills
-        building_logging_camp
-        building_tooling_workshops
-    } 
-}
+# No cotton or dyes: EU5 grows them in every Indian and Chinese province, and Vic3 1836 has far more tea, opium and indigo there.
+link = { raw = sugar vic3 = { building_sugar_plantation } }
+link = { raw = tobacco vic3 = { building_tobacco_plantation } }
+link = { raw = tea vic3 = { building_tea_plantation } }
+link = { raw = coffee raw = cocoa vic3 = { building_coffee_plantation } }
+link = { raw = silk vic3 = { building_silk_plantation } }
+link = { raw = medicaments raw = saffron raw = pepper raw = cloves raw = chili vic3 = { building_opium_plantation } }
 
-link = { 
-    eu4 = furnace 
-    vic3 = { 
-        building_iron_mines
-        building_coal_mines
-    } 
-}
+##### Mines
 
-link = {
-    eu4 = plantations
-    vic3 = { 
-        building_coffee_plantation
-        building_cotton_plantation
-        building_dye_plantation
-        building_opium_plantation
-        building_tea_plantation
-        building_tobacco_plantation
-        building_sugar_plantation
-        building_banana_plantation
-        building_silk_plantation
-    } 
-}
+link = { eu5 = tatara raw = iron vic3 = { building_iron_mine } }
+link = { raw = coal vic3 = { building_coal_mine } }
+link = { raw = copper raw = tin vic3 = { building_copper_mine } }
+link = { raw = lead raw = silver raw = mercury vic3 = { building_lead_mine } }
+link = { eu5 = saltpeter_guild raw = saltpeter raw = alum vic3 = { building_sulfur_mine } }
+link = { raw = goods_gold vic3 = { building_gold_mine } }
+
+##### Urban production
+
+link = { eu5 = brewery eu5 = brewery_mill eu5 = brewery_manufactory eu5 = distillers_guild eu5 = distillers_workshop eu5 = festival_grounds vic3 = { building_food_industry } }
+link = { eu5 = cloth_guild eu5 = fine_cloth_guild eu5 = tannery eu5 = dyes_guild raw = wool raw = silk vic3 = { building_textile_mill } }
+link = { eu5 = furniture_guild eu5 = lacquerware_guild eu5 = jewelry_guild vic3 = { building_furniture_manufactory } }
+link = { eu5 = glass_guild eu5 = pottery_guild eu5 = porcelain_guild raw = sand raw = clay vic3 = { building_glassworks } }
+link = { eu5 = tools_guild vic3 = { building_tooling_workshop } }
+link = { eu5 = paper_guild eu5 = scriptorium vic3 = { building_paper_mill } }
+link = { eu5 = weapon_guild eu5 = weapon_manufactory eu5 = weapon_factory eu5 = gun_smith eu5 = firearms_manufactory eu5 = firearms_factory eu5 = cannon_foundry eu5 = cannons_factory eu5 = armory vic3 = { building_arms_industry } }
+link = { eu5 = mason raw = stone raw = marble vic3 = { building_construction_sector } }
+
+##### Shipbuilding
 
 link = {
-    eu4 = farm_estate
-    vic3 = { 
-        building_rye_farm
-        building_rice_farm
-        building_wheat_farm
-        building_maize_farm
-        building_millet_farm
-        building_livestock_ranch
-    } 
+	eu5 = naval_supplies_guild
+	eu5 = clan_shipyards
+	eu5 = dock
+	eu5 = kilwan_shipwrights
+	eu5 = hanseatic_shipwright_guild
+	eu5 = barcelona_royal_shipyard
+	eu5 = royal_atarazanas_seville
+	eu5 = venetian_arsenal
+	eu5 = porto_pisano
+	vic3 = { building_shipyard }
+}
+
+##### Learning
+
+link = {
+	eu5 = university
+	eu5 = confucian_school
+	eu5 = madrasa
+	eu5 = medical_school
+	eu5 = bardic_school
+	eu5 = clerical_archives
+	eu5 = papal_archives
+	eu5 = calmecac
+	vic3 = { building_university }
+}
+
+##### Military
+
+link = {
+	eu5 = nobles_recruitment_center
+	eu5 = provincial_garrison
+	eu5 = mamluk_barracks
+	eu5 = jurchen_barracks
+	eu5 = korean_barracks
+	eu5 = galley_barracks
+	eu5 = cawa_barracks
+	eu5 = peasants_training_grounds
+	eu5 = warrior_monks_training_grounds
+	eu5 = telpochcalli
+	vic3 = { building_barrack }
 }

@@ -1,0 +1,217 @@
+#include "DiplomacyManager.h"
+#include "CommonRegexes.h"
+#include "CountryManager/CountryManager.h"
+#include "InternationalOrganizationManager/InternationalOrganizationManager.h"
+#include "Log.h"
+#include "ParserHelpers.h"
+#include <cmath>
+#include <regex>
+#include <sstream>
+
+namespace
+{
+// EU5's defines (loading_screen/common/defines/00_defines.txt): TRUCE_YEARS = 5, SCALED_TRUCE_YEARS = 10. Same as EU4, in months.
+constexpr int TRUCE_MONTHS = 60;
+constexpr int SCALED_TRUCE_MONTHS = 120;
+} // namespace
+
+void EU5::DiplomacyManager::loadDiplomacy(std::istream& theStream)
+{
+	registerKeys();
+	parseStream(theStream);
+	clearRegisteredKeywords();
+	countryParser.clearRegisteredKeywords();
+	rivalsParser.clearRegisteredKeywords();
+	rivalParser.clearRegisteredKeywords();
+	relationsParser.clearRegisteredKeywords();
+	relationParser.clearRegisteredKeywords();
+}
+
+void EU5::DiplomacyManager::registerKeys()
+{
+	registerRegex(R"(dependency|scripted_mutual|scripted_oneway|royal_marriage)", [this](const std::string& agreementClass, std::istream& theStream) {
+		const Agreement newAgreement(theStream, agreementClass);
+		if (!newAgreement.getFirstID() || !newAgreement.getSecondID())
+		{
+			Log(LogLevel::Warning) << "Broken " << agreementClass << " agreement is missing a party. Ignoring.";
+			return;
+		}
+		agreements.emplace_back(newAgreement);
+	});
+	registerRegex(commonItems::integerRegex, [this](const std::string& countryID, std::istream& theStream) {
+		// Per-country diplomatic state. We want rivals_2={ list={ { country=X } } }, truces in relations={ X={ ... } }, and nothing else.
+		currentCountryID = std::stoi(countryID);
+		countryParser.parseStream(theStream);
+	});
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	countryParser.registerKeyword("rivals_2", [this](std::istream& theStream) {
+		rivalsParser.parseStream(theStream);
+	});
+	countryParser.registerKeyword("relations", [this](std::istream& theStream) {
+		relationsParser.parseStream(theStream);
+	});
+	countryParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	rivalsParser.registerKeyword("list", [this](std::istream& theStream) {
+		// list={ { country=1141 date=1337.4.1 } { ... } } - anonymous blocks.
+		for (const auto& blob: commonItems::blobList(theStream).getBlobs())
+		{
+			auto blobStream = std::stringstream(blob);
+			rivalParser.parseStream(blobStream);
+		}
+	});
+	rivalsParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	rivalParser.registerKeyword("country", [this](std::istream& theStream) {
+		rivalIDs[currentCountryID].emplace(commonItems::getInt(theStream));
+	});
+	rivalParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	relationsParser.registerRegex(commonItems::integerRegex, [this](const std::string& targetID, std::istream& theStream) {
+		currentTruce = false;
+		currentTruceEnd.reset();
+		currentLastWar.reset();
+		currentWarScore = 0;
+		relationParser.parseStream(theStream);
+		storeRelation(std::stoi(targetID));
+	});
+	relationsParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	relationParser.registerKeyword("truce", [this](std::istream& theStream) {
+		// We haven't seen one yet. A date is the end of it, anything else just tells us there is one.
+		currentTruce = true;
+		commonItems::parser truceParser;
+		truceParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+		truceParser.parseStream(theStream);
+		if (const auto& truceEnd = truceParser.getScalar(); truceEnd && std::regex_match(*truceEnd, std::regex(R"(\d+\.\d+\.\d+)")))
+			currentTruceEnd = date(*truceEnd);
+	});
+	relationParser.registerKeyword("last_war", [this](std::istream& theStream) {
+		currentLastWar = date(commonItems::getString(theStream));
+	});
+	relationParser.registerKeyword("war_score", [this](std::istream& theStream) {
+		currentWarScore = commonItems::getDouble(theStream);
+	});
+	relationParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void EU5::DiplomacyManager::storeRelation(const int targetID)
+{
+	if (!currentTruce)
+		return;
+	if (currentTruceEnd)
+	{
+		truceIDs[currentCountryID][targetID] = *currentTruceEnd;
+		return;
+	}
+	if (!currentLastWar)
+	{
+		Log(LogLevel::Warning) << "Country " << currentCountryID << " has a truce with " << targetID << " but no war to go with it. Ignoring.";
+		return;
+	}
+	auto truceEnd = *currentLastWar;
+	truceEnd.ChangeByMonths(TRUCE_MONTHS + static_cast<int>(std::round(SCALED_TRUCE_MONTHS * std::abs(currentWarScore) / 100.0)));
+	truceIDs[currentCountryID][targetID] = truceEnd;
+}
+
+void EU5::DiplomacyManager::linkCountries(const CountryManager& countryManager)
+{
+	auto counter = 0;
+	auto brokenCounter = 0;
+
+	std::vector<Agreement> linkedAgreements;
+	for (auto& agreement: agreements)
+	{
+		const auto& first = countryManager.getCountry(*agreement.getFirstID());
+		const auto& second = countryManager.getCountry(*agreement.getSecondID());
+		if (!first || !second)
+		{
+			Log(LogLevel::Warning) << "Agreement " << agreement.getAgreementType() << " between " << *agreement.getFirstID() << " and " << *agreement.getSecondID()
+										  << " points to a country that doesn't exist. Dropping it.";
+			++brokenCounter;
+			continue;
+		}
+		agreement.setFirstTag(first->getTag());
+		agreement.setSecondTag(second->getTag());
+		linkedAgreements.emplace_back(agreement);
+		++counter;
+	}
+	agreements.swap(linkedAgreements);
+
+	auto rivalCounter = 0;
+	for (const auto& [countryID, theRivalIDs]: rivalIDs)
+	{
+		const auto& country = countryManager.getCountry(countryID);
+		if (!country)
+		{
+			Log(LogLevel::Warning) << "Country " << countryID << " has rivals but doesn't exist itself. Ignoring.";
+			continue;
+		}
+		for (const auto& rivalID: theRivalIDs)
+		{
+			if (const auto& rival = countryManager.getCountry(rivalID); rival)
+			{
+				rivals[country->getTag()].emplace(rival->getTag());
+				++rivalCounter;
+			}
+			else
+				Log(LogLevel::Warning) << country->getTag() << " is rivaling country " << rivalID << " which doesn't exist. Ignoring.";
+		}
+	}
+
+	auto truceCounter = 0;
+	for (const auto& [countryID, theTruces]: truceIDs)
+	{
+		const auto& country = countryManager.getCountry(countryID);
+		if (!country)
+			continue; // The dead keep no truces.
+		for (const auto& [targetID, truceEnd]: theTruces)
+			if (const auto& target = countryManager.getCountry(targetID); target)
+			{
+				truces[country->getTag()][target->getTag()] = truceEnd;
+				++truceCounter;
+			}
+	}
+
+	Log(LogLevel::Info) << "<> " << counter << " agreements, " << rivalCounter << " rivalries and " << truceCounter << " truces updated, " << brokenCounter
+							  << " agreements dropped.";
+}
+
+void EU5::DiplomacyManager::importUnions(const InternationalOrganizationManager& organizationManager)
+{
+	// Personal unions: the senior partner is the overlord of everyone else in the union.
+	auto unionCounter = 0;
+	for (const auto& personalUnion: organizationManager.getOrganizations("union"))
+	{
+		const auto& senior = personalUnion->getLeader();
+		if (senior.empty())
+		{
+			Log(LogLevel::Warning) << "Union " << personalUnion->getID() << " has no senior partner. Dissolving it.";
+			continue;
+		}
+		for (const auto& junior: personalUnion->getMembers())
+		{
+			if (junior == senior)
+				continue;
+			agreements.emplace_back(Agreement("union", "personal_union", senior, junior, personalUnion->getCreationDate()));
+			++unionCounter;
+		}
+	}
+
+	// Marriage unions have no senior: two (or more) crowns married into one another, standing together in defensive wars. Everyone with
+	// everyone.
+	auto marriageCounter = 0;
+	for (const auto& marriageUnion: organizationManager.getOrganizations("marriage_union"))
+	{
+		const auto& members = marriageUnion->getMembers();
+		for (auto first = members.begin(); first != members.end(); ++first)
+			for (auto second = std::next(first); second != members.end(); ++second)
+			{
+				agreements.emplace_back(Agreement("union", "marriage_union", *first, *second, marriageUnion->getCreationDate()));
+				++marriageCounter;
+			}
+	}
+
+	Log(LogLevel::Info) << "<> " << unionCounter << " personal union subjects and " << marriageCounter << " marriage union pairs imported.";
+}

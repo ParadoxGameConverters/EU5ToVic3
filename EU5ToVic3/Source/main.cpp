@@ -17,10 +17,10 @@ int main(const int argc, [[maybe_unused]] const char* argv[])
 		Log(LogLevel::Info) << converterVersion;
 		if (argc >= 2)
 		{
-			Log(LogLevel::Info) << "EU4ToVic3 takes no parameters.";
+			Log(LogLevel::Info) << "EU5ToVic3 takes no parameters.";
 			Log(LogLevel::Info) << "It uses configuration.txt, configured manually or by the frontend.";
 		}
-		convertEU4ToVic3(converterVersion);
+		convertEU5ToVic3(converterVersion);
 		return 0;
 	}
 

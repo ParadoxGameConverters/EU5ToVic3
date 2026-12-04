@@ -1,0 +1,2 @@
+construction_cost_very_low = 100
+construction_cost_low = 200

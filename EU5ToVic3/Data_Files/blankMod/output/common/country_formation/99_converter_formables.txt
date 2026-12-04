@@ -1,10 +1,5 @@
-﻿AFG = { #Afghanistan, Pashtun/Tajik People
-	use_culture_states = yes
+﻿# Converter formables for cultures vanilla has no formation for. Vanilla now defines AFG BGL GEO ORI PAN TWT itself; those were removed here (phase 5a).
 
-	required_states_fraction = 0.5
-	
-	ai_will_do = { always = yes }
-}
 AGJ = { #Angola Janga, Afro-Brazilian People
 	use_culture_states = yes
 
@@ -146,13 +141,7 @@ BGI = { #Bagirmi, Baguirmi People
 	
 	ai_will_do = { always = yes }
 }
-BGL = { #Bengal, Bengali/Bihari People
-	use_culture_states = yes
 
-	required_states_fraction = 0.5
-	
-	ai_will_do = { always = yes }
-}
 BJA = { #Beja, Beja People
 	use_culture_states = yes
 
@@ -455,13 +444,7 @@ FLA = { #Flanders, Flemish People
 	
 	ai_will_do = { always = yes }
 }
-GEO = { #Georgia, Georgian People
-	use_culture_states = yes
 
-	required_states_fraction = 0.75
-	
-	ai_will_do = { always = yes }
-}
 GLI = { #Galicia, Galician People
 	use_culture_states = yes
 
@@ -911,13 +894,7 @@ OCC = { #Occitania, Occitan People
 	
 	ai_will_do = { always = yes }
 }
-ORI = { #Orissa, Oriya People
-	use_culture_states = yes
 
-	required_states_fraction = 0.75
-	
-	ai_will_do = { always = yes }
-}
 OVM = { #Ovimbundu, Ovimbundu People
 	use_culture_states = yes
 
@@ -932,13 +909,7 @@ OYO = { #Oyo, Yoruba People
 	
 	ai_will_do = { always = yes }
 }
-PAN = { #Punjab, Panjabi People
-	use_culture_states = yes
 
-	required_states_fraction = 0.75
-	
-	ai_will_do = { always = yes }
-}
 PER = { #Persia, Persian People
 	use_culture_states = yes
 
@@ -1171,13 +1142,7 @@ TUV = { #Tuva, Tuvan People
 	
 	ai_will_do = { always = yes }
 }
-TWT = { #Tawantinsuyu (Incan Empire), Quechua People
-	use_culture_states = yes
 
-	required_states_fraction = 0.75
-	
-	ai_will_do = { always = yes }
-}
 UKR = { #Ukraine, Ukrainian People
 	use_culture_states = yes
 

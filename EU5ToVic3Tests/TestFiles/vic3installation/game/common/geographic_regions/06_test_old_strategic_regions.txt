@@ -1,0 +1,22 @@
+## Strategic regions merged away by a patch, preserved as geographic regions.
+
+# Former Inner SR
+geographic_region_inner_old = {
+	short_key = "inner_old"
+
+	state_regions = { STATE_TEST_1 STATE_TEST_2 }
+}
+
+# Former Lowlands SR, shares its name with a modern geographic region.
+geographic_region_lowlands_old = {
+	short_key = "lowlands_old"
+
+	state_regions = { STATE_TEST_LAND1 STATE_TEST_LAND2 STATE_TEST_LAND3 }
+}
+
+# Former Greater Inner SR, overlaps the Inner one. Vanilla doesn't overlap these, mods might.
+geographic_region_greater_inner_old = {
+	short_key = "greater_inner_old"
+
+	state_regions = { STATE_TEST_1 STATE_TEST_2 STATE_TEST_3 }
+}

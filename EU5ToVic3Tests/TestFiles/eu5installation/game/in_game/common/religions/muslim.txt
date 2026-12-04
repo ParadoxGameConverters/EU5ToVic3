@@ -1,0 +1,11 @@
+sunni = {
+	group = muslim
+}
+
+pastafarian = {
+	group = nonsense_group
+	color = rgb { 255 255 0 }
+}
+
+atheist = {
+}

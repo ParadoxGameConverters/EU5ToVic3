@@ -1,0 +1,10 @@
+﻿POPS = {
+	s:STATE_TEST_1 = {
+		region_state:DWA = {
+			create_pop = {
+				culture = dwculture
+				size = 3000
+			}
+		}
+	}
+}

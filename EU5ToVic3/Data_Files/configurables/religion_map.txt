@@ -1,0 +1,60 @@
+# This mapping file is for DIRECT mapping of EU5 religions into EXISTING vic3 religions.
+# If you add something here, be sure its definition EXISTS either in vic3's common/religions/religion.txt
+# or in blankMod/output/common/religions/.
+#
+# link = { vic3 = vic3_religion eu5 = eu5_religion eu5 = another_eu5_religion }
+#
+# Whatever is not here maps onto itself, keeps its EU5 name, and gets generated automatically using religion_group_map.txt
+# (heritage, taboos and icon by EU5 religion group, color and localization from EU5).
+# First link mentioning an EU5 religion wins.
+
+# Christians
+link = { vic3 = catholic eu5 = catholic }
+link = { vic3 = protestant eu5 = lutheran eu5 = calvinist eu5 = anglican }
+link = { vic3 = protestant eu5 = hussite eu5 = lollardy eu5 = waldensian }
+link = { vic3 = orthodox eu5 = orthodox eu5 = strigolniki }
+link = { vic3 = oriental_orthodox eu5 = miaphysite }
+link = { vic3 = nestorian eu5 = nestorianism } # Decentralized World pops are nestorian too, see blankMod religions. One Church of the East, not two.
+# Not mapped, generated: bogomilism, bosnian_church, catharism, paulicianism
+
+# Muslims
+link = { vic3 = sunni eu5 = sunni }
+link = { vic3 = shiite eu5 = shia }
+link = { vic3 = ibadi eu5 = ibadi }
+# Not mapped, generated: druzism
+
+# Jews
+link = { vic3 = jewish eu5 = judaism }
+# Not mapped, generated: samaritanism
+
+# Eastern
+link = { vic3 = mahayana eu5 = mahayana }
+link = { vic3 = theravada eu5 = theravada eu5 = sammitiya }
+link = { vic3 = gelugpa eu5 = tibetan_buddhism }
+link = { vic3 = confucian eu5 = sanjiao }
+link = { vic3 = shinto eu5 = shinto }
+link = { vic3 = hindu eu5 = hindu }
+link = { vic3 = sikh eu5 = sikhism }
+# Not mapped, generated: bon, jain
+
+# Dualists and gnostics - not mapped, generated: zoroastrian, manichaeism, mandeaism, yazidism
+
+# Folk religions. A handful keep their own names and get generated, the rest are animists, same as EU4ToVic3 did with minor pagans.
+# Generated: bimoism, dongba_religion, dreamtime_religion, hellenism_religion, hmongism, inti, isese_religion, kachina_religion, mayan, mesoamerican, midewiwin_religion, mississippian_ceremonial, muinaisusko, muisca_religion, nahuatl, norse, romuva, shamanism, tengri, tungusic_shamanism, vodun_religion, waaqeffanna_religion, zemi_religion
+link = { vic3 = animist eu5 = a_fat_roog_religion eu5 = abwoi_religion eu5 = adamawa_religion eu5 = ajok_religion eu5 = akan_religion eu5 = akuj_religion eu5 = anna_religion eu5 = asis_religion eu5 = badimo_religion eu5 = banda_religion eu5 = bantu_religion eu5 = bori_religion eu5 = bua_religion eu5 = buyli_religion eu5 = cwezi_religion eu5 = dogon_religion eu5 = ebore_religion eu5 = emit_religion eu5 = eso_religion eu5 = fang_religion eu5 = fomba_gasy_religion eu5 = geno_religion eu5 = godala_religion eu5 = guanche_religion eu5 = ijaw_religion eu5 = kaggen_religion eu5 = kalge_religion eu5 = karama_religion eu5 = kuru_masaba_religion eu5 = lugbara_religion eu5 = maasai_religion eu5 = mbori_religion eu5 = muonyjang_religion eu5 = musala_religion eu5 = naa_wuni_religion eu5 = ngbandi_religion eu5 = nhaala_religion eu5 = nyama_religion eu5 = nyasaye_religion eu5 = nyesoa_religion eu5 = odinala_religion eu5 = omo_religion eu5 = ori_religion eu5 = rebba_religion eu5 = rogo_miki_religion eu5 = sao_religion eu5 = songhai_religion } # folk_african_group
+link = { vic3 = animist eu5 = kenos_religion eu5 = kilyikhama_religion eu5 = mororuma_religion eu5 = pabichu_religion eu5 = tain_feyentun_religion eu5 = tokuah_religion } # folk_argentinian_group
+link = { vic3 = animist eu5 = atakapa_religion eu5 = cahita_religion eu5 = coahuilteco_religion eu5 = guasave_religion eu5 = irritila_religion eu5 = karankawa_religion eu5 = pericu_religion eu5 = seri_religion eu5 = tepehuan_religion eu5 = yuman_religion } # folk_aridoamerica_group
+link = { vic3 = animist eu5 = ainu_religion eu5 = andamanese_religion eu5 = bahnar_religion eu5 = bathou_religion eu5 = blang_religion eu5 = bru_religion eu5 = chukchi_shamanism eu5 = chutia_religion eu5 = dimasa_religion eu5 = donyi_polo_religion eu5 = formosan_religion eu5 = gosain_religion eu5 = hani_religion eu5 = jingpo_religion eu5 = jino_religion eu5 = juang_religion eu5 = ka_niam_khasi_religion eu5 = kam_religion eu5 = karbi_religion eu5 = karen_religion eu5 = kharia_religion eu5 = khond_religion eu5 = kirat_mundhum_religion eu5 = koch_religion eu5 = koyapunem_religion eu5 = kundism_religion eu5 = lahu_religion eu5 = lisu_religion eu5 = maonan_religion eu5 = mishmi_religion eu5 = mizo_religion eu5 = moism eu5 = monpa_religion eu5 = mulam_religion eu5 = muong_religion eu5 = naga_religion eu5 = ngacang_religion eu5 = nicobarese_religion eu5 = nu_religion eu5 = nuo_religion eu5 = orang_asli_religion eu5 = palaung_religion eu5 = rabha_religion eu5 = rmaism eu5 = sarna_religion eu5 = sedang_religion eu5 = songsarek_religion eu5 = sora_religion eu5 = sui_religion eu5 = tiwa_religion eu5 = utaki_religion eu5 = vedda_religion eu5 = wa_religion eu5 = wu_religion eu5 = yao_religion eu5 = yukaghir_shamanism eu5 = yupik_shamanism } # folk_asian_group
+link = { vic3 = animist eu5 = akinha_ekugu_religion eu5 = doi_wahire_religion eu5 = jurema_religion eu5 = nallagdigua_religion eu5 = namandu_religion eu5 = tunpa_religion eu5 = txapakura_religion } # folk_brazilian_group
+link = { vic3 = animist eu5 = chibcha_religion eu5 = lenca_religion eu5 = maleku_religion eu5 = pech_religion eu5 = suwo_religion eu5 = wan_aisa_religion } # folk_central_american_group
+link = { vic3 = animist eu5 = alan_paganism eu5 = karachay_balkar_paganism eu5 = khabzeism eu5 = komi_paganism eu5 = lezgin_paganism eu5 = mari_paganism eu5 = obian_paganism eu5 = samoyedic_paganism eu5 = sapmi_shamanism eu5 = udmurt_paganism eu5 = vainakh_paganism eu5 = votian_religion } # folk_european_group
+link = { vic3 = animist eu5 = abu_religion eu5 = arosi_religion eu5 = cheke_holo_religion eu5 = ghari_religion eu5 = itaukei_religion eu5 = kanak_religion eu5 = mu_ngava_religion eu5 = natugu_religion eu5 = nduke_religion eu5 = qat_religion eu5 = vaghua_religion } # folk_melanesian_group
+link = { vic3 = animist eu5 = kajoor_ri_majel_religion eu5 = puntan_religion eu5 = yanolop_religion } # folk_micronesian_group
+link = { vic3 = animist eu5 = dene_religion eu5 = dene_shamanism eu5 = dene_totemism eu5 = great_plains_shamanism eu5 = inuit_religion eu5 = iroquoian_totemism eu5 = paiute_shamanism eu5 = pomo_shamanism eu5 = salishan_totemism eu5 = totemism } # folk_north_american_group
+link = { vic3 = animist eu5 = imunu_religion } # folk_papuan_group
+link = { vic3 = animist eu5 = erzya_religion eu5 = moksha_religion } # folk_permic_group
+link = { vic3 = animist eu5 = arutam_religion eu5 = cebil_religion eu5 = chango_religion eu5 = chanka_religion eu5 = chincha_religion eu5 = gos_religion eu5 = jama_religion eu5 = naylamp_religion eu5 = pava_religion eu5 = pi_religion eu5 = umina_religion eu5 = yastay_religion } # folk_peruvian_group
+link = { vic3 = animist eu5 = tapu_religion eu5 = tokelauan_religion } # folk_polynesian_group
+link = { vic3 = animist eu5 = adat_musi_religion eu5 = adat_puun_religion eu5 = aluk_religion eu5 = anitism_religion eu5 = arat_sabulungan_religion eu5 = banunut_religion eu5 = besavik_religion eu5 = buton_religion eu5 = degar_religion eu5 = dua_nggae_religion eu5 = enggano_religion eu5 = goma_religion eu5 = gorontalo_religion eu5 = ipok_religion eu5 = kaharingan_religion eu5 = kan_khwan_religion eu5 = kirin_koda_religion eu5 = kolano_religion eu5 = lamatuan_religion eu5 = lamoa_religion eu5 = malesung_religion eu5 = marapu_religion eu5 = minangkabau_religion eu5 = mitu_religion eu5 = momolianism_religion eu5 = naurus_religion eu5 = nyang_serai_religion eu5 = orang_laut_religion eu5 = orang_rimba_religion eu5 = pelebegu_religion eu5 = pengarap_asal_religion eu5 = piil_pesenggiri_religion eu5 = sanamahism eu5 = sangirese_religion eu5 = satsana_phi eu5 = sula_religion eu5 = tolaki_religion eu5 = tolotang_religion eu5 = tomanuru_religion eu5 = wetarese_religion } # folk_se_asian_group
+link = { vic3 = animist eu5 = jai_religion eu5 = maleiwa_religion eu5 = nacuco_religion eu5 = naoma_religion eu5 = sinu_religion eu5 = warao_religion eu5 = yage_religion eu5 = yopo_religion } # folk_south_american_group
+link = { vic3 = animist eu5 = chichimecah_religion } # tonal_group

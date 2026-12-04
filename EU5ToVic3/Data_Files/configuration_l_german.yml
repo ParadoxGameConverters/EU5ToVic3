@@ -6,6 +6,8 @@ l_german:
  EU5FOLDERTIP: "Der Pfad auf Ihrem Computer, auf dem Europa Universalis V installiert ist"
  EU5DOC: "Europa Universalis V-Dokumentenverzeichnis"
  EU5DOCTIP: "Ein Pfad auf Ihrem Computer, in dem Europa Universalis V temporäre Dateien speichert"
+ EU5STEAMMOD: "Europa Universalis V Steam Mod-Verzeichnis"
+ EU5STEAMMODTIP: "Der Pfad auf Ihrem Computer, in dem Europa Universalis V Steam-Workshop-Mods speichert"
  VIC3FOLDER: "Victoria 3-Installationsverzeichnis"
  VIC3FOLDERTIP: "Der Pfad auf Ihrem Computer, auf dem Victoria 3 installiert ist"
  VIC3MOD: "Victoria 3 Mod-Verzeichnis"

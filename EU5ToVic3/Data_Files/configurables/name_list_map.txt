@@ -1,0 +1,16 @@
+# EU5 keeps names on languages (and dialects, where they care to differ), so a generated culture normally borrows the
+# names of whatever it speaks. This file is the exception list: cultures, dialects, languages or groups whose EU5 names we don't have
+# (or don't like), and which get a name pool from name_lists.txt instead.
+#
+# This file is used for generating NEW culture definitions and won't override those vic3 cultures that already have names.
+#
+# Example usage:
+# link = { eu5 = culture1 eu5dialect = dialect1 eu5language = language1 eu5group = culturegroup1 name_pool = name_list_x name_pool = name_list_y }
+# More than one pool means the pools are merged. Mapping order is the same as with culture traits: culture, dialect, language, groups.
+
+# EU5 languages without names of their own
+link = { eu5language = gothic_language name_pool = name_list_gothic }
+link = { eu5language = sami_language name_pool = name_list_sami }
+
+# Romani dialects have no names, and hindustani names would be a stretch for Balkan Roma.
+link = { eu5dialect = romani_dialect name_pool = name_list_romanian name_pool = name_list_hungarian }
