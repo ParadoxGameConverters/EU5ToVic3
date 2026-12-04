@@ -67,6 +67,12 @@ class CountryManager: commonItems::parser
 		 const mappers::CoastalMapper& locationAdjacencies,
 		 bool extreme,
 		 bool absorb = false) const;
+	// Countries holding less than half a Vic3 state, all told, join a neighbor in one of their states: one of their people
+	// when free, one with the same overlord (or the overlord itself) when a subject. locationStates lists each EU5 location's Vic3
+	// provinces by the state they're in, stateSizes counts each state's provinces.
+	void mergeStateFragments(const std::map<std::string, std::vector<std::string>>& locationStates,
+		 const std::map<std::string, int>& stateSizes,
+		 const ProvinceManager& provinceManager) const;
 	// Empty nations always go. Landless ones go by the option: none, the dead whose people nobody else holds on their cores, or all.
 	void filterDeadNations(Configuration::DEADCORES removeType, const ProvinceManager& provinceManager);
 

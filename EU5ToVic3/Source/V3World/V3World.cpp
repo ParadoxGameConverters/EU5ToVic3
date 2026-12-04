@@ -1,10 +1,13 @@
 #include "V3World.h"
+#include "ClayManager/State/State.h"
 #include "CommonFunctions.h"
 #include "Configuration.h"
 #include "EU5World/World.h"
 #include "Log.h"
 #include "ModLoader/ModLoader.h"
 #include "OSCompatibilityLayer.h"
+#include "ProvinceManager/EU5Location.h"
+#include <ranges>
 
 V3::World::World(const Configuration& configuration, const EU5::World& sourceWorld):
 	 V3Path(configuration.getVic3Path()),
@@ -71,6 +74,22 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 
 	Log(LogLevel::Info) << "*** Hello Vicky 3, creating world. ***";
 	Log(LogLevel::Progress) << "46 %";
+	// Extreme cleanup: countries holding less than half a state join a neighbor before anything is cut into substates.
+	if (configBlock.colonialCleanup == Configuration::COLONIALCLEANUP::Extreme)
+	{
+		Log(LogLevel::Info) << "-> Folding State Fragments Into Their Neighbors";
+		std::map<std::string, std::vector<std::string>> locationStates;
+		for (const auto& country: sourceWorld.getCountryManager().getCountries() | std::views::values)
+			for (const auto& location: country->getLocations())
+				for (const auto& province: provinceMapper.getV3Provinces(location->getName()))
+					if (const auto& state = clayManager.getProvinceStateName(province); state)
+						locationStates[location->getName()].emplace_back(*state);
+		std::map<std::string, int> stateSizes;
+		for (const auto& [stateName, state]: clayManager.getStates())
+			stateSizes.emplace(stateName, static_cast<int>(state->getProvinces().size()));
+		sourceWorld.getCountryManager().mergeStateFragments(locationStates, stateSizes, sourceWorld.getProvinceManager());
+	}
+
 	// chunks and substate generation
 	clayManager.generateChunks(provinceMapper, sourceWorld.getProvinceManager());
 	clayManager.unDisputeChunkOwnership(sourceWorld.getCountryManager().getCountries());

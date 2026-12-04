@@ -715,6 +715,75 @@ TEST(EU5World_CountryManagerTests, coloniesNextDoorJoinTheirOverlordWhenAbsorbin
 	EXPECT_THAT(countryManager.getCountry("RUS")->getSubjects(), testing::UnorderedElementsAre("KAM", "ALK"));
 }
 
+TEST(EU5World_CountryManagerTests, countriesHoldingLessThanHalfAStateJoinANeighbor)
+{
+	std::stringstream countryInput;
+	countryInput << "tags={ 1=TRI 2=KOL 3=FRA 4=ZWE 5=LOR 6=ODD }\n";
+	countryInput << "database={\n";
+	countryInput << "\t1={ country_name=TRI capital=1 }\n";
+	countryInput << "\t2={ country_name=KOL capital=2 }\n";
+	countryInput << "\t3={ country_name=FRA capital=5 }\n";
+	countryInput << "\t4={ country_name=ZWE capital=6 }\n";
+	countryInput << "\t5={ country_name=LOR capital=7 }\n";
+	countryInput << "\t6={ country_name=ODD capital=10 }\n";
+	countryInput << "}\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(countryInput);
+
+	EU5::ProvinceManager provinceManager;
+	const std::vector<std::string> names{"trier", "koln", "bonn", "aachen", "paris", "zweibrucken", "nancy", "metz", "toul", "odd"};
+	for (auto id = 1; id <= 10; ++id)
+		provinceManager.registerLocation(id, names[id - 1]);
+	std::stringstream locationInput;
+	locationInput << "locations={ 1={ owner=1 } 2={ owner=2 } 3={ owner=2 } 4={ owner=2 } 5={ owner=3 }\n";
+	locationInput << "\t6={ owner=4 } 7={ owner=5 } 8={ owner=5 } 9={ owner=5 } 10={ owner=6 } }\n";
+	provinceManager.loadProvinces(locationInput);
+	provinceManager.linkCountries(countryManager);
+	countryManager.linkLocations(provinceManager);
+
+	// Zweibrücken and Lorraine are French vassals.
+	std::stringstream diplomacyInput;
+	diplomacyInput << "dependency={ first=3 second=4 named_targets={ { flag=subject_type target={ type=subject_type object=vassal } } } }\n";
+	diplomacyInput << "dependency={ first=3 second=5 named_targets={ { flag=subject_type target={ type=subject_type object=vassal } } } }\n";
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.loadDiplomacy(diplomacyInput);
+	diplomacyManager.linkCountries(countryManager);
+	countryManager.linkDiplomacy(diplomacyManager);
+
+	for (const auto& tag: {"TRI", "KOL", "ZWE", "LOR"})
+		countryManager.getCountry(tag)->setPrimaryCulture("rhenish");
+	countryManager.getCountry("FRA")->setPrimaryCulture("french");
+	countryManager.getCountry("ODD")->setPrimaryCulture("oddish");
+	for (const auto& tag: {"TRI", "KOL", "FRA", "ZWE", "LOR"})
+		countryManager.getCountry(tag)->setReligion("catholic");
+	countryManager.getCountry("ODD")->setReligion("odd");
+
+	// The Rhineland has 10 provinces. Trier holds 1, Cologne 3, France 2 there and 2 in the Île-de-France, of 4. Zweibrücken holds 1 and
+	// Lorraine 3 of Lorraine's 10. The Odd hold 1 of the Rhineland too, but nobody shares their people or faith.
+	const std::map<std::string, std::vector<std::string>> locationStates{{"trier", {"STATE_RHINELAND"}},
+		 {"koln", {"STATE_RHINELAND"}},
+		 {"bonn", {"STATE_RHINELAND"}},
+		 {"aachen", {"STATE_RHINELAND"}},
+		 {"paris", {"STATE_RHINELAND", "STATE_RHINELAND", "STATE_ILE_DE_FRANCE", "STATE_ILE_DE_FRANCE"}},
+		 {"zweibrucken", {"STATE_LORRAINE"}},
+		 {"nancy", {"STATE_LORRAINE"}},
+		 {"metz", {"STATE_LORRAINE"}},
+		 {"toul", {"STATE_LORRAINE"}},
+		 {"odd", {"STATE_RHINELAND"}}};
+	const std::map<std::string, int> stateSizes{{"STATE_RHINELAND", 10}, {"STATE_LORRAINE", 10}, {"STATE_ILE_DE_FRANCE", 4}};
+
+	countryManager.mergeStateFragments(locationStates, stateSizes, provinceManager);
+
+	// Trier joins Cologne, its own people, not France next door. Cologne then holds 4 of 10, under half, but has nobody to join.
+	EXPECT_EQ("KOL", provinceManager.getSeenLocationByID(1)->getOwnerTag());
+	EXPECT_EQ(4, countryManager.getCountry("KOL")->getLocations().size());
+	// Zweibrücken, a French vassal, joins Lorraine, another. Lorraine, now 4 of 10, would join France, but France isn't in Lorraine.
+	EXPECT_EQ("LOR", provinceManager.getSeenLocationByID(6)->getOwnerTag());
+	EXPECT_EQ(4, countryManager.getCountry("LOR")->getLocations().size());
+	EXPECT_EQ(1, countryManager.getCountry("ODD")->getLocations().size());
+	EXPECT_EQ(1, countryManager.getCountry("FRA")->getLocations().size());
+}
+
 TEST(EU5World_CountryManagerTests, landlessNationsAreDroppedByChoice)
 {
 	// Sweden holds Roskilde, full of Danes, and Turku, full of Swedes. Denmark and Finland have a core there each, and no land.

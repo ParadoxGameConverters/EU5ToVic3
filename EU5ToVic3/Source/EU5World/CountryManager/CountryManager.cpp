@@ -818,6 +818,104 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 	Log(LogLevel::Info) << "<> " << handedOver << " colonial locations handed over to colonies, " << keptBack << " kept by their overlords.";
 }
 
+void EU5::CountryManager::mergeStateFragments(const std::map<std::string, std::vector<std::string>>& locationStates,
+	 const std::map<std::string, int>& stateSizes,
+	 const ProvinceManager& provinceManager) const
+{
+	// How much of which state everyone holds, in Vic3 provinces.
+	std::map<std::string, std::map<std::string, int>> holdings;
+	for (const auto& [tag, country]: countries)
+		for (const auto& location: country->getLocations())
+			if (const auto& states = locationStates.find(location->getName()); states != locationStates.end())
+				for (const auto& state: states->second)
+					++holdings[tag][state];
+
+	auto sumHoldings = [](const std::map<std::string, int>& held) {
+		auto total = 0;
+		for (const auto& count: held | std::views::values)
+			total += count;
+		return total;
+	};
+	auto isFragment = [&holdings, &stateSizes](const std::string& tag) {
+		const auto& held = holdings[tag];
+		if (held.empty())
+			return false;
+		auto total = 0;
+		std::pair<std::string, int> mainState;
+		for (const auto& [state, count]: held)
+		{
+			total += count;
+			if (count > mainState.second)
+				mainState = {state, count};
+		}
+		const auto& size = stateSizes.find(mainState.first);
+		return size != stateSizes.end() && total * 2 < size->second;
+	};
+
+	std::vector<std::shared_ptr<Country>> fragments;
+	for (const auto& [tag, country]: countries)
+		if (isFragment(tag))
+			fragments.emplace_back(country);
+	std::ranges::sort(fragments, [&holdings, &sumHoldings](const auto& a, const auto& b) {
+		const auto sizeA = sumHoldings(holdings[a->getTag()]);
+		const auto sizeB = sumHoldings(holdings[b->getTag()]);
+		if (sizeA != sizeB)
+			return sizeA < sizeB;
+		return a->getTag() < b->getTag();
+	});
+
+	// Smallest first. Whoever grew past half a state by eating one is no fragment anymore.
+	auto merged = 0;
+	for (const auto& fragment: fragments)
+	{
+		if (fragment->getLocations().empty() || !isFragment(fragment->getTag()))
+			continue;
+		const auto& fragmentStates = holdings[fragment->getTag()];
+
+		std::shared_ptr<Country> best;
+		std::tuple<bool, bool, int, int> bestScore; // independent, our people, our share of the state, size.
+		for (const auto& [tag, candidate]: countries)
+		{
+			if (tag == fragment->getTag() || candidate->getLocations().empty())
+				continue;
+			auto shared = 0;
+			for (const auto& [state, count]: holdings[tag])
+				if (fragmentStates.contains(state))
+					shared += count;
+			if (shared == 0)
+				continue; // not a neighbor.
+
+			// Our faith alone won't do: a catholic imperial city would go to France.
+			if (fragment->getOverlord().empty())
+			{
+				if (candidate->getPrimaryCulture() != fragment->getPrimaryCulture())
+					continue;
+			}
+			else if (candidate->getOverlord() != fragment->getOverlord() && tag != fragment->getOverlord())
+				continue;
+
+			const std::tuple score{candidate->getOverlord().empty(),
+				 candidate->getPrimaryCulture() == fragment->getPrimaryCulture(),
+				 shared,
+				 static_cast<int>(candidate->getLocations().size())};
+			if (!best || score > bestScore)
+			{
+				best = candidate;
+				bestScore = score;
+			}
+		}
+		if (!best)
+			continue;
+
+		for (const auto& [state, count]: fragmentStates)
+			holdings[best->getTag()][state] += count;
+		holdings[fragment->getTag()].clear();
+		eatCountry(*best, *fragment, provinceManager);
+		++merged;
+	}
+	Log(LogLevel::Info) << "<> " << merged << " countries holding less than half a state joined a neighbor.";
+}
+
 void EU5::CountryManager::filterDeadNations(const Configuration::DEADCORES removeType, const ProvinceManager& provinceManager)
 {
 	// Nations without locations or cores are dead by definition as they can't be resurrected. DUMMY, pirates and mercenaries
