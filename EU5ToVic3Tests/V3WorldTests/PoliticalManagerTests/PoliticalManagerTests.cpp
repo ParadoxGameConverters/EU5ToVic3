@@ -452,9 +452,13 @@ TEST(V3World_PoliticalManagerTests, EurocentrismOverridesTechWithCulture)
 
 namespace
 {
-std::shared_ptr<V3::Country> prepLawCountry(const std::string& tag, const std::string& culture, const std::string& religion, const bool coastal)
+std::shared_ptr<V3::Country> prepLawCountry(const std::string& tag,
+	 const std::string& culture,
+	 const std::string& religion,
+	 const bool coastal,
+	 const std::string& government = "monarchy")
 {
-	std::stringstream input("government={ type=monarchy }");
+	std::stringstream input("government={ type=" + government + " }");
 	const auto eu5Country = std::make_shared<EU5::Country>(input, 1);
 	eu5Country->setTag(tag);
 
@@ -506,13 +510,52 @@ TEST(V3World_PoliticalManagerTests, LawGroupsGoOnlyToThoseTheyAreFor)
 	const auto& ind = politicalManager.getCountry("IND")->getProcessedData();
 	EXPECT_EQ("british_indian_caste_system", ind.socialHierarchy);
 	EXPECT_THAT(ind.laws, testing::UnorderedElementsAre("law_monarchy", "law_merchant_navy", "law_hindu_caste_codified", "law_religious_schools"));
-	EXPECT_EQ(1, ind.institutions.at("institution_schools")); // never more, it costs money.
+	EXPECT_EQ(1, ind.institutions.at("institution_schools")); // illiterate, so no more, it costs money.
 	const auto& bih = politicalManager.getCountry("BIH")->getProcessedData();
 	EXPECT_TRUE(bih.socialHierarchy.empty());
 	EXPECT_THAT(bih.laws, testing::UnorderedElementsAre("law_monarchy", "law_religious_schools"));
 	const auto& jap = politicalManager.getCountry("JAP")->getProcessedData();
 	EXPECT_EQ("edo_system", jap.socialHierarchy);
 	EXPECT_THAT(jap.laws, testing::UnorderedElementsAre("law_monarchy", "law_merchant_navy", "law_intermediate_edo_system", "law_religious_schools"));
+}
+
+TEST(V3World_PoliticalManagerTests, LiterateCountriesGetSchoolsAtFullInvestment)
+{
+	Mods mods;
+	mods.emplace_back("Laws", "TestFiles/configurables/laws_mod/");
+	const auto lawFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", mods);
+
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadLawMapperRules("TestFiles/configurables/law_map.txt");
+	politicalManager.loadLawDefinitions(lawFS);
+
+	// Republics map to no schools at all. Vic3 makes literate pops only from schools, so a literate republic gets the church's anyway.
+	const auto lit = prepLawCountry("LIT", "dutch", "protestant", false, "republic");
+	const auto ill = prepLawCountry("ILL", "dutch", "protestant", false, "republic");
+	auto data = lit->getProcessedData();
+	data.literacy = 0.4;
+	lit->setProcessedData(data);
+	data = ill->getProcessedData();
+	data.literacy = 0.05;
+	ill->setProcessedData(data);
+	// A literate monarchy has its schools by its own laws. They're paid for in full too.
+	const auto mon = prepLawCountry("MON", "dutch", "protestant", false);
+	data = mon->getProcessedData();
+	data.literacy = 0.2;
+	mon->setProcessedData(data);
+	politicalManager.addCountry({"LIT", lit});
+	politicalManager.addCountry({"ILL", ill});
+	politicalManager.addCountry({"MON", mon});
+
+	const mappers::CultureMapper cultureMapper;
+	const V3::ClayManager clayManager;
+	politicalManager.setupLaws(cultureMapper, clayManager);
+
+	EXPECT_TRUE(lit->getProcessedData().laws.contains("law_religious_schools"));
+	EXPECT_EQ(3, lit->getProcessedData().institutions.at("institution_schools"));
+	EXPECT_TRUE(ill->getProcessedData().laws.contains("law_no_schools"));
+	EXPECT_FALSE(ill->getProcessedData().institutions.contains("institution_schools"));
+	EXPECT_EQ(3, mon->getProcessedData().institutions.at("institution_schools"));
 }
 
 TEST(V3World_PoliticalManagerTests, ReleasablesTakeWholeStatesWhereTheyHoldMostOfThem)

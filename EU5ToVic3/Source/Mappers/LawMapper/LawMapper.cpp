@@ -121,6 +121,11 @@ std::optional<std::string> mappers::LawMapper::grantLawFromGroup(const std::stri
 	return std::nullopt;
 }
 
+bool mappers::LawMapper::canGrantLaw(const std::string& lawName, const V3::Country& country) const
+{
+	return laws.contains(lawName) && !isLawBlocked(lawName, country.getProcessedData().laws, country.getProcessedData().techs);
+}
+
 bool mappers::LawMapper::isLawBlocked(const std::string& lawName, const std::set<std::string>& existingLaws, const std::set<std::string>& existingTechs) const
 {
 	const auto& law = laws.at(lawName);

@@ -24,6 +24,11 @@ namespace
 // Westernization measures tech deficit against the leading pack: the most advanced tenth of the world's people.
 constexpr double LEADING_PACK_SHARE = 0.1;
 
+// The literacy effects we write only seed the game's setup. Vic3 then works literacy out from education access, which comes from a schools
+// law and the level of its institution, and without schools its peasants and laborers end up under 10% literate, whatever we wrote.
+// Countries above this get schools, at full investment, the way EU4ToVic3 did it.
+constexpr double LITERATE_COUNTRY = 0.15;
+
 double determineLeadingPackTech(std::vector<std::pair<double, double>> techsAndPopulations)
 {
 	/* EU4ToVic3 measured everyone against the single best. In EU5 that's a one-province bishopric or imperial city that researches like
@@ -567,16 +572,27 @@ void V3::PoliticalManager::setupInstitutions(const std::shared_ptr<Country>& cou
 			continue; // A law someone set without a definition. We warned about it when mapping.
 		if (const auto& institution = lawMapper.getLaws().at(law).institution; !institution.empty())
 		{
-			// EU4ToVic3 boosted schools to 3 to generate starting literacy. Our literacy is EU5's, and investment costs money every week,
-			// so everyone starts at 1.
-			country->addInstitution(institution, 1);
+			// Schools at full investment is what makes literate pops at game start. Everything else, and schools of the illiterate, start
+			// at 1, as investment costs money every week.
+			if (institution == "institution_schools" && country->getProcessedData().literacy >= LITERATE_COUNTRY)
+				country->addInstitution(institution, 3);
+			else
+				country->addInstitution(institution, 1);
 		}
 	}
 }
 
 void V3::PoliticalManager::grantLawFromGroup(const std::string& lawGroup, const std::shared_ptr<Country>& country) const
 {
-	if (const auto law = lawMapper.grantLawFromGroup(lawGroup, *country); law)
+	auto law = lawMapper.grantLawFromGroup(lawGroup, *country);
+
+	// EU5 policies rarely speak of schools, so most literate countries would get none, and with them no literacy. Those get the church's
+	// schools: the cheapest ones, and what most of the literate world had in the early 1800s.
+	if (lawGroup == "lawgroup_education_system" && (!law || *law == "law_no_schools") && country->getProcessedData().literacy >= LITERATE_COUNTRY &&
+		 lawMapper.canGrantLaw("law_religious_schools", *country))
+		law = "law_religious_schools";
+
+	if (law)
 	{
 		country->addLaw(*law);
 

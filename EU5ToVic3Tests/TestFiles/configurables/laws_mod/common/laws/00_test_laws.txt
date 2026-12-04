@@ -3,3 +3,4 @@ law_merchant_navy = { group = lawgroup_navy_model progressiveness = -50 }
 law_hindu_caste_codified = { group = lawgroup_caste_hegemony progressiveness = -25 }
 law_intermediate_edo_system = { group = lawgroup_edo_social_system progressiveness = -50 }
 law_religious_schools = { group = lawgroup_education_system progressiveness = 0 institution = institution_schools }
+law_no_schools = { group = lawgroup_education_system progressiveness = -50 }

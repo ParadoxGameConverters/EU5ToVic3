@@ -11,5 +11,6 @@ lawgroup_edo_social_system = {
 	law_intermediate_edo_system = { gov = { monarchy } }
 }
 lawgroup_education_system = {
+	law_no_schools = { gov = { republic } }
 	law_religious_schools = { gov = { monarchy } }
 }
