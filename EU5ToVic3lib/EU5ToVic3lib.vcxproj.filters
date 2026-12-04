@@ -1675,16 +1675,16 @@
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\DiplomaticMapper\DiplomaticMapper.h">
       <Filter>Mappers\DiplomaticMapper</Filter>
     </ClInclude>
-    <ClInclude Include="..\EU5ToVic3\Source\Vic3World\PoliticalManager\Diplomacy\Agreement.h">
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Agreement.h">
       <Filter>Vic3World\PoliticalManager\Diplomacy</Filter>
     </ClInclude>
-    <ClInclude Include="..\EU5ToVic3\Source\Vic3World\PoliticalManager\Diplomacy\PowerBloc.h">
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\PowerBloc.h">
       <Filter>Vic3World\PoliticalManager\Diplomacy</Filter>
     </ClInclude>
-    <ClInclude Include="..\EU5ToVic3\Source\Vic3World\PoliticalManager\Diplomacy\Relation.h">
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Relation.h">
       <Filter>Vic3World\PoliticalManager\Diplomacy</Filter>
     </ClInclude>
-    <ClInclude Include="..\EU5ToVic3\Source\Vic3World\PoliticalManager\Diplomacy\Treaty.h">
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Treaty.h">
       <Filter>Vic3World\PoliticalManager\Diplomacy</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Output\outDiplomacy\outDiplomacy.h">
