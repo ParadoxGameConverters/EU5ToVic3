@@ -375,7 +375,7 @@ void V3::EconomyManager::buildBuildings(const std::map<std::string, Law>& lawsMa
 
 			// Enter negotiation.
 			// Pick the substate with the most budget.
-			negotiateBuilding(subStatesByBudget[0],
+			const bool built = negotiateBuilding(subStatesByBudget[0],
 				 sectors,
 				 lawsMap,
 				 subStatesByBudget,
@@ -383,7 +383,17 @@ void V3::EconomyManager::buildBuildings(const std::map<std::string, Law>& lawsMa
 				 estimatedOwnershipFracs,
 				 defines.getWorkingAdultRatioBase(),
 				 market);
-			++counter;
+			if (built)
+				++counter;
+			else
+			{
+				// Nothing it may build: it leaves the table and hands its budget to the next in line, as finished substates do.
+				if (subStatesByBudget.size() >= 2)
+					subStatesByBudget[1]->spendCPBudget(-subStatesByBudget[0]->getCPBudget());
+				subStatesByBudget.erase(subStatesByBudget.begin());
+				if (subStatesByBudget.empty())
+					break;
+			}
 
 			// A Building has now been built, process for next round.
 			std::sort(subStatesByBudget.begin(), subStatesByBudget.end(), SubState::greaterBudget);
@@ -871,7 +881,7 @@ std::vector<std::shared_ptr<V3::SubState>> V3::EconomyManager::prepareSubStatesB
 	return subStatesByBudget;
 }
 
-void V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subState,
+bool V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subState,
 	 const std::map<std::string, std::shared_ptr<Sector>>& sectors,
 	 const std::map<std::string, Law>& lawsMap,
 	 const std::vector<std::shared_ptr<SubState>>& subStates,
@@ -880,10 +890,7 @@ void V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subS
 	 const double defaultRatio,
 	 MarketTracker& market) const
 {
-	// Whether or not the negotiation succeeds, a building MUST be built.
-
-	// Flag to see if negotiation was successful
-	bool talksFail = true;
+	// Whether or not the negotiation succeeds, a building MUST be built, unless the state has nothing left it may build. Returns whether one was.
 
 	// Find the building the state wants most that is in the country budget
 	subState->weightBuildings(buildingGroups,
@@ -915,29 +922,38 @@ void V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subS
 
 		// So we're a valid building in a valid sector and there is budget for us. Great!
 		buildBuilding(building, subState, sectors.at(sector.value()), lawsMap, subStates, estimatedPMs, estimatedOwnershipFracs, defaultRatio, market);
-		talksFail = false;
-		break;
+		return true;
 	}
 
-	if (talksFail && !sectors.empty())
+	// Negotiation failed: the state picks its favorite of the buildings the biggest sector pays for, or its favorite of all if it has none,
+	// and the biggest sector pays. Never one the treasury pays for: a sliver of a state with no land to farm would otherwise sink a whole
+	// budget into construction sectors (24 in one 1828 Kachin). Picking from the biggest sector first keeps the leftovers in their sectors,
+	// instead of piling them all into everyone's favorite, logging camps.
+	if (sectors.empty())
+		return false;
+	const auto& biggestSector = getSectorWithMostBudget(sectors);
+	std::shared_ptr<Building> favorite;
+	for (const auto& building: subState->getBuildings())
 	{
-		// Negotiation failed
-		// State picks its favorite building, takes from biggest sector
-		buildBuilding(subState->getBuildings()[0],
-			 subState,
-			 getSectorWithMostBudget(sectors),
-			 lawsMap,
-			 subStates,
-			 estimatedPMs,
-			 estimatedOwnershipFracs,
-			 defaultRatio,
-			 market);
+		if (building->getWeight() < 0 || buildingGroups.isGovernmentFunded(building->getBuildingGroup()))
+			continue;
+		if (!favorite)
+			favorite = building;
+		if (nationalBudgets.getSectorName(building->getName()) == biggestSector->getName())
+		{
+			favorite = building;
+			break;
+		}
 	}
-	else if (talksFail)
+
+	if (favorite)
 	{
-		// No sectors at all? Then nothing gets built here, and the substate gives up its budget so the loop can end.
-		subState->spendCPBudget(subState->getCPBudget());
+		buildBuilding(favorite, subState, biggestSector, lawsMap, subStates, estimatedPMs, estimatedOwnershipFracs, defaultRatio, market);
+		return true;
 	}
+
+	// Only buildings the treasury pays for left? Then nothing gets built here.
+	return false;
 }
 
 std::shared_ptr<V3::Sector> V3::EconomyManager::getSectorWithMostBudget(const std::map<std::string, std::shared_ptr<Sector>>& sectors)
