@@ -11,7 +11,6 @@
 #include "NationMergeMapper/NationMergeMapper.h"
 #include "ProvinceManager/EU5Location.h"
 #include "ProvinceManager/ProvinceManager.h"
-#include "ProvinceMapper/ProvinceMapper.h"
 #include "RegionManager/RegionManager.h"
 #include "ReligionManager/ReligionManager.h"
 #include "gtest/gtest.h"
@@ -435,29 +434,18 @@ TEST(EU5World_CountryManagerTests, colonialPowersHandTheirNewWorldLandToTheirCol
 	regionInput << "\tnorth_america = { caribbean_region = { cuba_area = { cuba_province = { havana } } } } }\n";
 	regionManager.loadRegions(regionInput);
 
-	// Salvador touches Bahia, Bahia touches Recife, Recife touches Natal. Santos shares Salvador's Vic3 province. Belem touches nobody.
-	std::stringstream mappingInput;
-	mappingInput << "0.0.0 = {\n";
-	mappingInput << "\tlink = { eu5 = lisboa vic3 = x000001 }\n";
-	mappingInput << "\tlink = { eu5 = salvador eu5 = santos vic3 = x000002 }\n";
-	mappingInput << "\tlink = { eu5 = bahia vic3 = x000003 }\n";
-	mappingInput << "\tlink = { eu5 = recife vic3 = x000004 }\n";
-	mappingInput << "\tlink = { eu5 = natal vic3 = x000005 }\n";
-	mappingInput << "\tlink = { eu5 = belem vic3 = x000006 }\n";
-	mappingInput << "\tlink = { eu5 = havana vic3 = x000008 }\n";
-	mappingInput << "\tlink = { eu5 = sevilla vic3 = x000009 }\n";
-	mappingInput << "}\n";
-	mappers::ProvinceMapper provinceMapper;
-	provinceMapper.loadProvinceMappings(mappingInput);
-	std::stringstream adjacencyInput("x000002 = { x000003 } x000003 = { x000002 x000004 } x000004 = { x000003 x000005 } x000005 = { x000004 }");
-	mappers::CoastalMapper coastalMapper;
-	coastalMapper.loadAdjacencies(adjacencyInput);
+	// Salvador touches Bahia and Santos, Bahia touches Recife, Recife touches Natal and the sea. Belem touches nobody.
+	std::stringstream adjacencyInput;
+	adjacencyInput << "salvador = { bahia santos } santos = { salvador } bahia = { salvador recife }\n";
+	adjacencyInput << "recife = { bahia natal atlantic } natal = { recife } atlantic = { recife }\n";
+	mappers::CoastalMapper locationAdjacencies;
+	locationAdjacencies.loadAdjacencies(adjacencyInput);
 
 	std::stringstream cleanupInput("region = south_america region = north_america");
 	mappers::ColonialCleanupMapper colonialCleanupMapper;
 	colonialCleanupMapper.loadColonialCleanup(cleanupInput);
 
-	countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceManager, provinceMapper, coastalMapper, false);
+	countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceManager, locationAdjacencies, false);
 
 	// Everything reaching Salvador through Portuguese land is Brazilian now, cores and all.
 	const auto& brazil = countryManager.getCountry("BRZ");
@@ -521,22 +509,15 @@ TEST(EU5World_CountryManagerTests, extremeCleanupLeavesOneColonyPerRegionAndColo
 	regionManager.loadRegions(regionInput);
 
 	// Hartford touches Boston. Philadelphia, El Paso and Havana touch nobody.
-	std::stringstream mappingInput;
-	mappingInput << "0.0.0 = {\n";
-	for (auto id = 1; id <= 9; ++id)
-		mappingInput << "\tlink = { eu5 = " << names[id - 1] << " vic3 = x00000" << id << " }\n";
-	mappingInput << "}\n";
-	mappers::ProvinceMapper provinceMapper;
-	provinceMapper.loadProvinceMappings(mappingInput);
-	std::stringstream adjacencyInput("x000002 = { x000006 } x000006 = { x000002 }");
-	mappers::CoastalMapper coastalMapper;
-	coastalMapper.loadAdjacencies(adjacencyInput);
+	std::stringstream adjacencyInput("boston = { hartford } hartford = { boston }");
+	mappers::CoastalMapper locationAdjacencies;
+	locationAdjacencies.loadAdjacencies(adjacencyInput);
 
 	std::stringstream cleanupInput("region = north_america");
 	mappers::ColonialCleanupMapper colonialCleanupMapper;
 	colonialCleanupMapper.loadColonialCleanup(cleanupInput);
 
-	countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceManager, provinceMapper, coastalMapper, true);
+	countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceManager, locationAdjacencies, true);
 
 	// Virginia is the bigger of the two east coast colonies, so it takes Massachusetts, Hartford beyond it, and Philadelphia nobody reached.
 	EXPECT_TRUE(countryManager.getCountry("MAS")->getLocations().empty());

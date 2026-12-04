@@ -10,7 +10,6 @@
 #include "NationMergeMapper/NationMergeMapper.h"
 #include "OSCompatibilityLayer.h"
 #include "ParserHelpers.h"
-#include "ProvinceMapper/ProvinceMapper.h"
 #include "rakaly.h"
 #include "zip.h"
 #include <cmath>
@@ -108,15 +107,12 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 		Log(LogLevel::Info) << "-> Handing Colonial Holdings to the Colonies";
 		mappers::ColonialCleanupMapper colonialCleanupMapper;
 		colonialCleanupMapper.loadColonialCleanup("configurables/colonial_cleanup.txt");
-		mappers::ProvinceMapper provinceMapper;
-		provinceMapper.loadProvinceMappings("configurables/province_mappings.txt");
-		mappers::CoastalMapper coastalMapper;
-		coastalMapper.loadAdjacencies("configurables/province_adjacencies.txt");
+		mappers::CoastalMapper locationAdjacencies;
+		locationAdjacencies.loadAdjacencies("configurables/location_adjacencies.txt");
 		countryManager.cleanUpColonies(colonialCleanupMapper,
 			 regionManager,
 			 provinceManager,
-			 provinceMapper,
-			 coastalMapper,
+			 locationAdjacencies,
 			 theConfiguration->configBlock.colonialCleanup == Configuration::COLONIALCLEANUP::Extreme);
 	}
 	Log(LogLevel::Progress) << "25 %";

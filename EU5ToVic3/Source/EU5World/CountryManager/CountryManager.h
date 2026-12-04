@@ -14,7 +14,6 @@ namespace mappers
 {
 class NationMergeMapper;
 class ColonialCleanupMapper;
-class ProvinceMapper;
 class CoastalMapper;
 } // namespace mappers
 namespace EU5
@@ -59,8 +58,7 @@ class CountryManager: commonItems::parser
 	void cleanUpColonies(const mappers::ColonialCleanupMapper& colonialCleanupMapper,
 		 const RegionManager& regionManager,
 		 const ProvinceManager& provinceManager,
-		 const mappers::ProvinceMapper& provinceMapper,
-		 const mappers::CoastalMapper& coastalMapper,
+		 const mappers::CoastalMapper& locationAdjacencies,
 		 bool extreme) const;
 	// Empty nations always go. Landless ones go by the option: none, the dead whose people nobody else holds on their cores, or all.
 	void filterDeadNations(Configuration::DEADCORES removeType, const ProvinceManager& provinceManager);
