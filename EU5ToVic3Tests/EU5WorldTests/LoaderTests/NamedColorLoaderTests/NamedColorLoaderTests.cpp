@@ -75,3 +75,25 @@ TEST(EU5World_NamedColorLoaderTests, colorsCanBeLoadedFromInstallation)
 	EXPECT_EQ("= rgb { 20 50 210 }", loader.getColorFactory().getColor("map_french").outputRgb());
 	EXPECT_EQ("= rgb { 204 204 0 }", loader.getColorFactory().getColor("religion_catholic").outputRgb());
 }
+
+TEST(EU5World_NamedColorLoaderTests, outOfRangeColorsAreClampedQuietly)
+{
+	std::stringstream input;
+	input << "colors = {\n";
+	input << "\tmap_SKO = rgb { 300 50 210 }\n";	  // Vanilla ships a few of these. Players can't do anything about it.
+	input << "\tmap_FRA = hsv360 { 0 100 100 }\n"; // and others go through untouched.
+	input << "\tmap_BRI = map_SKO\n";
+	input << "}\n";
+	EU5::NamedColorLoader loader;
+
+	std::stringstream log;
+	auto* coutBuffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	loader.loadNamedColors(input);
+	std::cout.rdbuf(coutBuffer);
+
+	EXPECT_EQ("= rgb { 255 50 210 }", loader.getColorFactory().getColor("map_SKO").outputRgb());
+	EXPECT_EQ("= rgb { 255 0 0 }", loader.getColorFactory().getColor("map_FRA").outputRgb());
+	EXPECT_EQ("= rgb { 255 50 210 }", loader.getColorFactory().getColor("map_BRI").outputRgb());
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("Clamping")));
+}

@@ -21,6 +21,9 @@ class NamedColorLoader: commonItems::parser
 
 	[[nodiscard]] const auto& getColorFactory() const { return colorFactory; }
 
+	// Reads a color as the factory would, but clamps rgb components to 0-255 first, quietly.
+	static commonItems::Color readColor(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
+
   private:
 	void registerKeys();
 

@@ -54,3 +54,25 @@ TEST(EU5World_CountrySetupTests, brokenColorsAreDroppedWithWarnings)
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country color is broken: map_nonexistent was not a cached color"));
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country secondary color is broken: Color has wrong number of components"));
 }
+
+TEST(EU5World_CountrySetupTests, outOfRangeColorsAreClampedQuietly)
+{
+	std::stringstream input;
+	input << "color = rgb { 261 66 63 }\n"; // Vanilla SYZ. Players can't do anything about it.
+	input << "color2 = rgb\n";
+	input << "\t{ 300 -5 7 }\n"; // brace on its own line, as in melted saves
+	input << "culture_definition = french\n";
+
+	std::stringstream log;
+	auto* coutBuffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const EU5::CountrySetup setup(input, commonItems::Color::Factory());
+	std::cout.rdbuf(coutBuffer);
+
+	ASSERT_TRUE(setup.getColor());
+	EXPECT_EQ("= rgb { 255 66 63 }", setup.getColor()->outputRgb());
+	ASSERT_TRUE(setup.getSecondaryColor());
+	EXPECT_EQ("= rgb { 255 0 7 }", setup.getSecondaryColor()->outputRgb());
+	EXPECT_EQ("french", setup.getCulture());
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("Clamping")));
+}

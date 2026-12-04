@@ -1,6 +1,7 @@
 #include "CountrySetup.h"
 #include "CommonRegexes.h"
 #include "Log.h"
+#include "NamedColorLoader/NamedColorLoader.h"
 #include "ParserHelpers.h"
 
 EU5::CountrySetup::CountrySetup(std::istream& theStream, const commonItems::Color::Factory& colorFactory)
@@ -15,7 +16,7 @@ void EU5::CountrySetup::registerKeys(const commonItems::Color::Factory& colorFac
 	registerKeyword("color", [this, &colorFactory](std::istream& theStream) {
 		try
 		{
-			color = colorFactory.getColor(theStream);
+			color = NamedColorLoader::readColor(theStream, colorFactory);
 		}
 		catch (const std::exception& e)
 		{
@@ -25,7 +26,7 @@ void EU5::CountrySetup::registerKeys(const commonItems::Color::Factory& colorFac
 	registerKeyword("color2", [this, &colorFactory](std::istream& theStream) {
 		try
 		{
-			secondaryColor = colorFactory.getColor(theStream);
+			secondaryColor = NamedColorLoader::readColor(theStream, colorFactory);
 		}
 		catch (const std::exception& e)
 		{
