@@ -29,14 +29,12 @@ void EU5::CountrySetupLoader::loadCountrySetups(std::istream& theStream, const c
 void EU5::CountrySetupLoader::registerKeys(const commonItems::Color::Factory& colorFactory)
 {
 	registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& tag, std::istream& theStream) {
-		const auto setupBlob = commonItems::stringOfItem(theStream).getString();
-		if (setupBlob.find('{') == std::string::npos)
+		const CountrySetup newSetup(theStream, colorFactory);
+		if (newSetup.foundScalar())
 		{
-			Log(LogLevel::Warning) << "Country setup for " << tag << " is not a block (" << setupBlob << "). Ignoring.";
+			Log(LogLevel::Warning) << "Country setup for " << tag << " is not a block (" << *newSetup.getScalar() << "). Ignoring.";
 			return;
 		}
-		std::stringstream setupStream(setupBlob);
-		const CountrySetup newSetup(setupStream, colorFactory);
 		if (!newSetup.getColor())
 			Log(LogLevel::Warning) << "Country setup for " << tag << " has no usable color. Vic3 side will paint it as it sees fit.";
 		countrySetups[tag] = newSetup; // Mods override.

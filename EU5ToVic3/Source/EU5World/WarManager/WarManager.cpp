@@ -22,11 +22,9 @@ void EU5::WarManager::registerKeys()
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& warID, std::istream& theStream) {
 		// Ended wars may linger as 123=none.
-		const auto suspiciousItem = commonItems::stringOfItem(theStream).getString();
-		if (suspiciousItem.find('{') == std::string::npos)
+		const auto newWar = std::make_shared<War>(theStream, std::stoll(warID));
+		if (newWar->foundScalar())
 			return;
-		auto warStream = std::stringstream(suspiciousItem);
-		const auto newWar = std::make_shared<War>(warStream, std::stoll(warID));
 		wars.emplace(newWar->getID(), newWar);
 	});
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);

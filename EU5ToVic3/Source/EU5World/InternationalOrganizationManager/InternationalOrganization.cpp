@@ -51,13 +51,8 @@ void EU5::InternationalOrganization::registerKeys()
 			policy = commonItems::getString(theStream);
 		});
 		policyParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		// A law that's no block (golden_bull=7) would have the parser eat whatever comes next.
-		const auto lawItem = commonItems::stringOfItem(theStream).getString();
-		if (lawItem.find('{') == std::string::npos)
-			return;
-		auto lawStream = std::stringstream(lawItem);
-		policyParser.parseStream(lawStream);
-		if (!policy.empty())
+		policyParser.parseStream(theStream); // A law that's no block (golden_bull=7) has no policy either.
+		if (!policyParser.foundScalar() && !policy.empty())
 			laws[law] = policy;
 	});
 }

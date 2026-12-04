@@ -14,6 +14,8 @@ namespace EU5
 class SaveCulture: commonItems::parser
 {
   public:
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
 	SaveCulture() = default;
 	SaveCulture(std::istream& theStream, int theID);
 

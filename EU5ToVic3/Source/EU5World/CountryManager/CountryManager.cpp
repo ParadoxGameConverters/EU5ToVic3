@@ -49,11 +49,9 @@ void EU5::CountryManager::registerKeys()
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& countryID, std::istream& theStream) {
 		// Countries that are gone for good may be left as 123=none.
-		const auto suspiciousItem = commonItems::stringOfItem(theStream).getString();
-		if (suspiciousItem.find('{') == std::string::npos)
+		const auto newCountry = std::make_shared<Country>(theStream, std::stoi(countryID));
+		if (newCountry->foundScalar())
 			return;
-		auto countryStream = std::stringstream(suspiciousItem);
-		const auto newCountry = std::make_shared<Country>(countryStream, std::stoi(countryID));
 		countriesByID.emplace(newCountry->getID(), newCountry);
 	});
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);

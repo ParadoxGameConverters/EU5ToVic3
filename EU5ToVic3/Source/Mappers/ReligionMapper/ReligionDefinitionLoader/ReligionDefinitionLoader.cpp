@@ -28,18 +28,17 @@ void mappers::ReligionDefinitionLoader::loadDefinitions(std::istream& theStream)
 void mappers::ReligionDefinitionLoader::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& religionKey, std::istream& theStream) {
-		const auto religionBlob = commonItems::stringOfItem(theStream).getString();
-		if (religionBlob.find('{') == std::string::npos)
+		const ReligionDefinitionEntry religionEntry(theStream);
+		if (religionEntry.foundScalar())
 		{
-			Log(LogLevel::Warning) << "Religion definition " << religionKey << " is not a block (" << religionBlob << "). Ignoring.";
+			Log(LogLevel::Warning) << "Religion definition " << religionKey << " is not a block (" << *religionEntry.getScalar() << "). Ignoring.";
 			return;
 		}
 		// blankMod ships REPLACE_OR_CREATE:nestorian and friends. The religion is still nestorian.
 		auto religionName = religionKey;
 		if (const auto colon = religionName.find(':'); colon != std::string::npos)
 			religionName = religionName.substr(colon + 1);
-		std::stringstream religionStream(religionBlob);
-		auto relDef = ReligionDefinitionEntry(religionStream).getReligionDef();
+		auto relDef = religionEntry.getReligionDef();
 		relDef.name = religionName;
 		relDef.skipExport = true;						  // Whatever we read from disk is in the game already.
 		religionDefinitions[religionName] = relDef; // Mods override.

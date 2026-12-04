@@ -8,6 +8,8 @@ namespace mappers
 class ReligionDefinitionEntry: commonItems::parser
 {
   public:
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
 	explicit ReligionDefinitionEntry(std::istream& theStream);
 
 	[[nodiscard]] const auto& getReligionDef() const { return religionDef; }

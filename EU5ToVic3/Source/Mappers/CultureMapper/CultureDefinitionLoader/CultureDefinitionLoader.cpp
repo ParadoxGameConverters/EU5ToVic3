@@ -189,16 +189,15 @@ void mappers::CultureDefinitionLoader::loadDefinitions(std::istream& theStream)
 void mappers::CultureDefinitionLoader::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& cultureNameStr, std::istream& theStream) {
-		// A "culture = none" from a broken mod would otherwise swallow the culture after it.
-		const auto cultureBlob = commonItems::stringOfItem(theStream).getString();
-		if (cultureBlob.find('{') == std::string::npos)
+		// A "culture = none" from a broken mod comes to us as a lone value.
+		const CultureDefinitionEntry cultureEntry(theStream, skipProcessing, skipExport);
+		if (cultureEntry.foundScalar())
 		{
-			Log(LogLevel::Warning) << "Culture definition " << cultureNameStr << " is not a block (" << cultureBlob << "). Ignoring.";
+			Log(LogLevel::Warning) << "Culture definition " << cultureNameStr << " is not a block (" << *cultureEntry.getScalar() << "). Ignoring.";
 			return;
 		}
-		std::stringstream cultureStream(cultureBlob);
 		const auto [operation, cultureName] = determineOperationAndName(cultureNameStr);
-		auto relDef = CultureDefinitionEntry(cultureStream, skipProcessing, skipExport).getCultureDef();
+		auto relDef = cultureEntry.getCultureDef();
 		relDef.operation = operation;
 		relDef.name = cultureName;
 		applyDefinition(std::move(relDef));

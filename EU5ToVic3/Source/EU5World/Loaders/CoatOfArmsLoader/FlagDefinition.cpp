@@ -29,9 +29,12 @@ void EU5::FlagDefinition::registerKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	triggerParser.registerRegex(commonItems::catchallRegex, [this](const std::string& condition, std::istream& theStream) {
-		const auto value = commonItems::stringOfItem(theStream).getString();
-		if (condition.starts_with("coa_def_") && (value == "= yes" || value == "= no"))
-			conditions.emplace_back(condition, value == "= yes");
+		parser valueParser; // coa_def_republic_flag_trigger = yes is a lone value. A block is a condition we don't speak.
+		valueParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+		valueParser.parseStream(theStream);
+		const auto& value = valueParser.getScalar();
+		if (condition.starts_with("coa_def_") && (value == "yes" || value == "no"))
+			conditions.emplace_back(condition, value == "yes");
 		else
 			understood = false;
 	});

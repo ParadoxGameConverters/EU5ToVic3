@@ -66,54 +66,51 @@ void EU5::CultureLoader::loadLanguageFamilies(std::istream& theStream, const com
 void EU5::CultureLoader::registerKeys(const commonItems::Color::Factory& colorFactory)
 {
 	// Every entry in every one of these files is supposed to be a block. Modded files are not always what they're supposed to be,
-	// and a "culture = none" would have a parser eat the next culture whole, so we look before we leap.
+	// and a "culture = none" comes to us as a lone value, which we skip.
 	registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& cultureName, std::istream& theStream) {
-		const auto cultureBlob = commonItems::stringOfItem(theStream).getString();
-		if (cultureBlob.find('{') == std::string::npos)
+		const CultureParser newCulture(theStream, colorFactory);
+		if (newCulture.foundScalar())
 		{
-			Log(LogLevel::Warning) << "Culture " << cultureName << " is not a block (" << cultureBlob << "). Ignoring.";
+			Log(LogLevel::Warning) << "Culture " << cultureName << " is not a block (" << *newCulture.getScalar() << "). Ignoring.";
 			return;
 		}
-		std::stringstream cultureStream(cultureBlob);
 		// Later definitions (mods) override earlier ones. A culture redefined is a culture replaced, not merged.
-		cultures[cultureName] = CultureParser(cultureStream, colorFactory);
+		cultures[cultureName] = newCulture;
 	});
 
 	cultureGroupsParser.registerRegex(commonItems::catchallRegex, [this](const std::string& groupName, std::istream& theStream) {
 		// Culture groups are names with modifiers attached. We need the names.
-		const auto groupBlob = commonItems::stringOfItem(theStream).getString();
-		if (groupBlob.find('{') == std::string::npos)
+		commonItems::parser groupParser;
+		groupParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+		groupParser.parseStream(theStream);
+		if (groupParser.foundScalar())
 		{
-			Log(LogLevel::Warning) << "Culture group " << groupName << " is not a block (" << groupBlob << "). Ignoring.";
+			Log(LogLevel::Warning) << "Culture group " << groupName << " is not a block (" << *groupParser.getScalar() << "). Ignoring.";
 			return;
 		}
 		cultureGroupNames.emplace(groupName);
 	});
 
 	languagesParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& languageName, std::istream& theStream) {
-		const auto languageBlob = commonItems::stringOfItem(theStream).getString();
-		if (languageBlob.find('{') == std::string::npos)
+		const LanguageParser newLanguage(theStream, colorFactory);
+		if (newLanguage.foundScalar())
 		{
-			Log(LogLevel::Warning) << "Language " << languageName << " is not a block (" << languageBlob << "). Ignoring.";
+			Log(LogLevel::Warning) << "Language " << languageName << " is not a block (" << *newLanguage.getScalar() << "). Ignoring.";
 			return;
 		}
-		std::stringstream languageStream(languageBlob);
-		const LanguageParser newLanguage(languageStream, colorFactory);
 		languages[languageName] = newLanguage;
 		for (const auto& dialectName: newLanguage.getDialects() | std::views::keys)
 			dialectLanguages[dialectName] = languageName;
 	});
 
 	languageFamiliesParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& familyName, std::istream& theStream) {
-		const auto familyBlob = commonItems::stringOfItem(theStream).getString();
-		if (familyBlob.find('{') == std::string::npos)
+		// Families are a color and nothing else. A language parser will do just fine for a color.
+		const LanguageParser newFamily(theStream, colorFactory);
+		if (newFamily.foundScalar())
 		{
-			Log(LogLevel::Warning) << "Language family " << familyName << " is not a block (" << familyBlob << "). Ignoring.";
+			Log(LogLevel::Warning) << "Language family " << familyName << " is not a block (" << *newFamily.getScalar() << "). Ignoring.";
 			return;
 		}
-		// Families are a color and nothing else. A language parser will do just fine for a color.
-		std::stringstream familyStream(familyBlob);
-		const LanguageParser newFamily(familyStream, colorFactory);
 		languageFamilies[familyName] = newFamily.getColor();
 	});
 }

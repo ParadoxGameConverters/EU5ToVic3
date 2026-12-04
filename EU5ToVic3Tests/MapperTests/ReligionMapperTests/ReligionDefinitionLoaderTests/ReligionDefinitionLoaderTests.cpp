@@ -44,6 +44,6 @@ TEST(Mappers_ReligionDefinitionLoaderTests, GarbageReligionIsIgnored)
 	std::cout.rdbuf(cout_buffer);
 
 	EXPECT_FALSE(loader.getReligionDef("broken_religion"));
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Religion definition broken_religion is not a block (= none). Ignoring.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Religion definition broken_religion is not a block (none). Ignoring.)"));
 	EXPECT_EQ(4, loader.getReligionDefs().size());
 }

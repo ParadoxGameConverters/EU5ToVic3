@@ -22,11 +22,9 @@ void EU5::CultureManager::registerKeys()
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& cultureID, std::istream& theStream) {
 		// Deleted entries are left behind as 123=none. Those we skip.
-		const auto suspiciousItem = commonItems::stringOfItem(theStream).getString();
-		if (suspiciousItem.find('{') == std::string::npos)
+		const auto newCulture = std::make_shared<SaveCulture>(theStream, std::stoi(cultureID));
+		if (newCulture->foundScalar())
 			return;
-		auto cultureStream = std::stringstream(suspiciousItem);
-		const auto newCulture = std::make_shared<SaveCulture>(cultureStream, std::stoi(cultureID));
 		if (newCulture->getName().empty())
 		{
 			Log(LogLevel::Warning) << "Culture " << cultureID << " has neither name nor definition. Dropping it.";

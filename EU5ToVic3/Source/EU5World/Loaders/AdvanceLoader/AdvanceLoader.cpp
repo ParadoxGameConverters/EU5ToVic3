@@ -79,10 +79,6 @@ void EU5::AdvanceLoader::loadAdvances(std::istream& theStream)
 void EU5::AdvanceLoader::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& advanceName, std::istream& theStream) {
-		const auto advanceBlob = commonItems::stringOfItem(theStream).getString();
-		if (advanceBlob.find('{') == std::string::npos)
-			return; // Not an advance. Variables (@x = 5) and junk.
-
 		Advance advance;
 		advance.name = advanceName;
 		std::string declaredCategory;
@@ -100,8 +96,9 @@ void EU5::AdvanceLoader::registerKeys()
 			if (const auto& category = categorizeKey(key); category)
 				++votes[*category];
 		});
-		std::stringstream advanceStream(advanceBlob);
-		advanceParser.parseStream(advanceStream);
+		advanceParser.parseStream(theStream);
+		if (advanceParser.foundScalar())
+			return; // Not an advance. Variables (@x = 5) and junk.
 
 		if (declaredCategory == "adm" || declaredCategory == "dip" || declaredCategory == "mil")
 			advance.category = declaredCategory;

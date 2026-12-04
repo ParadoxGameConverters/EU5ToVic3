@@ -30,15 +30,14 @@ void mappers::TraitDefinitionLoader::loadDefinitions(std::istream& theStream)
 void mappers::TraitDefinitionLoader::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& traitName, std::istream& theStream) {
-		// A "trait = yes" would eat the next trait whole. Look before we leap.
-		const auto traitBlob = commonItems::stringOfItem(theStream).getString();
-		if (traitBlob.find('{') == std::string::npos)
+		// A "trait = yes" comes to us as a lone value.
+		const TraitDefinitionEntry traitEntry(theStream);
+		if (traitEntry.foundScalar())
 		{
-			Log(LogLevel::Warning) << "Discrimination trait " << traitName << " is not a block (" << traitBlob << "). Ignoring.";
+			Log(LogLevel::Warning) << "Discrimination trait " << traitName << " is not a block (" << *traitEntry.getScalar() << "). Ignoring.";
 			return;
 		}
-		std::stringstream traitStream(traitBlob);
-		auto traitDef = TraitDefinitionEntry(traitStream).getTraitDef();
+		auto traitDef = traitEntry.getTraitDef();
 		traitDef.name = traitName;
 		traitDefinitions[traitName] = traitDef; // Mods override.
 	});

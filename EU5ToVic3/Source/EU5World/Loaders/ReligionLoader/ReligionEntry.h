@@ -9,6 +9,8 @@ namespace EU5
 class ReligionEntry: commonItems::parser
 {
   public:
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
 	ReligionEntry(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
 
 	[[nodiscard]] const auto& getGroup() const { return group; }

@@ -46,5 +46,5 @@ TEST(Mappers_TraitDefinitionLoaderTests, TraitsCanBeRetrieved)
 
 	// broken_trait = yes is junk.
 	EXPECT_FALSE(loader.getDefinitions().contains("broken_trait"));
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Discrimination trait broken_trait is not a block (= yes). Ignoring.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Discrimination trait broken_trait is not a block (yes). Ignoring.)"));
 }

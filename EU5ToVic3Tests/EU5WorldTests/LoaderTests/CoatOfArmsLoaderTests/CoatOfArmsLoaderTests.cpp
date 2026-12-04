@@ -59,7 +59,7 @@ TEST(EU5World_CoatOfArmsLoaderTests, junkInsteadOfCoatsIsIgnoredWithWarning)
 
 	EXPECT_EQ(nullptr, loader.getCoatOfArms("SWE"));
 	EXPECT_TRUE(loader.getCoatOfArms("DAN"));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Coat of arms SWE is not a block (= none). Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Coat of arms SWE is not a block (none). Ignoring."));
 }
 
 TEST(EU5World_CoatOfArmsLoaderTests, coatsCanBeLoadedFromInstallation)

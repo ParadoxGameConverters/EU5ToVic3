@@ -27,22 +27,14 @@ void mappers::CoASubstitutionMapper::registerKeys()
 {
 	for (const auto& folder: {"colored_emblems", "textured_emblems", "patterns"})
 		registerKeyword(folder, [this, folder](std::istream& theStream) {
-			const auto sectionBlob = commonItems::stringOfItem(theStream).getString();
-			if (sectionBlob.find('{') == std::string::npos)
-				return; // patterns = 7, someone's been editing.
-			std::stringstream sectionStream(sectionBlob);
 			currentFolder = folder;
-			sectionParser.parseStream(sectionStream);
+			sectionParser.parseStream(theStream); // patterns = 7, someone's been editing, is a lone value and nothing more.
 		});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	sectionParser.registerKeyword("link", [this](std::istream& theStream) {
-		const auto linkBlob = commonItems::stringOfItem(theStream).getString();
-		if (linkBlob.find('{') == std::string::npos)
-			return;
-		std::stringstream linkStream(linkBlob);
-		const CoASubstitutionMapping mapping(linkStream);
-		if (mapping.getVic3Texture().empty())
+		const CoASubstitutionMapping mapping(theStream);
+		if (mapping.foundScalar() || mapping.getVic3Texture().empty())
 			return; // Nothing to stand in. Intentional or not, we can't use it.
 		for (const auto& eu5Texture: mapping.getEU5Textures())
 			substitutions[currentFolder].emplace(eu5Texture, mapping.getVic3Texture()); // First one wins.

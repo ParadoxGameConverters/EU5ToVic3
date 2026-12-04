@@ -168,10 +168,10 @@ TEST(EU5World_CultureLoaderTests, garbageEntriesAreSkippedWithWarnings)
 	EXPECT_EQ("french_language", loader.getCultures().at("french").getLanguage());
 	EXPECT_EQ(1, loader.getLanguages().size());
 	EXPECT_THAT(loader.getCultureGroupNames(), ElementsAre("french_group"));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture broken_culture is not a block (= none). Ignoring."));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture another_broken_culture is not a block (= 7). Ignoring."));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Language broken_language is not a block (= none). Ignoring."));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture group broken_group is not a block (= none). Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture broken_culture is not a block (none). Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture another_broken_culture is not a block (7). Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Language broken_language is not a block (none). Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture group broken_group is not a block (none). Ignoring."));
 }
 
 TEST(EU5World_CultureLoaderTests, culturesCanBeLoadedFromInstallation)

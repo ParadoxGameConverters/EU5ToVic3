@@ -33,20 +33,14 @@ void EU5::War::registerKeys()
 	});
 	registerKeyword("war_name", [this](std::istream& theStream) {
 		// Either war_name=SCALIGER_WAR_NAME or war_name={ name=CRUSADE_WAR_NAME ... }
-		const auto warNameItem = commonItems::stringOfItem(theStream).getString();
-		if (warNameItem.find('{') == std::string::npos)
-		{
-			auto nameStream = std::stringstream(warNameItem);
-			name = commonItems::getString(nameStream);
-			return;
-		}
-		auto nameStream = std::stringstream(warNameItem);
 		parser nameParser;
 		nameParser.registerKeyword("name", [this](std::istream& theStream) {
 			name = commonItems::getString(theStream);
 		});
 		nameParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		nameParser.parseStream(nameStream);
+		nameParser.parseStream(theStream);
+		if (nameParser.foundScalar())
+			name = *nameParser.getScalar();
 	});
 	registerKeyword("start_date", [this](std::istream& theStream) {
 		startDate = date(commonItems::getString(theStream));

@@ -20,11 +20,9 @@ void EU5::BuildingManager::registerKeys()
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& buildingID, std::istream& theStream) {
 		// Demolished buildings may leave 123=none behind.
-		const auto suspiciousItem = commonItems::stringOfItem(theStream).getString();
-		if (suspiciousItem.find('{') == std::string::npos)
+		const auto newBuilding = std::make_shared<Building>(theStream, std::stoll(buildingID));
+		if (newBuilding->foundScalar())
 			return;
-		auto buildingStream = std::stringstream(suspiciousItem);
-		const auto newBuilding = std::make_shared<Building>(buildingStream, std::stoll(buildingID));
 		if (newBuilding->getType().empty())
 		{
 			Log(LogLevel::Warning) << "Building " << buildingID << " has no type. Dropping it.";

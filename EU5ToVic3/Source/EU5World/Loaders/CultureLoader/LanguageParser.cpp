@@ -70,14 +70,13 @@ void EU5::LanguageParser::registerKeys(const commonItems::Color::Factory& colorF
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	dialectsParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& dialectName, std::istream& theStream) {
-		const auto dialectBlob = commonItems::stringOfItem(theStream).getString();
-		if (dialectBlob.find('{') == std::string::npos)
+		// A bit of recursion is good for the soul.
+		const auto dialect = std::make_shared<LanguageParser>(theStream, colorFactory);
+		if (dialect->foundScalar())
 		{
-			Log(LogLevel::Warning) << "Dialect " << dialectName << " is not a block (" << dialectBlob << "). Ignoring.";
+			Log(LogLevel::Warning) << "Dialect " << dialectName << " is not a block (" << *dialect->getScalar() << "). Ignoring.";
 			return;
 		}
-		// A bit of recursion is good for the soul.
-		std::stringstream dialectStream(dialectBlob);
-		dialects[dialectName] = std::make_shared<LanguageParser>(dialectStream, colorFactory);
+		dialects[dialectName] = dialect;
 	});
 }

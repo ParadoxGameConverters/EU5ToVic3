@@ -72,14 +72,13 @@ void EU5::CoatOfArmsLoader::registerKeys()
 {
 	registerKeyword("template", commonItems::ignoreItem); // Random generation templates. Not coats, and no country flies them.
 	registerRegex(commonItems::catchallRegex, [this](const std::string& key, std::istream& theStream) {
-		const auto coaBlob = commonItems::stringOfItem(theStream).getString();
-		if (coaBlob.find('{') == std::string::npos)
+		const auto coa = std::make_shared<CoatOfArms>(theStream);
+		if (coa->foundScalar())
 		{
-			Log(LogLevel::Warning) << "Coat of arms " << key << " is not a block (" << coaBlob << "). Ignoring.";
+			Log(LogLevel::Warning) << "Coat of arms " << key << " is not a block (" << *coa->getScalar() << "). Ignoring.";
 			return;
 		}
-		std::stringstream coaStream(coaBlob);
-		coatsOfArms[key] = std::make_shared<CoatOfArms>(coaStream); // Mods override.
+		coatsOfArms[key] = coa; // Mods override.
 	});
 }
 
@@ -94,11 +93,10 @@ void EU5::CoatOfArmsLoader::registerDynamicKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& ID, std::istream& theStream) {
-		const auto coaBlob = commonItems::stringOfItem(theStream).getString();
-		if (coaBlob.find('{') == std::string::npos)
+		const auto coa = std::make_shared<CoatOfArms>(theStream);
+		if (coa->foundScalar())
 			return; // 123=none, the usual junk.
-		std::stringstream coaStream(coaBlob);
-		dynamicCoatsOfArms[std::stoll(ID)] = std::make_shared<CoatOfArms>(coaStream);
+		dynamicCoatsOfArms[std::stoll(ID)] = coa;
 	});
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 

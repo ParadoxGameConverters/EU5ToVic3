@@ -72,8 +72,8 @@ TEST(EU5World_CountrySetupLoaderTests, garbageEntriesAreSkippedWithWarnings)
 	EXPECT_EQ(2, loader.getCountrySetups().size());
 	EXPECT_TRUE(loader.getColor("FRA"));
 	EXPECT_FALSE(loader.getColor("ZZZ"));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country setup for XXX is not a block (= none). Ignoring."));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country setup for YYY is not a block (= 7). Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country setup for XXX is not a block (none). Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country setup for YYY is not a block (7). Ignoring."));
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country setup for ZZZ has no usable color."));
 }
 

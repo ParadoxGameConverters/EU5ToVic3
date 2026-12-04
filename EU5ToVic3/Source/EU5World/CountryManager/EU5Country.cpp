@@ -47,14 +47,7 @@ EU5::Country::Country(std::istream& theStream, const int theID): countryID(theID
 void EU5::Country::registerKeys()
 {
 	registerKeyword("country_name", [this](std::istream& theStream) {
-		// Most countries are plainly named. Formed and renamed ones get a block, and reading that as a string derails the entire country.
-		const auto nameItem = commonItems::stringOfItem(theStream).getString();
-		auto nameStream = std::stringstream(nameItem);
-		if (nameItem.find('{') == std::string::npos)
-		{
-			nameKey = commonItems::getString(nameStream);
-			return;
-		}
+		// Most countries are plainly named. Formed and renamed ones get a block.
 		std::string name;
 		std::string overrideName;
 		std::string overrideAdjective;
@@ -78,7 +71,12 @@ void EU5::Country::registerKeys()
 			adjectiveParser.parseStream(theStream);
 		});
 		nameParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		nameParser.parseStream(nameStream);
+		nameParser.parseStream(theStream);
+		if (nameParser.foundScalar())
+		{
+			nameKey = *nameParser.getScalar();
+			return;
+		}
 
 		nameKey = overrideName.empty() ? name : overrideName;
 		adjectiveKey = overrideAdjective.empty() ? adjective : overrideAdjective;

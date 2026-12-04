@@ -29,15 +29,13 @@ void V3::GeographicRegionLoader::registerKeys()
 {
 	registerKeyword(commonItems::utf8BOM, commonItems::ignoreItem);
 	registerRegex(commonItems::catchallRegex, [this](const std::string& regionName, std::istream& theStream) {
-		// Look before we leap, a "geographic_region_x = none" would otherwise swallow whatever comes after it.
-		const auto regionBlob = commonItems::stringOfItem(theStream).getString();
-		if (regionBlob.find('{') == std::string::npos)
+		// A "geographic_region_x = none" comes to us as a lone value.
+		const auto region = std::make_shared<GeographicRegion>(theStream, regionName);
+		if (region->foundScalar())
 		{
-			Log(LogLevel::Warning) << "Geographic region " << regionName << " is not a block (" << regionBlob << "). Ignoring.";
+			Log(LogLevel::Warning) << "Geographic region " << regionName << " is not a block (" << *region->getScalar() << "). Ignoring.";
 			return;
 		}
-		std::stringstream regionStream(regionBlob);
-		const auto region = std::make_shared<GeographicRegion>(regionStream, regionName);
 
 		if (region->getStrategicRegions().empty() && region->getStateRegions().empty())
 			Log(LogLevel::Warning) << "Geographic region " << regionName << " lists neither strategic regions nor states. It will match nothing.";

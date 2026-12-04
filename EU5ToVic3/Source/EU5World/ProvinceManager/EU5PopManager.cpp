@@ -25,11 +25,10 @@ void EU5::PopManager::registerKeys()
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& popID, std::istream& theStream) {
 		// Dead pops linger as 123=none.
-		const auto suspiciousItem = commonItems::stringOfItem(theStream).getString();
-		if (suspiciousItem.find('{') == std::string::npos)
+		const auto newPop = std::make_shared<Pop>(theStream);
+		if (newPop->foundScalar())
 			return;
-		auto popStream = std::stringstream(suspiciousItem);
-		pops.emplace(std::stoll(popID), std::make_shared<Pop>(popStream));
+		pops.emplace(std::stoll(popID), newPop);
 	});
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

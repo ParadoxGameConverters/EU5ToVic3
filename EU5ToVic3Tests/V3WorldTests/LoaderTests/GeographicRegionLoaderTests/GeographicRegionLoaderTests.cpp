@@ -57,7 +57,7 @@ TEST(V3World_GeographicRegionLoaderTests, junkRegionsAreSkippedWithWarning)
 
 	std::cout.rdbuf(cout_buffer);
 
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Geographic region geographic_region_junk is not a block (= 123). Ignoring.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Geographic region geographic_region_junk is not a block (123). Ignoring.)"));
 	EXPECT_FALSE(loader.getGeographicRegions().contains("geographic_region_junk"));
 	ASSERT_TRUE(loader.getGeographicRegions().contains("geographic_region_after_junk")); // and the junk didn't swallow its neighbor.
 	EXPECT_EQ("after", loader.getGeographicRegions().at("geographic_region_after_junk")->getShortKey());

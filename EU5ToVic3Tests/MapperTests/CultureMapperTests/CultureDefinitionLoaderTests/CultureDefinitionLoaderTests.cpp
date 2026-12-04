@@ -251,7 +251,7 @@ TEST(Mappers_CultureDefinitionLoaderTests, GarbageCultureIsIgnoredWithAWarning)
 	std::cout.rdbuf(cout_buffer);
 
 	// The broken culture doesn't get to eat gondi.
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Culture definition broken is not a block (= none). Ignoring.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Culture definition broken is not a block (none). Ignoring.)"));
 	EXPECT_FALSE(loader.getDefinitions().contains("broken"));
 	ASSERT_TRUE(loader.getDefinitions().contains("gondi"));
 	EXPECT_EQ("heritage_base", loader.getDefinitions().at("gondi").heritage);

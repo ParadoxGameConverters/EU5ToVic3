@@ -23,11 +23,9 @@ void EU5::InternationalOrganizationManager::registerKeys()
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& organizationID, std::istream& theStream) {
 		// Disbanded organizations may linger as 123=none.
-		const auto suspiciousItem = commonItems::stringOfItem(theStream).getString();
-		if (suspiciousItem.find('{') == std::string::npos)
+		const auto newOrganization = std::make_shared<InternationalOrganization>(theStream, std::stoi(organizationID));
+		if (newOrganization->foundScalar())
 			return;
-		auto organizationStream = std::stringstream(suspiciousItem);
-		const auto newOrganization = std::make_shared<InternationalOrganization>(organizationStream, std::stoi(organizationID));
 		if (newOrganization->getType().empty())
 		{
 			Log(LogLevel::Warning) << "International organization " << organizationID << " has no type. Ignoring it.";

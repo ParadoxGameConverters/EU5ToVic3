@@ -8,6 +8,8 @@ namespace EU5
 class CountrySetup: commonItems::parser
 {
   public:
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
 	CountrySetup() = default;
 	CountrySetup(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
 

@@ -26,6 +26,8 @@ namespace EU5
 class InternationalOrganization: commonItems::parser
 {
   public:
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
 	InternationalOrganization() = default;
 	InternationalOrganization(std::istream& theStream, int theID);
 

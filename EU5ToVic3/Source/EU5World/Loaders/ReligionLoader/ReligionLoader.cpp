@@ -42,16 +42,14 @@ void EU5::ReligionLoader::loadReligionGroups(std::istream& theStream, const comm
 
 void EU5::ReligionLoader::registerKeys(const commonItems::Color::Factory& colorFactory)
 {
-	// Look before we leap, a "catholic = none" would otherwise swallow whatever comes after it.
+	// A "catholic = none" comes to us as a lone value, which we skip.
 	registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& religionName, std::istream& theStream) {
-		const auto religionBlob = commonItems::stringOfItem(theStream).getString();
-		if (religionBlob.find('{') == std::string::npos)
+		const ReligionEntry religionEntry(theStream, colorFactory);
+		if (religionEntry.foundScalar())
 		{
-			Log(LogLevel::Warning) << "Religion " << religionName << " is not a block (" << religionBlob << "). Ignoring.";
+			Log(LogLevel::Warning) << "Religion " << religionName << " is not a block (" << *religionEntry.getScalar() << "). Ignoring.";
 			return;
 		}
-		std::stringstream religionStream(religionBlob);
-		const ReligionEntry religionEntry(religionStream, colorFactory);
 
 		Religion religion(religionName, religionEntry.getGroup());
 		religion.color = religionEntry.getColor();
@@ -61,15 +59,13 @@ void EU5::ReligionLoader::registerKeys(const commonItems::Color::Factory& colorF
 	});
 
 	religionGroupsParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& groupName, std::istream& theStream) {
-		const auto groupBlob = commonItems::stringOfItem(theStream).getString();
-		if (groupBlob.find('{') == std::string::npos)
+		// A group block is a religion block without the group, more or less.
+		const ReligionEntry groupEntry(theStream, colorFactory);
+		if (groupEntry.foundScalar())
 		{
-			Log(LogLevel::Warning) << "Religion group " << groupName << " is not a block (" << groupBlob << "). Ignoring.";
+			Log(LogLevel::Warning) << "Religion group " << groupName << " is not a block (" << *groupEntry.getScalar() << "). Ignoring.";
 			return;
 		}
-		// A group block is a religion block without the group, more or less.
-		std::stringstream groupStream(groupBlob);
-		const ReligionEntry groupEntry(groupStream, colorFactory);
 		religionGroups[groupName] = ReligionGroup{groupName, groupEntry.getColor()};
 	});
 }

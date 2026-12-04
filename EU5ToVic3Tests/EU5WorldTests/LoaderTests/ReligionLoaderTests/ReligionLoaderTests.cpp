@@ -101,9 +101,9 @@ TEST(EU5World_ReligionLoaderTests, garbageEntriesAreSkippedWithWarnings)
 	EXPECT_EQ(1, loader.getAllReligions().size());
 	EXPECT_EQ("christian", loader.getGroupForReligion("catholic"));
 	EXPECT_EQ(1, loader.getReligionGroups().size());
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Religion broken_religion is not a block (= none). Ignoring."));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Religion another_broken_religion is not a block (= 7). Ignoring."));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Religion group broken_group is not a block (= none). Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Religion broken_religion is not a block (none). Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Religion another_broken_religion is not a block (7). Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Religion group broken_group is not a block (none). Ignoring."));
 }
 
 TEST(EU5World_ReligionLoaderTests, religionsCanBeLoadedFromInstallation)

@@ -91,5 +91,5 @@ TEST(EU5World_LanguageParserTests, brokenDialectsAreSkippedWithWarning)
 
 	ASSERT_EQ(1, language.getDialects().size());
 	EXPECT_THAT(language.getDialects().at("norman_dialect")->getMaleNames(), ElementsAre("name_rollo"));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Dialect broken_dialect is not a block (= yes). Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Dialect broken_dialect is not a block (yes). Ignoring."));
 }

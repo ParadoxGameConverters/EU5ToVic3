@@ -24,11 +24,9 @@ void EU5::CharacterManager::registerKeys()
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& characterID, std::istream& theStream) {
 		// The long dead are often reduced to 123=none.
-		const auto suspiciousItem = commonItems::stringOfItem(theStream).getString();
-		if (suspiciousItem.find('{') == std::string::npos)
+		const auto newCharacter = std::make_shared<Character>(theStream, std::stoi(characterID));
+		if (newCharacter->foundScalar())
 			return;
-		auto characterStream = std::stringstream(suspiciousItem);
-		const auto newCharacter = std::make_shared<Character>(characterStream, std::stoi(characterID));
 		characters.emplace(newCharacter->getID(), newCharacter);
 	});
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);

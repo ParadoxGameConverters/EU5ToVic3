@@ -17,6 +17,8 @@ class State;
 class GeographicRegion: commonItems::parser
 {
   public:
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
 	GeographicRegion() = default;
 	explicit GeographicRegion(std::istream& theStream, std::string theName);
 

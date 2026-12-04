@@ -17,6 +17,8 @@ namespace EU5
 class Character: commonItems::parser
 {
   public:
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
 	Character() = default;
 	Character(std::istream& theStream, int theID);
 
