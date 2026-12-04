@@ -32,7 +32,7 @@ TEST(Output_OutReligionsTests, BlankReligionGetsPlaceholderIconAndHeritage)
 	std::stringstream output;
 	OUT::outReligion(output, religion);
 
-	EXPECT_THAT(output.str(), testing::HasSubstr("icon = \"gfx/interface/icons/religion_icons/pagan.dds\""));
+	EXPECT_THAT(output.str(), testing::HasSubstr("icon = \"gfx/interface/icons/religion_icons/animist.dds\""));
 	EXPECT_THAT(output.str(), testing::HasSubstr("heritage = \"heritage_indigenous\""));
 	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr("color")));
 }

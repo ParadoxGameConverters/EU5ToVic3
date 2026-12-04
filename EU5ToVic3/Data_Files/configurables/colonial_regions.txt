@@ -61,7 +61,7 @@ argentine_colony = {
 	split_name = "$PARENT$-Platinean"
 }
 africa_colony = {
-	region = niger_region region = guinea_region region = central_africa_region region = sahel_region region = horn_of_africa_region region = east_africa_region region = kongo_region region = south_africa_region
+	region = region_west_africa region = region_equatorial_africa region = region_east_africa region = region_horn_of_africa region = region_southern_africa
 	alone_name = "Neo-African"
 	split_name = "$PARENT$-African"
 }

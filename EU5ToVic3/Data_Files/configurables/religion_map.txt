@@ -14,7 +14,8 @@ link = { vic3 = protestant eu5 = lutheran eu5 = calvinist eu5 = anglican }
 link = { vic3 = protestant eu5 = hussite eu5 = lollardy eu5 = waldensian }
 link = { vic3 = orthodox eu5 = orthodox eu5 = strigolniki }
 link = { vic3 = oriental_orthodox eu5 = miaphysite }
-# Not mapped, generated: nestorianism, bogomilism, bosnian_church, catharism, paulicianism
+link = { vic3 = nestorian eu5 = nestorianism } # Decentralized World pops are nestorian too, see blankMod religions. One Church of the East, not two.
+# Not mapped, generated: bogomilism, bosnian_church, catharism, paulicianism
 
 # Muslims
 link = { vic3 = sunni eu5 = sunni }
