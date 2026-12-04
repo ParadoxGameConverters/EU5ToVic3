@@ -27,6 +27,7 @@ class InternationalOrganizationManager;
 class EU5LocalizationLoader;
 class AdvanceLoader;
 class RegionManager;
+class CountrySetupLoader;
 class CountryManager: commonItems::parser
 {
   public:
@@ -48,6 +49,10 @@ class CountryManager: commonItems::parser
 	void linkInternationalOrganizations(const InternationalOrganizationManager& organizationManager) const;
 	void linkAdvances(const AdvanceLoader& advanceLoader) const;
 	void injectLocalizations(const EU5LocalizationLoader& localizationLoader) const;
+	// A country whose save color is not the setup color of its tag, flag or definition was repainted in EU5.
+	void flagCustomColors(const CountrySetupLoader& countrySetupLoader) const;
+	// A country going by the name of another tag (setup or formable) keeps that name over the vanilla Vic3 one.
+	void flagCustomNames(const CountrySetupLoader& countrySetupLoader) const;
 	void mergeNations(const mappers::NationMergeMapper& nationMergeMapper,
 		 const ProvinceManager& provinceManager,
 		 const RegionManager& regionManager,

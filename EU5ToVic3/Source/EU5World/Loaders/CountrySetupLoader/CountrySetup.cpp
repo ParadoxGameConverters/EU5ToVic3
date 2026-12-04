@@ -36,6 +36,9 @@ void EU5::CountrySetup::registerKeys(const commonItems::Color::Factory& colorFac
 	registerKeyword("culture_definition", [this](std::istream& theStream) {
 		culture = commonItems::getString(theStream);
 	});
+	registerKeyword("tag", [this](std::istream& theStream) {
+		tag = commonItems::getString(theStream);
+	});
 	registerKeyword("religion_definition", [this](std::istream& theStream) {
 		religion = commonItems::getString(theStream);
 	});

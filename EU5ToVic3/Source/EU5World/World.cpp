@@ -68,6 +68,7 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	cultureLoader.loadNativeCultures(modFS);
 	Log(LogLevel::Info) << "\t\tCountry Setups";
 	countrySetupLoader.loadCountrySetups(modFS, namedColorLoader.getColorFactory());
+	countrySetupLoader.loadFormables(modFS, namedColorLoader.getColorFactory());
 	Log(LogLevel::Info) << "\t\tLocalizations";
 	localizationLoader.loadLocalizations(modFS);
 	Log(LogLevel::Info) << "\t\tAdvances";
@@ -119,6 +120,8 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 
 	Log(LogLevel::Info) << "-> Teaching Countries Their Names";
 	countryManager.injectLocalizations(localizationLoader);
+	countryManager.flagCustomColors(countrySetupLoader);
+	countryManager.flagCustomNames(countrySetupLoader);
 	Log(LogLevel::Progress) << "27 %";
 
 	Log(LogLevel::Info) << "-> Dropping Dead, Empty and/or Coreless Nations";

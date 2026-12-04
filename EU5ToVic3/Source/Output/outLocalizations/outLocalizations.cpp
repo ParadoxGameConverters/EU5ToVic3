@@ -1,5 +1,6 @@
 #include "outLocalizations.h"
 #include "CommonFunctions.h"
+#include "CountryManager/EU5Country.h"
 #include <fstream>
 #include <optional>
 #include <ranges>
@@ -53,10 +54,12 @@ void OUT::outCountryLocs(std::ostream& output,
 	for (const auto& country: countries | std::views::values)
 	{
 		const auto& tag = country->getTag();
-		// A vanilla tag goes by its vanilla name, even when an EU5 country took it over. Only tags Vic3 has no names for get ours.
-		if (!isKnown(knownLocs, tag, language))
+		// A vanilla tag goes by its vanilla name, even when an EU5 country took it over. Only tags Vic3 has no names for get ours,
+		// and so do countries that went by a name of their own in EU5 (the Yuan ruling China stay the Yuan).
+		const auto ownName = country->getSourceCountry() && country->getSourceCountry()->hasCustomName();
+		if (ownName || !isKnown(knownLocs, tag, language))
 			output << " " << tag << ": \"" << sanitize(country->getName(language)) << "\"\n";
-		if (!isKnown(knownLocs, tag + "_ADJ", language))
+		if (ownName || !isKnown(knownLocs, tag + "_ADJ", language))
 			output << " " << tag << "_ADJ: \"" << sanitize(country->getAdjective(language)) << "\"\n";
 		// Always overwrite flavor to avoid anachronistic loc.
 		output << " " << tag << "_FLAVOR_TEXT: \"$GENERIC_FLAVOR_TEXT$\"\n";

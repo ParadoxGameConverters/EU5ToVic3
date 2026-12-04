@@ -96,6 +96,10 @@ class Country: commonItems::parser
 	[[nodiscard]] auto isInHRE() const { return inHRE; } // the emperor too.
 	[[nodiscard]] auto isHREElector() const { return hreElector; }
 	[[nodiscard]] auto isCelestialEmperor() const { return celestialEmperor; } // leads the Middle Kingdom
+	// The player repainted us in EU5, so our EU5 color beats the vanilla Vic3 one.
+	[[nodiscard]] auto hasCustomColor() const { return customColor; }
+	// We go by another country's name - a dynasty's or a formable's. It beats the vanilla Vic3 name for us.
+	[[nodiscard]] auto hasCustomName() const { return customName; }
 	[[nodiscard]] bool hasCores() const { return !coreLocationIDs.empty(); }
 	[[nodiscard]] auto getAdmTech() const { return admTech; } // age-weighted advances, see AdvanceLoader.
 	[[nodiscard]] auto getDipTech() const { return dipTech; }
@@ -137,6 +141,8 @@ class Country: commonItems::parser
 	void setInHRE() { inHRE = true; }
 	void setHREElector() { hreElector = true; }
 	void setCelestialEmperor() { celestialEmperor = true; }
+	void setCustomColor() { customColor = true; }
+	void setCustomName() { customName = true; }
 	// Takes the target's locations, cores and subjects, and averages techs by land. The target is left an empty husk for
 	// filterDeadNations. Locations, their cores and the subjects' own overlord are the country manager's to fix.
 	void eatCountry(Country& target);
@@ -223,6 +229,8 @@ class Country: commonItems::parser
 	bool inHRE = false;
 	bool hreElector = false;
 	bool celestialEmperor = false;
+	bool customColor = false;
+	bool customName = false;
 	double admTech = 0;
 	double dipTech = 0;
 	double milTech = 0;

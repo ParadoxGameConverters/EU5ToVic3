@@ -4,6 +4,7 @@
 #include "ColonialCleanupMapper/ColonialCleanupMapper.h"
 #include "CommonFunctions.h"
 #include "CountryManager/CountryManager.h"
+#include "CountrySetupLoader/CountrySetupLoader.h"
 #include "CultureManager/CultureManager.h"
 #include "DiplomacyManager/DiplomacyManager.h"
 #include "InternationalOrganizationManager/InternationalOrganizationManager.h"
@@ -574,4 +575,68 @@ TEST(EU5World_CountryManagerTests, landlessNationsAreDroppedByChoice)
 	EXPECT_FALSE(allCores.getCountry("DAN"));
 	EXPECT_FALSE(allCores.getCountry("FIN"));
 	EXPECT_TRUE(allCores.getCountry("SWE"));
+}
+
+TEST(EU5World_CountryManagerTests, countriesRepaintedInEU5AreFlagged)
+{
+	std::stringstream input;
+	input << "tags={ 1=SWE 2=DAN 3=GBR 4=C01 }\n";
+	input << "database={\n";
+	input << "\t1={ country_name=SWE definition=SWE color=rgb { 10 20 30 } }\n";			  // as set up.
+	input << "\t2={ country_name=DAN definition=DAN color=rgb { 200 0 0 } }\n";			  // the player picked this one.
+	input << "\t3={ country_name=GBR flag=GBR definition=ENG color=rgb { 41 51 61 } }\n"; // England's color, within rounding.
+	input << "\t4={ country_name=C01 definition=C01 color=rgb { 1 2 3 } }\n";				  // a colony nobody set up.
+	input << "}\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(input);
+
+	std::stringstream setups;
+	setups << "SWE = { color = rgb { 10 20 30 } }\n";
+	setups << "DAN = { color = rgb { 100 0 0 } }\n";
+	setups << "ENG = { color = rgb { 40 50 60 } }\n";
+	EU5::CountrySetupLoader countrySetupLoader;
+	countrySetupLoader.loadCountrySetups(setups, commonItems::Color::Factory());
+
+	countryManager.flagCustomColors(countrySetupLoader);
+
+	EXPECT_FALSE(countryManager.getCountry("SWE")->hasCustomColor());
+	EXPECT_TRUE(countryManager.getCountry("DAN")->hasCustomColor());
+	EXPECT_FALSE(countryManager.getCountry("GBR")->hasCustomColor());
+	EXPECT_FALSE(countryManager.getCountry("C01")->hasCustomColor());
+}
+
+TEST(EU5World_CountryManagerTests, countriesGoingByAnotherCountrysNameAreFlagged)
+{
+	std::stringstream input;
+	input << "tags={ 1=CHI 2=SWE 3=ABA11 4=DAN }\n";
+	input << "database={\n";
+	input << "\t1={ country_name=YUA definition=CHI }\n";		 // the Yuan rule China.
+	input << "\t2={ country_name=SWE definition=SWE }\n";		 // Sweden is Sweden.
+	input << "\t3={ country_name=daule definition=ABA11 }\n"; // a colony named after where it sits.
+	input << "\t4={ country_name=GBR definition=DAN }\n";		 // Denmark formed Great Britain, somehow.
+	input << "}\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(input);
+	std::stringstream locs;
+	locs << commonItems::utf8BOM << "l_english:\n";
+	locs << " YUA: \"Yuan\"\n";
+	locs << " SWE: \"Sweden\"\n";
+	locs << " daule: \"Daule\"\n";
+	locs << " GBR: \"Great Britain\"\n";
+	EU5::EU5LocalizationLoader localizationLoader;
+	localizationLoader.loadLocalizations(locs);
+	countryManager.injectLocalizations(localizationLoader);
+
+	std::stringstream setups("YUA = { color = rgb { 1 1 1 } } SWE = { color = rgb { 2 2 2 } }");
+	std::stringstream formables("GBR_f = { tag = GBR color = rgb { 3 3 3 } }");
+	EU5::CountrySetupLoader countrySetupLoader;
+	countrySetupLoader.loadCountrySetups(setups, commonItems::Color::Factory());
+	countrySetupLoader.loadFormables(formables, commonItems::Color::Factory());
+
+	countryManager.flagCustomNames(countrySetupLoader);
+
+	EXPECT_TRUE(countryManager.getCountry("CHI")->hasCustomName());
+	EXPECT_FALSE(countryManager.getCountry("SWE")->hasCustomName());
+	EXPECT_FALSE(countryManager.getCountry("ABA11")->hasCustomName());
+	EXPECT_TRUE(countryManager.getCountry("DAN")->hasCustomName());
 }

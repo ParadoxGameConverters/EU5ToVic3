@@ -609,6 +609,30 @@ TEST(V3World_CountryTests, EU5CountryCanBeConverted)
 	EXPECT_TRUE(data.effects.empty());
 }
 
+TEST(V3World_CountryTests, VanillaColorsBeatEU5OnesUnlessEU5Repainted)
+{
+	auto conversion = prepConversion();
+	std::stringstream vanilla("color = { 147 130 110 }");
+
+	V3::Country plain;
+	plain.setTag("SWE");
+	plain.initializeCountry(vanilla);
+	plain.setSourceCountry(prepEU5Country("SWE", "color = rgb { 10 20 30 }"));
+	convert(plain, conversion);
+
+	std::stringstream vanilla2("color = { 147 130 110 }");
+	V3::Country repainted;
+	repainted.setTag("SWE");
+	repainted.initializeCountry(vanilla2);
+	const auto eu5Repainted = prepEU5Country("SWE", "color = rgb { 10 20 30 }");
+	eu5Repainted->setCustomColor(); // the player picked this one.
+	repainted.setSourceCountry(eu5Repainted);
+	convert(repainted, conversion);
+
+	EXPECT_EQ(commonItems::Color(std::array{147, 130, 110}), plain.getProcessedData().color);
+	EXPECT_EQ(commonItems::Color(std::array{10, 20, 30}), repainted.getProcessedData().color);
+}
+
 TEST(V3World_CountryTests, ApostrophesAndQuotesInEU5NamesAreDefused)
 {
 	auto conversion = prepConversion();

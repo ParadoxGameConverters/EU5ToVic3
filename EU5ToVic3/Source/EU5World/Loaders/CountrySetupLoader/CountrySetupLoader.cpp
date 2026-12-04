@@ -2,6 +2,7 @@
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include <fstream>
 #include <sstream>
 
 void EU5::CountrySetupLoader::loadCountrySetups(const commonItems::ModFilesystem& modFS, const commonItems::Color::Factory& colorFactory)
@@ -26,6 +27,31 @@ void EU5::CountrySetupLoader::loadCountrySetups(std::istream& theStream, const c
 	clearRegisteredKeywords();
 }
 
+void EU5::CountrySetupLoader::loadFormables(const commonItems::ModFilesystem& modFS, const commonItems::Color::Factory& colorFactory)
+{
+	for (const auto& file: modFS.GetAllFilesInFolder("in_game/common/formable_countries"))
+	{
+		if (file.extension() != ".txt") // There's a readme.txt in there too, but it holds only comments.
+			continue;
+		std::ifstream theStream(file);
+		loadFormables(theStream, colorFactory);
+	}
+	Log(LogLevel::Info) << "<> " << formables.size() << " formables loaded.";
+}
+
+void EU5::CountrySetupLoader::loadFormables(std::istream& theStream, const commonItems::Color::Factory& colorFactory)
+{
+	commonItems::absorbBOM(theStream);
+	parser formableParser;
+	formableParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& key, std::istream& stream) {
+		const CountrySetup formable(stream, colorFactory);
+		if (formable.foundScalar() || formable.getTag().empty())
+			return;
+		formables[formable.getTag()] = formable; // Mods override.
+	});
+	formableParser.parseStream(theStream);
+}
+
 void EU5::CountrySetupLoader::registerKeys(const commonItems::Color::Factory& colorFactory)
 {
 	registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& tag, std::istream& theStream) {
@@ -45,6 +71,8 @@ std::optional<commonItems::Color> EU5::CountrySetupLoader::getColor(const std::s
 {
 	if (const auto& setupItr = countrySetups.find(tag); setupItr != countrySetups.end())
 		return setupItr->second.getColor();
+	if (const auto& formableItr = formables.find(tag); formableItr != formables.end())
+		return formableItr->second.getColor();
 	return std::nullopt;
 }
 

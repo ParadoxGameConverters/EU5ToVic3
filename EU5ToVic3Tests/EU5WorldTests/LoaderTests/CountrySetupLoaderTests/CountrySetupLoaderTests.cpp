@@ -104,3 +104,22 @@ TEST(EU5World_CountrySetupLoaderTests, setupsCanBeLoadedFromInstallation)
 	EXPECT_FALSE(loader.getReligion("BRT"));
 	EXPECT_THAT(log.str(), testing::HasSubstr("<> 4 country setups loaded."));
 }
+
+TEST(EU5World_CountrySetupLoaderTests, formablesLendTheirColorsToTagsNobodyStartsAs)
+{
+	std::stringstream input;
+	input << "ENG = { color = rgb { 200 10 10 } }\n";
+	EU5::CountrySetupLoader loader;
+	loader.loadCountrySetups(input, commonItems::Color::Factory());
+
+	std::stringstream formables;
+	formables << "GBR_f = { level = 4 potential = { always = yes } name = GBR tag = GBR color = rgb { 229 68 82 } }\n";
+	formables << "ENG_f = { tag = ENG color = rgb { 1 1 1 } }\n"; // a setup color wins.
+	formables << "XXX_f = { color = rgb { 2 2 2 } }\n";			  // whose is this? nobody's.
+	loader.loadFormables(formables, commonItems::Color::Factory());
+
+	EXPECT_EQ(2, loader.getFormables().size());
+	EXPECT_EQ("= rgb { 229 68 82 }", loader.getColor("GBR")->outputRgb());
+	EXPECT_EQ("= rgb { 200 10 10 }", loader.getColor("ENG")->outputRgb());
+	EXPECT_FALSE(loader.getColor("XXX"));
+}

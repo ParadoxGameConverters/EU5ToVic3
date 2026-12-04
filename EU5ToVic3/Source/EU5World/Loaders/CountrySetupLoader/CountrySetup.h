@@ -17,6 +17,7 @@ class CountrySetup: commonItems::parser
 	[[nodiscard]] const auto& getSecondaryColor() const { return secondaryColor; }
 	[[nodiscard]] const auto& getCulture() const { return culture; }
 	[[nodiscard]] const auto& getReligion() const { return religion; }
+	[[nodiscard]] const auto& getTag() const { return tag; } // only formables say whose they are.
 
   private:
 	void registerKeys(const commonItems::Color::Factory& colorFactory);
@@ -25,6 +26,7 @@ class CountrySetup: commonItems::parser
 	std::optional<commonItems::Color> secondaryColor; // color2, used for flags and such
 	std::string culture;										  // culture_definition, the culture the tag is "about", not what it has.
 	std::string religion;									  // religion_definition, ditto.
+	std::string tag;
 };
 } // namespace EU5
 

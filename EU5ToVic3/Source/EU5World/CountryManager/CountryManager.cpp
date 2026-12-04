@@ -4,6 +4,7 @@
 #include "CoastalMapper/CoastalMapper.h"
 #include "ColonialCleanupMapper/ColonialCleanupMapper.h"
 #include "CommonRegexes.h"
+#include "CountrySetupLoader/CountrySetupLoader.h"
 #include "CultureManager/CultureManager.h"
 #include "DiplomacyManager/DiplomacyManager.h"
 #include "InternationalOrganizationManager/InternationalOrganizationManager.h"
@@ -395,6 +396,70 @@ void EU5::CountryManager::linkAdvances(const AdvanceLoader& advanceLoader) const
 		Log(LogLevel::Warning) << unknownAdvances.size() << " researched advances are unknown to the installation (" << *unknownAdvances.begin()
 									  << " and others). They count for nothing.";
 	Log(LogLevel::Info) << "<> " << counter << " countries know what they know.";
+}
+
+void EU5::CountryManager::flagCustomColors(const CountrySetupLoader& countrySetupLoader) const
+{
+	// Setup colors are often hsv, and the save writes them back as rgb, so a channel can be off by a rounding or two.
+	constexpr auto tolerance = 3;
+	const auto sameColor = [](const commonItems::Color& a, const commonItems::Color& b) {
+		const auto& [ar, ag, ab] = a.getRgbComponents();
+		const auto& [br, bg, bb] = b.getRgbComponents();
+		return std::abs(ar - br) <= tolerance && std::abs(ag - bg) <= tolerance && std::abs(ab - bb) <= tolerance;
+	};
+
+	auto counter = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		if (!country->getColor())
+			continue;
+
+		// Our own tag first, then whatever we fly or are defined as - those change on formations and such.
+		bool known = false;
+		bool matched = false;
+		for (const auto& key: {country->getTag(), country->getFlagKey(), country->getDefinition()})
+		{
+			if (key.empty())
+				continue;
+			const auto setupColor = countrySetupLoader.getColor(key);
+			if (!setupColor)
+				continue;
+			known = true;
+			if (sameColor(*country->getColor(), *setupColor))
+			{
+				matched = true;
+				break;
+			}
+		}
+
+		// Tags the setup doesn't know (colonies, generated tags) keep their EU5 color anyway.
+		if (known && !matched)
+		{
+			country->setCustomColor();
+			Log(LogLevel::Debug) << "Country " << country->getTag() << " was repainted in EU5 to " << country->getColor()->outputRgb() << ".";
+			++counter;
+		}
+	}
+	Log(LogLevel::Info) << "<> " << counter << " countries were repainted in EU5.";
+}
+
+void EU5::CountryManager::flagCustomNames(const CountrySetupLoader& countrySetupLoader) const
+{
+	// Going by another country's name - a dynasty's (Yuan ruling China) or a formable's - is a choice. Going by a location's name, as
+	// colonies and rebels do, is just EU5 not having a better idea, and the Vic3 tag's own name beats that.
+	auto counter = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		const auto& nameKey = country->getNameKey();
+		if (nameKey.empty() || nameKey == country->getTag() || country->getName("english").empty())
+			continue;
+		if (!countrySetupLoader.containsTag(nameKey) && !countrySetupLoader.getFormables().contains(nameKey))
+			continue;
+		country->setCustomName();
+		Log(LogLevel::Debug) << "Country " << country->getTag() << " goes by " << nameKey << " (" << country->getName("english") << ").";
+		++counter;
+	}
+	Log(LogLevel::Info) << "<> " << counter << " countries go by another country's name.";
 }
 
 void EU5::CountryManager::injectLocalizations(const EU5LocalizationLoader& localizationLoader) const

@@ -396,7 +396,10 @@ void V3::Country::convertColors()
 	// Strike that. Red Venice FTW.
 	// A vanilla tag keeps its vanilla colors (Decentralized World keeps vanilla's colors for the tags it borrows). Only countries Vic3 doesn't
 	// know - generated tags and tags without vanilla data - get EU5's.
-	if (vanillaData && vanillaData->color)
+	// So does a country the player repainted in EU5: that color was a choice.
+	if (sourceCountry->hasCustomColor() && sourceCountry->getColor())
+		processedData.color = sourceCountry->getColor();
+	if (!processedData.color && vanillaData && vanillaData->color)
 		processedData.color = vanillaData->color;
 	if (vanillaData && vanillaData->primaryUnitColor)
 		processedData.primaryUnitColor = vanillaData->primaryUnitColor;
@@ -414,7 +417,7 @@ void V3::Country::convertColors()
 	}
 
 	// Maybe we're a colonial nation? In that case our colors will be within 1-2 of the overlord. We neeed to fluctuate.
-	if (!sourceCountry->getOverlord().empty() && sourceCountry->isColony() && processedData.color)
+	if (!sourceCountry->getOverlord().empty() && sourceCountry->isColony() && !sourceCountry->hasCustomColor() && processedData.color)
 		processedData.color->RandomlyFluctuate(30);
 }
 

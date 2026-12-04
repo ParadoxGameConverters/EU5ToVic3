@@ -20,10 +20,14 @@ class CountrySetupLoader: commonItems::parser
 
 	void loadCountrySetups(const commonItems::ModFilesystem& modFS, const commonItems::Color::Factory& colorFactory);
 	void loadCountrySetups(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
+	// in_game/common/formable_countries: tags nobody starts as (GBR, RUS...) have their colors there, not in setup.
+	void loadFormables(const commonItems::ModFilesystem& modFS, const commonItems::Color::Factory& colorFactory);
+	void loadFormables(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
 
 	[[nodiscard]] const auto& getCountrySetups() const { return countrySetups; }
 	[[nodiscard]] bool containsTag(const std::string& tag) const { return countrySetups.contains(tag); }
-	[[nodiscard]] std::optional<commonItems::Color> getColor(const std::string& tag) const;
+	[[nodiscard]] std::optional<commonItems::Color> getColor(const std::string& tag) const; // setup, else formable.
+	[[nodiscard]] const auto& getFormables() const { return formables; }
 	[[nodiscard]] std::optional<std::string> getCulture(const std::string& tag) const;
 	[[nodiscard]] std::optional<std::string> getReligion(const std::string& tag) const;
 
@@ -31,6 +35,7 @@ class CountrySetupLoader: commonItems::parser
 	void registerKeys(const commonItems::Color::Factory& colorFactory);
 
 	std::map<std::string, CountrySetup> countrySetups;
+	std::map<std::string, CountrySetup> formables; // by the tag they form, not by their own key (RUS_f).
 };
 } // namespace EU5
 

@@ -89,6 +89,26 @@ TEST(Output_OutLocalizationsTests, EU5CountriesOnTagsVicDoesNotKnowGoByTheirEU5N
 	EXPECT_THAT(output.str(), testing::HasSubstr(" X01_ADJ: \"Svean\"\n"));
 }
 
+TEST(Output_OutLocalizationsTests, EU5CountriesWithNamesOfTheirOwnKeepThemOnVanillaTags)
+{
+	// EU5 SWE went by YUA, the Yuan's name. That was no accident, so it beats vanilla's Sweden.
+	const auto eu5Country = std::make_shared<EU5::Country>("SWE", 1);
+	eu5Country->setCustomName();
+	auto swe = std::make_shared<V3::Country>();
+	swe->setTag("SWE");
+	swe->setSourceCountry(eu5Country);
+	V3::ProcessedData data;
+	data.namesByLanguage = {{"english", "Yuan"}};
+	data.adjectivesByLanguage = {{"english", "Yuan"}};
+	swe->setProcessedData(data);
+
+	std::stringstream output;
+	OUT::outCountryLocs(output, "french", {{"SWE", swe}}, prepKnownLocs());
+
+	EXPECT_THAT(output.str(), testing::HasSubstr(" SWE: \"Yuan\"\n")); // english stands in for french.
+	EXPECT_THAT(output.str(), testing::HasSubstr(" SWE_ADJ: \"Yuan\"\n"));
+}
+
 TEST(Output_OutLocalizationsTests, CultureLocsFallBackSensibly)
 {
 	mappers::CultureDef vanilla;
