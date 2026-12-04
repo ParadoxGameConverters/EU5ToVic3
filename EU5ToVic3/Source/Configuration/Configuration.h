@@ -67,6 +67,7 @@ class Configuration: commonItems::parser
 		bool downTiers = true;
 		COLONIALCLEANUP colonialCleanup = COLONIALCLEANUP::Cleanup;
 		bool absorbColonies = false;
+		bool worldConsolidation = true;
 		double populationMultiplier = 1.0;
 	} configBlock;
 

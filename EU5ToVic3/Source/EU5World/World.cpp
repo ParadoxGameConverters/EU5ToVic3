@@ -100,10 +100,13 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	Log(LogLevel::Info) << "-> Untangling the Ball of Yarn";
 	crosslinkDatabases();
 
-	Log(LogLevel::Info) << "-> Merging Nations";
-	mappers::NationMergeMapper nationMergeMapper;
-	nationMergeMapper.loadNationMerge("configurables/merge_nations.txt");
-	countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager);
+	if (theConfiguration->configBlock.worldConsolidation)
+	{
+		Log(LogLevel::Info) << "-> Merging Nations";
+		mappers::NationMergeMapper nationMergeMapper;
+		nationMergeMapper.loadNationMerge("configurables/merge_nations.txt");
+		countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager);
+	}
 	if (theConfiguration->configBlock.colonialCleanup != Configuration::COLONIALCLEANUP::None)
 	{
 		Log(LogLevel::Info) << "-> Handing Colonial Holdings to the Colonies";

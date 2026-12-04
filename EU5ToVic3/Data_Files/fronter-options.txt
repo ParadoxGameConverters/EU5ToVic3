@@ -179,6 +179,25 @@ option = {
 	}
 }
 option = {
+	name = world_consolidation
+	displayName = WORLDCONSOLIDATION
+	tooltip = WORLDCONSOLIDATIONTIP
+	radioSelector = {
+		radioOption = {
+			name = yes
+			displayName = WORLDCONSOLIDATION1
+			tooltip = WORLDCONSOLIDATION1TIP
+			default = true
+		}
+		radioOption = {
+			name = no
+			displayName = WORLDCONSOLIDATION2
+			tooltip = WORLDCONSOLIDATION2TIP
+			default = false
+		}
+	}
+}
+option = {
 	name = formblocs
 	displayName = FORMBLOCS
 	tooltip = FORMBLOCSTIP

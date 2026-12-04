@@ -376,6 +376,24 @@ TEST(ConfigurationTests, ColonialCleanupDefaultsToYesAndCanBeTurnedOffOrUpToExtr
 	EXPECT_EQ(Configuration::COLONIALCLEANUP::Extreme, configuration3.configBlock.colonialCleanup);
 }
 
+TEST(ConfigurationTests, WorldConsolidationDefaultsToYesAndCanBeTurnedOff)
+{
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	const commonItems::ConverterVersion converterVersion;
+	const auto configuration = Configuration(configurationInput, converterVersion);
+
+	std::stringstream configurationInput2;
+	configurationInput2 << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput2 << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput2 << "world_consolidation = \"no\"\n";
+	const auto configuration2 = Configuration(configurationInput2, converterVersion);
+
+	EXPECT_TRUE(configuration.configBlock.worldConsolidation);
+	EXPECT_FALSE(configuration2.configBlock.worldConsolidation);
+}
+
 TEST(ConfigurationTests, RemoveTypeDefaultsToDeadCoresAndCanBeSet)
 {
 	std::stringstream configurationInput;

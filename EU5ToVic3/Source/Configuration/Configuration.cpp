@@ -182,6 +182,10 @@ void Configuration::registerKeys()
 		configBlock.absorbColonies = commonItems::getString(theStream) == "yes";
 		Log(LogLevel::Info) << "Absorb Colonies Next Door: " << (configBlock.absorbColonies ? "yes" : "no");
 	});
+	registerKeyword("world_consolidation", [this](std::istream& theStream) {
+		configBlock.worldConsolidation = commonItems::getString(theStream) != "no";
+		Log(LogLevel::Info) << "World Consolidation: " << (configBlock.worldConsolidation ? "yes" : "no");
+	});
 	registerKeyword("population_multiplier", [this](std::istream& theStream) {
 		const auto populationMultiplierString = commonItems::getString(theStream);
 		try

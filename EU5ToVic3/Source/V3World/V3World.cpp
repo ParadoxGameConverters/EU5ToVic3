@@ -74,8 +74,8 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 
 	Log(LogLevel::Info) << "*** Hello Vicky 3, creating world. ***";
 	Log(LogLevel::Progress) << "46 %";
-	// Extreme cleanup: countries holding less than half a state join a neighbor before anything is cut into substates.
-	if (configBlock.colonialCleanup == Configuration::COLONIALCLEANUP::Extreme)
+	// World consolidation: countries holding less than half a state join a neighbor before anything is cut into substates.
+	if (configBlock.worldConsolidation)
 	{
 		Log(LogLevel::Info) << "-> Folding State Fragments Into Their Neighbors";
 		std::map<std::string, std::vector<std::string>> locationStates;
