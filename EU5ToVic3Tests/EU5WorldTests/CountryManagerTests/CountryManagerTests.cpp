@@ -160,6 +160,35 @@ TEST(EU5World_CountryManagerTests, charactersCanBeLinked)
 	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     SWE has heir 13 who doesn't exist! Ignoring."));
 }
 
+TEST(EU5World_CountryManagerTests, commandersReportToTheirCountry)
+{
+	const auto countryManager = prepCountries();
+	std::stringstream input;
+	input << "database={\n";
+	input << "\t12={ country=3 first_name=name_magnus roles={ { type=GENERAL start=1330.1.1 } } }\n"; // the ruler leading troops.
+	input << "\t20={ country=3 first_name=name_erik roles={ { type=GENERAL start=1330.1.1 } } }\n";
+	input << "\t21={ country=3 first_name=name_knut roles={ { type=ADMIRAL start=1330.1.1 end=1335.1.1 } } }\n";	  // retired.
+	input << "\t22={ country=3 first_name=name_birger roles={ { type=ADMIRAL start=1330.1.1 } } death_data={ } }\n"; // dead.
+	input << "\t23={ country=3 first_name=name_bo roles={ { type=CABINET start=1330.1.1 } } }\n";						  // not a commander.
+	input << "\t24={ country=3 first_name=name_olof roles={ { type=EXPLORER start=1330.1.1 } } }\n";
+	input << "}\n";
+	EU5::CharacterManager characterManager;
+	characterManager.loadCharacters(input);
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	countryManager.linkCharacters(characterManager);
+	std::cout.rdbuf(stdOutBuf);
+
+	const auto& sweden = countryManager.getCountry("SWE");
+	std::set<std::string> commanders;
+	for (const auto& commander: sweden->getCommanders())
+		commanders.emplace(commander->getFirstName() + " " + commander->getCommanderRole());
+	EXPECT_THAT(commanders, testing::UnorderedElementsAre("name_erik general", "name_olof explorer"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("2 generals, admirals and explorers report for duty."));
+}
+
 TEST(EU5World_CountryManagerTests, diplomacyCanBeLinked)
 {
 	const auto countryManager = prepCountries();

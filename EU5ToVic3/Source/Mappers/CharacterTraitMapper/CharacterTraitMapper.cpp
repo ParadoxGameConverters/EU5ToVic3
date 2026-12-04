@@ -75,16 +75,24 @@ std::optional<std::string> mappers::CharacterTraitMapper::getCondition(const std
 	return std::nullopt;
 }
 
-std::set<std::string> mappers::CharacterTraitMapper::getSkillTraits(const EU5::Character& eu5Character) const
+std::set<std::string> mappers::CharacterTraitMapper::getSkillTraits(const EU5::Character& eu5Character, const bool asCommander) const
 {
-	// EU5 has no generals or admirals of its own (they're characters leading units, which we don't read yet), so only rulers, heirs
-	// and consorts come our way. EU5 skills run 0-100, and can be fractional.
+	// EU5 commanders have no fire, shock or maneuver like EU4 leaders. They have the same adm/dip/mil as rulers, 0-100, fractional.
+	// So a general gets general skills from those, an admiral or explorer admiral skills, and anyone else ruler skills.
 	std::set<std::string> traits;
 	const auto adm = static_cast<int>(std::round(eu5Character.getADM()));
 	const auto dip = static_cast<int>(std::round(eu5Character.getDIP()));
 	const auto mil = static_cast<int>(std::round(eu5Character.getMIL()));
-	if (const auto& traitMatch = matchLeaderSkill("ruler", std::vector<int>{adm, dip, mil}); traitMatch)
+	const auto role = asCommander ? eu5Character.getCommanderRole() : std::string();
+	auto leaderType = std::string("ruler");
+	if (role == "general")
+		leaderType = "general";
+	else if (role == "admiral" || role == "explorer")
+		leaderType = "admiral";
+	if (const auto& traitMatch = matchLeaderSkill(leaderType, std::vector<int>{adm, dip, mil}); traitMatch)
 		traits.emplace(*traitMatch);
+	if (global.contains(role))
+		traits.emplace(global.at(role));
 	return traits;
 }
 

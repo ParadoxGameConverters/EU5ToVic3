@@ -9,7 +9,8 @@
  * Country, culture, religion and dynasty are IDs. first_name is a localization key (name_magnus), and we leave it as such.
  * Dead characters carry a death_data block; we keep them around anyway as countries may still point at them.
  *
- * We only care for these as rulers, heirs and consorts, so this is minimal on purpose.
+ * We care for these as rulers, heirs and consorts, and as commanders: roles={ { type=GENERAL start=1820.12.18 } } is a general
+ * right now, while a role with an end= is over. Explorers are commanders at sea. Cabinet seats and rebel leads we leave alone.
  */
 
 namespace EU5
@@ -35,6 +36,7 @@ class Character: commonItems::parser
 	[[nodiscard]] auto isFemale() const { return female; }
 	[[nodiscard]] auto isDead() const { return dead; }
 	[[nodiscard]] const auto& getTraits() const { return traits; }
+	[[nodiscard]] const auto& getCommanderRole() const { return commanderRole; } // general, admiral, explorer or nothing.
 
 	// linked data
 	[[nodiscard]] const auto& getCulture() const { return culture; }
@@ -61,6 +63,7 @@ class Character: commonItems::parser
 	bool female = false;
 	bool dead = false;
 	std::set<std::string> traits;
+	std::string commanderRole;
 
 	std::string culture;
 	std::string religion;

@@ -5,7 +5,7 @@
 #include <set>
 #include <string>
 
-/* A Vic3 character made from an EU5 ruler, heir or consort. EU5 names are localization keys (name_magnus, bjalbo_atten_dynasty) that
+/* A Vic3 character made from an EU5 ruler, heir, general, admiral or explorer. EU5 names are localization keys (name_magnus, bjalbo_atten_dynasty) that
  * EU5 localizes in all its languages, so we keep the keys and bring the localizations along for whatever Vic3 doesn't know.
  */
 
@@ -39,7 +39,8 @@ struct Character
 		 const EU5::EU5LocalizationLoader& eu5LocLoader,
 		 const std::string& capitalStateName,
 		 const std::string& tag,
-		 const date& conversionDate);
+		 const date& conversionDate,
+		 bool asCommander = false); // rulers and heirs leading troops stay rulers and heirs.
 
 	// Vic3 knows commander_rank_1 through commander_rank_5 (and ruler ranks we don't hand out). Anything else is an error in the log.
 	[[nodiscard]] static std::string makeCommanderRank(int rank);
@@ -64,9 +65,11 @@ struct Character
 
   private:
 	void convertName(const EU5::Character& character, const EU5::EU5LocalizationLoader& eu5LocLoader);
+	void convertLeadership(const EU5::Character& character);
 	void convertAge(const EU5::Character& character, float ageShift, const date& conversionDate);
-	void convertTraits(const EU5::Character& character, const mappers::CharacterTraitMapper& characterTraitMapper);
+	void convertTraits(const EU5::Character& character, const mappers::CharacterTraitMapper& characterTraitMapper, bool asCommander);
 	[[nodiscard]] bool isCharacterDryAndIncompetent(const EU5::Character& character) const;
+	[[nodiscard]] bool isCommanderSemiDryAndHyperCompetent(const EU5::Character& character) const;
 	[[nodiscard]] bool isCharacterSemiDryAndOld() const;
 	void addLocalization(const std::string& key, const EU5::EU5LocalizationLoader& eu5LocLoader);
 };

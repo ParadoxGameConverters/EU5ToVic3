@@ -53,24 +53,37 @@ V3::Character::Character(const EU5::Character& character,
 	 const EU5::EU5LocalizationLoader& eu5LocLoader,
 	 const std::string& capitalStateName,
 	 const std::string& tag,
-	 const date& conversionDate)
+	 const date& conversionDate,
+	 const bool asCommander)
 {
 	female = character.isFemale();
 
 	// name!
 	convertName(character, eu5LocLoader);
 
+	// leadership
+	if (asCommander)
+		convertLeadership(character);
+
 	// dates
 	convertAge(character, ageShift, conversionDate);
 
 	// traits
-	convertTraits(character, characterTraitMapper);
+	convertTraits(character, characterTraitMapper, asCommander);
 
 	// are we dry and incompetent?
 	if (isCharacterDryAndIncompetent(character))
 	{
 		const int seed = static_cast<unsigned char>(firstName[0]) * 17 + 11;
 		if (const auto& trait = characterTraitMapper.getGratisIncompetency(seed); !trait.empty())
+			traits.emplace(trait);
+	}
+
+	// are we a commander that's semi-dry and hypercompetent?
+	if (isCommanderSemiDryAndHyperCompetent(character))
+	{
+		const int seed = static_cast<unsigned char>(firstName[0]) * 14 + 82;
+		if (const auto& trait = characterTraitMapper.getGratisVeterancy(seed); !trait.empty())
 			traits.emplace(trait);
 	}
 
@@ -157,7 +170,7 @@ void V3::Character::convertAge(const EU5::Character& character, const float ageS
 	birthDate.ChangeByYears(static_cast<int>(std::round(ageShift)));
 }
 
-void V3::Character::convertTraits(const EU5::Character& character, const mappers::CharacterTraitMapper& characterTraitMapper)
+void V3::Character::convertTraits(const EU5::Character& character, const mappers::CharacterTraitMapper& characterTraitMapper, const bool asCommander)
 {
 	// usually rulers have up to three personality traits. We can't map all of them, so pick just the first that maps.
 	for (const auto& eu5Trait: character.getTraits())
@@ -173,7 +186,7 @@ void V3::Character::convertTraits(const EU5::Character& character, const mappers
 			traits.emplace(*conditionMatch);
 
 	// get some skilltrait.
-	if (const auto& skillTraits = characterTraitMapper.getSkillTraits(character); !skillTraits.empty())
+	if (const auto& skillTraits = characterTraitMapper.getSkillTraits(character, asCommander); !skillTraits.empty())
 		traits.insert(skillTraits.begin(), skillTraits.end());
 }
 
@@ -185,6 +198,31 @@ bool V3::Character::isCharacterDryAndIncompetent(const EU5::Character& character
 	// EU4ToVic3 drew the line at 4 of 18 skill pips. EU5 skills run 0-100, so that's about 70 of 300.
 	const auto sum = character.getADM() + character.getDIP() + character.getMIL();
 	return sum <= 70;
+}
+
+void V3::Character::convertLeadership(const EU5::Character& character)
+{
+	const auto& role = character.getCommanderRole();
+	if (role == "general")
+		general = true;
+	else if (role == "admiral" || role == "explorer")
+		admiral = true;
+	else
+		return;
+
+	// EU4ToVic3 took the rank from the leader's pips. EU5 commanders lead with their mil, 0-100. Mil 30 makes rank 2, 50 rank 3, 70 rank 4,
+	// and only 90+ makes a rank 5 marshal. An 1828 save had about 380 commanders, 13 of them at 90+.
+	commanderRank = makeCommanderRank(static_cast<int>(std::round(character.getMIL() / 20)));
+}
+
+bool V3::Character::isCommanderSemiDryAndHyperCompetent(const EU5::Character& character) const
+{
+	// EU4ToVic3 drew the line at 22 of 24 leader pips. That's mil 80 for us.
+	if (traits.size() > 1)
+		return false;
+	if (!general && !admiral)
+		return false;
+	return character.getMIL() >= 80;
 }
 
 bool V3::Character::isCharacterSemiDryAndOld() const

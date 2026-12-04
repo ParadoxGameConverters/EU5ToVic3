@@ -829,7 +829,7 @@ void V3::Country::convertCharacters(const mappers::CharacterTraitMapper& charact
 	const auto& eu5Consort = sourceCountry->getConsort();
 	const auto married = eu5Consort && !eu5Consort->isDead();
 
-	const auto makeCharacter = [&](const EU5::Character& eu5Character) {
+	const auto makeCharacter = [&](const EU5::Character& eu5Character, const bool asCommander = false) {
 		return Character(eu5Character,
 			 characterTraitMapper,
 			 ageShift,
@@ -841,7 +841,8 @@ void V3::Country::convertCharacters(const mappers::CharacterTraitMapper& charact
 			 eu5LocLoader,
 			 processedData.capitalStateName,
 			 tag,
-			 conversionDate);
+			 conversionDate,
+			 asCommander);
 	};
 
 	// PU fix - having same fellow in a PU leads to a CTD, so junior partners go without their (shared) ruler.
@@ -860,6 +861,10 @@ void V3::Country::convertCharacters(const mappers::CharacterTraitMapper& charact
 		character.heir = true;
 		processedData.characters.emplace_back(character);
 	}
+
+	// Generals, admirals and explorers. EU5 tells us who holds the post today.
+	for (const auto& eu5Commander: sourceCountry->getCommanders())
+		processedData.characters.emplace_back(makeCharacter(*eu5Commander, true));
 }
 
 V3::Relation& V3::Country::getRelation(const std::string& target)

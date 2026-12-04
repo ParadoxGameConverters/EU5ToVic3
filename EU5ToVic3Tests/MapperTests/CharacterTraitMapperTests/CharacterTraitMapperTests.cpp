@@ -12,6 +12,10 @@ mappers::CharacterTraitMapper prepMapper()
 	input << "conditions = { sickly = sickly drunkard = alcoholic }\n";
 	input << "ruler = { sum = 225 prim = dip trait = masterful_diplomat }\n";
 	input << "ruler = { sum = 135 trait = basic_political_operator }\n";
+	input << "general = { sum = 180 prim = mil trait = experienced_offensive_planner }\n";
+	input << "general = { sum = 135 trait = resupply_commander }\n";
+	input << "admiral = { sum = 135 prim = mil trait = basic_naval_commander }\n";
+	input << "global = { explorer = explorer }\n";
 	input << "incompetency = { inept inexperienced }\n";
 	input << "age = { senile }\n";
 	input << "disorders = { }\n";
@@ -59,4 +63,22 @@ TEST(Mappers_CharacterTraitMapperTests, GratisTraitsWrapAroundAndSurviveEmptyLis
 	EXPECT_EQ("senile", mapper.getGratisAgeism(12345));
 	EXPECT_TRUE(mapper.getGratisDisorder(7).empty());	// an empty list hands out nothing.
 	EXPECT_TRUE(mapper.getGratisVeterancy(7).empty()); // and so does a missing one.
+}
+
+TEST(Mappers_CharacterTraitMapperTests, CommandersGetCommandSkillsFromTheSameThreeSkills)
+{
+	const auto mapper = prepMapper();
+
+	// 50 + 60 + 80 = 190, mostly military, on the field.
+	EXPECT_THAT(mapper.getSkillTraits(prepCharacter("adm = 50 dip = 60 mil = 80 roles = { { type = GENERAL start = 1820.1.1 } }")),
+		 testing::UnorderedElementsAre("experienced_offensive_planner"));
+	// Same fellow at sea.
+	EXPECT_THAT(mapper.getSkillTraits(prepCharacter("adm = 50 dip = 60 mil = 80 roles = { { type = ADMIRAL start = 1820.1.1 } }")),
+		 testing::UnorderedElementsAre("basic_naval_commander"));
+	// An explorer sails with admiral skills and is an explorer to boot.
+	EXPECT_THAT(mapper.getSkillTraits(prepCharacter("adm = 50 dip = 60 mil = 80 roles = { { type = EXPLORER start = 1820.1.1 } }")),
+		 testing::UnorderedElementsAre("basic_naval_commander", "explorer"));
+	// A general no more is judged as a ruler.
+	EXPECT_THAT(mapper.getSkillTraits(prepCharacter("adm = 50 dip = 60 mil = 80 roles = { { type = GENERAL start = 1800.1.1 end = 1810.1.1 } }")),
+		 testing::UnorderedElementsAre("basic_political_operator"));
 }

@@ -7,6 +7,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <vector>
 
 /* An EU5 country, from countries={ database={ 3={ ... } } }. The tag does NOT live inside the block; it's in countries={ tags={ 3=SWE } },
  * and country_name inside the block is the name's localization key, which need not match the tag (CHI has country_name=YUA while the
@@ -81,6 +82,7 @@ class Country: commonItems::parser
 	[[nodiscard]] const auto& getRuler() const { return ruler; }
 	[[nodiscard]] const auto& getHeir() const { return heir; }
 	[[nodiscard]] const auto& getConsort() const { return consort; }
+	[[nodiscard]] const auto& getCommanders() const { return commanders; }
 	[[nodiscard]] const auto& getOverlord() const { return overlord; }
 	[[nodiscard]] const auto& getSubjectType() const { return subjectType; }
 	// EU5's colonial subjects. EU4 had colonial nations as a government flag, EU5 has them as subject types.
@@ -125,6 +127,7 @@ class Country: commonItems::parser
 	void setRuler(const std::shared_ptr<Character>& theRuler) { ruler = theRuler; }
 	void setHeir(const std::shared_ptr<Character>& theHeir) { heir = theHeir; }
 	void setConsort(const std::shared_ptr<Character>& theConsort) { consort = theConsort; }
+	void addCommander(const std::shared_ptr<Character>& theCommander) { commanders.emplace_back(theCommander); }
 	void setOverlord(const std::string& theOverlord, const std::string& theSubjectType);
 	void addSubject(const std::string& theSubject) { subjects.emplace(theSubject); }
 	void addAlly(const std::string& theAlly) { allies.emplace(theAlly); }
@@ -209,6 +212,7 @@ class Country: commonItems::parser
 	std::shared_ptr<Character> ruler;
 	std::shared_ptr<Character> heir;
 	std::shared_ptr<Character> consort;
+	std::vector<std::shared_ptr<Character>> commanders; // living generals, admirals and explorers, not the ruler or heir.
 	std::string overlord;
 	std::string subjectType;
 	std::set<std::string> subjects;

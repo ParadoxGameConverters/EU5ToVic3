@@ -1,6 +1,7 @@
 #include "EU5Character.h"
 #include "CommonRegexes.h"
 #include "ParserHelpers.h"
+#include <sstream>
 
 EU5::Character::Character(std::istream& theStream, const int theID): characterID(theID)
 {
@@ -44,6 +45,34 @@ void EU5::Character::registerKeys()
 	registerKeyword("traits", [this](std::istream& theStream) {
 		for (const auto& trait: commonItems::getStrings(theStream))
 			traits.emplace(trait);
+	});
+	registerKeyword("roles", [this](std::istream& theStream) {
+		// roles={ { type=ADMIRAL start=1810.10.9 end=1820.8.20 days=3606 } { type=GENERAL start=1820.12.18 } }
+		// Only a role without an end is held today. A general who is also an explorer leads armies.
+		for (const auto& blob: commonItems::blobList(theStream).getBlobs())
+		{
+			std::string type;
+			auto over = false;
+			parser roleParser;
+			roleParser.registerKeyword("type", [&type](std::istream& theStream) {
+				type = commonItems::getString(theStream);
+			});
+			roleParser.registerKeyword("end", [&over](std::istream& theStream) {
+				commonItems::ignoreItem("unused", theStream);
+				over = true;
+			});
+			roleParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+			auto blobStream = std::stringstream(blob);
+			roleParser.parseStream(blobStream);
+			if (over)
+				continue;
+			if (type == "GENERAL")
+				commanderRole = "general";
+			else if (type == "ADMIRAL" && commanderRole != "general")
+				commanderRole = "admiral";
+			else if (type == "EXPLORER" && commanderRole.empty())
+				commanderRole = "explorer";
+		}
 	});
 	registerKeyword("death_data", [this](std::istream& theStream) {
 		commonItems::ignoreItem("unused", theStream);

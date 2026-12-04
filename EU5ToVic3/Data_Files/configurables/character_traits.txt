@@ -1,4 +1,4 @@
-# Ruler/Heir/Consort conversion rules. EU5 generals and admirals are characters leading units, which we don't read (yet).
+# Ruler/Heir/Consort and General/Admiral/Explorer conversion rules. EU5 commanders are characters with a GENERAL, ADMIRAL or EXPLORER role.
 
 personalities = {
 	# No, personalities have nothing to do with skills (adm/dip/mil).
@@ -109,9 +109,8 @@ conditions = {
 }
 
 global = {
-	# Only for explorers and conquistadors, once we have EU5 leaders. Everyone gets it.
+	# EU5 commander role -> vic3 trait. Every one of them gets it.
 	explorer = explorer
-	conquistador = surveyor
 }
 
 # EU5 skills run 0-100 each, so 300 total. Sum of skills, with majority in a type, gets this.
@@ -126,10 +125,33 @@ ruler = { sum = 225 trait = expert_political_operator }
 ruler = { sum = 180 trait = experienced_political_operator }
 ruler = { sum = 135 trait = basic_political_operator }
 
+# Commanders have no fire/shock/maneuver/siege in EU5, only the same adm/dip/mil. Explorers use the admiral rules.
+# Military minds plan offensives, administrators hold the line, diplomats win the crowds.
+
+admiral = { sum = 225 prim = mil trait = expert_naval_commander }
+admiral = { sum = 180 prim = mil trait = experienced_naval_commander }
+admiral = { sum = 135 prim = mil trait = basic_naval_commander }
+admiral = { sum = 225 prim = adm trait = expert_convoy_raider }
+admiral = { sum = 180 prim = adm trait = experienced_convoy_raider }
+admiral = { sum = 135 prim = adm trait = convoy_raider_commander }
+admiral = { sum = 225 trait = celebrity_commander }
+admiral = { sum = 180 trait = popular_commander }
+admiral = { sum = 135 trait = traditionalist_commander }
+
+general = { sum = 225 prim = mil trait = expert_offensive_planner }
+general = { sum = 180 prim = mil trait = experienced_offensive_planner }
+general = { sum = 135 prim = mil trait = basic_offensive_planner }
+general = { sum = 225 prim = adm trait = expert_defensive_strategist }
+general = { sum = 180 prim = adm trait = experienced_defensive_strategist }
+general = { sum = 135 prim = adm trait = basic_defensive_strategist }
+general = { sum = 225 trait = celebrity_commander }
+general = { sum = 180 trait = popular_commander }
+general = { sum = 135 trait = resupply_commander }
+
 # fellows without a skill *can* (not always) get a bonus incompetency!
 incompetency = { alcoholic grifter inept inexperienced }
 
-# generals/admirals at 22+ *can* (not always) get a bonus veterancy!
+# generals/admirals with mil 80+ *can* (not always) get a bonus veterancy!
 veterancy = { wounded scarred beetle_ear }
 
 # old people (70+) can also get a bonus age ... bonus!

@@ -32,6 +32,8 @@ CharacterWorld prepWorld()
 	traits << "personalities = { kind_hearted = charismatic }\n";
 	traits << "conditions = { sickly = sickly }\n";
 	traits << "ruler = { sum = 135 trait = basic_political_operator }\n";
+	traits << "general = { sum = 135 prim = mil trait = basic_offensive_planner }\n";
+	traits << "veterancy = { scarred }\n";
 	traits << "incompetency = { inept }\n";
 	traits << "age = { senile }\n";
 	world.traitMapper.loadMappingRules(traits);
@@ -48,7 +50,7 @@ CharacterWorld prepWorld()
 	return world;
 }
 
-V3::Character convert(CharacterWorld& world, const EU5::Character& eu5Character, const float ageShift = 0)
+V3::Character convert(CharacterWorld& world, const EU5::Character& eu5Character, const float ageShift = 0, const bool asCommander = false)
 {
 	return V3::Character(eu5Character,
 		 world.traitMapper,
@@ -61,7 +63,8 @@ V3::Character convert(CharacterWorld& world, const EU5::Character& eu5Character,
 		 world.locLoader,
 		 "STATE_TEST",
 		 "SWE",
-		 date("1337.4.1"));
+		 date("1337.4.1"),
+		 asCommander);
 }
 } // namespace
 
@@ -111,6 +114,26 @@ TEST(V3World_CharacterTests, BrokenCharactersStillGetANameAndKeysStaySafe)
 	std::stringstream weird("first_name = \"name with spaces\"");
 	const auto weirdo = convert(world, EU5::Character(weird, 15));
 	EXPECT_EQ("name_with_spaces", weirdo.firstName);
+}
+
+TEST(V3World_CharacterTests, GeneralsLeadWithTheirMil)
+{
+	auto world = prepWorld();
+	std::stringstream input("first_name = name_erik adm = 30 dip = 40 mil = 85 birth_date = 1300.1.1 roles = { { type = GENERAL start = 1330.1.1 } }");
+	const auto eu5Character = EU5::Character(input, 20);
+
+	const auto general = convert(world, eu5Character, 0, true);
+	EXPECT_TRUE(general.general);
+	EXPECT_FALSE(general.admiral);
+	EXPECT_EQ("commander_rank_4", general.commanderRank); // 85 / 20, rounded.
+	// 155 skill, mostly mil. With only one trait and 80+ mil, a veteran too.
+	EXPECT_THAT(general.traits, testing::UnorderedElementsAre("basic_offensive_planner", "scarred"));
+
+	// The same fellow on the throne is a ruler, and rules like one.
+	const auto ruler = convert(world, eu5Character);
+	EXPECT_FALSE(ruler.general);
+	EXPECT_TRUE(ruler.commanderRank.empty());
+	EXPECT_THAT(ruler.traits, testing::UnorderedElementsAre("basic_political_operator"));
 }
 
 TEST(V3World_CharacterTests, CommanderRanksStayWithinWhatVic3Knows)

@@ -237,6 +237,25 @@ void EU5::CountryManager::linkCharacters(const CharacterManager& characterManage
 		}
 	}
 	Log(LogLevel::Info) << "<> " << counter << " rulers seated, " << goneCounter << " heirs and consorts long gone.";
+
+	// Commanders. A character knows its country by ID. A ruler or heir leading troops stays ruler or heir and isn't doubled.
+	std::map<int, std::shared_ptr<Country>> countriesByID;
+	for (const auto& country: countries | std::views::values)
+		countriesByID.emplace(country->getID(), country);
+	auto commanderCounter = 0;
+	for (const auto& character: characterManager.getCharacters() | std::views::values)
+	{
+		if (character->isDead() || character->getCommanderRole().empty() || !character->getCountryID())
+			continue;
+		const auto& country = countriesByID.find(*character->getCountryID());
+		if (country == countriesByID.end())
+			continue;
+		if (country->second->getRulerID() == character->getID() || country->second->getHeirID() == character->getID())
+			continue;
+		country->second->addCommander(character);
+		++commanderCounter;
+	}
+	Log(LogLevel::Info) << "<> " << commanderCounter << " generals, admirals and explorers report for duty.";
 }
 
 void EU5::CountryManager::linkDiplomacy(const DiplomacyManager& diplomacyManager) const
