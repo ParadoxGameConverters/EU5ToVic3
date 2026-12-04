@@ -5,6 +5,7 @@
 #include "ClayManager/State/SubState.h"
 #include "Country/Country.h"
 #include "CountryManager/EU5Country.h"
+#include "CultureMapper/CultureMapper.h"
 #include "DiplomacyManager/EU5Agreement.h"
 #include "Loaders/CountryDefinitionLoader/CountryDefinitionLoader.h"
 #include "Loaders/LawLoader/LawLoader.h"
@@ -1196,6 +1197,95 @@ void V3::PoliticalManager::expandReleasablesFootprint(const ClayManager& clayMan
 			++counter;
 	}
 	Log(LogLevel::Info) << "<> Expanded " << counter << " releasables.";
+}
+
+void V3::PoliticalManager::alterMajorFormables(const ClayManager& clayManager, const mappers::CultureMapper& cultureMapper)
+{
+	Log(LogLevel::Info) << "-> Fitting Major Formables to the World.";
+	auto counter = 0;
+	const auto& cultureDefs = cultureMapper.getV3CultureDefinitions();
+
+	auto formables = majorFormablesLoader.getMajorFormables();
+	for (auto& [tag, formable]: formables)
+	{
+		// The formation's cultures are its country definition's. No definition, nothing to fit.
+		if (!formable.isMajor() || !countries.contains(tag))
+			continue;
+		const auto& country = countries.at(tag);
+		const auto vanillaCultures = country->getProcessedData().cultures;
+
+		// Vanilla territory, whichever way it's given.
+		std::set<std::string> territory = formable.getStates();
+		if (!formable.getGeographicRegion().empty())
+			territory = clayManager.getStateNamesForRegion(formable.getGeographicRegion());
+		else if (formable.usesCultureStates())
+			for (const auto& [stateName, state]: clayManager.getStates())
+				if (std::ranges::any_of(state->getHomelands(), [&vanillaCultures](const auto& homeland) {
+						 return vanillaCultures.contains(homeland);
+					 }))
+					territory.emplace(stateName);
+		if (territory.empty())
+		{
+			Log(LogLevel::Warning) << "Major formable " << tag << " has no territory we can make out. Leaving it be.";
+			continue;
+		}
+
+		// Cultures we made (vanilla ones are in the game already) join if they share a heritage with ours and have a homeland on our land.
+		std::set<std::string> heritages;
+		for (const auto& culture: vanillaCultures)
+			if (cultureDefs.contains(culture) && !cultureDefs.at(culture).heritage.empty())
+				heritages.emplace(cultureDefs.at(culture).heritage);
+		auto cultures = vanillaCultures;
+		for (const auto& [cultureName, cultureDef]: cultureDefs)
+		{
+			if (cultureDef.skipExport || cultures.contains(cultureName) || !heritages.contains(cultureDef.heritage))
+				continue;
+			if (std::ranges::any_of(territory, [&clayManager, &cultureName](const auto& stateName) {
+					 return clayManager.getStates().contains(stateName) && clayManager.getStates().at(stateName)->getHomelands().contains(cultureName);
+				 }))
+			{
+				cultures.emplace(cultureName);
+				formable.addCulture(cultureName);
+				country->addCulture(cultureName);
+			}
+		}
+
+		// Our land is also wherever our cultures are most of the people, in the regions we already span. Homelands alone are too generous
+		// (a single German-run substate in Bosnia makes one), and overseas colonies stay out.
+		std::set<std::string> regions;
+		for (const auto& stateName: territory)
+			if (const auto& region = clayManager.getParentRegionName(stateName); region)
+				regions.emplace(*region);
+		auto newTerritory = territory;
+		for (const auto& [stateName, state]: clayManager.getStates())
+		{
+			if (state->isSea() || state->isLake())
+				continue;
+			const auto& region = clayManager.getParentRegionName(stateName);
+			if (!region || !regions.contains(*region))
+				continue;
+			double ours = 0;
+			double everyone = 0;
+			for (const auto& subState: state->getSubStates())
+				for (const auto& pop: subState->getSubStatePops().getPops())
+				{
+					everyone += pop.getSize();
+					if (cultures.contains(pop.getCulture()))
+						ours += pop.getSize();
+				}
+			if (everyone > 0 && ours * 2 > everyone)
+				newTerritory.emplace(stateName);
+		}
+
+		if (formable.getAddedCultures().empty() && newTerritory == territory)
+			continue;
+		formable.setStates(newTerritory);
+		Log(LogLevel::Debug) << "Major formable " << tag << " spans " << territory.size() << " -> " << newTerritory.size() << " states and took in "
+									<< formable.getAddedCultures().size() << " cultures.";
+		++counter;
+	}
+	majorFormablesLoader.setFormables(formables);
+	Log(LogLevel::Info) << "<> Fitted " << counter << " major formables.";
 }
 
 void V3::PoliticalManager::alterReleasablesReligion()

@@ -53,7 +53,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.loadAISecretGoals("configurables/ai_secret_goal_map.txt");
 	politicalManager.loadCharacterTraitMapperRules("configurables/character_traits.txt");
 	politicalManager.loadDiplomaticMapperRules("configurables/diplomatic_map.txt");
-	// TODO: EU5 - colonial tags and major formables wait for their phases.
+	politicalManager.loadMajorFormables(allFS);
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
 	popManager.loadMinorityPopRules("configurables/minority_pops.txt");
 	cultureMapper.expandCulturalMappings(clayManager, sourceWorld.getCultureLoader(), sourceWorld.getReligionLoader());
@@ -184,8 +184,9 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 		 datingData.lastEU5Date);
 
 	Log(LogLevel::Progress) << "65 %";
-	// EU4ToVic3 injected EU4's hybrid cultures into formables and extended major formables' culture lists. Vic3 1.15 forms countries
-	// from homelands and geographic regions, so the formables stay vanilla.
+	// EU4ToVic3 extended major formables' culture lists with the countries that held their tags. We fit them to the world instead: their
+	// cultures take in our converted kin, and their land follows where those cultures live.
+	politicalManager.alterMajorFormables(clayManager, cultureMapper);
 	Log(LogLevel::Progress) << "66 %";
 	politicalManager.expandReleasablesFootprint(clayManager);
 	politicalManager.alterReleasablesReligion();

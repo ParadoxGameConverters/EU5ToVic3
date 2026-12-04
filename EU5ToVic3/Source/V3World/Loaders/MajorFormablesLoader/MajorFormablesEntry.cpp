@@ -1,6 +1,5 @@
 #include "MajorFormablesEntry.h"
 #include "CommonRegexes.h"
-#include "Log.h"
 #include "ParserHelpers.h"
 
 V3::MajorFormablesEntry::MajorFormablesEntry(std::istream& theStream)
@@ -13,48 +12,42 @@ V3::MajorFormablesEntry::MajorFormablesEntry(std::istream& theStream)
 void V3::MajorFormablesEntry::registerKeys()
 {
 	registerKeyword("possible", [this](std::istream& theStream) {
-		possibleParser.parseStream(theStream);
+		possible = commonItems::stringOfItem(theStream).getString();
+	});
+	registerKeyword("geographic_region", [this](std::istream& theStream) {
+		geographicRegion = commonItems::getString(theStream);
+	});
+	registerKeyword("use_culture_states", [this](std::istream& theStream) {
+		useCultureStates = commonItems::getString(theStream) == "yes";
+	});
+	registerKeyword("states", [this](std::istream& theStream) {
+		for (const auto& state: commonItems::getStrings(theStream))
+			states.emplace(state);
+	});
+	registerKeyword("is_major_formation", [this](std::istream& theStream) {
+		const auto value = commonItems::getString(theStream);
+		major = value == "yes";
+		stanzas.emplace_back("is_major_formation = " + value);
 	});
 	registerRegex(commonItems::catchallRegex, [this](const std::string& stanzaKey, std::istream& theStream) {
 		stanzas.emplace_back(stanzaKey + " " + commonItems::stringOfItem(theStream).getString());
 	});
+}
 
-	possibleParser.registerKeyword("OR", [this](std::istream& theStream) {
-		orParser.parseStream(theStream);
-	});
-	possibleParser.registerKeyword("any_country", [this](std::istream& theStream) {
-		anyCountryParser.parseStream(theStream);
-	});
-	possibleParser.registerRegex(commonItems::catchallRegex, [this](const std::string& stanzaKey, std::istream& theStream) {
-		possibleStanzas.emplace_back(stanzaKey + " " + commonItems::stringOfItem(theStream).getString());
-	});
+std::string V3::MajorFormablesEntry::getAlteredPossible() const
+{
+	if (addedCultures.empty())
+		return possible;
 
-	anyCountryParser.registerKeyword("OR", [this](std::istream& theStream) {
-		orParser.parseStream(theStream);
-	});
-	anyCountryParser.registerKeyword("filter", [this](std::istream& theStream) {
-		filterParser.parseStream(theStream);
-	});
-	anyCountryParser.registerKeyword("has_technology_researched", [this](std::istream& theStream) {
-		requiredTechnology = commonItems::getString(theStream);
-	});
-	anyCountryParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	static const std::string cultureCheck = "country_has_primary_culture";
+	const auto first = possible.find(cultureCheck);
+	if (first == std::string::npos || possible.find(cultureCheck, first + cultureCheck.size()) == std::string::npos)
+		return possible;
 
-	filterParser.registerKeyword("OR", [this](std::istream& theStream) {
-		orParser.parseStream(theStream);
-	});
-	filterParser.registerKeyword("has_technology_researched", [this](std::istream& theStream) {
-		requiredTechnology = commonItems::getString(theStream);
-	});
-	filterParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-
-	orParser.registerKeyword("country_has_primary_culture", [this](std::istream& theStream) {
-		auto culture = commonItems::getString(theStream);
-		if (culture.starts_with("cu:") && culture.size() > 3)
-			culture = culture.substr(3, culture.size());
-		else
-			Log(LogLevel::Warning) << "Major formable culture " << culture << " is malformed! It should be cu:<culture>!";
-		cultures.emplace(culture);
-	});
-	orParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	std::string added;
+	for (const auto& culture: addedCultures)
+		added += cultureCheck + " = cu:" + culture + "\n";
+	auto altered = possible;
+	altered.insert(first, added);
+	return altered;
 }

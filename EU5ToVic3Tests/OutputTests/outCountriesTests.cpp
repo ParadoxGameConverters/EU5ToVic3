@@ -152,3 +152,26 @@ TEST(Output_OutCountriesTests, ReleasableIsWrittenWithItsProvinces)
 	expected << "}\n\n";
 	EXPECT_EQ(expected.str(), output.str());
 }
+
+TEST(Output_OutCountriesTests, MajorFormablesComeOutWithTheirNewLandAndCultures)
+{
+	std::stringstream input;
+	input << "geographic_region = geographic_region_greater_germany\n";
+	input << "is_major_formation = yes\n";
+	input << "required_states_fraction = 0.73\n";
+	input << "possible = { OR = { country_has_primary_culture = cu:north_german country_has_primary_culture = cu:south_german } }\n";
+	V3::MajorFormablesEntry altered(input);
+	altered.setStates({"STATE_A", "STATE_B"});
+	altered.addCulture("frankish");
+	std::stringstream input2("use_culture_states = yes is_major_formation = yes");
+	const V3::MajorFormablesEntry untouched(input2);
+
+	std::stringstream output;
+	OUT::outMajorFormable(output, "GER", altered);
+	OUT::outMajorFormable(output, "ITA", untouched);
+
+	EXPECT_THAT(output.str(), testing::HasSubstr("GER = {\n\tstates = { STATE_A STATE_B }\n\tis_major_formation = yes\n\trequired_states_fraction = 0.73\n"));
+	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr("geographic_region")));
+	EXPECT_THAT(output.str(), testing::HasSubstr("cu:frankish"));
+	EXPECT_THAT(output.str(), testing::HasSubstr("ITA = {\n\tuse_culture_states = yes\n\tis_major_formation = yes\n}\n"));
+}

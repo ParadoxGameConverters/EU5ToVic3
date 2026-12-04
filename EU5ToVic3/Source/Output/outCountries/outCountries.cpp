@@ -163,3 +163,40 @@ void OUT::exportReleasables(const std::filesystem::path& outputName, const std::
 			outReleasableCountry(output, *country);
 	output.close();
 }
+
+void OUT::outMajorFormable(std::ostream& output, const std::string& tag, const V3::MajorFormablesEntry& formable)
+{
+	output << tag << " = {\n";
+	if (!formable.getStates().empty())
+	{
+		output << "\tstates = { ";
+		for (const auto& state: formable.getStates())
+			output << state << " ";
+		output << "}\n";
+	}
+	else if (!formable.getGeographicRegion().empty())
+		output << "\tgeographic_region = " << formable.getGeographicRegion() << "\n";
+	else if (formable.usesCultureStates())
+		output << "\tuse_culture_states = yes\n";
+	for (const auto& stanza: formable.getStanzas())
+		output << "\t" << stanza << "\n";
+	if (!formable.getPossible().empty())
+		output << "\tpossible " << formable.getAlteredPossible() << "\n";
+	output << "}\n\n";
+}
+
+void OUT::exportMajorFormables(const std::filesystem::path& outputName, const std::map<std::string, V3::MajorFormablesEntry>& formables)
+{
+	// Same name as vanilla's, so ours replaces it whole.
+	if (formables.empty())
+		return;
+	std::filesystem::create_directories("output" / outputName / "common/country_formation");
+	std::ofstream output("output" / outputName / "common/country_formation/00_major_formables.txt");
+	if (!output.is_open())
+		throw std::runtime_error("Could not create " + outputName.string() + "/common/country_formation/00_major_formables.txt");
+
+	output << commonItems::utf8BOM;
+	for (const auto& [tag, formable]: formables)
+		outMajorFormable(output, tag, formable);
+	output.close();
+}

@@ -12,12 +12,13 @@ TEST(V3World_MajorFormablesLoaderTests, DefaultsDefaultToDefaults)
 TEST(V3World_MajorFormablesLoaderTests, FormablesCanBeLoaded)
 {
 	V3::MajorFormablesLoader loader;
-	loader.loadMajorFormables("TestFiles/vic3installation/game/common/country_formation/00_major_formables.txt");
+	loader.loadMajorFormables(commonItems::ModFilesystem("TestFiles/vic3installation/game", {}));
 
 	auto formables = loader.getMajorFormables();
 
 	ASSERT_EQ(3, formables.size());
-	EXPECT_EQ(6, formables["GER"].getStanzas().size());
-	EXPECT_EQ("nationalism", formables["GER"].getRequiredTechnology());
-	EXPECT_THAT(formables["GER"].getCultures(), testing::UnorderedElementsAre("north_german", "south_german", "weder_german"));
+	EXPECT_TRUE(formables["GER"].isMajor());
+	EXPECT_TRUE(formables["GER"].usesCultureStates());
+	EXPECT_EQ(5, formables["GER"].getStanzas().size()); // territory and possible are kept apart.
+	EXPECT_THAT(formables["GER"].getPossible(), testing::HasSubstr("cu:weder_german"));
 }

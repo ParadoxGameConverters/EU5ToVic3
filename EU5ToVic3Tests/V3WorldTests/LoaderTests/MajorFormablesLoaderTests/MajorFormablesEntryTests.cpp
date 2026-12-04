@@ -7,73 +7,55 @@ TEST(V3World_MajorFormablesEntryTests, DefaultsDefaultToDefaults)
 	const V3::MajorFormablesEntry entry;
 
 	EXPECT_TRUE(entry.getStanzas().empty());
-	EXPECT_TRUE(entry.getCultures().empty());
-	EXPECT_TRUE(entry.getRequiredTechnology().empty());
+	EXPECT_TRUE(entry.getPossible().empty());
+	EXPECT_FALSE(entry.isMajor());
+	EXPECT_TRUE(entry.getGeographicRegion().empty());
+	EXPECT_FALSE(entry.usesCultureStates());
+	EXPECT_TRUE(entry.getStates().empty());
 }
 
 TEST(V3World_MajorFormablesEntryTests, FormableCanBeLoaded)
 {
 	std::stringstream input;
-	input << "stanza = something\n";
+	input << "geographic_region = geographic_region_scandinavia\n";
+	input << "is_major_formation = yes\n";
 	input << "stanza2 = { something else }\n";
 	input << "possible = {\n";
 	input << "	OR = {\n";
 	input << "		country_has_primary_culture = cu:cul1\n";
 	input << "		country_has_primary_culture = cu:cul2\n";
 	input << "	}\n";
-	input << "	any_country = {\n";
-	input << "		OR = {\n ";
-	input << "			country_has_primary_culture = cu:cul1\n";
-	input << "			country_has_primary_culture = cu:cul2\n";
-	input << "		}\n";
-	input << "		has_technology_researched = theTechnology\n";
-	input << "	}\n";
-	input << "	possibleStanza1 = { theStanza1 }\n";
-	input << "	possibleStanza2 = theStanza2\n";
 	input << "}\n";
 	const V3::MajorFormablesEntry entry(input);
 
+	EXPECT_TRUE(entry.isMajor());
+	EXPECT_EQ("geographic_region_scandinavia", entry.getGeographicRegion());
 	ASSERT_EQ(2, entry.getStanzas().size());
-	EXPECT_EQ("stanza = something", entry.getStanzas()[0]);
+	EXPECT_EQ("is_major_formation = yes", entry.getStanzas()[0]);
 	EXPECT_EQ("stanza2 = { something else }", entry.getStanzas()[1]);
-	ASSERT_EQ(2, entry.getPossibleStanzas().size());
-	EXPECT_EQ("possibleStanza1 = { theStanza1 }", entry.getPossibleStanzas()[0]);
-	EXPECT_EQ("possibleStanza2 = theStanza2", entry.getPossibleStanzas()[1]);
-	EXPECT_THAT(entry.getCultures(), testing::UnorderedElementsAre("cul1", "cul2"));
-	EXPECT_EQ("theTechnology", entry.getRequiredTechnology());
+	EXPECT_THAT(entry.getPossible(), testing::HasSubstr("cu:cul2"));
 }
 
-TEST(V3World_MajorFormablesEntryTests, FilteredFormableCanBeLoaded)
+TEST(V3World_MajorFormablesEntryTests, AddedCulturesJoinTheOnesPossibleAsksFor)
 {
 	std::stringstream input;
-	input << "stanza = something\n";
-	input << "stanza2 = { something else }\n";
-	input << "possible = {\n";
-	input << "	OR = {\n";
-	input << "		country_has_primary_culture = cu:cul1\n";
-	input << "		country_has_primary_culture = cu:cul2\n";
-	input << "	}\n";
-	input << "	any_country = {\n";
-	input << "		filter = {\n";
-	input << "			OR = {\n ";
-	input << "				country_has_primary_culture = cu:cul1\n";
-	input << "				country_has_primary_culture = cu:cul2\n";
-	input << "			}\n";
-	input << "		}\n";
-	input << "		has_technology_researched = theTechnology\n";
-	input << "		percent = 1\n ";
-	input << "	}\n";
-	input << "	possibleStanza1 = { theStanza1 }\n";
-	input << "	possibleStanza2 = theStanza2\n";
-	input << "}\n";
-	const V3::MajorFormablesEntry entry(input);
+	input << "possible = { OR = { country_has_primary_culture = cu:cul1 country_has_primary_culture = cu:cul2 } }\n";
+	V3::MajorFormablesEntry entry(input);
+	entry.addCulture("cul3");
 
-	ASSERT_EQ(2, entry.getStanzas().size());
-	EXPECT_EQ("stanza = something", entry.getStanzas()[0]);
-	EXPECT_EQ("stanza2 = { something else }", entry.getStanzas()[1]);
-	ASSERT_EQ(2, entry.getPossibleStanzas().size());
-	EXPECT_EQ("possibleStanza1 = { theStanza1 }", entry.getPossibleStanzas()[0]);
-	EXPECT_EQ("possibleStanza2 = theStanza2", entry.getPossibleStanzas()[1]);
-	EXPECT_THAT(entry.getCultures(), testing::UnorderedElementsAre("cul1", "cul2"));
-	EXPECT_EQ("theTechnology", entry.getRequiredTechnology());
+	const auto possible = entry.getAlteredPossible();
+
+	EXPECT_THAT(possible, testing::HasSubstr("cu:cul3"));
+	EXPECT_LT(possible.find("OR"), possible.find("cu:cul3")); // inside the OR, not next to it.
+}
+
+TEST(V3World_MajorFormablesEntryTests, LoneCultureRequirementsAreLeftAlone)
+{
+	// Adding a second culture next to a lone one would demand both.
+	std::stringstream input;
+	input << "possible = { country_has_primary_culture = cu:cul1 }\n";
+	V3::MajorFormablesEntry entry(input);
+	entry.addCulture("cul3");
+
+	EXPECT_THAT(entry.getAlteredPossible(), testing::Not(testing::HasSubstr("cul3")));
 }

@@ -13,6 +13,7 @@
 #include "IGIdeologiesMapper/IGIdeologiesMapper.h"
 #include "IdeaEffectsMapper/IdeaEffectsMapper.h"
 #include "LawMapper/LawMapper.h"
+#include "Loaders/MajorFormablesLoader/MajorFormablesLoader.h"
 #include "Loaders/VanillaCharacterLoader/VanillaCharacterLoader.h"
 #include "Loaders/VanillaCountryHistoryLoader/VanillaCountryHistoryLoader.h"
 #include "Loaders/VanillaDiplomacyLoader/VanillaDiplomacyLoader.h"
@@ -33,8 +34,8 @@
  *
  * Releasables are dead countries with cores: they get whole states where they hold most of one, and the faith of their people there.
  *
- * Major formables stay vanilla. In Vic3 1.15 they're geographic regions or culture homelands, not the lists of primary cultures EU4ToVic3
- * used to extend, and our homelands already follow EU5's cultures.
+ * Major formables are fitted to the world: they take in converted cultures of their heritage living on their land, and their territory
+ * grows to the states nearby where their cultures are most of the people. The rest of each block goes out as vanilla wrote it.
  *
  * Incorporation, treaty ports and colonial claims are EU4ToVic3's: states away from the capital's region are incorporated only if
  * they're someone's homeland the citizenship law accepts, lone port provinces far from home become treaty ports, and colonial nations
@@ -114,6 +115,11 @@ class PoliticalManager
 
 	void expandReleasablesFootprint(const ClayManager& clayManager);
 	void alterReleasablesReligion();
+	// Major formations (GER, ITA, SCA...) take in converted cultures that share their heritage and live on their land, and their
+	// territory grows to wherever their cultures have homelands nearby.
+	void loadMajorFormables(const commonItems::ModFilesystem& modFS) { majorFormablesLoader.loadMajorFormables(modFS); }
+	void alterMajorFormables(const ClayManager& clayManager, const mappers::CultureMapper& cultureMapper);
+	[[nodiscard]] const auto& getMajorFormables() const { return majorFormablesLoader.getMajorFormables(); }
 
 	void incorporateStates(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
 	void designateTreatyPorts(const ClayManager& clayManager);
@@ -161,6 +167,7 @@ class PoliticalManager
 
 	std::shared_ptr<mappers::CountryMapper> countryMapper;
 	mappers::CountryTierMapper countryTierMapper;
+	MajorFormablesLoader majorFormablesLoader;
 	mappers::PopulationSetupMapper populationSetupMapper;
 	mappers::IdeaEffectsMapper ideaEffectMapper;
 	mappers::TechSetupMapper techSetupMapper;

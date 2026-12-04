@@ -704,3 +704,53 @@ TEST(V3World_PoliticalManagerTests, BiggerColoniesPickColonialTagsFirstAndOthers
 	EXPECT_EQ("AAA03", politicalManager.getCountry("PEU")->getSourceCountry()->getTag());
 	EXPECT_EQ("AAA01", politicalManager.getCountry(smallTag)->getSourceCountry()->getTag());
 }
+
+TEST(V3World_PoliticalManagerTests, MajorFormablesTakeInKinCulturesAndTheirNearbyHomelands)
+{
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+	// LAND1-3 are the old lowlands region, TEST_4 is far away in region_c.
+	clayManager.getStates().at("STATE_TEST_LAND1")->addHomeland("north_german");
+	clayManager.getStates().at("STATE_TEST_LAND2")->addHomeland("north_german"); // GER uses culture states, so these two are its land.
+	clayManager.getStates().at("STATE_TEST_LAND2")->addHomeland("frankish");	  // ours by heritage, living on our land.
+	clayManager.getStates().at("STATE_TEST_LAND2")->addHomeland("wendish");		  // living on our land, but no kin of ours.
+	const auto settle = [&clayManager](const std::string& stateName, const std::vector<V3::Pop>& pops) {
+		const auto& state = clayManager.getStates().at(stateName);
+		const auto subState = std::make_shared<V3::SubState>(state, V3::ProvinceMap{});
+		V3::SubStatePops subStatePops;
+		subStatePops.setPops(pops);
+		subState->setSubStatePops(subStatePops);
+		state->addSubState(subState);
+	};
+	settle("STATE_TEST_LAND3", {V3::Pop("frankish", "", "", 60), V3::Pop("wendish", "", "", 40)}); // next door and mostly ours, so ours now.
+	settle("STATE_TEST_4", {V3::Pop("frankish", "", "", 100)});												  // overseas, stays out.
+	clayManager.getStates().at("STATE_TEST_4")->addHomeland("saxon");										  // kin, but nowhere near us.
+
+	mappers::CultureMapper cultureMapper;
+	std::map<std::string, mappers::CultureDef> cultureDefs;
+	cultureDefs["north_german"] = mappers::CultureDef{.name = "north_german", .heritage = "heritage_germanic", .skipExport = true};
+	cultureDefs["frankish"] = mappers::CultureDef{.name = "frankish", .heritage = "heritage_germanic"};
+	cultureDefs["saxon"] = mappers::CultureDef{.name = "saxon", .heritage = "heritage_germanic"};
+	cultureDefs["wendish"] = mappers::CultureDef{.name = "wendish", .heritage = "heritage_west_slavic"};
+	cultureMapper.setV3CultureDefinitions(cultureDefs);
+
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadMajorFormables(modFS);
+	const auto germany = std::make_shared<V3::Country>();
+	germany->setTag("GER");
+	V3::ProcessedData data;
+	data.cultures = {"north_german"};
+	germany->setProcessedData(data);
+	politicalManager.addCountry({"GER", germany});
+
+	politicalManager.alterMajorFormables(clayManager, cultureMapper);
+
+	const auto& formable = politicalManager.getMajorFormables().at("GER");
+	EXPECT_THAT(formable.getAddedCultures(), testing::UnorderedElementsAre("frankish"));
+	EXPECT_THAT(formable.getStates(), testing::UnorderedElementsAre("STATE_TEST_LAND1", "STATE_TEST_LAND2", "STATE_TEST_LAND3"));
+	EXPECT_THAT(germany->getProcessedData().cultures, testing::UnorderedElementsAre("north_german", "frankish"));
+	EXPECT_THAT(formable.getAlteredPossible(), testing::HasSubstr("cu:frankish"));
+	EXPECT_TRUE(politicalManager.getMajorFormables().at("ITA").getStates().empty()); // no ITA country, no changes.
+}

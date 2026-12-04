@@ -153,6 +153,7 @@ class Country: commonItems::parser
 	void setTag(const std::string& theTag) { tag = theTag; }
 	void setSourceCountry(const std::shared_ptr<EU5::Country>& theCountry) { sourceCountry = theCountry; }
 	void setReligion(const std::string& religion) { processedData.religion = religion; }
+	void addCulture(const std::string& culture) { processedData.cultures.emplace(culture); }
 
 	void convertFromEU5Country(const ClayManager& clayManager,
 		 mappers::CultureMapper& cultureMapper,
