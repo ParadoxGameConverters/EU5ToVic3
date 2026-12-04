@@ -50,7 +50,7 @@ l_french:
  COLONIALCLEANUP1: "Oui, donner les terres aux colonies. [conseillé]"
  COLONIALCLEANUP1TIP: "Une carte lisible."
  COLONIALCLEANUP3: "EXTRÊME ! Invoquer une intervention divine."
- COLONIALCLEANUP3TIP: "Invoquer une intervention divine pour donner un sens au chaos des frontières du Nouveau Monde. En plus du nettoyage, chaque colonisateur ne garde qu'une colonie par région (le Texas et la Nouvelle-Angleterre restent séparés), et cette colonie prend aussi les terres du colonisateur dans sa région qu'aucune colonie n'atteignait."
+ COLONIALCLEANUP3TIP: "Invoquer une intervention divine pour donner un sens au chaos des frontières du Nouveau Monde. En plus du nettoyage, chaque colonisateur ne garde qu'une colonie par région (le Texas et la Nouvelle-Angleterre restent séparés), et cette colonie prend aussi les terres du colonisateur dans sa région qu'aucune colonie n'atteignait. Partout, les pays tenant moins d'un demi-état rejoignent un voisin de leur peuple, ou de leur suzerain."
  COLONIALCLEANUP2: "Non, garder la mosaïque."
  COLONIALCLEANUP2TIP: "Comme dans la sauvegarde."
  ABSORBCOLONIES: "Absorber les colonies voisines ?"
