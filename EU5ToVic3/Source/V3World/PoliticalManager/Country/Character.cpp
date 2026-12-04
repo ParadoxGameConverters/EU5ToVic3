@@ -7,6 +7,9 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <ranges>
+#include <set>
+#include <sstream>
 
 namespace
 {
@@ -156,6 +159,37 @@ void V3::Character::addLocalization(const std::string& key, const EU5::EU5Locali
 		}
 		if (!localizations.at(key).contains("english"))
 			localizations.at(key)["english"] = prettifyKey(key);
+	}
+	else if (key.contains('.'))
+	{
+		// Double names (name_paul.name_alvin) have no key of their own. We put them together from their parts, in each language.
+		std::vector<std::map<std::string, std::string>> parts;
+		std::set<std::string> languages = {"english"};
+		std::stringstream keyStream(key);
+		std::string part;
+		while (std::getline(keyStream, part, '.'))
+		{
+			if (part.empty() || part.ends_with("_language") || part.ends_with("_dialect"))
+				continue;
+			auto texts = eu5LocLoader.getTextInEachLanguage(part).value_or(std::map<std::string, std::string>{});
+			if (!texts.contains("english"))
+				texts["english"] = prettifyKey(part);
+			for (const auto& language: texts | std::views::keys)
+				languages.emplace(language);
+			parts.emplace_back(texts);
+		}
+		for (const auto& language: languages)
+		{
+			std::string text;
+			for (const auto& texts: parts)
+			{
+				if (!text.empty())
+					text += " ";
+				text += texts.contains(language) ? texts.at(language) : texts.at("english");
+			}
+			std::ranges::replace(text, '"', '\'');
+			localizations[key][language] = text;
+		}
 	}
 	else
 		localizations[key]["english"] = prettifyKey(key);

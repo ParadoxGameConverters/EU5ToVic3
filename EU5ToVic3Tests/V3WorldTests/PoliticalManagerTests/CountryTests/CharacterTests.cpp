@@ -102,6 +102,17 @@ TEST(V3World_CharacterTests, StartingIn1836ShiftsBirthdaysToKeepAges)
 	EXPECT_THAT(character.traits, testing::UnorderedElementsAre("inept", "trait_child"));
 }
 
+TEST(V3World_CharacterTests, DoubleNamesAreLocalizedFromTheirParts)
+{
+	auto world = prepWorld();
+	std::stringstream input("first_name = name_magnus.name_paul adm = 50 dip = 50 mil = 50 birth_date = 1316.5.1");
+	const auto character = convert(world, EU5::Character(input, 15));
+
+	EXPECT_EQ("name_magnus.name_paul", character.firstName);
+	EXPECT_EQ("Magnus Paul", character.localizations.at("name_magnus.name_paul").at("english")); // Paul has no loc, so he's made up.
+	EXPECT_EQ("Magnus le Grand Paul", character.localizations.at("name_magnus.name_paul").at("french"));
+}
+
 TEST(V3World_CharacterTests, BrokenCharactersStillGetANameAndKeysStaySafe)
 {
 	auto world = prepWorld();
