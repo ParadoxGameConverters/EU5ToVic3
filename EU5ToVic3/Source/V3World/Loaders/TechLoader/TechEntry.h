@@ -7,7 +7,6 @@ namespace V3
 {
 class TechEntry: commonItems::parser
 {
-
   public:
 	TechEntry() = default;
 	explicit TechEntry(std::istream& theStream);

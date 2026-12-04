@@ -9,7 +9,6 @@
 
 TEST(Mappers_ColonialTagMappingTests, MatchFailsForNoSubStates)
 {
-
 	std::stringstream input;
 	input << "region = STATE_BRITISH_COLUMBIA tag = COL";
 	const mappers::ColonialTagMapping mapping(input);
@@ -23,7 +22,6 @@ TEST(Mappers_ColonialTagMappingTests, MatchFailsForNoSubStates)
 
 TEST(Mappers_ColonialTagMappingTests, MatchFailsForNoCapital)
 {
-
 	std::stringstream input;
 	input << "region = STATE_BRITISH_COLUMBIA tag = COL";
 	const mappers::ColonialTagMapping mapping(input);
@@ -39,7 +37,6 @@ TEST(Mappers_ColonialTagMappingTests, MatchFailsForNoCapital)
 
 TEST(Mappers_ColonialTagMappingTests, MatchPassesForCorrectCapital)
 {
-
 	std::stringstream input;
 	input << "region = STATE_BRITISH_COLUMBIA tag = COL";
 	const mappers::ColonialTagMapping mapping(input);

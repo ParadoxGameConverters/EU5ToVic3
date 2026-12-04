@@ -4,7 +4,6 @@
 
 TEST(Mappers_IdeaEffectsMappingTests, DefaultsDefaultToDefaults)
 {
-
 	std::stringstream input;
 	const mappers::IdeaEffectsMapping mapping(input);
 

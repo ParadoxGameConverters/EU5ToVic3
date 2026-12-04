@@ -4,7 +4,6 @@
 
 TEST(Mappers_AssignmentMappingTests, DefaultsDefaultToDefaults)
 {
-
 	std::stringstream input;
 	const mappers::AssignmentMapping mapping(input);
 

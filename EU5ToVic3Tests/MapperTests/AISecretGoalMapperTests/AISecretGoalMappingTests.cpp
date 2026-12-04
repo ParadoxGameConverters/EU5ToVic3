@@ -46,7 +46,6 @@ const auto modFS = commonItems::ModFilesystem("TestFiles/vic3installation/game",
 
 V3::ClayManager prepClayManager()
 {
-
 	V3::ClayManager clayManager;
 	clayManager.initializeVanillaStates(modFS);
 	clayManager.loadTerrainsIntoProvinces(modFS);

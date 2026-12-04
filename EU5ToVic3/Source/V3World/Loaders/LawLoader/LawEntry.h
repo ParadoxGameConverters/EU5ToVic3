@@ -7,7 +7,6 @@ namespace V3
 {
 class LawEntry: commonItems::parser
 {
-
   public:
 	LawEntry() = default;
 	explicit LawEntry(std::istream& theStream);

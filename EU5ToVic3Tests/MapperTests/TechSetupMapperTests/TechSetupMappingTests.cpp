@@ -4,7 +4,6 @@
 
 TEST(Mappers_TechSetupMappingTests, DefaultsDefaultToDefaults)
 {
-
 	std::stringstream input;
 	const mappers::TechSetupMapping mapping(input);
 

@@ -247,7 +247,6 @@ std::pair<int, double> V3::SubState::getStateInfrastructureModifiers(const State
 double V3::SubState::calcBuildingTerrainWeight(const std::string& building,
 	 const std::map<std::string, std::map<std::string, double>>& buildingTerrainModifiers) const
 {
-
 	double theWeight = 0.0;
 	// Weight due to terrain
 	for (const auto& [terrain, frequency]: terrainFrequency)

@@ -495,7 +495,6 @@ std::vector<std::shared_ptr<V3::SubState>> V3::ClayManager::chunkToSubStatesTran
 
 V3::StateToProvinceMap V3::ClayManager::sortChunkProvincesIntoStates(const std::shared_ptr<Chunk>& chunk) const
 {
-
 	StateToProvinceMap stateProvinces;
 
 	// shove the provinces into baskets

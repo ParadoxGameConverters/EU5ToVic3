@@ -4,7 +4,6 @@
 
 TEST(Mappers_SkillMappingTests, RulerTraitCanBeMatchedByPrimary)
 {
-
 	std::stringstream input;
 	input << "sum = 10 prim = adm trait = theTrait";
 	const mappers::SkillMapping mapping(input);
@@ -17,7 +16,6 @@ TEST(Mappers_SkillMappingTests, RulerTraitCanBeMatchedByPrimary)
 
 TEST(Mappers_SkillMappingTests, RulerTraitWillFailForWrongPrimary)
 {
-
 	std::stringstream input;
 	input << "sum = 10 prim = adm trait = theTrait";
 	const mappers::SkillMapping mapping(input);
@@ -29,7 +27,6 @@ TEST(Mappers_SkillMappingTests, RulerTraitWillFailForWrongPrimary)
 
 TEST(Mappers_SkillMappingTests, RulerTraitWillFailForSubCount)
 {
-
 	std::stringstream input;
 	input << "sum = 10 prim = adm trait = theTrait";
 	const mappers::SkillMapping mapping(input);
@@ -41,7 +38,6 @@ TEST(Mappers_SkillMappingTests, RulerTraitWillFailForSubCount)
 
 TEST(Mappers_SkillMappingTests, RulerTraitCanBeMatchedGenerallyBySum)
 {
-
 	std::stringstream input;
 	input << "sum = 10 trait = theTrait";
 	const mappers::SkillMapping mapping(input);
@@ -54,7 +50,6 @@ TEST(Mappers_SkillMappingTests, RulerTraitCanBeMatchedGenerallyBySum)
 
 TEST(Mappers_SkillMappingTests, RulerTraitWillFailForGeneralSubCount)
 {
-
 	std::stringstream input;
 	input << "sum = 10 trait = theTrait";
 	const mappers::SkillMapping mapping(input);

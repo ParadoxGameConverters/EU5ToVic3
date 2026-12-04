@@ -4,7 +4,6 @@
 
 TEST(Mappers_ColonialRegionMappingTests, DefaultsDefaultToDefaults)
 {
-
 	std::stringstream input;
 	const mappers::ColonialRegionMapping colonialRegionMapping(input);
 

@@ -4,7 +4,6 @@
 
 TEST(Mappers_ProductionMethodMappingTests, EmptyInputCreatesEmptyDefault)
 {
-
 	std::stringstream input;
 	mappers::ProductionMethodMapping rules;
 	rules.loadRules(input);
@@ -14,7 +13,6 @@ TEST(Mappers_ProductionMethodMappingTests, EmptyInputCreatesEmptyDefault)
 
 TEST(Mappers_ProductionMethodMappingTests, RulesCanBeLoaded)
 {
-
 	std::stringstream input;
 	input << "pm = { name = pm_hardwood percent = 0.33 }\n";
 	input << "pm = { name = pm_sawmill }\n";
