@@ -47,13 +47,13 @@ link = { raw = goods_gold vic3 = { building_gold_mine } }
 
 ##### Urban production
 
-link = { eu5 = brewery eu5 = distillers_guild eu5 = festival_grounds vic3 = { building_food_industry } }
+link = { eu5 = brewery eu5 = brewery_mill eu5 = brewery_manufactory eu5 = distillers_guild eu5 = distillers_workshop eu5 = festival_grounds vic3 = { building_food_industry } }
 link = { eu5 = cloth_guild eu5 = fine_cloth_guild eu5 = tannery eu5 = dyes_guild raw = wool raw = silk vic3 = { building_textile_mill } }
 link = { eu5 = furniture_guild eu5 = lacquerware_guild eu5 = jewelry_guild vic3 = { building_furniture_manufactory } }
 link = { eu5 = glass_guild eu5 = pottery_guild eu5 = porcelain_guild raw = sand raw = clay vic3 = { building_glassworks } }
 link = { eu5 = tools_guild vic3 = { building_tooling_workshop } }
 link = { eu5 = paper_guild eu5 = scriptorium vic3 = { building_paper_mill } }
-link = { eu5 = weapon_guild vic3 = { building_arms_industry } }
+link = { eu5 = weapon_guild eu5 = weapon_manufactory eu5 = weapon_factory eu5 = gun_smith eu5 = firearms_manufactory eu5 = firearms_factory eu5 = cannon_foundry eu5 = cannons_factory eu5 = armory vic3 = { building_arms_industry } }
 link = { eu5 = mason raw = stone raw = marble vic3 = { building_construction_sector } }
 
 ##### Shipbuilding

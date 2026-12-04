@@ -181,7 +181,7 @@ light_industry = {
 western_industry = {
 	industrial = yes
 
-	weight = 21
+	weight = 17
 
 	building_food_industry
 	building_arms_industry
