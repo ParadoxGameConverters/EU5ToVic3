@@ -319,6 +319,21 @@
     <Filter Include="Output\outStrategies">
       <UniqueIdentifier>{f3a977d3-5d31-4870-98ba-a6d0d6286741}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5World\UnitManager">
+      <UniqueIdentifier>{27e6e38c-765d-43b8-9bbf-65af0551eb3b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\UnitTypeLoader">
+      <UniqueIdentifier>{daa69e03-8249-44fb-954e-5a498ec00907}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\UnitTypeMapper">
+      <UniqueIdentifier>{fee909c7-3f20-444b-8c10-862145b71f5b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\MilitaryManager">
+      <UniqueIdentifier>{84c69dc1-63d0-4154-b9ad-c97c37831351}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outMilitary">
+      <UniqueIdentifier>{794ec325-7089-42d5-994b-6b962e76be97}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Output\outSecretGoals">
       <UniqueIdentifier>{fbb66f8e-92a6-4d3f-ae13-9fae9119ab7d}</UniqueIdentifier>
     </Filter>
@@ -945,6 +960,24 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Output\outStrategies\outStrategies.cpp">
       <Filter>Output\outStrategies</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\UnitManager\EU5Subunit.cpp">
+      <Filter>EU5World\UnitManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\UnitManager\SubunitManager.cpp">
+      <Filter>EU5World\UnitManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitTypeLoader.cpp">
+      <Filter>EU5World\Loaders\UnitTypeLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.cpp">
+      <Filter>Mappers\UnitTypeMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\MilitaryManager\MilitaryManager.cpp">
+      <Filter>Vic3World\MilitaryManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outMilitary\outMilitary.cpp">
+      <Filter>Output\outMilitary</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Output\outSecretGoals\outSecretGoals.cpp">
       <Filter>Output\outSecretGoals</Filter>
@@ -1659,6 +1692,24 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Output\outStrategies\outStrategies.h">
       <Filter>Output\outStrategies</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\UnitManager\EU5Subunit.h">
+      <Filter>EU5World\UnitManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\UnitManager\SubunitManager.h">
+      <Filter>EU5World\UnitManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitTypeLoader.h">
+      <Filter>EU5World\Loaders\UnitTypeLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.h">
+      <Filter>Mappers\UnitTypeMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\MilitaryManager\MilitaryManager.h">
+      <Filter>Vic3World\MilitaryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outMilitary\outMilitary.h">
+      <Filter>Output\outMilitary</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Output\outSecretGoals\outSecretGoals.h">
       <Filter>Output\outSecretGoals</Filter>

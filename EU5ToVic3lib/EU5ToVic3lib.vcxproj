@@ -206,6 +206,12 @@
     <ClCompile Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Country\Character.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outCharacters\outCharacters.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outStrategies\outStrategies.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\UnitManager\EU5Subunit.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\UnitManager\SubunitManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitTypeLoader.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\MilitaryManager\MilitaryManager.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Output\outMilitary\outMilitary.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outSecretGoals\outSecretGoals.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\DLCLoader\DLCLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\InternationalOrganizationManager\InternationalOrganization.cpp" />
@@ -446,6 +452,12 @@
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Country\Character.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outCharacters\outCharacters.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outStrategies\outStrategies.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\UnitManager\EU5Subunit.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\UnitManager\SubunitManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitTypeLoader.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\MilitaryManager\MilitaryManager.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Output\outMilitary\outMilitary.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outSecretGoals\outSecretGoals.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\DLCLoader\DLCLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\InternationalOrganizationManager\InternationalOrganization.h" />

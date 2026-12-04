@@ -205,6 +205,21 @@
     <ClCompile Include="EU5WorldTests\DiplomacyManagerTests\DiplomacyManagerTests.cpp">
       <Filter>EU5WorldTests\DiplomacyManagerTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\UnitManagerTests\SubunitManagerTests.cpp">
+      <Filter>EU5WorldTests\UnitManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\UnitTypeLoaderTests\UnitTypeLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\UnitTypeLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\UnitTypeMapperTests\UnitTypeMapperTests.cpp">
+      <Filter>MapperTests\UnitTypeMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\MilitaryManagerTests\MilitaryManagerTests.cpp">
+      <Filter>V3WorldTests\MilitaryManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outMilitaryTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
     <ClCompile Include="EU5WorldTests\WarManagerTests\WarManagerTests.cpp">
       <Filter>EU5WorldTests\WarManagerTests</Filter>
     </ClCompile>
@@ -644,6 +659,18 @@
     </Filter>
     <Filter Include="EU5WorldTests\DiplomacyManagerTests">
       <UniqueIdentifier>{d54cd91f-735e-4048-823f-9f9d67dcdcb8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\UnitManagerTests">
+      <UniqueIdentifier>{ba7c3fca-ddfd-45fa-b369-3b7d276f9e4f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\UnitTypeLoaderTests">
+      <UniqueIdentifier>{7cc7c851-fa52-4d03-a607-f4984fee7887}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\UnitTypeMapperTests">
+      <UniqueIdentifier>{260211a5-2682-4538-8ce9-f4de2d756526}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\MilitaryManagerTests">
+      <UniqueIdentifier>{d08f16af-a439-4b07-99d5-a19491516447}</UniqueIdentifier>
     </Filter>
     <Filter Include="EU5WorldTests\WarManagerTests">
       <UniqueIdentifier>{72fcf9bf-5177-41ef-a52d-d71fd30e8eb4}</UniqueIdentifier>

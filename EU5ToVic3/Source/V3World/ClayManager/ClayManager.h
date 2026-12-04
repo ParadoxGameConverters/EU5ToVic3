@@ -74,6 +74,8 @@ class ClayManager
 	[[nodiscard]] std::optional<std::string> getHistoricalCapitalState(const std::string& eu5tag) const;
 	[[nodiscard]] std::shared_ptr<SuperRegion> getParentSuperRegion(const std::string& regionName) const;
 	[[nodiscard]] std::optional<std::string> getParentRegionName(const std::string& stateName) const;
+	// The live strategic region, not the classic-sized one. Military formations want these for headquarters.
+	[[nodiscard]] std::optional<std::string> getStrategicRegionName(const std::string& stateName) const;
 	[[nodiscard]] std::set<std::string> getStateNamesForRegion(const std::string& regionName) const;
 
 	[[nodiscard]] std::optional<std::string> getProvinceOwnerTag(const std::string& provinceID) const;
@@ -112,6 +114,7 @@ class ClayManager
 	std::map<std::string, std::set<std::string>> regionStateNames;					 // state/region/superregion -> states inside
 	std::map<std::string, std::shared_ptr<SuperRegion>> stateSuperRegions;		 // state -> its superregion
 	std::map<std::string, std::string> parentRegionNames;								 // state -> its classic-sized region
+	std::map<std::string, std::string> strategicRegionNames;							 // state -> its live strategic region
 	std::map<std::string, std::shared_ptr<State>> provincesToStates;				 // handy map for quickly referencing states;
 	std::map<int, std::string> stateIDs;													 // handy!
 

@@ -235,12 +235,14 @@ void V3::ClayManager::catalogueParentRegions()
 	// (region_western_europe spans London to Strasbourg), so we prefer the old ones preserved as geographic_region_x_old. Those cover only
 	// the strategic regions Paradox actually merged, so everything else falls back to its (unchanged) strategic region.
 	parentRegionNames.clear();
+	strategicRegionNames.clear();
 	stateSuperRegions.clear();
 	for (const auto& [superRegionName, superRegion]: superRegions)
 		for (const auto& [regionName, region]: superRegion->getRegions())
 			for (const auto& stateName: region->getStates() | std::views::keys)
 			{
 				parentRegionNames.emplace(stateName, regionName);
+				strategicRegionNames.emplace(stateName, regionName);
 				stateSuperRegions.emplace(stateName, superRegion); // Secret goals ask this a million times. Better have it handy.
 			}
 
@@ -1208,5 +1210,12 @@ std::optional<std::string> V3::ClayManager::getParentRegionName(const std::strin
 {
 	if (parentRegionNames.contains(stateName))
 		return parentRegionNames.at(stateName);
+	return std::nullopt;
+}
+
+std::optional<std::string> V3::ClayManager::getStrategicRegionName(const std::string& stateName) const
+{
+	if (const auto& itr = strategicRegionNames.find(stateName); itr != strategicRegionNames.end())
+		return itr->second;
 	return std::nullopt;
 }

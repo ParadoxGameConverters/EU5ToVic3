@@ -81,7 +81,8 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 		auto dynamicStream = std::stringstream(saveGame.coatsOfArms);
 		coatOfArmsLoader.loadDynamicCoatsOfArms(dynamicStream); // After the installation's, so the save's own coats win.
 	}
-	// TODO: EU5 - unit types, once we know what armies look like in the save.
+	Log(LogLevel::Info) << "\t\tRegiments and Ships";
+	unitTypeLoader.loadUnitTypes(modFS);
 	Log(LogLevel::Progress) << "16 %";
 
 	Log(LogLevel::Info) << "*** Building world ***";
@@ -316,6 +317,11 @@ void EU5::World::registerKeys(const std::shared_ptr<Configuration>& theConfigura
 		Log(LogLevel::Info) << "\t-> Importing International Organizations";
 		organizationManager.loadOrganizations(theStream);
 		Log(LogLevel::Info) << "\t<> Imported " << organizationManager.getOrganizations().size() << " international organizations.";
+	});
+	registerKeyword("subunit_manager", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "\t-> Importing Regiments and Ships";
+		subunitManager.loadSubunits(theStream);
+		Log(LogLevel::Info) << "\t<> Imported " << subunitManager.getSubunits().size() << " regiments and ships.";
 	});
 	registerKeyword("war_manager", [this](std::istream& theStream) {
 		Log(LogLevel::Info) << "\t-> Importing Wars";

@@ -1044,6 +1044,11 @@ TEST(V3World_ClayManagerTests, parentRegionPrefersOldRegionsThenStrategicRegions
 	// Not in any _old region, so the strategic region it's in. Modern overlapping geographic regions (mixed) don't count.
 	EXPECT_EQ("region_c", clayManager.getParentRegionName("STATE_TEST_4"));
 
+	// Armies and fleets are headquartered in the live strategic regions, old ones or not.
+	EXPECT_EQ("region_a", clayManager.getStrategicRegionName("STATE_TEST_1"));
+	EXPECT_EQ("region_c", clayManager.getStrategicRegionName("STATE_TEST_4"));
+	EXPECT_FALSE(clayManager.getStrategicRegionName("STATE_NONSENSE"));
+
 	// In nothing at all.
 	EXPECT_FALSE(clayManager.getParentRegionName("STATE_TEST_LAKE"));
 	EXPECT_FALSE(clayManager.getParentRegionName("STATE_NONSENSE"));

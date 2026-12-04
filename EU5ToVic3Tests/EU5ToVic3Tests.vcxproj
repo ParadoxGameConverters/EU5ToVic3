@@ -86,6 +86,11 @@
     <ClCompile Include="EU5WorldTests\ReligionManagerTests\ReligionManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\DiplomacyManagerTests\DiplomacyManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\UnitManagerTests\SubunitManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\LoaderTests\UnitTypeLoaderTests\UnitTypeLoaderTests.cpp" />
+    <ClCompile Include="MapperTests\UnitTypeMapperTests\UnitTypeMapperTests.cpp" />
+    <ClCompile Include="V3WorldTests\MilitaryManagerTests\MilitaryManagerTests.cpp" />
+    <ClCompile Include="OutputTests\outMilitaryTests.cpp" />
     <ClCompile Include="EU5WorldTests\WarManagerTests\WarManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\CrosslinkTests.cpp" />
     <ClCompile Include="MapperTests\CultureMapperTests\CultureDefinitionLoaderTests\CultureDefinitionEntryTests.cpp" />

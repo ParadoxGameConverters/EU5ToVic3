@@ -64,6 +64,9 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	cultureMapper.loadTraitDefinitions(allFS);
 	economyManager.loadMappersAndConfigs(allFS);
 	definesLoader.loadDefines(allFS);
+	unitTypeMapper.loadMappingRules("configurables/unit_map.txt");
+	unitTypeMapper.loadVic3UnitTypes(allFS);
+	militaryManager.countVanillaForces(vanillaFS);
 
 
 	Log(LogLevel::Info) << "*** Hello Vicky 3, creating world. ***";
@@ -190,6 +193,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	Log(LogLevel::Progress) << "66 %";
 	politicalManager.expandReleasablesFootprint(clayManager);
 	politicalManager.alterReleasablesReligion();
+	militaryManager.convertForces(sourceWorld, politicalManager.getCountries(), clayManager, provinceMapper, unitTypeMapper);
 	Log(LogLevel::Progress) << "67 %";
 	Log(LogLevel::Progress) << "68 %";
 	clayManager.filterInvalidClaims(politicalManager);

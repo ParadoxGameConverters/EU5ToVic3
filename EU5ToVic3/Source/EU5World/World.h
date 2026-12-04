@@ -28,6 +28,8 @@
 #include "RegionManager/RegionManager.h"
 #include "ReligionLoader/ReligionLoader.h"
 #include "ReligionManager/ReligionManager.h"
+#include "UnitManager/SubunitManager.h"
+#include "UnitTypeLoader/UnitTypeLoader.h"
 #include "WarManager/WarManager.h"
 
 namespace EU5
@@ -50,11 +52,13 @@ class World: commonItems::parser
 	[[nodiscard]] const auto& getDiplomacyManager() const { return diplomacyManager; }
 	[[nodiscard]] const auto& getInternationalOrganizationManager() const { return organizationManager; }
 	[[nodiscard]] const auto& getWarManager() const { return warManager; }
+	[[nodiscard]] const auto& getSubunitManager() const { return subunitManager; }
 	[[nodiscard]] const auto& getRegionManager() const { return regionManager; }
 	[[nodiscard]] const auto& getDefaultMapParser() const { return defaultMapParser; }
 	[[nodiscard]] const auto& getCultureLoader() const { return cultureLoader; }
 	[[nodiscard]] const auto& getReligionLoader() const { return religionLoader; }
 	[[nodiscard]] const auto& getCountrySetupLoader() const { return countrySetupLoader; }
+	[[nodiscard]] const auto& getUnitTypeLoader() const { return unitTypeLoader; }
 	[[nodiscard]] const auto& getLocalizationLoader() const { return localizationLoader; }
 	[[nodiscard]] const auto& getAdvanceLoader() const { return advanceLoader; }
 	[[nodiscard]] const auto& getNamedColorLoader() const { return namedColorLoader; }
@@ -106,12 +110,14 @@ class World: commonItems::parser
 	DiplomacyManager diplomacyManager;
 	InternationalOrganizationManager organizationManager;
 	WarManager warManager;
+	SubunitManager subunitManager;
 
 	DefaultMapParser defaultMapParser;
 	NamedColorLoader namedColorLoader;
 	CultureLoader cultureLoader;
 	ReligionLoader religionLoader;
 	CountrySetupLoader countrySetupLoader;
+	UnitTypeLoader unitTypeLoader;
 	EU5LocalizationLoader localizationLoader;
 	AdvanceLoader advanceLoader;
 	CoatOfArmsLoader coatOfArmsLoader;
