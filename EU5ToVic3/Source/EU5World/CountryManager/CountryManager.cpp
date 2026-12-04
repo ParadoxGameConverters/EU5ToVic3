@@ -502,26 +502,45 @@ void EU5::CountryManager::mergeNations(const mappers::NationMergeMapper& nationM
 	if (nationMergeMapper.getMergeShogunate())
 		uniteShogunate(nationMergeMapper.getShogunateMaster(), provinceManager, organizationManager);
 
-	// Each block's master is the first of its candidates still holding land. Masters are never someone else's leftovers, whatever
-	// their regions say.
+	// Each block's master is the first of its candidates still holding land. 500 years on, the one we listed is often gone or a
+	// minor, so the biggest independent country with its capital in the block's regions masters if it's bigger. Masters are never
+	// someone else's leftovers, whatever their regions say.
 	std::vector<std::pair<const mappers::MergeBlock*, std::shared_ptr<Country>>> mergers;
 	std::set<std::string> masters;
 	for (const auto& mergeBlock: nationMergeMapper.getMergeBlocks())
 	{
-		if (!mergeBlock.shouldMerge() || mergeBlock.getMasters().empty())
+		if (!mergeBlock.shouldMerge())
 			continue;
-		const auto& masterItr = std::ranges::find_if(mergeBlock.getMasters(), [this](const auto& tag) {
-			const auto& country = getCountry(tag);
-			return country && !country->getLocations().empty();
-		});
-		if (masterItr == mergeBlock.getMasters().end())
+		std::shared_ptr<Country> master;
+		if (const auto& masterItr = std::ranges::find_if(mergeBlock.getMasters(),
+				  [this, &masters](const auto& tag) {
+					  const auto& country = getCountry(tag);
+					  return country && !country->getLocations().empty() && !masters.contains(tag);
+				  });
+			 masterItr != mergeBlock.getMasters().end())
+			master = getCountry(*masterItr);
+		// A master smaller than its neighbors couldn't eat them, so they'd be left standing beside it. The biggest of them masters instead.
+		for (const auto& country: countries | std::views::values)
 		{
-			Log(LogLevel::Debug) << "None of " << mergeBlock.getMasters().front()
-										<< " and the others in configurables/merge_nations.txt is around in the save. Skipping.";
+			if (masters.contains(country->getTag()) || country->getLocations().empty() || country->getCapital().empty() || !country->getOverlord().empty())
+				continue;
+			if (!std::ranges::any_of(mergeBlock.getRegions(), [&](const auto& region) {
+					 return regionManager.locationIsInRegion(country->getCapital(), region);
+				 }))
+				continue;
+			if (!master || country->getLocations().size() > master->getLocations().size())
+				master = country;
+		}
+		if (!master)
+		{
+			Log(LogLevel::Debug) << "Nobody in configurables/merge_nations.txt is around to master "
+										<< (mergeBlock.getMasters().empty() ? "a block" : mergeBlock.getMasters().front()) << "'s block. Skipping.";
 			continue;
 		}
-		mergers.emplace_back(&mergeBlock, getCountry(*masterItr));
-		masters.emplace(*masterItr);
+		Log(LogLevel::Info) << " - " << master->getTag() << " masters the merge of "
+								  << (mergeBlock.getMasters().empty() ? master->getTag() : mergeBlock.getMasters().front()) << "'s block.";
+		mergers.emplace_back(&mergeBlock, master);
+		masters.emplace(master->getTag());
 	}
 
 	for (const auto& [blockPtr, master]: mergers)

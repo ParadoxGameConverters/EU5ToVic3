@@ -362,6 +362,56 @@ TEST(EU5World_CountryManagerTests, nationsCanBeMerged)
 	EXPECT_FALSE(countryManager.getCountry("ASK"));
 }
 
+TEST(EU5World_CountryManagerTests, theBiggestIndependentMastersABlockWhoseMastersAreGoneOrSmaller)
+{
+	std::stringstream countryInput;
+	countryInput << "tags={ 1=BRA 2=POM 3=MKL 4=SWE }\n";
+	countryInput << "database={\n";
+	countryInput << "\t1={ country_name=BRA capital=1 }\n";
+	countryInput << "\t2={ country_name=POM capital=3 }\n";
+	countryInput << "\t3={ country_name=MKL capital=4 }\n";
+	countryInput << "\t4={ country_name=SWE capital=7 }\n";
+	countryInput << "}\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(countryInput);
+
+	EU5::ProvinceManager provinceManager;
+	const std::vector<std::string> names{"berlin", "potsdam", "stettin", "schwerin", "rostock", "wismar", "stockholm"};
+	for (auto id = 1; id <= 7; ++id)
+		provinceManager.registerLocation(id, names[id - 1]);
+	std::stringstream locationInput("locations={ 1={ owner=1 } 2={ owner=1 } 3={ owner=2 } 4={ owner=3 } 5={ owner=3 } 6={ owner=3 } 7={ owner=4 } }");
+	provinceManager.loadProvinces(locationInput);
+	provinceManager.linkCountries(countryManager);
+	countryManager.linkLocations(provinceManager);
+
+	// Mecklenburg is the biggest of them, but it's Sweden's vassal.
+	std::stringstream diplomacyInput;
+	diplomacyInput << "dependency={ first=4 second=3 named_targets={ { flag=subject_type target={ type=subject_type object=vassal } } } }\n";
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.loadDiplomacy(diplomacyInput);
+	diplomacyManager.linkCountries(countryManager);
+	countryManager.linkDiplomacy(diplomacyManager);
+
+	EU5::RegionManager regionManager;
+	std::stringstream regionInput;
+	regionInput << "europe = { western_europe = { north_german_region = { brandenburg_area = { mark_province = { berlin potsdam } }\n";
+	regionInput << "\tpomerania_area = { pomerania_province = { stettin } } mecklenburg_area = { mecklenburg_province = { schwerin rostock wismar } } }\n";
+	regionInput << "\tscandinavian_region = { svealand_area = { uppland_province = { stockholm } } } } }\n";
+	regionManager.loadRegions(regionInput);
+
+	// Prussia never was, and Pomerania is smaller than Brandenburg.
+	std::stringstream mergeInput(
+		 "prussia = { merge = yes master = PRU master = POM region = brandenburg_area region = pomerania_area region = mecklenburg_area }");
+	mappers::NationMergeMapper nationMergeMapper;
+	nationMergeMapper.loadNationMerge(mergeInput);
+
+	countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, EU5::InternationalOrganizationManager{});
+
+	EXPECT_EQ(3, countryManager.getCountry("BRA")->getLocations().size()); // Brandenburg, and Pomerania
+	EXPECT_TRUE(countryManager.getCountry("POM")->getLocations().empty());
+	EXPECT_EQ(3, countryManager.getCountry("MKL")->getLocations().size());
+}
+
 TEST(EU5World_CountryManagerTests, eatenCountriesHandTheirSubjectsOver)
 {
 	std::stringstream countryInput;
