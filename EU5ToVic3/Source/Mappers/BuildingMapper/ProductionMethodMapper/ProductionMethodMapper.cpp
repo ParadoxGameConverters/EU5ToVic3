@@ -260,7 +260,7 @@ std::map<mappers::PmGroup, std::tuple<mappers::PmIndex, mappers::PmFraction>> ma
 			for (const auto& PMGroup: building.getPMGroups())
 			{
 				bool flag = false;
-				for (int ruleIndex = 0; ruleIndex < rules.size() && !flag; ruleIndex++)
+				for (std::size_t ruleIndex = 0; ruleIndex < rules.size() && !flag; ruleIndex++)
 				{
 					const auto& groupPMs = PMGroups.at(PMGroup).getPMs();
 					for (const auto& PM: groupPMs)

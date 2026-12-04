@@ -581,8 +581,12 @@ TEST(V3World_PoliticalManagerTests, ReleasablesTakeWholeStatesWhereTheyHoldMostO
 
 	// The living keep their cores to themselves.
 	for (const auto& [tag, country]: politicalManager.getCountries())
+	{
 		if (tag != "DED")
+		{
 			EXPECT_TRUE(country->getUnownedProvinces().empty()) << tag;
+		}
+	}
 }
 
 TEST(V3World_PoliticalManagerTests, ReleasablesTakeTheFaithOfTheirPeople)

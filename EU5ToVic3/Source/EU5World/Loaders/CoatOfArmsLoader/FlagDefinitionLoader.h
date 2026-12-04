@@ -6,7 +6,7 @@
 #include <map>
 #include <set>
 
-/* EU5 flag definition lists, main_menu/common/flag_definitions/*.txt. Same system as Vic3's:
+/* EU5 flag definition lists, the .txt files in main_menu/common/flag_definitions. Same system as Vic3's:
  *
  *		SWE = {
  *			includes = SOME_OTHER_LIST

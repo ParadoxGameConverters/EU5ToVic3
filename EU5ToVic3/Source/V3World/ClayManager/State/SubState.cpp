@@ -517,7 +517,7 @@ bool V3::SubState::hasCapacity(const Building& building,
 	}
 
 	// If no cap on building, return true.
-	if (const auto& isCapped = buildingGroups.tryGetIsCapped(building.getBuildingGroup()); isCapped && !isCapped.value() || !isCapped)
+	if (const auto& isCapped = buildingGroups.tryGetIsCapped(building.getBuildingGroup()); (isCapped && !isCapped.value()) || !isCapped)
 	{
 		return true;
 	}

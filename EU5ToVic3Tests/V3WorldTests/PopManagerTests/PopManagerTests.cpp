@@ -14,6 +14,7 @@
 #include "ReligionMapper/ReligionMapper.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
+#include <string_view>
 
 namespace
 {
@@ -124,9 +125,9 @@ std::tuple<V3::PopManager, V3::PoliticalManager, V3::ClayManager> prepPopManager
 	return std::tuple{popManager, politicalManager, clayManager};
 }
 
-const std::vector<V3::Pop>& getStatePops(const V3::ClayManager& clayManager, const std::string& stateName)
+const std::vector<V3::Pop>& getStatePops(const V3::ClayManager& clayManager, const std::string_view stateName)
 {
-	return clayManager.getStates().at(stateName)->getSubStates()[0]->getSubStatePops().getPops();
+	return clayManager.getStates().at(std::string(stateName))->getSubStates()[0]->getSubStatePops().getPops();
 }
 } // namespace
 

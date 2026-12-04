@@ -8,7 +8,7 @@
 #include <memory>
 
 /* EU5's coats of arms come from two places:
- *  - the installation and mods: main_menu/common/coat_of_arms/coat_of_arms/*.txt (countries, subs, dynasties, random templates), keyed by
+ *  - the installation and mods: the .txt files in main_menu/common/coat_of_arms/coat_of_arms (countries, subs, dynasties, random templates), keyed by
  *    name. The textures they draw (main_menu/gfx/coat_of_arms/...) we leave alone: Vic3 gets its own, see coa_substitutions.txt.
  *  - the save, for coats the game made up on the spot (create_country_coa and friends). The token table knows coat_of_arms_manager with a
  *    name map and a database, same as CK3's, so that's what we read. The 1337 observer save has none, so this is unverified until a save
