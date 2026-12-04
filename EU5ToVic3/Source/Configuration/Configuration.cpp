@@ -56,6 +56,10 @@ void Configuration::registerKeys()
 		EU5DocumentsPath = commonItems::getString(theStream);
 		Log(LogLevel::Info) << "EU5 documents path: " << EU5DocumentsPath.string();
 	});
+	registerKeyword("EU5SteamModDirectory", [this](std::istream& theStream) {
+		EU5SteamModPath = commonItems::getString(theStream);
+		Log(LogLevel::Info) << "EU5 Steam mod path: " << EU5SteamModPath.string();
+	});
 	registerKeyword("Vic3Directory", [this](std::istream& theStream) {
 		Vic3Path = commonItems::getString(theStream);
 		Log(LogLevel::Info) << "Vic3 path: " << Vic3Path.string();

@@ -6,7 +6,9 @@
 #include "ConverterVersion.h"
 #include "GameVersion.h"
 #include "Log.h"
+#include "ModLoader/ModNames.h"
 #include "NationMergeMapper/NationMergeMapper.h"
+#include "OSCompatibilityLayer.h"
 #include "ParserHelpers.h"
 #include "ProvinceMapper/ProvinceMapper.h"
 #include "rakaly.h"
@@ -177,6 +179,43 @@ void EU5::World::registerKeys(const std::shared_ptr<Configuration>& theConfigura
 	});
 	metaParser.registerKeyword("compatibility", [this](std::istream& theStream) {
 		compatibilityParser.parseStream(theStream);
+	});
+	metaParser.registerKeyword("playthrough_playset_info", [this, theConfiguration](std::istream& theStream) {
+		Log(LogLevel::Info) << "-> Detecting used mods.";
+		const ModNames modNames(theStream);
+		Log(LogLevel::Info) << "<> Savegame claims " << modNames.getUsedMods().size() << " mods used:";
+		Mods incomingMods;
+		for (const auto& [modName, modVersion]: modNames.getUsedMods())
+		{
+			// Mods missing when saving are recorded by their folder instead of their name.
+			if (modName.find_first_of("/\\") != std::string::npos)
+				incomingMods.emplace_back(Mod("", modName));
+			else
+				incomingMods.emplace_back(Mod(modName, ""));
+			Log(LogLevel::Info) << "---> " << modName << " (" << modVersion << ")";
+		}
+		if (incomingMods.empty())
+			return;
+
+		// Local mods live in documents/mod, Steam Workshop ones in steamapps/workshop/content/3450310. Either can be missing on a given machine.
+		std::vector<std::filesystem::path> modFolders;
+		for (const auto& modFolder: {theConfiguration->getEU5DocumentsPath() / "mod", theConfiguration->getEU5SteamModPath()})
+			if (!modFolder.empty() && commonItems::DoesFolderExist(modFolder))
+				modFolders.emplace_back(modFolder);
+		if (modFolders.empty())
+		{
+			Log(LogLevel::Warning) << "No EU5 mod folders found, neither in the documents nor in the Steam Workshop. Converting without mods, at your risk.";
+			return;
+		}
+
+		// Let's locate, verify and potentially update those mods immediately.
+		commonItems::ModLoader modLoader;
+		modLoader.loadMods(modFolders, incomingMods);
+		mods = modLoader.getMods();
+
+		Log(LogLevel::Info) << "<> Using " << mods.size() << " of " << incomingMods.size() << " mods:";
+		for (const auto& mod: mods)
+			Log(LogLevel::Info) << "---> " << mod.name << ": " << mod.path.string();
 	});
 	metaParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 

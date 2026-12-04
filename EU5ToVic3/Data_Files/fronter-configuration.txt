@@ -29,6 +29,15 @@ requiredFolder = {
 	searchPath = "Paradox Interactive\Europa Universalis V"
 }
 requiredFolder = {
+	name = EU5SteamModDirectory
+	displayName = EU5STEAMMOD
+	tooltip = EU5STEAMMODTIP
+	mandatory = false
+	searchPathType = steamFolder
+	searchPathID = 3450310
+	searchPath = "../../workshop/content/3450310"
+}
+requiredFolder = {
 	name = Vic3Directory
 	displayName = VIC3FOLDER
 	tooltip = VIC3FOLDERTIP

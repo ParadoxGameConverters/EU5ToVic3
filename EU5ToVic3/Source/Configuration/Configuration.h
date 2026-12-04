@@ -69,6 +69,7 @@ class Configuration: commonItems::parser
 	[[nodiscard]] const auto& getEU5SaveGamePath() const { return EU5SaveGamePath; }
 	[[nodiscard]] const auto& getEU5Path() const { return EU5Path; }
 	[[nodiscard]] const auto& getEU5DocumentsPath() const { return EU5DocumentsPath; }
+	[[nodiscard]] const auto& getEU5SteamModPath() const { return EU5SteamModPath; }
 	[[nodiscard]] const auto& getVic3Path() const { return Vic3Path; }
 	[[nodiscard]] const auto& getOutputName() const { return outputName; }
 	[[nodiscard]] const auto& getEU5Version() const { return EU5Version; }
@@ -86,6 +87,7 @@ class Configuration: commonItems::parser
 	std::filesystem::path EU5SaveGamePath;
 	std::filesystem::path EU5Path;
 	std::filesystem::path EU5DocumentsPath;
+	std::filesystem::path EU5SteamModPath;
 	std::filesystem::path Vic3Path;
 	std::filesystem::path outputName;
 	std::optional<GameVersion> EU5Version;
