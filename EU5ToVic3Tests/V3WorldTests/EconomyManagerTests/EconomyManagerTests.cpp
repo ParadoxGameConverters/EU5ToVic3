@@ -298,3 +298,42 @@ TEST(V3World_EconomyManagerTests, universitiesAreFoundedOnlyWhileTheTreasuryCanP
 	EXPECT_EQ(0, universityLevels(bologna));
 	EXPECT_DOUBLE_EQ(5, country->getTreasuryHeadroom());
 }
+
+namespace
+{
+// Who owns how many levels of a building, as type, owner tag, state where they sit and levels.
+std::vector<std::tuple<std::string, std::string, std::string, int>> owners(const std::shared_ptr<V3::Building>& building)
+{
+	std::vector<std::tuple<std::string, std::string, std::string, int>> result;
+	for (const auto& shareholder: building->getShareholders())
+		result.emplace_back(shareholder.type, shareholder.tag, shareholder.state, shareholder.level);
+	return result;
+}
+} // namespace
+
+TEST(V3World_EconomyManagerTests, capitalInvestorsInTheCapitalAreOneInvestor)
+{
+	// Food industry is owned half locally, half by financial districts, and half of those sit in the capital (economytest ownership.txt).
+	const auto templates = loadTestBuildings();
+	const auto capital = makeSubState("STATE_CAPITAL", 1000);
+	const auto province = makeSubState("STATE_PROVINCE", 1000);
+	const auto capitalFactory = addBuilding(capital, templates, "building_food_industry", 4);
+	const auto provinceFactory = addBuilding(province, templates, "building_food_industry", 4);
+	const auto country = makeCountry("AAA", {capital, province});
+	V3::ProcessedData data;
+	data.capitalStateName = "STATE_CAPITAL";
+	country->setProcessedData(data);
+	const auto economyManager = prepEconomy({{"AAA", country}});
+
+	economyManager.investCapital({{"AAA", country}});
+
+	// A factory in the capital has no one to send to the capital: its financial district owns its 2 levels as one investor, not as 1 local and 1 capital.
+	EXPECT_THAT(owners(capitalFactory),
+		 testing::UnorderedElementsAre(std::make_tuple("building_financial_district", "AAA", "STATE_CAPITAL", 2),
+			  std::make_tuple("local", "AAA", "STATE_CAPITAL", 2)));
+	// Elsewhere half of the financial district's levels still go to the capital.
+	EXPECT_THAT(owners(provinceFactory),
+		 testing::UnorderedElementsAre(std::make_tuple("building_financial_district", "AAA", "STATE_PROVINCE", 1),
+			  std::make_tuple("building_financial_district", "AAA", "STATE_CAPITAL", 1),
+			  std::make_tuple("local", "AAA", "STATE_PROVINCE", 2)));
+}

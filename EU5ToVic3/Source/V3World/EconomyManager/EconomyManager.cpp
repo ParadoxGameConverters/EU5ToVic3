@@ -1143,8 +1143,10 @@ void V3::EconomyManager::investCapital(const std::map<std::string, std::shared_p
 					int capitalLevels = 0, empireLevels = 0;
 					const auto& ownership = ownershipMap.at(type);
 
-					// Send some owners to the capital
-					if (ownership.financialCenterFrac > 0 && !country->getProcessedData().capitalStateName.empty())
+					// Send some owners to the capital, unless the building already is in it.
+					// Local and capital owners would then be the same investor, written out twice.
+					if (ownership.financialCenterFrac > 0 && !country->getProcessedData().capitalStateName.empty() &&
+						 subState->getHomeStateName() != country->getProcessedData().capitalStateName)
 					{
 						std::map<std::string, double> capitalWeights{{"local", 1 - ownership.financialCenterFrac}, {"capital", ownership.financialCenterFrac}};
 						capitalLevels = apportionInvestors(levels, capitalWeights, capitalIOUs).at("capital");

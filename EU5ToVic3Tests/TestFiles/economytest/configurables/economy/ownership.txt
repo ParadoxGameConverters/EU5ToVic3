@@ -1,7 +1,9 @@
 industry = {
 	ownership = {
-		local = {
+		local = 1
+		building_financial_district = {
 			weight = 1
+			financial = 0.5
 		}
 	}
 
