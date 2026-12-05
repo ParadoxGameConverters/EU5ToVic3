@@ -130,3 +130,18 @@ TEST(V3World_BuildingTests, MonumentsAreRecognized)
 
 	EXPECT_TRUE(building.isMonumental());
 }
+
+TEST(V3World_BuildingTests, SameInvestorAddedTwiceIsOneShareholder)
+{
+	// Two add_ownership blocks for one investor clobber each other in Vic3 (EU4ToVic3 #794), so they are summed into one.
+	V3::Building building;
+	building.addInvestor(3, "building_financial_district", "STATE_SUZHOU", "X19");
+	building.addInvestor(1, "building_financial_district", "STATE_SUZHOU", "X19");
+	building.addInvestor(2, "building_financial_district", "STATE_JIANGSU", "X19"); // another state, another investor.
+
+	ASSERT_EQ(2, building.getShareholders().size());
+	EXPECT_EQ("STATE_SUZHOU", building.getShareholders()[0].state);
+	EXPECT_EQ(4, building.getShareholders()[0].level);
+	EXPECT_EQ("STATE_JIANGSU", building.getShareholders()[1].state);
+	EXPECT_EQ(2, building.getShareholders()[1].level);
+}
