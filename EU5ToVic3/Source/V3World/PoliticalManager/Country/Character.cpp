@@ -202,6 +202,10 @@ void V3::Character::convertAge(const EU5::Character& character, const float ageS
 
 	// If Vic3 starts in 1836 instead of the day EU5 ended, our people are born as much later, so they're as old as they were.
 	birthDate.ChangeByYears(static_cast<int>(std::round(ageShift)));
+	// Rounding to whole years moves babies born between New Year and the save's date into 1836, after the game starts. They're
+	// born on the last day of 1835 instead.
+	if (ageShift != 0 && birthDate > date("1835.12.31"))
+		birthDate = date("1835.12.31");
 }
 
 void V3::Character::convertTraits(const EU5::Character& character, const mappers::CharacterTraitMapper& characterTraitMapper, const bool asCommander)
