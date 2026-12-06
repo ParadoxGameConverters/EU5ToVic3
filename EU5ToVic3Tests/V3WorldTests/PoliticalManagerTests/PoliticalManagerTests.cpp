@@ -298,9 +298,11 @@ std::shared_ptr<V3::Country> prepTechCountry(const std::string& tag,
 	 const std::string& institutions,
 	 const double literacy,
 	 const double development,
-	 const double population = 0)
+	 const double population = 0,
+	 const std::string& government = "")
 {
-	std::stringstream input("institutions={ " + institutions + " } last_months_population=" + std::to_string(population));
+	std::stringstream input("institutions={ " + institutions + " } last_months_population=" + std::to_string(population) +
+									(government.empty() ? "" : " government={ type=" + government + " }"));
 	const auto eu5Country = std::make_shared<EU5::Country>(input, 1);
 	eu5Country->setTag(tag);
 	eu5Country->setTechs(techs, techs, techs);
@@ -379,6 +381,33 @@ TEST(V3World_PoliticalManagerTests, LateGameTechDeficitIsMeasuredAgainstTheLeade
 	EXPECT_EQ("recognized", politicalManager.getCountry("ERF")->getProcessedData().type);
 	EXPECT_EQ("recognized", politicalManager.getCountry("FRA")->getProcessedData().type);
 	EXPECT_EQ("decentralized", politicalManager.getCountry("MAL")->getProcessedData().type);
+}
+
+TEST(V3World_PoliticalManagerTests, OnlyTribesGoDecentralized)
+{
+	// Everyone but the leader knows nothing. A tribe that knows nothing is a chiefdom, but a monarchy, republic, theocracy or horde that
+	// knows nothing is still a state, and stays one, unrecognized.
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadTechSetupMapperRules("TestFiles/configurables/tech_setup.txt");
+	politicalManager.loadPopulationSetupMapperRules("TestFiles/configurables/population_setup.txt");
+	politicalManager.addCountry({"AAA", prepTechCountry("AAA", 30, 6, "feudalism=yes", 55, 20, 1000, "monarchy")});
+	politicalManager.addCountry({"TRI", prepTechCountry("TRI", 0, 0, "", 0, 0, 10, "tribe")});
+	politicalManager.addCountry({"MON", prepTechCountry("MON", 0, 0, "", 0, 0, 10, "monarchy")});
+	politicalManager.addCountry({"REP", prepTechCountry("REP", 0, 0, "", 0, 0, 10, "republic")});
+	politicalManager.addCountry({"THE", prepTechCountry("THE", 0, 0, "", 0, 0, 10, "theocracy")});
+	politicalManager.addCountry({"HRD", prepTechCountry("HRD", 0, 0, "", 0, 0, 10, "steppe_horde")});
+	const mappers::CultureMapper cultureMapper;
+
+	politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::VanillaImport);
+
+	EXPECT_EQ("decentralized", politicalManager.getCountry("TRI")->getProcessedData().type);
+	EXPECT_EQ("unrecognized", politicalManager.getCountry("MON")->getProcessedData().type);
+	EXPECT_EQ("unrecognized", politicalManager.getCountry("REP")->getProcessedData().type);
+	EXPECT_EQ("unrecognized", politicalManager.getCountry("THE")->getProcessedData().type);
+	EXPECT_EQ("unrecognized", politicalManager.getCountry("HRD")->getProcessedData().type);
+	// Only the chiefdom gets the decentralized setup.
+	EXPECT_THAT(politicalManager.getCountry("TRI")->getProcessedData().laws, testing::UnorderedElementsAre("law_debt_slavery"));
+	EXPECT_TRUE(politicalManager.getCountry("MON")->getProcessedData().laws.empty());
 }
 
 TEST(V3World_PoliticalManagerTests, ColoniesAndDominionsAreColonial)
