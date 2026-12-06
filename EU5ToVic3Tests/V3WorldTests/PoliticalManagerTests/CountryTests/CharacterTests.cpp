@@ -102,6 +102,17 @@ TEST(V3World_CharacterTests, StartingIn1836ShiftsBirthdaysToKeepAges)
 	EXPECT_THAT(character.traits, testing::UnorderedElementsAre("inept", "trait_child"));
 }
 
+TEST(V3World_CharacterTests, StartingIn1836NobodyIsBornAfterTheGameStarts)
+{
+	// A baby of 1337.3.1 in a 1337.4.1 save is a month old. Moved by 499 years it would be born in March 1836, after Vic3 starts;
+	// it's born on the last day of 1835 instead.
+	auto world = prepWorld();
+	std::stringstream input("first_name = name_magnus birth_date = 1337.3.1");
+	const auto character = convert(world, EU5::Character(input, 14), 499);
+
+	EXPECT_EQ(date("1835.12.31"), character.birthDate);
+}
+
 TEST(V3World_CharacterTests, DoubleNamesAreLocalizedFromTheirParts)
 {
 	auto world = prepWorld();
