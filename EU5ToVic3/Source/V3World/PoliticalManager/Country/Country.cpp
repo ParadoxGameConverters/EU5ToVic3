@@ -934,7 +934,11 @@ void V3::Country::determineCountryType()
 	{
 		// 20 is the cutoff so american natives that heavily invest into tech
 		// end up with more than 20 civLevel score and remain unrecognized.
-		if (processedData.civLevel <= 20)
+		// Only tribes go decentralized, and so does whatever has no government (modded, broken). A monarchy, republic, theocracy or horde
+		// with poor tech is still a state, and Vic3 has those as unrecognized (Kazakh hordes, Bukhara). A Kongo protestant monarchy holding
+		// Venice would come out a chiefdom.
+		const auto& government = sourceCountry->getGovernmentType();
+		if (processedData.civLevel <= 20 && (government.empty() || government == "tribe"))
 		{
 			processedData.type = "decentralized";
 			setDecentralizedEffects();
