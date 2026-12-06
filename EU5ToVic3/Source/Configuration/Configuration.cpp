@@ -45,24 +45,29 @@ void Configuration::registerKeys()
 	// ------ config stuff
 
 	registerKeyword("SaveGame", [this](std::istream& theStream) {
-		EU5SaveGamePath = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "EU5 savegame path: " << EU5SaveGamePath.string();
+		const auto path = commonItems::getString(theStream);
+		EU5SaveGamePath = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "EU5 savegame path: " << path;
 	});
 	registerKeyword("EU5Directory", [this](std::istream& theStream) {
-		EU5Path = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "EU5 path: " << EU5Path.string();
+		const auto path = commonItems::getString(theStream);
+		EU5Path = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "EU5 path: " << path;
 	});
 	registerKeyword("EU5DocumentsDirectory", [this](std::istream& theStream) {
-		EU5DocumentsPath = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "EU5 documents path: " << EU5DocumentsPath.string();
+		const auto path = commonItems::getString(theStream);
+		EU5DocumentsPath = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "EU5 documents path: " << path;
 	});
 	registerKeyword("EU5SteamModDirectory", [this](std::istream& theStream) {
-		EU5SteamModPath = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "EU5 Steam mod path: " << EU5SteamModPath.string();
+		const auto path = commonItems::getString(theStream);
+		EU5SteamModPath = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "EU5 Steam mod path: " << path;
 	});
 	registerKeyword("Vic3Directory", [this](std::istream& theStream) {
-		Vic3Path = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "Vic3 path: " << Vic3Path.string();
+		const auto path = commonItems::getString(theStream);
+		Vic3Path = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "Vic3 path: " << path;
 	});
 
 	// ------- options
@@ -207,8 +212,9 @@ void Configuration::registerKeys()
 		Log(LogLevel::Info) << "Population Multiplier: " << configBlock.populationMultiplier;
 	});
 	registerKeyword("output_name", [this](std::istream& theStream) {
-		outputName = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "Output Name: " << outputName.string();
+		const auto nameString = commonItems::getString(theStream);
+		outputName = std::filesystem::u8path(nameString);
+		Log(LogLevel::Info) << "Output Name: " << nameString;
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
@@ -246,9 +252,11 @@ void Configuration::setOutputName()
 	}
 
 	outputName = outputName.filename();
-	outputName = replaceCharacter(outputName.string(), '-');
-	outputName = replaceCharacter(outputName.string(), ' ');
-	outputName = commonItems::normalizeUTF8Path(outputName.string());
+	const auto& u8Name = outputName.u8string();
+	auto outputNameString = std::string(u8Name.begin(), u8Name.end());
+	outputNameString = replaceCharacter(outputNameString, '-');
+	outputNameString = replaceCharacter(outputNameString, ' ');
+	outputName = commonItems::normalizeUTF8Path(outputNameString);
 
 	Log(LogLevel::Info) << "Using output name " << outputName.string();
 }
