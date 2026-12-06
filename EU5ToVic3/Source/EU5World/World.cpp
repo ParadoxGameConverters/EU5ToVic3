@@ -199,7 +199,7 @@ void EU5::World::registerKeys(const std::shared_ptr<Configuration>& theConfigura
 		{
 			// Mods missing when saving are recorded by their folder instead of their name.
 			if (modName.find_first_of("/\\") != std::string::npos)
-				incomingMods.emplace_back(Mod("", modName));
+				incomingMods.emplace_back(Mod("", std::filesystem::u8path(modName)));
 			else
 				incomingMods.emplace_back(Mod(modName, ""));
 			Log(LogLevel::Info) << "---> " << modName << " (" << modVersion << ")";
@@ -470,7 +470,8 @@ void EU5::World::verifySave()
 		melt.writeData(saveGame.gamestate);
 	}
 
-	zip_t* zip = zip_open(saveGame.path.string().c_str(), 0, 'r');
+	const auto& u8SavePath = saveGame.path.u8string(); // zip takes UTF-8 paths.
+	zip_t* zip = zip_open(std::string(u8SavePath.begin(), u8SavePath.end()).c_str(), 0, 'r');
 	const auto entriesCount = zip_entries_total(zip);
 	if (entriesCount > 3)
 		throw std::runtime_error("Unrecognized savegame structure!");
