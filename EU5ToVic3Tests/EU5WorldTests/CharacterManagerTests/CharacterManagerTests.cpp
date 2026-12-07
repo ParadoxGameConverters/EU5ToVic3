@@ -82,6 +82,34 @@ TEST(EU5World_CharacterManagerTests, charactersCanBeLoaded)
 	EXPECT_EQ(nullptr, characterManager.getCharacter(14));
 }
 
+TEST(EU5World_CharacterManagerTests, renamedCharactersKeepTheirNamesAndTheirNeighbors)
+{
+	// A player renamed Laleh to Gaybo. Her name comes in a block, and the characters behind her must not get lost.
+	std::stringstream input;
+	input << "database={\n";
+	input << "\t20={\n";
+	input << "\t\tcountry=1596\n";
+	input << "\t\tfirst_name={\n";
+	input << "\t\t\tname=\"name_laleh\"\n";
+	input << "\t\t\tkey={\n";
+	input << "\t\t\t\tCustom_Name=Gaybo\n";
+	input << "\t\t\t}\n";
+	input << "\t\t}\n";
+	input << "\t\tculture=1990\n";
+	input << "\t}\n";
+	input << "\t21={ country=1596 first_name=\"name_walter\" culture=1055 }\n";
+	input << "}\n";
+
+	EU5::CharacterManager characterManager;
+	characterManager.loadCharacters(input);
+
+	ASSERT_EQ(2, characterManager.getCharacters().size());
+	EXPECT_EQ("name_laleh", characterManager.getCharacters().at(20)->getFirstName());
+	EXPECT_EQ(1990, *characterManager.getCharacters().at(20)->getCultureID());
+	EXPECT_EQ("name_walter", characterManager.getCharacters().at(21)->getFirstName());
+	EXPECT_EQ(1055, *characterManager.getCharacters().at(21)->getCultureID());
+}
+
 TEST(EU5World_CharacterManagerTests, culturesReligionsAndDynastiesCanBeLinked)
 {
 	const auto characterManager = prepCharacters();
