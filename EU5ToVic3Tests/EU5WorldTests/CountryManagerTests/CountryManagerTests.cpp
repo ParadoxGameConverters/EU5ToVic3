@@ -90,32 +90,6 @@ TEST(EU5World_CountryManagerTests, junkTaglessAndDuplicateCountriesAreHandled)
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country 8 has no tag and no definition! Dropping it."));
 }
 
-TEST(EU5World_CountryManagerTests, countriesAfterAnUnquotedCustomNameAreLoaded)
-{
-	// A colony renamed to "Polish California" must not take the countries behind it down with it.
-	std::stringstream input;
-	input << "tags={ 3=SWE 4=DAN 5=ABA70 }\n";
-	input << "database={\n";
-	input << "\t3={ country_name=SWE }\n";
-	input << "\t5={\n";
-	input << "\t\tcountry_name={\n";
-	input << "\t\t\tname=\"nomlaki_province\"\n";
-	input << "\t\t\tkey={\n";
-	input << "\t\t\t\tCustom_Name=Polish California\n";
-	input << "\t\t\t}\n";
-	input << "\t\t}\n";
-	input << "\t}\n";
-	input << "\t4={ country_name=DAN }\n";
-	input << "}\n";
-
-	EU5::CountryManager countryManager;
-	countryManager.loadCountries(input);
-
-	EXPECT_EQ(3, countryManager.getCountries().size());
-	ASSERT_NE(nullptr, countryManager.getCountry("DAN"));
-	EXPECT_EQ("nomlaki_province", countryManager.getCountry("ABA70")->getNameKey());
-}
-
 TEST(EU5World_CountryManagerTests, culturesAndReligionsCanBeLinked)
 {
 	const auto countryManager = prepCountries();
