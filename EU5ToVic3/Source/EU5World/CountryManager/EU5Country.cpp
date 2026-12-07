@@ -31,6 +31,30 @@ std::set<std::string> getObjects(std::istream& theStream)
 	}
 	return objects;
 }
+
+// TEMPORARY: librakaly (0.12.14) melts player-given names unquoted, as in "key={ Custom_Name=Polish California }". Left to ignoreItem,
+// "California" turns into a key that eats the closing brace, and the rest of the save goes down with this country. We skip the name up
+// to the end of its line or the closing brace, which stays for the parser to close the block with. Drop this once librakaly quotes them.
+void ignoreCustomName(std::istream& theStream)
+{
+	while (std::isspace(theStream.peek()))
+		theStream.get();
+	if (theStream.peek() == '=')
+		theStream.get();
+	while (std::isspace(theStream.peek()))
+		theStream.get();
+
+	auto inQuotes = false;
+	while (theStream.peek() != std::char_traits<char>::eof())
+	{
+		const auto next = theStream.peek();
+		if (!inQuotes && (next == '}' || next == '\n'))
+			return;
+		if (next == '"')
+			inQuotes = !inQuotes;
+		theStream.get();
+	}
+}
 } // namespace
 
 EU5::Country::Country(std::string theTag, const int theID): tag(std::move(theTag)), countryID(theID)
@@ -56,6 +80,7 @@ void EU5::Country::registerKeys()
 		adjectiveParser.registerKeyword("Adjective", [&adjective](std::istream& theStream) {
 			adjective = commonItems::getString(theStream);
 		});
+		adjectiveParser.registerKeyword("Custom_Name", ignoreCustomName);
 		adjectiveParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 		commonItems::parser nameParser;
 		nameParser.registerKeyword("name", [&name](std::istream& theStream) {

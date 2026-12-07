@@ -179,6 +179,54 @@ TEST(EU5World_CountryTests, renamedCountriesGoByTheirOverrides)
 	EXPECT_EQ("kazusa_province", country.getAdjectiveKey());
 }
 
+TEST(EU5World_CountryTests, unquotedCustomNamesDoNotSwallowTheCountry)
+{
+	// Players rename their colonies, and librakaly melts those names without quotes. The words of the name must not eat the braces.
+	std::stringstream input;
+	input << "country_name={\n";
+	input << "\tname=\"nomlaki_province\"\n";
+	input << "\tkey={\n";
+	input << "\t\tCustom_Name=Polish Western Australia\n";
+	input << "\t}\n";
+	input << "}\n";
+	input << "flag=ABA70 primary_culture=463\n";
+	const EU5::Country country(input, 150997441);
+
+	EXPECT_EQ("nomlaki_province", country.getNameKey());
+	EXPECT_EQ(463, *country.getPrimaryCultureID());
+}
+
+TEST(EU5World_CountryTests, quotedAndSingleWordCustomNamesAreFineToo)
+{
+	std::stringstream quoted;
+	quoted << "country_name={ name=\"nomlaki_province\" key={ Custom_Name=\"Polish California\" } } primary_culture=463\n";
+	const EU5::Country quotedCountry(quoted, 1);
+	std::stringstream singleWord;
+	singleWord << "country_name={ name=\"nomlaki_province\" key={ Custom_Name=Gaybo } } primary_culture=463\n";
+	const EU5::Country singleWordCountry(singleWord, 2);
+
+	EXPECT_EQ("nomlaki_province", quotedCountry.getNameKey());
+	EXPECT_EQ(463, *quotedCountry.getPrimaryCultureID());
+	EXPECT_EQ("nomlaki_province", singleWordCountry.getNameKey());
+	EXPECT_EQ(463, *singleWordCountry.getPrimaryCultureID());
+}
+
+TEST(EU5World_CountryTests, customNamesLeaveTheAdjectiveAlone)
+{
+	std::stringstream input;
+	input << "country_name={\n";
+	input << "\tname=\"GBR\"\n";
+	input << "\tkey={\n";
+	input << "\t\tCustom_Name=Great Britain\n";
+	input << "\t\tAdjective=\"GBR_ADJ\"\n";
+	input << "\t}\n";
+	input << "}\n";
+	const EU5::Country country(input, 289);
+
+	EXPECT_EQ("GBR", country.getNameKey());
+	EXPECT_EQ("GBR_ADJ", country.getAdjectiveKey());
+}
+
 TEST(EU5World_CountryTests, plainNamesHaveNoAdjectiveKey)
 {
 	std::stringstream input;
