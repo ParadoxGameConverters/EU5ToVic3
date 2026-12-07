@@ -13,7 +13,15 @@ EU5::Character::Character(std::istream& theStream, const int theID): characterID
 void EU5::Character::registerKeys()
 {
 	registerKeyword("first_name", [this](std::istream& theStream) {
-		firstName = commonItems::getString(theStream);
+		// Most names are plain. Ones a player renamed come as a block: first_name={ name="name_laleh" key={ Custom_Name=Gaybo } }.
+		commonItems::parser nameParser;
+		nameParser.registerKeyword("name", [this](std::istream& theStream) {
+			firstName = commonItems::getString(theStream);
+		});
+		nameParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+		nameParser.parseStream(theStream);
+		if (nameParser.foundScalar())
+			firstName = *nameParser.getScalar();
 	});
 	registerKeyword("country", [this](std::istream& theStream) {
 		countryID = commonItems::getInt(theStream);
