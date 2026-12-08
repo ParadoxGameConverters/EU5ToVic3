@@ -148,3 +148,13 @@ TEST(Output_OutLocalizationsTests, ReligionLocsSkipKnownOnes)
 
 	EXPECT_EQ(" lollard: \"Lollard\"\n", output.str());
 }
+
+TEST(Output_OutLocalizationsTests, ColonialRenameDecisionsAreNamedAfterTheirColonialTag)
+{
+	std::stringstream output;
+	OUT::outColonialRenameLocs(output, {{"X00", "PEU"}});
+
+	// $PEU$ is the game's own name for Peru, in whatever language it speaks.
+	EXPECT_THAT(output.str(), testing::HasSubstr(" converted_X00_becomes_PEU_decision: \"Become $PEU$\"\n"));
+	EXPECT_THAT(output.str(), testing::HasSubstr(" converted_X00_becomes_PEU_decision_desc: \""));
+}

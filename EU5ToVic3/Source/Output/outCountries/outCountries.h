@@ -24,6 +24,9 @@ void exportReleasables(const std::filesystem::path& outputName, const std::map<s
 void outMajorFormable(std::ostream& output, const std::string& tag, const V3::MajorFormablesEntry& formable);
 void exportMajorFormables(const std::filesystem::path& outputName, const std::map<std::string, V3::MajorFormablesEntry>& formables);
 
+void outColonialRenameDecision(std::ostream& output, const std::string& tag, const std::string& colonialTag);
+void exportColonialRenameDecisions(const std::filesystem::path& outputName, const std::map<std::string, std::string>& colonialRenames);
+
 } // namespace OUT
 
 #endif // OUT_COUNTRIES_H

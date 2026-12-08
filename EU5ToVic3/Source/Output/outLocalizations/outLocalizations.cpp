@@ -105,6 +105,18 @@ void OUT::outPowerBlocLocs(std::ostream& output, const std::string& language, co
 			output << " " << bloc.name << ": \"" << sanitize(bloc.localizations.at(language)) << "\"\n";
 }
 
+void OUT::outColonialRenameLocs(std::ostream& output, const std::map<std::string, std::string>& colonialRenames)
+{
+	// English everywhere. The country names come from the game itself, in whatever language it speaks.
+	for (const auto& [tag, colonialTag]: colonialRenames)
+	{
+		const auto key = "converted_" + tag + "_becomes_" + colonialTag + "_decision";
+		output << " " << key << ": \"Become $" << colonialTag << "$\"\n";
+		output << " " << key << "_desc: \"We kept the name our founders gave us while we answered to an overlord. Now that we are free, we may "
+				 << "take up the name the world knows our land by.\"\n";
+	}
+}
+
 void OUT::exportCountryNamesAdjectivesAndFlavor(const std::filesystem::path& outputName,
 	 const std::map<std::string, std::shared_ptr<V3::Country>>& countries,
 	 const V3::LocalizationLoader& knownLocs)
@@ -135,6 +147,18 @@ void OUT::exportPowerBlocLocs(const std::filesystem::path& outputName, const std
 	{
 		auto output = openLocFile(outputName, language, "converted_power_blocs");
 		outPowerBlocLocs(output, language, powerBlocs);
+		output.close();
+	}
+}
+
+void OUT::exportColonialRenameLocs(const std::filesystem::path& outputName, const std::map<std::string, std::string>& colonialRenames)
+{
+	if (colonialRenames.empty())
+		return;
+	for (const auto& language: knownVic3Localizations)
+	{
+		auto output = openLocFile(outputName, language, "converted_colonial_renames");
+		outColonialRenameLocs(output, colonialRenames);
 		output.close();
 	}
 }

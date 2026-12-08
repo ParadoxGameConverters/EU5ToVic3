@@ -781,10 +781,10 @@ TEST(V3World_PoliticalManagerTests, BiggerColoniesPickColonialTagsFirstAndOthers
 	EXPECT_EQ("AAA01", politicalManager.getCountry(smallTag)->getSourceCountry()->getTag());
 }
 
-TEST(V3World_PoliticalManagerTests, RenamedColoniesKeepTheirTagsAndLeaveColonialTagsToOthers)
+TEST(V3World_PoliticalManagerTests, RenamedColoniesKeepTheirTagsAndTheirColonialTagWaitsForThem)
 {
 	// The same three colonies around Lima, but the player renamed the biggest one. It's no longer North Peru, so it keeps its generated
-	// tag. The next biggest gets NPU, and the smallest PEU.
+	// tag, and NPU is set aside for it, should it break free. The next biggest gets PEU, and the smallest keeps its generated tag.
 	const auto cas = std::make_shared<EU5::Country>("CAS", 1);
 	const auto small = std::make_shared<EU5::Country>("AAA01", 2);
 	const auto big = std::make_shared<EU5::Country>("AAA02", 3);
@@ -811,14 +811,17 @@ TEST(V3World_PoliticalManagerTests, RenamedColoniesKeepTheirTagsAndLeaveColonial
 			country->addSubState(std::make_shared<V3::SubState>());
 	}
 	const auto bigTag = *countryMapper->getV3Tag("AAA02");
+	const auto smallTag = *countryMapper->getV3Tag("AAA01");
 
 	politicalManager.attemptColonialTagReplacement({}, {});
 
 	EXPECT_EQ("AAA02", politicalManager.getCountry(bigTag)->getSourceCountry()->getTag());
-	ASSERT_TRUE(politicalManager.getCountry("NPU"));
-	EXPECT_EQ("AAA03", politicalManager.getCountry("NPU")->getSourceCountry()->getTag());
+	EXPECT_FALSE(politicalManager.getCountry("NPU"));
+	EXPECT_EQ(1, politicalManager.getColonialRenames().size());
+	EXPECT_EQ("NPU", politicalManager.getColonialRenames().at(bigTag));
 	ASSERT_TRUE(politicalManager.getCountry("PEU"));
-	EXPECT_EQ("AAA01", politicalManager.getCountry("PEU")->getSourceCountry()->getTag());
+	EXPECT_EQ("AAA03", politicalManager.getCountry("PEU")->getSourceCountry()->getTag());
+	EXPECT_EQ("AAA01", politicalManager.getCountry(smallTag)->getSourceCountry()->getTag());
 }
 
 TEST(V3World_PoliticalManagerTests, MajorFormablesTakeInKinCulturesAndTheirNearbyHomelands)

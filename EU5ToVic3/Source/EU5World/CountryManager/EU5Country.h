@@ -100,7 +100,7 @@ class Country: commonItems::parser
 	// The player repainted us in EU5, so our EU5 color beats the vanilla Vic3 one.
 	[[nodiscard]] auto hasCustomColor() const { return customColor; }
 	// We go by a name of our own choosing - one the player typed in, or another country's (a dynasty's or a formable's). It beats the
-	// vanilla Vic3 name for us, and keeps a colony from being swapped for a colonial tag.
+	// vanilla Vic3 name for us, and keeps a colony under its overlord from being swapped for a colonial tag.
 	[[nodiscard]] auto hasCustomName() const { return customName; }
 	[[nodiscard]] bool hasCores() const { return !coreLocationIDs.empty(); }
 	[[nodiscard]] auto getAdmTech() const { return admTech; } // age-weighted advances, see AdvanceLoader.

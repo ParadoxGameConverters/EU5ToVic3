@@ -32,6 +32,7 @@ void outCultureLocs(std::ostream& output,
 	 const std::map<std::string, mappers::CultureDef>& cultures,
 	 const V3::LocalizationLoader& knownLocs);
 void outPowerBlocLocs(std::ostream& output, const std::string& language, const std::vector<V3::PowerBloc>& powerBlocs);
+void outColonialRenameLocs(std::ostream& output, const std::map<std::string, std::string>& colonialRenames);
 
 void exportCountryNamesAdjectivesAndFlavor(const std::filesystem::path& outputName,
 	 const std::map<std::string, std::shared_ptr<V3::Country>>& countries,
@@ -43,6 +44,7 @@ void exportCultureLocs(const std::filesystem::path& outputName,
 	 const std::map<std::string, mappers::CultureDef>& cultures,
 	 const V3::LocalizationLoader& knownLocs);
 void exportPowerBlocLocs(const std::filesystem::path& outputName, const std::vector<V3::PowerBloc>& powerBlocs);
+void exportColonialRenameLocs(const std::filesystem::path& outputName, const std::map<std::string, std::string>& colonialRenames);
 
 } // namespace OUT
 
