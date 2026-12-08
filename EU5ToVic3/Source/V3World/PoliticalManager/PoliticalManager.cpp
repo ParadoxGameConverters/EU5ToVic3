@@ -443,6 +443,9 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 			continue;
 		if (!country->getSourceCountry()->isColony())
 			continue;
+		// A colony the player renamed is no longer Quebec or Mexico but whatever they called it. It keeps its tag and its name.
+		if (country->getSourceCountry()->hasCustomName())
+			continue;
 
 		// EU4ToVic3 looked for C01-style tags. EU5 colonies are AAA56-style, and those that a mapping sent to a canonical Vic3 tag stay
 		// there. We only replace generated Vic3 tags. We don't want to delete canonical vic3 countries!

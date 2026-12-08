@@ -187,6 +187,64 @@ TEST(EU5World_CountryTests, plainNamesHaveNoAdjectiveKey)
 
 	EXPECT_EQ("SWE", country.getNameKey());
 	EXPECT_TRUE(country.getAdjectiveKey().empty());
+	EXPECT_TRUE(country.getPlayerGivenName().empty());
+}
+
+TEST(EU5World_CountryTests, namesThePlayerTypedInAreRead)
+{
+	// EU5 named the colony after the Nomlaki, and the player renamed it to Polish California.
+	std::stringstream input;
+	input << "country_name={ name=\"nomlaki_province\" key={ Custom_Name=\"Polish California\" } } primary_culture=463\n";
+	const EU5::Country country(input, 1);
+
+	EXPECT_EQ("Polish California", country.getPlayerGivenName());
+	EXPECT_EQ("nomlaki_province", country.getNameKey()); // still there, should anyone need it.
+	EXPECT_EQ(463, *country.getPrimaryCultureID());
+}
+
+TEST(EU5World_CountryTests, aNameThePlayerTypedInBeatsEveryLocalizationAndDoublesAsTheAdjective)
+{
+	std::stringstream input;
+	input << "country_name={ name=\"nomlaki_province\" key={ Custom_Name=\"Polish California\" } }\n";
+	EU5::Country country(input, 1);
+	country.setLocalizationName("english", "Nomlaki");
+	country.setLocalizationName("french", "Nomlaki");
+	country.setLocalizationAdjective("english", "Nomlaki");
+
+	country.applyPlayerGivenName();
+
+	EXPECT_EQ("Polish California", country.getName("english"));
+	EXPECT_EQ("Polish California", country.getName("french"));
+	EXPECT_EQ("Polish California", country.getName("german")); // through english.
+	EXPECT_EQ("Polish California", country.getAdjective("english"));
+}
+
+TEST(EU5World_CountryTests, aRenamedCountryWithAnAdjectiveOfItsOwnKeepsIt)
+{
+	std::stringstream input;
+	input << "country_name={ name=\"GBR\" key={ Custom_Name=\"Albion\" Adjective=\"GBR_ADJ\" } }\n";
+	EU5::Country country(input, 289);
+	country.setLocalizationName("english", "Great Britain");
+	country.setLocalizationAdjective("english", "British");
+
+	country.applyPlayerGivenName();
+
+	EXPECT_EQ("Albion", country.getName("english"));
+	EXPECT_EQ("British", country.getAdjective("english"));
+}
+
+TEST(EU5World_CountryTests, countriesThePlayerLeftAloneKeepTheirLocalizations)
+{
+	std::stringstream input;
+	input << "country_name=\"SWE\"\n";
+	EU5::Country country(input, 3);
+	country.setLocalizationName("english", "Sweden");
+	country.setLocalizationAdjective("english", "Swedish");
+
+	country.applyPlayerGivenName();
+
+	EXPECT_EQ("Sweden", country.getName("english"));
+	EXPECT_EQ("Swedish", country.getAdjective("english"));
 }
 
 TEST(EU5World_CountryTests, overlordCanBeSet)

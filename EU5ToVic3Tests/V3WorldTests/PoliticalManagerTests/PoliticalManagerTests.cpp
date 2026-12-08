@@ -781,6 +781,46 @@ TEST(V3World_PoliticalManagerTests, BiggerColoniesPickColonialTagsFirstAndOthers
 	EXPECT_EQ("AAA01", politicalManager.getCountry(smallTag)->getSourceCountry()->getTag());
 }
 
+TEST(V3World_PoliticalManagerTests, RenamedColoniesKeepTheirTagsAndLeaveColonialTagsToOthers)
+{
+	// The same three colonies around Lima, but the player renamed the biggest one. It's no longer North Peru, so it keeps its generated
+	// tag. The next biggest gets NPU, and the smallest PEU.
+	const auto cas = std::make_shared<EU5::Country>("CAS", 1);
+	const auto small = std::make_shared<EU5::Country>("AAA01", 2);
+	const auto big = std::make_shared<EU5::Country>("AAA02", 3);
+	const auto medium = std::make_shared<EU5::Country>("AAA03", 4);
+	for (const auto& colony: {small, big, medium})
+		colony->setOverlord("CAS", "colonial_nation");
+	big->setCustomName();
+
+	std::stringstream rules("link = { eu5 = CAS vic3 = CAS }");
+	const auto countryMapper = std::make_shared<mappers::CountryMapper>();
+	countryMapper->loadMappingRules(rules);
+	V3::PoliticalManager politicalManager;
+	politicalManager.loadCountryMapper(countryMapper);
+	politicalManager.loadColonialTagMapperRules("TestFiles/configurables/colonial_tags.txt");
+	politicalManager.importEU5Countries({{"CAS", cas}, {"AAA01", small}, {"AAA02", big}, {"AAA03", medium}});
+
+	const std::map<std::string, int> sizes = {{"CAS", 1}, {"AAA01", 1}, {"AAA02", 3}, {"AAA03", 2}};
+	for (const auto& country: politicalManager.getCountries() | std::views::values)
+	{
+		V3::ProcessedData data;
+		data.capitalStateName = country->getSourceCountry()->getTag() == "CAS" ? "STATE_CASTILE" : "STATE_LIMA";
+		country->setProcessedData(data);
+		for (auto i = 0; i < sizes.at(country->getSourceCountry()->getTag()); ++i)
+			country->addSubState(std::make_shared<V3::SubState>());
+	}
+	const auto bigTag = *countryMapper->getV3Tag("AAA02");
+
+	politicalManager.attemptColonialTagReplacement({}, {});
+
+	EXPECT_EQ("AAA02", politicalManager.getCountry(bigTag)->getSourceCountry()->getTag());
+	ASSERT_TRUE(politicalManager.getCountry("NPU"));
+	EXPECT_EQ("AAA03", politicalManager.getCountry("NPU")->getSourceCountry()->getTag());
+	ASSERT_TRUE(politicalManager.getCountry("PEU"));
+	EXPECT_EQ("AAA01", politicalManager.getCountry("PEU")->getSourceCountry()->getTag());
+}
+
 TEST(V3World_PoliticalManagerTests, MajorFormablesTakeInKinCulturesAndTheirNearbyHomelands)
 {
 	V3::ClayManager clayManager;
