@@ -501,17 +501,45 @@ void V3::PoliticalManager::setupTech()
 	Log(LogLevel::Info) << "<> " << counter << " countries initialized.";
 }
 
-void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager)
+namespace
 {
-	Log(LogLevel::Info) << "-> Setting up laws for landed EU5 countries.";
-	auto counter = 0;
-	std::map<std::string, int> lawCounter;			 // for the forums.
-	std::set<std::string> decentralizedProvinces; // frontier colonization wants these next door.
+std::set<std::string> getDecentralizedProvinces(const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
+{
+	std::set<std::string> decentralizedProvinces;
 	for (const auto& country: countries | std::views::values)
 		if (country->getProcessedData().type == "decentralized")
 			for (const auto& subState: country->getSubStates())
 				for (const auto& provinceID: subState->getProvinceIDs())
 					decentralizedProvinces.emplace(provinceID);
+	return decentralizedProvinces;
+}
+
+// Frontier colonization wants decentralized lands next door: next to any state if we're a colony, otherwise next to a homeland of our
+// cultures.
+bool bordersDecentralizedLands(const V3::Country& country, const V3::ClayManager& clayManager, const std::set<std::string>& decentralizedProvinces)
+{
+	const auto& data = country.getProcessedData();
+	return std::ranges::any_of(country.getSubStates(), [&](const auto& subState) {
+		const auto& homelands = subState->getHomeState()->getHomelands();
+		if (data.type != "colonial" && std::ranges::none_of(data.cultures, [&](const auto& culture) {
+				 return homelands.contains(culture);
+			 }))
+			return false;
+		return std::ranges::any_of(subState->getProvinceIDs(), [&](const auto& provinceID) {
+			return std::ranges::any_of(clayManager.getProvinceNeighbors(provinceID), [&](const auto& neighbor) {
+				return decentralizedProvinces.contains(neighbor);
+			});
+		});
+	});
+}
+} // namespace
+
+void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager)
+{
+	Log(LogLevel::Info) << "-> Setting up laws for landed EU5 countries.";
+	auto counter = 0;
+	std::map<std::string, int> lawCounter; // for the forums.
+	const auto decentralizedProvinces = getDecentralizedProvinces(countries);
 
 	for (const auto& country: countries | std::views::values)
 	{
@@ -525,21 +553,8 @@ void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper
 		const auto& capital = country->getProcessedData().capitalStateName;
 		country->setOldWorld(
 			 country->getProcessedData().type != "colonial" && (capital.empty() || clayManager.stateIsInRegion(capital, "geographic_region_old_world")));
-		// And whether we border decentralized lands, which frontier colonization wants: with any state if we're a colony, otherwise with a
-		// homeland of our cultures.
-		country->setFrontier(std::ranges::any_of(country->getSubStates(), [&](const auto& subState) {
-			const auto& data = country->getProcessedData();
-			const auto& homelands = subState->getHomeState()->getHomelands();
-			if (data.type != "colonial" && std::ranges::none_of(data.cultures, [&](const auto& culture) {
-					 return homelands.contains(culture);
-				 }))
-				return false;
-			return std::ranges::any_of(subState->getProvinceIDs(), [&](const auto& provinceID) {
-				return std::ranges::any_of(clayManager.getProvinceNeighbors(provinceID), [&](const auto& neighbor) {
-					return decentralizedProvinces.contains(neighbor);
-				});
-			});
-		}));
+		// And whether we border decentralized lands, which frontier colonization wants.
+		country->setFrontier(bordersDecentralizedLands(*country, clayManager, decentralizedProvinces));
 
 		// ORDER matters! We can set some laws without having other blocking them if we set them first.
 		// We go by what's *important*. Political first!
