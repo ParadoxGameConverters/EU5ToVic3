@@ -46,8 +46,9 @@ constexpr double FREE_BUREAUCRACY = 100.0;
 // An administration costs paper and clerks many countries can ill afford, vanilla Qing being the worst of it. A bureaucracy deficit
 // costs some taxes, a surplus costs money every week and the AI tears it down anyway, so only the westernized are fully covered.
 constexpr double UNWESTERNIZED_BUREAUCRACY_COVERAGE = 0.75;
+} // namespace
 
-commonItems::Color generateDecentralizedColors(const std::string& tag)
+commonItems::Color V3::Country::generateDecentralizedColors(const std::string& tag)
 {
 	if (tag.size() < 3)
 		return commonItems::Color{std::array{15, 86, 112}}; // I just like these numbers.
@@ -63,7 +64,6 @@ commonItems::Color generateDecentralizedColors(const std::string& tag)
 		b += 50;
 	return commonItems::Color{std::array{r, g, b}};
 }
-} // namespace
 
 void V3::Country::initializeCountry(std::istream& theStream)
 {

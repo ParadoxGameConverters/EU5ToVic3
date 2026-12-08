@@ -21,9 +21,10 @@ bool containsAnyOf(const std::string& key, const std::vector<std::string>& fragm
 		return key.find(fragment) != std::string::npos;
 	});
 }
+} // namespace
 
 // What does this key do for a country? We only care whether it smells of war or of the economy. Everything else is society.
-std::optional<std::string> categorizeKey(const std::string& key)
+std::optional<std::string> EU5::AdvanceLoader::categorizeKey(const std::string& key)
 {
 	static const std::vector<std::string> militaryPrefixes =
 		 {"unlock_unit", "unlock_levy", "army_", "navy_", "naval_", "land_", "fort_", "siege", "discipline", "global_manpower", "global_sailors"};
@@ -39,7 +40,7 @@ std::optional<std::string> categorizeKey(const std::string& key)
 	return std::nullopt;
 }
 
-int parseAge(const std::string& ageName)
+int EU5::AdvanceLoader::parseAge(const std::string& ageName)
 {
 	// age_1_traditions, age_2_renaissance... Mods may add their own, so we read the number rather than the name.
 	static const std::regex agePattern(R"(age_(\d+))");
@@ -55,7 +56,6 @@ int parseAge(const std::string& ageName)
 		}
 	return 1; // An advance of no particular age is as old as can be.
 }
-} // namespace
 
 void EU5::AdvanceLoader::loadAdvances(const commonItems::ModFilesystem& modFS)
 {

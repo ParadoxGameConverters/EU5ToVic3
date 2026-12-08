@@ -279,6 +279,7 @@ class Country: commonItems::parser
 	void distributeGovAdmins(double target, int PMGeneration, const std::map<std::string, Tech>& techMap, const Building& blueprint) const;
 
   private:
+	[[nodiscard]] static commonItems::Color generateDecentralizedColors(const std::string& tag);
 	void registerKeys();
 	void registerVanillaTypeKeys();
 

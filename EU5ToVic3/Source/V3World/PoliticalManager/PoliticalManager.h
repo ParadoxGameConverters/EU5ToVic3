@@ -147,6 +147,7 @@ class PoliticalManager
 	[[nodiscard]] bool isTagDWOnly(const std::string& v3Tag) const;					// a Decentralized World tag vanilla doesn't know.
 
   private:
+	[[nodiscard]] static double determineLeadingPackTech(std::vector<std::pair<double, double>> techsAndPopulations);
 	void generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates);
 	static CulturalSubStates sortSubStatesByCultures(const ClayManager& clayManager, const PopManager& popManager);
 	static std::string getDominantDemographic(const std::vector<Demographic>& demographics);

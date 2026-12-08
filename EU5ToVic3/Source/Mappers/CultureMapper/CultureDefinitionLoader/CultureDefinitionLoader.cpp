@@ -59,8 +59,9 @@ void mergeLocalizations(std::map<std::string, std::string>& target, const std::m
 	for (const auto& [key, value]: source)
 		target.insert_or_assign(key, value);
 }
+} // namespace
 
-void injectCultureDefinition(mappers::CultureDef& target, const mappers::CultureDef& source)
+void mappers::CultureDefinitionLoader::injectCultureDefinition(mappers::CultureDef& target, const mappers::CultureDef& source)
 {
 	if (source.hasColor)
 		target.color = source.color;
@@ -91,11 +92,10 @@ void injectCultureDefinition(mappers::CultureDef& target, const mappers::Culture
 	target.operation = Operation::Assign;
 }
 
-void materializeCultureDefinition(mappers::CultureDef& cultureDefinition)
+void mappers::CultureDefinitionLoader::materializeCultureDefinition(mappers::CultureDef& cultureDefinition)
 {
 	cultureDefinition.operation = Operation::Assign;
 }
-} // namespace
 
 void mappers::CultureDefinitionLoader::applyDefinition(CultureDef cultureDefinition)
 {

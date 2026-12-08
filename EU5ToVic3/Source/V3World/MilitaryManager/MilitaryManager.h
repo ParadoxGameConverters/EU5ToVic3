@@ -81,6 +81,7 @@ class MilitaryManager
 	[[nodiscard]] const auto& getFormations() const { return formations; } // tag -> formations
 
   private:
+	[[nodiscard]] static std::optional<int> getLawCap(const Country& country, const std::string& building, const std::map<std::string, Law>& lawsMap);
 	int vanillaBattalions = 0;
 	int vanillaShips = 0;
 	int eu5Regiments = 0;

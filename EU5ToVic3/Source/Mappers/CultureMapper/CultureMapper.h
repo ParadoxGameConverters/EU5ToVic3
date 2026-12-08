@@ -35,6 +35,7 @@ class ClayManager;
 namespace mappers
 {
 class NameListLoader;
+class NameListEntry;
 class NameListMapper;
 class CultureTraitMapper;
 class ProvinceMapper;
@@ -118,6 +119,23 @@ class CultureMapper: commonItems::parser
 	[[nodiscard]] bool isCultureNeoCulturallyOverridden(const std::string& culture) const;
 
   private:
+	[[nodiscard]] static std::string resolveReferences(const std::string& text, const EU5::EU5LocalizationLoader& eu5Locs);
+	static void copyNamePoolNames(CultureDef& cultureDef, const NameListEntry& namePool);
+	[[nodiscard]] static std::string localizeName(const std::string& name,
+		 const std::vector<std::string>& qualifiers,
+		 const EU5::EU5LocalizationLoader& eu5Locs);
+	static void addEU5Names(CultureDef& cultureDef,
+		 const std::vector<std::string>& names,
+		 const std::vector<std::string>& qualifiers,
+		 const EU5::EU5LocalizationLoader& eu5Locs,
+		 std::set<std::string>& commonTarget,
+		 std::set<std::string>& regalTarget);
+	[[nodiscard]] static bool copyEU5Names(CultureDef& cultureDef,
+		 const std::string& eu5CultureName,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::EU5LocalizationLoader& eu5Locs);
+	static void importLocalizationForNeoCulture(CultureDef& newDef, const ColonialRegionMapping& colony, int colonialCulturesCount);
+	[[nodiscard]] static commonItems::Color generateCultureColors(const std::string& cultureName, const std::string& saltName);
 	[[nodiscard]] std::string getClosestCultureGroup(const std::string& eu5culture) const;
 	[[nodiscard]] std::string getNeoCultureMatch(const std::string& eu5culture, const std::string& v3state, const V3::ClayManager& clayManager);
 	[[nodiscard]] CultureDef generateCultureDefinition(const std::string& eu5CultureName,

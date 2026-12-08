@@ -73,16 +73,6 @@ std::string stripComments(const std::string& text)
 }
 
 // Scales counts by ratio and rounds them so they still add up to the rounded scaled total. Largest remainders get the leftovers.
-// What the army law allows of a building in every state. Nothing if no law of ours says, and then there's nothing to hold us back.
-std::optional<int> getLawCap(const V3::Country& country, const std::string& building, const std::map<std::string, V3::Law>& lawsMap)
-{
-	std::optional<int> cap;
-	for (const auto& law: country.getProcessedData().laws)
-		if (const auto& itr = lawsMap.find(law); itr != lawsMap.end() && itr->second.maxBuildingLevels.contains(building))
-			cap = cap.value_or(0) + itr->second.maxBuildingLevels.at(building);
-	return cap;
-}
-
 template <typename Key> std::map<Key, int> scale(const std::map<Key, int>& counts, const double ratio)
 {
 	auto total = 0;
@@ -114,6 +104,16 @@ template <typename Key> std::map<Key, int> scale(const std::map<Key, int>& count
 	return scaled;
 }
 } // namespace
+
+// What the army law allows of a building in every state. Nothing if no law of ours says, and then there's nothing to hold us back.
+std::optional<int> V3::MilitaryManager::getLawCap(const V3::Country& country, const std::string& building, const std::map<std::string, V3::Law>& lawsMap)
+{
+	std::optional<int> cap;
+	for (const auto& law: country.getProcessedData().laws)
+		if (const auto& itr = lawsMap.find(law); itr != lawsMap.end() && itr->second.maxBuildingLevels.contains(building))
+			cap = cap.value_or(0) + itr->second.maxBuildingLevels.at(building);
+	return cap;
+}
 
 void V3::MilitaryManager::countVanillaForces(const commonItems::ModFilesystem& modFS)
 {

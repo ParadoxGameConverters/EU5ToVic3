@@ -4,20 +4,20 @@
 
 #include <numeric>
 
-namespace
-{
 // For a given popType, what % of that popType have jobs?
-double calculateWorkerDependencyRatio(const V3::PopType& popType, const double defaultRatio, const double womenJobRate)
+double V3::MarketJobs::calculateWorkerDependencyRatio(const V3::PopType& popType, const double defaultRatio, const double womenJobRate)
 {
 	return popType.getDependentRatio().value_or(defaultRatio) + womenJobRate;
 }
+
 // How many people do x number of jobs support?
-double getWorkersPlusDependents(const double amountOfJobs, const V3::PopType& popType, const double defaultRatio, const double womenJobRate)
+double V3::MarketJobs::getWorkersPlusDependents(const double amountOfJobs, const V3::PopType& popType, const double defaultRatio, const double womenJobRate)
 {
 	return amountOfJobs / calculateWorkerDependencyRatio(popType, defaultRatio, womenJobRate);
 }
+
 // Returns the amount of jobs with no unemployed available.
-double hireFromUnemployed(const double amount, const std::shared_ptr<V3::SubState>& subState)
+double V3::MarketJobs::hireFromUnemployed(const double amount, const std::shared_ptr<V3::SubState>& subState)
 {
 	const double unemployed = subState->getJob("unemployed");
 	if (unemployed > amount)
@@ -28,9 +28,6 @@ double hireFromUnemployed(const double amount, const std::shared_ptr<V3::SubStat
 	subState->setJob("unemployed", 0);
 	return amount - unemployed;
 }
-
-} // namespace
-
 
 V3::MarketJobs::MarketJobs(const std::vector<std::pair<std::string, int>>& manorHouseRoster): manorHouseRoster(manorHouseRoster)
 {
