@@ -505,7 +505,14 @@ void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper
 {
 	Log(LogLevel::Info) << "-> Setting up laws for landed EU5 countries.";
 	auto counter = 0;
-	std::map<std::string, int> lawCounter; // for the forums.
+	std::map<std::string, int> lawCounter;			 // for the forums.
+	std::set<std::string> decentralizedProvinces; // frontier colonization wants these next door.
+	for (const auto& country: countries | std::views::values)
+		if (country->getProcessedData().type == "decentralized")
+			for (const auto& subState: country->getSubStates())
+				for (const auto& provinceID: subState->getProvinceIDs())
+					decentralizedProvinces.emplace(provinceID);
+
 	for (const auto& country: countries | std::views::values)
 	{
 		if (!TechValues::isValidCountryForTechConversion(*country))
@@ -518,6 +525,21 @@ void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper
 		const auto& capital = country->getProcessedData().capitalStateName;
 		country->setOldWorld(
 			 country->getProcessedData().type != "colonial" && (capital.empty() || clayManager.stateIsInRegion(capital, "geographic_region_old_world")));
+		// And whether we border decentralized lands, which frontier colonization wants: with any state if we're a colony, otherwise with a
+		// homeland of our cultures.
+		country->setFrontier(std::ranges::any_of(country->getSubStates(), [&](const auto& subState) {
+			const auto& data = country->getProcessedData();
+			const auto& homelands = subState->getHomeState()->getHomelands();
+			if (data.type != "colonial" && std::ranges::none_of(data.cultures, [&](const auto& culture) {
+					 return homelands.contains(culture);
+				 }))
+				return false;
+			return std::ranges::any_of(subState->getProvinceIDs(), [&](const auto& provinceID) {
+				return std::ranges::any_of(clayManager.getProvinceNeighbors(provinceID), [&](const auto& neighbor) {
+					return decentralizedProvinces.contains(neighbor);
+				});
+			});
+		}));
 
 		// ORDER matters! We can set some laws without having other blocking them if we set them first.
 		// We go by what's *important*. Political first!
@@ -761,6 +783,12 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU5::Agreement>& e
 					newAgreement.libertyDesire = *libertyDesire - 50;
 				// and record overlordship locally for further use.
 				country2->second->setOverlord(V3Tag1);
+				// A union's junior partner or a crown land can't be a parliamentary republic in Vic3, which makes it a monarchy at start.
+				if ((newAgreement.type == "personal_union" || newAgreement.type == "crown_land") && country2->second->hasLaw("law_parliamentary_republic"))
+				{
+					country2->second->removeLaw("law_parliamentary_republic");
+					country2->second->addLaw("law_monarchy");
+				}
 				Log(LogLevel::Debug) << V3Tag2 << " (EU5 " << EU5Tag2 << ") becomes a " << newAgreement.type << " of " << V3Tag1 << " (EU5 " << EU5Tag1 << "), EU5 "
 											<< agreement.getAgreementType() << ".";
 			}

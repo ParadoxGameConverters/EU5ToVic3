@@ -123,6 +123,7 @@ struct ProcessedData
 	std::map<std::string, int> truces;			 // filled by diplomacy: target, months left.
 	bool isHREmember = false;						 // the emperor too.
 	bool oldWorld = true;							 // capital in geographic_region_old_world, and no colony. Some laws want it.
+	bool frontier = false;							 // borders decentralized lands, as frontier colonization wants.
 	bool isHREmperor = false;
 	std::vector<std::string> vanillaHistoryElements;		  // stanzas from vanilla country histories, ready for direct dump.
 	std::vector<std::string> vanillaPopulationElements;	  // stanzas from vanilla population histories, ready for direct dump.
@@ -224,6 +225,7 @@ class Country: commonItems::parser
 
 	void addTech(const std::string& tech) { processedData.techs.emplace(tech); }
 	void addLaw(const auto& lawName) { processedData.laws.emplace(lawName); }
+	void removeLaw(const auto& lawName) { processedData.laws.erase(lawName); }
 	void addInstitution(const std::string& institution, const int level) { processedData.institutions[institution] = level; }
 	void setIGIdeologyModifiers(const std::map<std::string, mappers::IGIdeologyMod>& mods) { processedData.igIdeologyModifiers = mods; }
 	void setAdmStrategies(const std::map<std::string, int>& strategies) { processedData.admStrategies = strategies; }
@@ -232,6 +234,7 @@ class Country: commonItems::parser
 	void addGoal(const std::string& target, const std::string& goal) { processedData.targetSecretGoals.emplace(target, goal); }
 	void setDiscriminationLevel(const ProcessedData::DISCRIMINATION_LEVEL level) { processedData.discriminationLevel = level; }
 	void setOldWorld(const bool oldWorld) { processedData.oldWorld = oldWorld; }
+	void setFrontier(const bool frontier) { processedData.frontier = frontier; }
 
 	[[nodiscard]] Relation& getRelation(const std::string& target);
 	[[nodiscard]] const auto& getRelations() const { return processedData.relations; }
