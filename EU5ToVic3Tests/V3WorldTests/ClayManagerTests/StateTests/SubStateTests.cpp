@@ -8,6 +8,7 @@
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMapper/CultureMapper.h"
 #include "EconomyManager/Building/BuildingGroup.h"
+#include "Loaders/LawLoader/Law.h"
 #include "Loaders/TechLoader/TechLoader.h"
 #include "PoliticalManager/Country/Country.h"
 #include "ProvinceMapper/ProvinceMapper.h"
@@ -756,6 +757,40 @@ TEST(V3World_SubStateTests, ResourceBuildingsStopAtTheStateCap)
 	EXPECT_TRUE(subState.hasValidBuildings(buildingGroups, {}, {}, {})); // one more fits
 	loggingCamp->setLevel(6);
 	EXPECT_FALSE(subState.hasValidBuildings(buildingGroups, {}, {}, {})); // and that's it
+}
+
+TEST(V3World_SubStateTests, GovernmentCappedBuildingsStopAtTheCap)
+{
+	// Our laws allow 10 construction sectors per state, however many we already built.
+	V3::Law law;
+	law.maxBuildingLevels.emplace("building_construction_sector", 10);
+	const std::map<std::string, V3::Law> lawsMap{{"law_command_economy", law}};
+	const auto country = std::make_shared<V3::Country>();
+	country->addLaw("law_command_economy");
+
+	V3::SubState subState;
+	subState.setHomeState(std::make_shared<V3::State>());
+	subState.setOwner(country);
+	subState.setCPBudget(10000);
+
+	const std::map<std::string, int> costTiers{{"construction_cost_low", 50}};
+	auto sector = std::make_shared<V3::Building>();
+	std::stringstream buildingInput("building_group = bg_construction required_construction = construction_cost_low has_max_level = yes");
+	sector->loadBuilding(buildingInput, costTiers);
+	sector->setName("building_construction_sector");
+	sector->setLevel(9);
+	subState.addBuilding(sector);
+
+	auto constructionGroup = std::make_shared<V3::BuildingGroup>();
+	constructionGroup->setName("bg_construction");
+	V3::BuildingGroups buildingGroups;
+	buildingGroups.addBuildingGroup(constructionGroup);
+
+	EXPECT_TRUE(subState.hasValidBuildings(buildingGroups, lawsMap, {}, {})); // one more fits
+	sector->setLevel(10);
+	EXPECT_FALSE(subState.hasValidBuildings(buildingGroups, lawsMap, {}, {})); // and that's it
+	sector->setLevel(24);
+	EXPECT_FALSE(subState.hasValidBuildings(buildingGroups, lawsMap, {}, {})); // already overbuilt, nothing more
 }
 
 TEST(V3World_SubStateTests, TreasuryCapsGovernmentFundedCapacity)
