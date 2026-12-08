@@ -152,6 +152,7 @@ class PoliticalManager
 	static std::string getDominantDemographic(const std::vector<Demographic>& demographics);
 	void setupInstitutions(const std::shared_ptr<Country>& country) const;
 	void grantLawFromGroup(const std::string& lawGroup, const std::shared_ptr<Country>& country) const;
+	[[nodiscard]] std::set<std::string> getDecentralizedProvinces() const;
 	[[nodiscard]] bool addTreatyArticle(const Agreement& agreement);
 	[[nodiscard]] bool isEU5CountryConvertedAndLanded(const std::string& eu5Tag) const;
 	[[nodiscard]] bool isValidForColonialReplacement(const std::string& tag) const;
