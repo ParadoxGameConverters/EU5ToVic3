@@ -34,6 +34,7 @@ class Country: commonItems::parser
 	[[nodiscard]] auto getID() const { return countryID; }
 	[[nodiscard]] const auto& getNameKey() const { return nameKey; }
 	[[nodiscard]] const auto& getAdjectiveKey() const { return adjectiveKey; }
+	[[nodiscard]] const auto& getPlayerGivenName() const { return playerGivenName; } // plain text, not a loc key
 	[[nodiscard]] const auto& getFlagKey() const { return flagKey; }
 	[[nodiscard]] const auto& getDefinition() const { return definition; }
 	[[nodiscard]] const auto& getCountryType() const { return countryType; } // Real, Pirates, Mercenaries...
@@ -98,7 +99,8 @@ class Country: commonItems::parser
 	[[nodiscard]] auto isCelestialEmperor() const { return celestialEmperor; } // leads the Middle Kingdom
 	// The player repainted us in EU5, so our EU5 color beats the vanilla Vic3 one.
 	[[nodiscard]] auto hasCustomColor() const { return customColor; }
-	// We go by another country's name - a dynasty's or a formable's. It beats the vanilla Vic3 name for us.
+	// We go by a name of our own choosing - one the player typed in, or another country's (a dynasty's or a formable's). It beats the
+	// vanilla Vic3 name for us, and keeps a colony under its overlord from being swapped for a colonial tag.
 	[[nodiscard]] auto hasCustomName() const { return customName; }
 	[[nodiscard]] bool hasCores() const { return !coreLocationIDs.empty(); }
 	[[nodiscard]] auto getAdmTech() const { return admTech; } // age-weighted advances, see AdvanceLoader.
@@ -120,6 +122,8 @@ class Country: commonItems::parser
 	void setID(const int theID) { countryID = theID; }
 	void setLocalizationName(const std::string& language, const std::string& name) { namesByLanguage[language] = name; }
 	void setLocalizationAdjective(const std::string& language, const std::string& adjective) { adjectivesByLanguage[language] = adjective; }
+	// Overwrites the localized names with what the player typed in, if anything. Run it after the localizations are in.
+	void applyPlayerGivenName();
 	void addFlag(const std::string& flag) { flags.emplace(flag); }
 	void addReform(const std::string& reform) { reforms.emplace(reform); }
 	void setPrimaryCulture(const std::string& theCulture) { primaryCulture = theCulture; }
@@ -172,6 +176,7 @@ class Country: commonItems::parser
 
 	std::string nameKey;		  // country_name, a loc key
 	std::string adjectiveKey; // only formed and renamed countries carry one, others use nameKey_ADJ
+	std::string playerGivenName;
 	std::string flagKey;
 	std::string definition; // the in_game/setup/countries entry
 	std::string countryType;

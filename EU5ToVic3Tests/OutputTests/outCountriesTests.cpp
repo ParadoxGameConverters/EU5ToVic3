@@ -175,3 +175,29 @@ TEST(Output_OutCountriesTests, MajorFormablesComeOutWithTheirNewLandAndCultures)
 	EXPECT_THAT(output.str(), testing::HasSubstr("cu:frankish"));
 	EXPECT_THAT(output.str(), testing::HasSubstr("ITA = {\n\tuse_culture_states = yes\n\tis_major_formation = yes\n}\n"));
 }
+
+TEST(Output_OutCountriesTests, RenamedColoniesGetADecisionToTakeUpTheirColonialTagOnceFree)
+{
+	// The player named their colony Nueva Dalmacia, and it stayed Nueva Dalmacia (X00) under its overlord. Peru (PEU) waits for it.
+	std::stringstream output;
+	OUT::outColonialRenameDecision(output, "X00", "PEU");
+
+	std::stringstream expected;
+	expected << "converted_X00_becomes_PEU_decision = {\n";
+	expected << "\tis_shown = {\n";
+	expected << "\t\texists = c:X00\n";
+	expected << "\t\tc:X00 ?= THIS\n";
+	expected << "\t\tNOT = { exists = c:PEU }\n"; // hidden for good once someone else is Peru.
+	expected << "\t}\n";
+	expected << "\tpossible = {\n";
+	expected << "\t\tis_subject = no\n";
+	expected << "\t}\n";
+	expected << "\twhen_taken = {\n";
+	expected << "\t\tchange_tag = PEU\n";
+	expected << "\t}\n";
+	expected << "\tai_chance = {\n";
+	expected << "\t\tvalue = 1\n"; // the AI takes it too.
+	expected << "\t}\n";
+	expected << "}\n\n";
+	EXPECT_EQ(expected.str(), output.str());
+}

@@ -120,6 +120,8 @@ class PoliticalManager
 	void loadMajorFormables(const commonItems::ModFilesystem& modFS) { majorFormablesLoader.loadMajorFormables(modFS); }
 	void alterMajorFormables(const ClayManager& clayManager, const mappers::CultureMapper& cultureMapper);
 	[[nodiscard]] const auto& getMajorFormables() const { return majorFormablesLoader.getMajorFormables(); }
+	// Renamed colonies that keep their names: our tag -> the colonial tag set aside for us, should we break free.
+	[[nodiscard]] const auto& getColonialRenames() const { return colonialRenames; }
 
 	void incorporateStates(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
 	void designateTreatyPorts(const ClayManager& clayManager);
@@ -188,6 +190,8 @@ class PoliticalManager
 	VanillaPopulationHistoryLoader vanillaPopulationHistoryLoader;
 	VanillaCharacterLoader vanillaCharacterLoader;
 	VanillaDiplomaticPlayLoader vanillaDiplomaticPlayLoader;
+
+	std::map<std::string, std::string> colonialRenames; // our tag -> reserved colonial tag
 };
 } // namespace V3
 #endif // POLITICAL_MANAGER_H

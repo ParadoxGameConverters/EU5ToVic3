@@ -4,6 +4,7 @@
 #include "ParserHelpers.h"
 #include "ProvinceManager/EU5Location.h"
 #include <algorithm>
+#include <ranges>
 #include <sstream>
 
 namespace
@@ -55,6 +56,10 @@ void EU5::Country::registerKeys()
 		commonItems::parser adjectiveParser;
 		adjectiveParser.registerKeyword("Adjective", [&adjective](std::istream& theStream) {
 			adjective = commonItems::getString(theStream);
+		});
+		// What the player typed in when renaming us: country_name={ name="nomlaki_province" key={ Custom_Name="Polish California" } }.
+		adjectiveParser.registerKeyword("Custom_Name", [this](std::istream& theStream) {
+			playerGivenName = commonItems::getString(theStream);
 		});
 		adjectiveParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 		commonItems::parser nameParser;
@@ -291,6 +296,25 @@ std::string EU5::Country::getAdjective(const std::string& language) const
 	if (adjectivesByLanguage.contains("english"))
 		return adjectivesByLanguage.at("english");
 	return std::string();
+}
+
+void EU5::Country::applyPlayerGivenName()
+{
+	if (playerGivenName.empty())
+		return;
+
+	// The player typed the name in once, for every language.
+	namesByLanguage["english"] = playerGivenName;
+	for (auto& name: namesByLanguage | std::views::values)
+		name = playerGivenName;
+
+	// A renamed colony keeps the adjective of the location EU5 named it after ("Nomlaki" for "Polish California"), which is worse
+	// than none. Unless the save names an adjective of ours, the name doubles as one.
+	if (!adjectiveKey.empty())
+		return;
+	adjectivesByLanguage["english"] = playerGivenName;
+	for (auto& adjective: adjectivesByLanguage | std::views::values)
+		adjective = playerGivenName;
 }
 
 bool EU5::Country::isGP() const

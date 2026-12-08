@@ -892,3 +892,29 @@ TEST(EU5World_CountryManagerTests, countriesGoingByAnotherCountrysNameAreFlagged
 	EXPECT_FALSE(countryManager.getCountry("ABA11")->hasCustomName());
 	EXPECT_TRUE(countryManager.getCountry("DAN")->hasCustomName());
 }
+
+TEST(EU5World_CountryManagerTests, coloniesThePlayerRenamedGoByTheirNewNamesAndAreFlagged)
+{
+	std::stringstream input;
+	input << "tags={ 1=ABA11 2=ABA12 }\n";
+	input << "database={\n";
+	input << "\t1={ country_name={ name=\"daule\" key={ Custom_Name=\"Nueva Dalmacia\" } } definition=ABA11 }\n"; // renamed by the player.
+	input << "\t2={ country_name=nomlaki definition=ABA12 }\n";																	  // as EU5 named it.
+	input << "}\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(input);
+	std::stringstream locs;
+	locs << commonItems::utf8BOM << "l_english:\n";
+	locs << " daule: \"Daule\"\n";
+	locs << " nomlaki: \"Nomlaki\"\n";
+	EU5::EU5LocalizationLoader localizationLoader;
+	localizationLoader.loadLocalizations(locs);
+	countryManager.injectLocalizations(localizationLoader);
+
+	countryManager.flagCustomNames(EU5::CountrySetupLoader());
+
+	EXPECT_EQ("Nueva Dalmacia", countryManager.getCountry("ABA11")->getName("english"));
+	EXPECT_TRUE(countryManager.getCountry("ABA11")->hasCustomName());
+	EXPECT_EQ("Nomlaki", countryManager.getCountry("ABA12")->getName("english"));
+	EXPECT_FALSE(countryManager.getCountry("ABA12")->hasCustomName());
+}

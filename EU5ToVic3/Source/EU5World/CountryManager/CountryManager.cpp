@@ -446,10 +446,19 @@ void EU5::CountryManager::flagCustomColors(const CountrySetupLoader& countrySetu
 void EU5::CountryManager::flagCustomNames(const CountrySetupLoader& countrySetupLoader) const
 {
 	// Going by another country's name - a dynasty's (Yuan ruling China) or a formable's - is a choice. Going by a location's name, as
-	// colonies and rebels do, is just EU5 not having a better idea, and the Vic3 tag's own name beats that.
+	// colonies and rebels do, is just EU5 not having a better idea, and the Vic3 tag's own name beats that. A name the player typed in
+	// is a choice too, whatever EU5 had in mind.
 	auto counter = 0;
+	auto renamed = 0;
 	for (const auto& country: countries | std::views::values)
 	{
+		if (!country->getPlayerGivenName().empty())
+		{
+			country->setCustomName();
+			Log(LogLevel::Debug) << "Country " << country->getTag() << " was renamed by the player to " << country->getPlayerGivenName() << ".";
+			++renamed;
+			continue;
+		}
 		const auto& nameKey = country->getNameKey();
 		if (nameKey.empty() || nameKey == country->getTag() || country->getName("english").empty())
 			continue;
@@ -459,7 +468,7 @@ void EU5::CountryManager::flagCustomNames(const CountrySetupLoader& countrySetup
 		Log(LogLevel::Debug) << "Country " << country->getTag() << " goes by " << nameKey << " (" << country->getName("english") << ").";
 		++counter;
 	}
-	Log(LogLevel::Info) << "<> " << counter << " countries go by another country's name.";
+	Log(LogLevel::Info) << "<> " << counter << " countries go by another country's name, and " << renamed << " by one the player gave them.";
 }
 
 void EU5::CountryManager::injectLocalizations(const EU5LocalizationLoader& localizationLoader) const
@@ -490,6 +499,8 @@ void EU5::CountryManager::injectLocalizations(const EU5LocalizationLoader& local
 				country->setLocalizationAdjective(language, adjective);
 				++counterAdj;
 			}
+		// Whatever the player typed in beats all of the above.
+		country->applyPlayerGivenName();
 	}
 	Log(LogLevel::Info) << "<> " << counter << " country names and " << counterAdj << " country adjectives loaded.";
 }

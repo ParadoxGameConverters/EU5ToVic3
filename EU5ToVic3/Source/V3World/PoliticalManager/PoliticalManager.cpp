@@ -435,6 +435,7 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 	Log(LogLevel::Info) << "-> Attempting colonial tag replacement.";
 
 	std::map<std::string, std::string> tagsToUpdate; // new->old
+	std::set<std::string> reservedTags;					 // set aside for renamed colonies, see below.
 
 	std::vector<std::pair<std::string, std::shared_ptr<Country>>> colonies;
 	for (const auto& [tag, country]: countries)
@@ -459,18 +460,29 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 	{
 		for (const auto& candidate: colonialTagMapper.getColonialTagCandidates(*country, colonialRegionMapper, clayManager))
 		{
-			if (isValidForColonialReplacement(candidate) && !tagsToUpdate.contains(candidate))
+			if (!isValidForColonialReplacement(candidate) || tagsToUpdate.contains(candidate) || reservedTags.contains(candidate))
+				continue;
+
+			// A colony the player renamed, still under its overlord, is no longer Quebec or Mexico but whatever they called it. It keeps
+			// its tag and its name, and Quebec waits for it: should it break free, a decision lets it become Quebec.
+			if (country->getSourceCountry()->hasCustomName() && !country->getSourceCountry()->getOverlord().empty())
+			{
+				reservedTags.emplace(candidate);
+				colonialRenames.emplace(tag, candidate);
+			}
+			else
 			{
 				tagsToUpdate.emplace(candidate, tag);
-				break;
 			}
+			break;
 		}
 	}
 
 	for (const auto& [replacement, tag]: tagsToUpdate)
 		changeTag(replacement, tag);
 
-	Log(LogLevel::Info) << "<> Swapped " << tagsToUpdate.size() << " of " << colonies.size() << " colonies for colonial tags.";
+	Log(LogLevel::Info) << "<> Swapped " << tagsToUpdate.size() << " of " << colonies.size() << " colonies for colonial tags, and set " << colonialRenames.size()
+							  << " aside for renamed colonies.";
 }
 
 void V3::PoliticalManager::setupTech()
