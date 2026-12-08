@@ -501,11 +501,22 @@ void V3::PoliticalManager::setupTech()
 	Log(LogLevel::Info) << "<> " << counter << " countries initialized.";
 }
 
-namespace
+std::set<std::string> V3::PoliticalManager::getDecentralizedProvinces() const
 {
+	std::set<std::string> decentralizedProvinces;
+	for (const auto& country: countries | std::views::values)
+		if (country->getProcessedData().type == "decentralized")
+			for (const auto& subState: country->getSubStates())
+				for (const auto& provinceID: subState->getProvinceIDs())
+					decentralizedProvinces.emplace(provinceID);
+	return decentralizedProvinces;
+}
+
 // Frontier colonization wants decentralized lands next door: next to any state if we're a colony, otherwise next to a homeland of our
 // cultures.
-bool bordersDecentralizedLands(const V3::Country& country, const V3::ClayManager& clayManager, const std::set<std::string>& decentralizedProvinces)
+bool V3::PoliticalManager::bordersDecentralizedLands(const Country& country,
+	 const ClayManager& clayManager,
+	 const std::set<std::string>& decentralizedProvinces)
 {
 	const auto& data = country.getProcessedData();
 	return std::ranges::any_of(country.getSubStates(), [&](const auto& subState) {
@@ -520,18 +531,6 @@ bool bordersDecentralizedLands(const V3::Country& country, const V3::ClayManager
 			});
 		});
 	});
-}
-} // namespace
-
-std::set<std::string> V3::PoliticalManager::getDecentralizedProvinces() const
-{
-	std::set<std::string> decentralizedProvinces;
-	for (const auto& country: countries | std::views::values)
-		if (country->getProcessedData().type == "decentralized")
-			for (const auto& subState: country->getSubStates())
-				for (const auto& provinceID: subState->getProvinceIDs())
-					decentralizedProvinces.emplace(provinceID);
-	return decentralizedProvinces;
 }
 
 void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager)
