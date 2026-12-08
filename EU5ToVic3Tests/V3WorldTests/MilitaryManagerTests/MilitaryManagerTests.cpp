@@ -1,4 +1,5 @@
 #include "ClayManager/ClayManager.h"
+#include "ClayManager/State/Province.h"
 #include "ClayManager/State/SubState.h"
 #include "MilitaryManager/MilitaryManager.h"
 #include "PoliticalManager/Country/Country.h"
@@ -38,12 +39,22 @@ mappers::UnitTypeMapper prepMapper()
 std::shared_ptr<V3::Country> prepCountry(const V3::ClayManager& clayManager,
 	 const std::string& tag,
 	 const std::vector<std::string>& stateNames,
-	 const std::set<std::string>& techs)
+	 const std::set<std::string>& techs,
+	 const std::set<std::string>& coastalStates = {})
 {
 	auto country = std::make_shared<V3::Country>();
 	country->setTag(tag);
 	for (const auto& stateName: stateNames)
-		country->addSubState(std::make_shared<V3::SubState>(clayManager.getStates().at(stateName), V3::ProvinceMap{}));
+	{
+		V3::ProvinceMap provinces;
+		if (coastalStates.contains(stateName))
+		{
+			auto shore = std::make_shared<V3::Province>();
+			shore->setCoastal();
+			provinces.emplace("xSHORE" + stateName, shore);
+		}
+		country->addSubState(std::make_shared<V3::SubState>(clayManager.getStates().at(stateName), provinces));
+	}
 	V3::ProcessedData data;
 	if (!stateNames.empty())
 		data.capitalStateName = stateNames.front();
@@ -81,7 +92,7 @@ TEST(V3World_MilitaryManagerTests, VanillaForcesAreCountedFromHistory)
 TEST(V3World_MilitaryManagerTests, ForcesAreScaledToVanillaAndStationedAtHome)
 {
 	const auto clayManager = prepClay();
-	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1", "STATE_TEST_4"}, {"line_infantry"});
+	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1", "STATE_TEST_4"}, {"line_infantry"}, {"STATE_TEST_1", "STATE_TEST_4"});
 	V3::MilitaryManager manager;
 	manager.setVanillaForces(10, 4);
 
@@ -186,4 +197,37 @@ TEST(V3World_MilitaryManagerTests, WhatFitsNowhereIsDisbanded)
 	EXPECT_THAT(manager.getFormations().at("GBR")[0].combatUnits,
 		 testing::UnorderedElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", false, 1},
 			  V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", true, 1}));
+}
+
+TEST(V3World_MilitaryManagerTests, ShipsBerthAtTheNearestCoastWeHold)
+{
+	const auto clayManager = prepClay();
+	// Muscovy's capital STATE_TEST_1 is inland, its only coast is STATE_TEST_4 in region_c.
+	const auto mos = prepCountry(clayManager, "MOS", {"STATE_TEST_1", "STATE_TEST_4"}, {}, {"STATE_TEST_4"});
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(0, 4);
+	// Ships of the capital and of a lost port (STATE_TEST_3, they'd muster at the capital) all sail for the coast.
+	manager.addShips("MOS", "STATE_TEST_1", "navy_light_ship", 2);
+	manager.addShips("MOS", "STATE_TEST_3", "navy_light_ship", 2);
+	manager.raiseForces({{"MOS", mos}}, clayManager, prepMapper(), {});
+
+	ASSERT_TRUE(manager.getFormations().contains("MOS"));
+	const auto& formations = manager.getFormations().at("MOS");
+	ASSERT_EQ(1, formations.size());
+	EXPECT_TRUE(formations[0].fleet);
+	EXPECT_EQ("region_c", formations[0].hqRegion);
+	EXPECT_EQ(4, formations[0].ships.at("ship_type_frigate"));
+}
+
+TEST(V3World_MilitaryManagerTests, CountriesWithoutCoastRaiseNoFleet)
+{
+	const auto clayManager = prepClay();
+	// Bohemia holds no coast at all, so its ships have nowhere to go. Vic3 would drop such a fleet anyway.
+	const auto boh = prepCountry(clayManager, "BOH", {"STATE_TEST_1"}, {});
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(0, 2);
+	manager.addShips("BOH", "STATE_TEST_1", "navy_light_ship", 2);
+	manager.raiseForces({{"BOH", boh}}, clayManager, prepMapper(), {});
+
+	EXPECT_TRUE(manager.getFormations().empty());
 }
