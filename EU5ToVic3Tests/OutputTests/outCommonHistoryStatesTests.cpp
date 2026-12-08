@@ -39,14 +39,15 @@ TEST(Output_OutCommonHistoryStatesTests, StatesAreWrittenWithSubStatesAndHomelan
 	std::stringstream expected;
 	expected << "STATES = {\n";
 	expected << "\ts:STATE_SVEALAND = {\n";
+	// Smallest substate first, as vanilla does.
+	expected << "\t\tcreate_state = {\n";
+	expected << "\t\t\tcountry = c:DAN\n";
+	expected << "\t\t\towned_provinces = { x000003 }\n";
+	expected << "\t\t}\n";
 	expected << "\t\tcreate_state = {\n";
 	expected << "\t\t\tcountry = c:SWE\n";
 	expected << "\t\t\towned_provinces = { x000001 x000002 }\n";
 	expected << "\t\t\tstate_type = unincorporated\n";
-	expected << "\t\t}\n";
-	expected << "\t\tcreate_state = {\n";
-	expected << "\t\t\tcountry = c:DAN\n";
-	expected << "\t\t\towned_provinces = { x000003 }\n";
 	expected << "\t\t}\n";
 	expected << "\t\tadd_homeland = cu:swedish\n";
 	expected << "\t}\n";
