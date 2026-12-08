@@ -21,6 +21,8 @@ class CultureDefinitionLoader: commonItems::parser
 	[[nodiscard]] const auto& getDefinitions() const { return cultureDefinitions; }
 
   private:
+	static void injectCultureDefinition(CultureDef& target, const CultureDef& source);
+	static void materializeCultureDefinition(CultureDef& cultureDefinition);
 	void applyDefinition(CultureDef cultureDefinition);
 	void registerKeys();
 

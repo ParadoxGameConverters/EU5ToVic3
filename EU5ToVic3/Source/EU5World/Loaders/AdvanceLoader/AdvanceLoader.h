@@ -35,6 +35,8 @@ class AdvanceLoader: commonItems::parser
 	[[nodiscard]] std::optional<Advance> getAdvance(const std::string& name) const;
 
   private:
+	[[nodiscard]] static std::optional<std::string> categorizeKey(const std::string& key);
+	[[nodiscard]] static int parseAge(const std::string& ageName);
 	void registerKeys();
 
 	std::map<std::string, Advance> advances;

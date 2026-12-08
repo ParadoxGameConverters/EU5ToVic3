@@ -22,6 +22,12 @@ class LawMapping: commonItems::parser
 	[[nodiscard]] const auto& getPrivileges() const { return privileges; }
 	[[nodiscard]] const auto& getValues() const { return values; }
 	[[nodiscard]] auto isOldWorldOnly() const { return oldWorldOnly; }
+	[[nodiscard]] auto isFrontierOnly() const { return frontierOnly; }
+	[[nodiscard]] const auto& getReligions() const { return religions; }
+	[[nodiscard]] const auto& getTags() const { return tags; }
+	[[nodiscard]] const auto& getNotTags() const { return notTags; }
+	[[nodiscard]] const auto& getCultures() const { return cultures; }
+	[[nodiscard]] const auto& getNotCultures() const { return notCultures; }
 
 	// elements are EU5::Country::getGovernmentElements(): government type, laws, policies, reforms, privileges and value leanings.
 	[[nodiscard]] double getScore(const std::string& government, const std::set<std::string>& elements) const;
@@ -35,6 +41,13 @@ class LawMapping: commonItems::parser
 	std::set<std::string> privileges;
 	std::set<std::string> values; // societal value leanings: serfdom, free_subjects...
 	bool oldWorldOnly = false;		// the game hides the law from colonies and new world countries.
+	// What the game's is_visible and can_enact ask for, so we don't hand out laws Vic3 swaps out at game start.
+	bool frontierOnly = false;			  // frontier colonization wants a decentralized neighbour.
+	std::set<std::string> religions;	  // Vic3 state religions the law is for: people of the book is for Muslims.
+	std::set<std::string> tags;		  // countries the law is for: manorialism is Austria's serfdom.
+	std::set<std::string> notTags;	  // countries that get a variant instead.
+	std::set<std::string> cultures;	  // primary cultures the law is for: warrior caste is the Japanese peasant levies.
+	std::set<std::string> notCultures; // primary cultures that get a variant instead.
 };
 } // namespace mappers
 

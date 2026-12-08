@@ -3,9 +3,7 @@
 #include "Log.h"
 #include "ParserHelpers.h"
 
-namespace
-{
-std::optional<mappers::CultureTraitMapping> findMapping(const std::vector<mappers::CultureTraitMapping>& mappings,
+std::optional<mappers::CultureTraitMapping> mappers::CultureTraitMapper::findMapping(const std::vector<mappers::CultureTraitMapping>& mappings,
 	 const std::string& eu5Culture,
 	 const std::vector<std::string>& eu5CultureGroups,
 	 const std::string& eu5Language,
@@ -35,7 +33,6 @@ std::optional<mappers::CultureTraitMapping> findMapping(const std::vector<mapper
 	}
 	return std::nullopt;
 }
-} // namespace
 
 void mappers::CultureTraitMapper::loadMappingRules(const std::filesystem::path& heritageFilePath,
 	 const std::filesystem::path& languageFilePath,

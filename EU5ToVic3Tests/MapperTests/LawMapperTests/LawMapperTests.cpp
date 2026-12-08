@@ -239,3 +239,69 @@ TEST(Mappers_LawMapperTests, CountriesWithALawFromTheGroupGetNothingMore)
 
 	EXPECT_FALSE(mapper.grantLawFromGroup("lawgroup_slavery", *makeCountry("monarchy", {"law_slavery_banned"})));
 }
+
+TEST(Mappers_LawMapperTests, LawsTheGameHidesFromUsGoToTheirVariants)
+{
+	// Serfdom is manorialism in Austria and for Romanians, peasant levies the warrior caste for the Japanese.
+	std::stringstream rules;
+	rules << "lawgroup_land_reform = {\n";
+	rules << "\tlaw_serfdom = { not_tags = { AUS } not_cultures = { romanian } values = { free_subjects } }\n";
+	rules << "\tlaw_manorialism = { tags = { AUS } cultures = { romanian polish } values = { free_subjects } }\n";
+	rules << "}\n";
+	rules << "lawgroup_army_model = {\n";
+	rules << "\tlaw_peasant_levies = { not_cultures = { japanese } gov = { monarchy } }\n";
+	rules << "\tlaw_warrior_caste = { cultures = { japanese } gov = { monarchy } }\n";
+	rules << "}\n";
+	mappers::LawMapper mapper;
+	mapper.loadMappingRules(rules);
+	mapper.loadLawDefinitions({{"law_serfdom", makeLaw("law_serfdom", "lawgroup_land_reform", -50)},
+		 {"law_manorialism", makeLaw("law_manorialism", "lawgroup_land_reform", -50)},
+		 {"law_peasant_levies", makeLaw("law_peasant_levies", "lawgroup_army_model", -50)},
+		 {"law_warrior_caste", makeLaw("law_warrior_caste", "lawgroup_army_model", -50)}});
+
+	const auto swedes = makeCountry("monarchy");
+	swedes->addCulture("swedish");
+	const auto austria = makeCountry("monarchy");
+	austria->setTag("AUS");
+	austria->addCulture("south_german");
+	const auto wallachia = makeCountry("monarchy");
+	wallachia->addCulture("romanian");
+	const auto japan = makeCountry("monarchy");
+	japan->addCulture("japanese");
+
+	EXPECT_EQ("law_serfdom", mapper.grantLawFromGroup("lawgroup_land_reform", *swedes));
+	EXPECT_EQ("law_manorialism", mapper.grantLawFromGroup("lawgroup_land_reform", *austria));
+	EXPECT_EQ("law_manorialism", mapper.grantLawFromGroup("lawgroup_land_reform", *wallachia));
+	EXPECT_EQ("law_peasant_levies", mapper.grantLawFromGroup("lawgroup_army_model", *swedes));
+	EXPECT_EQ("law_warrior_caste", mapper.grantLawFromGroup("lawgroup_army_model", *japan));
+}
+
+TEST(Mappers_LawMapperTests, PeopleOfTheBookIsForMuslimsAndFrontierColonizationForTheFrontier)
+{
+	std::stringstream rules;
+	rules << "lawgroup_church_and_state = {\n";
+	rules << "\tlaw_people_of_the_book = { religions = { sunni shiite } values = { free_subjects } }\n";
+	rules << "\tlaw_state_religion = { gov = { monarchy } }\n";
+	rules << "}\n";
+	rules << "lawgroup_colonization = {\n";
+	rules << "\tlaw_frontier_colonization = { frontier_only = yes values = { free_subjects } }\n";
+	rules << "\tlaw_no_colonial_affairs = { gov = { monarchy } }\n";
+	rules << "}\n";
+	mappers::LawMapper mapper;
+	mapper.loadMappingRules(rules);
+	mapper.loadLawDefinitions({{"law_people_of_the_book", makeLaw("law_people_of_the_book", "lawgroup_church_and_state", -50)},
+		 {"law_state_religion", makeLaw("law_state_religion", "lawgroup_church_and_state", -50)},
+		 {"law_frontier_colonization", makeLaw("law_frontier_colonization", "lawgroup_colonization", 0)},
+		 {"law_no_colonial_affairs", makeLaw("law_no_colonial_affairs", "lawgroup_colonization", 0)}});
+
+	const auto protestants = makeCountry("monarchy");
+	protestants->setReligion("protestant");
+	const auto sunnis = makeCountry("monarchy");
+	sunnis->setReligion("sunni");
+	sunnis->setFrontier(true);
+
+	EXPECT_EQ("law_state_religion", mapper.grantLawFromGroup("lawgroup_church_and_state", *protestants));
+	EXPECT_EQ("law_people_of_the_book", mapper.grantLawFromGroup("lawgroup_church_and_state", *sunnis));
+	EXPECT_EQ("law_no_colonial_affairs", mapper.grantLawFromGroup("lawgroup_colonization", *protestants));
+	EXPECT_EQ("law_frontier_colonization", mapper.grantLawFromGroup("lawgroup_colonization", *sunnis));
+}

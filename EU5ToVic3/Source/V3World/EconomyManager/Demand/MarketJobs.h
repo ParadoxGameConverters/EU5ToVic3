@@ -29,6 +29,12 @@ class MarketJobs
 		 const std::shared_ptr<SubState>& subState);
 
   private:
+	[[nodiscard]] static double calculateWorkerDependencyRatio(const PopType& popType, const double defaultRatio, const double womenJobRate);
+	[[nodiscard]] static double getWorkersPlusDependents(const double amountOfJobs,
+		 const PopType& popType,
+		 const double defaultRatio,
+		 const double womenJobRate);
+	[[nodiscard]] static double hireFromUnemployed(const double amount, const std::shared_ptr<SubState>& subState);
 	// Returns the level of subsistence buildings downsized.
 	double hireFromWorseJobs(double amount,
 		 double defaultRatio,

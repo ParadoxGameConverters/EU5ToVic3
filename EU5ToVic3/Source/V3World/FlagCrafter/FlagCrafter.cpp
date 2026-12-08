@@ -15,7 +15,14 @@ extern commonItems::Color::Factory laFabricaDeColor;
 
 namespace
 {
-[[nodiscard]] V3::EmblemInstance translateInstance(const EU5::EmblemInstance& eu5Instance)
+[[nodiscard]] std::string toRgbLiteral(const commonItems::Color& color)
+{
+	const auto [r, g, b] = color.getRgbComponents();
+	return "rgb { " + std::to_string(r) + " " + std::to_string(g) + " " + std::to_string(b) + " }";
+}
+} // namespace
+
+V3::EmblemInstance V3::FlagCrafter::translateInstance(const EU5::EmblemInstance& eu5Instance)
 {
 	V3::EmblemInstance instance;
 	instance.position = eu5Instance.getPosition();
@@ -26,7 +33,7 @@ namespace
 	return instance;
 }
 
-[[nodiscard]] int getAgeNumber(const std::string& age)
+int V3::FlagCrafter::getAgeNumber(const std::string& age)
 {
 	// age_3_discovery -> 3. Unknown or modded ages count as the first.
 	static const std::regex ageRegex(R"(age_(\d+)_.*)");
@@ -34,13 +41,6 @@ namespace
 		return std::stoi(match[1].str());
 	return 1;
 }
-
-[[nodiscard]] std::string toRgbLiteral(const commonItems::Color& color)
-{
-	const auto [r, g, b] = color.getRgbComponents();
-	return "rgb { " + std::to_string(r) + " " + std::to_string(g) + " " + std::to_string(b) + " }";
-}
-} // namespace
 
 void V3::FlagCrafter::loadAvailableFlags(const commonItems::ModFilesystem& modFS)
 {

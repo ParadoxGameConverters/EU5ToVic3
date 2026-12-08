@@ -88,6 +88,8 @@ std::optional<std::string> mappers::LawMapper::grantLawFromGroup(const std::stri
 
 		if (lawMapping.isOldWorldOnly() && !country.getProcessedData().oldWorld)
 			continue;
+		if (!isLawVisible(lawMapping, country))
+			continue;
 
 		const auto score = lawMapping.getScore(government, elements);
 		if (score > 0) // can't place laws with 0 score since they may be nominally incompatible with our country (monarchy instead of republic etc).
@@ -175,6 +177,34 @@ bool mappers::LawMapper::isLawBlocked(const std::string& lawName, const std::set
 	}
 
 	return false;
+}
+
+bool mappers::LawMapper::isLawVisible(const LawMapping& lawMapping, const V3::Country& country)
+{
+	// Vic3 swaps out at game start any law its is_visible or can_enact rejects, and complains about it. These are the conditions it
+	// asks for that we can tell: who we are, our state religion, our primary cultures, and whether we border decentralized lands.
+	const auto& data = country.getProcessedData();
+	if (lawMapping.isFrontierOnly() && !data.frontier)
+		return false;
+	if (!lawMapping.getReligions().empty() && !lawMapping.getReligions().contains(data.religion))
+		return false;
+	// Tags and cultures: a country matching either will do, as manorialism is for Austria and for Romanians and Poles.
+	if (!lawMapping.getTags().empty() || !lawMapping.getCultures().empty())
+	{
+		const auto tagMatch = lawMapping.getTags().contains(country.getTag());
+		const auto cultureMatch = std::ranges::any_of(data.cultures, [&](const auto& culture) {
+			return lawMapping.getCultures().contains(culture);
+		});
+		if (!tagMatch && !cultureMatch)
+			return false;
+	}
+	if (lawMapping.getNotTags().contains(country.getTag()))
+		return false;
+	if (std::ranges::any_of(data.cultures, [&](const auto& culture) {
+			 return lawMapping.getNotCultures().contains(culture);
+		 }))
+		return false;
+	return true;
 }
 
 std::optional<std::string> mappers::LawMapper::pickCheapestLaw(const std::set<std::string>& nonBlockedLaws) const

@@ -147,11 +147,16 @@ class PoliticalManager
 	[[nodiscard]] bool isTagDWOnly(const std::string& v3Tag) const;					// a Decentralized World tag vanilla doesn't know.
 
   private:
+	[[nodiscard]] static double determineLeadingPackTech(std::vector<std::pair<double, double>> techsAndPopulations);
 	void generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates);
 	static CulturalSubStates sortSubStatesByCultures(const ClayManager& clayManager, const PopManager& popManager);
 	static std::string getDominantDemographic(const std::vector<Demographic>& demographics);
 	void setupInstitutions(const std::shared_ptr<Country>& country) const;
 	void grantLawFromGroup(const std::string& lawGroup, const std::shared_ptr<Country>& country) const;
+	[[nodiscard]] std::set<std::string> getDecentralizedProvinces() const;
+	[[nodiscard]] static bool bordersDecentralizedLands(const Country& country,
+		 const ClayManager& clayManager,
+		 const std::set<std::string>& decentralizedProvinces);
 	[[nodiscard]] bool addTreatyArticle(const Agreement& agreement);
 	[[nodiscard]] bool isEU5CountryConvertedAndLanded(const std::string& eu5Tag) const;
 	[[nodiscard]] bool isValidForColonialReplacement(const std::string& tag) const;

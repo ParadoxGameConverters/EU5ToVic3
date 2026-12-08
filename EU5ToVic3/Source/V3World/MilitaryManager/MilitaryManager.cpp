@@ -73,16 +73,6 @@ std::string stripComments(const std::string& text)
 }
 
 // Scales counts by ratio and rounds them so they still add up to the rounded scaled total. Largest remainders get the leftovers.
-// What the army law allows of a building in every state. Nothing if no law of ours says, and then there's nothing to hold us back.
-std::optional<int> getLawCap(const V3::Country& country, const std::string& building, const std::map<std::string, V3::Law>& lawsMap)
-{
-	std::optional<int> cap;
-	for (const auto& law: country.getProcessedData().laws)
-		if (const auto& itr = lawsMap.find(law); itr != lawsMap.end() && itr->second.maxBuildingLevels.contains(building))
-			cap = cap.value_or(0) + itr->second.maxBuildingLevels.at(building);
-	return cap;
-}
-
 template <typename Key> std::map<Key, int> scale(const std::map<Key, int>& counts, const double ratio)
 {
 	auto total = 0;
@@ -114,6 +104,16 @@ template <typename Key> std::map<Key, int> scale(const std::map<Key, int>& count
 	return scaled;
 }
 } // namespace
+
+// What the army law allows of a building in every state. Nothing if no law of ours says, and then there's nothing to hold us back.
+std::optional<int> V3::MilitaryManager::getLawCap(const V3::Country& country, const std::string& building, const std::map<std::string, V3::Law>& lawsMap)
+{
+	std::optional<int> cap;
+	for (const auto& law: country.getProcessedData().laws)
+		if (const auto& itr = lawsMap.find(law); itr != lawsMap.end() && itr->second.maxBuildingLevels.contains(building))
+			cap = cap.value_or(0) + itr->second.maxBuildingLevels.at(building);
+	return cap;
+}
 
 void V3::MilitaryManager::countVanillaForces(const commonItems::ModFilesystem& modFS)
 {
@@ -219,13 +219,19 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 	auto movedCounter = 0;
 	auto conscriptedCounter = 0;
 	auto droppedCounter = 0;
+	auto landlockedCounter = 0;
 	for (const auto& [tag, country]: countries)
 	{
 		if (!regiments.contains(tag) && !ships.contains(tag))
 			continue;
 		std::set<std::string> ownedStates;
+		std::set<std::string> coastalStates; // Vic3 only bases a fleet in a region where we hold a coastal state.
 		for (const auto& subState: country->getSubStates())
+		{
 			ownedStates.emplace(subState->getHomeStateName());
+			if (subState->isCoastal())
+				coastalStates.emplace(subState->getHomeStateName());
+		}
 		const auto& capital = country->getProcessedData().capitalStateName;
 		const auto& techs = country->getProcessedData().techs;
 		// Troops from land we no longer hold muster at the capital.
@@ -326,6 +332,17 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 		for (const auto& army: armies | std::views::values)
 			formations[tag].emplace_back(army);
 
+		// Ships berth at the nearest coast we hold, same region first. A fleet from an inland state (or an inland capital, for
+		// ships of lost ports) would have no HQ and Vic3 would drop it.
+		const auto berthedIn = [&](const std::string& stateName) -> std::string {
+			if (stateName.empty())
+				return {};
+			for (const auto& candidate: nearestStates(stateName))
+				if (coastalStates.contains(candidate))
+					return candidate;
+			return {};
+		};
+
 		if (ships.contains(tag))
 		{
 			MilitaryFormation fleet;
@@ -335,9 +352,14 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 			{
 				const auto& [homeState, category] = key;
 				const auto& type = unitTypeMapper.matchUnitType(category, techs);
-				const auto stateName = stationedIn(homeState);
-				if (!type || stateName.empty())
+				const auto stateName = berthedIn(stationedIn(homeState));
+				if (!type)
 					continue;
+				if (stateName.empty())
+				{
+					landlockedCounter += count;
+					continue;
+				}
 				fleet.ships[*type] += count;
 				shipsByState[stateName] += count;
 				shipCounter += count;
@@ -358,4 +380,6 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 	Log(LogLevel::Info) << "<> Raised " << battalionCounter << " battalions and " << shipCounter << " ships for " << formations.size() << " countries.";
 	Log(LogLevel::Info) << "<> Barracks were full for " << movedCounter + conscriptedCounter + droppedCounter << " battalions: " << movedCounter
 							  << " moved to other states, " << conscriptedCounter << " made conscripts, " << droppedCounter << " fit nowhere.";
+	if (landlockedCounter > 0)
+		Log(LogLevel::Info) << "<> " << landlockedCounter << " ships were disbanded, their countries hold no coast.";
 }

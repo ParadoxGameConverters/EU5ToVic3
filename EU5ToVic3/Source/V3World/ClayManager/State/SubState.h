@@ -185,6 +185,8 @@ class SubState
 	void vacateTreatyPortPops();
 
   private:
+	[[nodiscard]] static bool isValidDemographicToken(const std::string& token);
+	[[nodiscard]] static std::optional<std::string> getDominantToken(const std::map<std::string, double>& census);
 	void calculateTerrainFrequency();
 	[[nodiscard]] double getPopInfrastructure(const std::map<std::string, Tech>& techMap, int popPerInfrastructure) const;
 	[[nodiscard]] std::pair<int, double> getStateInfrastructureModifiers(const StateModifiers& theStateModifiers) const;

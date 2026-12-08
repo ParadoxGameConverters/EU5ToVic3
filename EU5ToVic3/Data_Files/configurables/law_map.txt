@@ -10,6 +10,12 @@
 #							serfdom_vs_free_subjects = -60 is "serfdom", centralization_vs_decentralization = 85 is "decentralization".
 #	old_world_only = yes	The law is only for countries with their capital in the old world that aren't colonies, as the game wants for
 #							peasant proprietorship.
+# What the game's is_visible and can_enact ask for, so Vic3 doesn't swap the law out at game start:
+#	religions = { ... }		Vic3 state religions the law is for: people of the book is for Muslims.
+#	tags = { ... }			Countries the law is for. With cultures, a country that matches either will do.
+#	cultures = { ... }		Primary cultures the law is for. Variants (manorialism, warrior caste...) are listed with the votes of their parent.
+#	not_tags, not_cultures	Countries and primary cultures that get a variant instead.
+#	frontier_only = yes		The law wants decentralized lands next door, as frontier colonization does.
 # The law with most votes wins. In case of a draw, the LESS progressive one is selected.
 #
 # For every law that has tech prerequisites or that's incompatible with something else - we will IGNORE
@@ -144,11 +150,20 @@ lawgroup_edo_social_system = {
 
 lawgroup_church_and_state = {
 	law_state_religion = {
+		not_tags = { RUS } # Russia has caesaropapism instead.
 		gov = { monarchy republic theocracy tribe steppe_horde }
 		policies = { state_patriarchate_policy combined_patriarchate_policy most_holy_synod_policy religious_tribe_policy }
 		values = { spiritualist }
 	}
-	law_people_of_the_book = { # islamic states only.
+	law_caesaropapism = { # Russia's state religion.
+		tags = { RUS }
+		gov = { monarchy republic theocracy tribe steppe_horde }
+		policies = { state_patriarchate_policy combined_patriarchate_policy most_holy_synod_policy religious_tribe_policy }
+		values = { spiritualist }
+	}
+	law_people_of_the_book = { # islamic states only, and not the Ottomans, who have the millet system.
+		religions = { sunni shiite ibadi }
+		not_tags = { TUR }
 		policies = { sharia_law sharia_law_policy muslim_marriage dhimmi_regulations_law }
 	}
 	law_freedom_of_conscience = { # needs rationalism, and no theocracy.
@@ -159,6 +174,13 @@ lawgroup_church_and_state = {
 
 lawgroup_bureaucracy = {
 	law_hereditary_bureaucrats = {
+		not_tags = { AUS } # Austria has crownland diets instead.
+		gov = { monarchy tribe }
+		policies = { feudal_administration dynastic_administration_policy by_blood palaeologan_hereditary_transition }
+		values = { aristocracy decentralization }
+	}
+	law_crownland_diets = { # Austria's hereditary bureaucrats.
+		tags = { AUS }
 		gov = { monarchy tribe }
 		policies = { feudal_administration dynastic_administration_policy by_blood palaeologan_hereditary_transition }
 		values = { aristocracy decentralization }
@@ -184,6 +206,12 @@ lawgroup_bureaucracy = {
 
 lawgroup_army_model = {
 	law_peasant_levies = {
+		not_cultures = { japanese } # Japan has the warrior caste instead.
+		gov = { monarchy republic theocracy tribe steppe_horde }
+		policies = { peasant_levies noble_levies expanded_levies_policy noble_levies_policy burghers_levies_policy paik_system alarde }
+	}
+	law_warrior_caste = { # Japan's peasant levies.
+		cultures = { japanese }
 		gov = { monarchy republic theocracy tribe steppe_horde }
 		policies = { peasant_levies noble_levies expanded_levies_policy noble_levies_policy burghers_levies_policy paik_system alarde }
 	}
@@ -275,6 +303,14 @@ lawgroup_taxation = {
 
 lawgroup_land_reform = {
 	law_serfdom = {
+		not_tags = { AUS } # Austria and the Danubian principalities have manorialism instead.
+		not_cultures = { romanian }
+		privileges = { noble_serfdom_rights banal_lordship manorial_courts }
+		values = { serfdom }
+	}
+	law_manorialism = { # serfdom of Austria, the Danubian principalities and Poland.
+		tags = { AUS }
+		cultures = { romanian polish }
 		privileges = { noble_serfdom_rights banal_lordship manorial_courts }
 		values = { serfdom }
 	}
@@ -293,7 +329,8 @@ lawgroup_colonization = {
 	law_no_colonial_affairs = {
 		gov = { monarchy republic theocracy tribe steppe_horde }
 	}
-	law_frontier_colonization = { # needs colonization, costs an institution.
+	law_frontier_colonization = { # needs colonization, costs an institution, and decentralized lands next door.
+		frontier_only = yes
 		policies = { settled_colonies native_integration }
 	}
 	law_colonial_resettlement = { # needs colonization, costs an institution.

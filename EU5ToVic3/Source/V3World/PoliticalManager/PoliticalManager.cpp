@@ -29,32 +29,6 @@ constexpr double LEADING_PACK_SHARE = 0.1;
 // Countries above this get schools, at full investment, the way EU4ToVic3 did it.
 constexpr double LITERATE_COUNTRY = 0.15;
 
-double determineLeadingPackTech(std::vector<std::pair<double, double>> techsAndPopulations)
-{
-	/* EU4ToVic3 measured everyone against the single best. In EU5 that's a one-province bishopric or imperial city that researches like
-	 * mad: by 1782 the Papacy had 580 advance points while France had 400, and there are dozens of such minors. Counting countries doesn't
-	 * help, the top tenth of them is still all minors. Counting people does. We go down from the most advanced until we have a tenth of
-	 * the world's people, and that's the bar. Anyone above it is as good as the leader.
-	 */
-	if (techsAndPopulations.empty())
-		return 0;
-	std::ranges::sort(techsAndPopulations, std::greater{});
-	const auto totalPopulation = std::accumulate(techsAndPopulations.begin(), techsAndPopulations.end(), 0.0, [](double sum, const auto& entry) {
-		return sum + entry.second;
-	});
-	if (totalPopulation <= 0)
-		return techsAndPopulations.front().first; // Nobody to count. The leader it is.
-
-	auto population = 0.0;
-	for (const auto& [techs, countryPopulation]: techsAndPopulations)
-	{
-		population += countryPopulation;
-		if (population >= totalPopulation * LEADING_PACK_SHARE)
-			return techs;
-	}
-	return techsAndPopulations.back().first;
-}
-
 // Vic3 1.15 subject pact types. EU4ToVic3 counted only the first six; colonies, chartered companies and crown lands are subjects all the same.
 const std::set<std::string> subjectTypes =
 	 {"dominion", "protectorate", "tributary", "personal_union", "puppet", "vassal", "colony", "chartered_company", "crown_land"};
@@ -97,6 +71,32 @@ const std::map<std::string, std::pair<std::string, std::string>> blocPrinciples 
 const std::set<std::string> blocLocalizations =
 	 {"braz_por", "english", "french", "german", "japanese", "korean", "polish", "russian", "simp_chinese", "spanish", "turkish"};
 } // namespace
+
+double V3::PoliticalManager::determineLeadingPackTech(std::vector<std::pair<double, double>> techsAndPopulations)
+{
+	/* EU4ToVic3 measured everyone against the single best. In EU5 that's a one-province bishopric or imperial city that researches like
+	 * mad: by 1782 the Papacy had 580 advance points while France had 400, and there are dozens of such minors. Counting countries doesn't
+	 * help, the top tenth of them is still all minors. Counting people does. We go down from the most advanced until we have a tenth of
+	 * the world's people, and that's the bar. Anyone above it is as good as the leader.
+	 */
+	if (techsAndPopulations.empty())
+		return 0;
+	std::ranges::sort(techsAndPopulations, std::greater{});
+	const auto totalPopulation = std::accumulate(techsAndPopulations.begin(), techsAndPopulations.end(), 0.0, [](double sum, const auto& entry) {
+		return sum + entry.second;
+	});
+	if (totalPopulation <= 0)
+		return techsAndPopulations.front().first; // Nobody to count. The leader it is.
+
+	auto population = 0.0;
+	for (const auto& [techs, countryPopulation]: techsAndPopulations)
+	{
+		population += countryPopulation;
+		if (population >= totalPopulation * LEADING_PACK_SHARE)
+			return techs;
+	}
+	return techsAndPopulations.back().first;
+}
 
 void V3::PoliticalManager::initializeVanillaCountries(const commonItems::ModFilesystem& modFS, const commonItems::ModFilesystem& vanillaFS)
 {
@@ -501,11 +501,45 @@ void V3::PoliticalManager::setupTech()
 	Log(LogLevel::Info) << "<> " << counter << " countries initialized.";
 }
 
+std::set<std::string> V3::PoliticalManager::getDecentralizedProvinces() const
+{
+	std::set<std::string> decentralizedProvinces;
+	for (const auto& country: countries | std::views::values)
+		if (country->getProcessedData().type == "decentralized")
+			for (const auto& subState: country->getSubStates())
+				for (const auto& provinceID: subState->getProvinceIDs())
+					decentralizedProvinces.emplace(provinceID);
+	return decentralizedProvinces;
+}
+
+// Frontier colonization wants decentralized lands next door: next to any state if we're a colony, otherwise next to a homeland of our
+// cultures.
+bool V3::PoliticalManager::bordersDecentralizedLands(const Country& country,
+	 const ClayManager& clayManager,
+	 const std::set<std::string>& decentralizedProvinces)
+{
+	const auto& data = country.getProcessedData();
+	return std::ranges::any_of(country.getSubStates(), [&](const auto& subState) {
+		const auto& homelands = subState->getHomeState()->getHomelands();
+		if (data.type != "colonial" && std::ranges::none_of(data.cultures, [&](const auto& culture) {
+				 return homelands.contains(culture);
+			 }))
+			return false;
+		return std::ranges::any_of(subState->getProvinceIDs(), [&](const auto& provinceID) {
+			return std::ranges::any_of(clayManager.getProvinceNeighbors(provinceID), [&](const auto& neighbor) {
+				return decentralizedProvinces.contains(neighbor);
+			});
+		});
+	});
+}
+
 void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager)
 {
 	Log(LogLevel::Info) << "-> Setting up laws for landed EU5 countries.";
 	auto counter = 0;
 	std::map<std::string, int> lawCounter; // for the forums.
+	const auto decentralizedProvinces = getDecentralizedProvinces();
+
 	for (const auto& country: countries | std::views::values)
 	{
 		if (!TechValues::isValidCountryForTechConversion(*country))
@@ -518,6 +552,8 @@ void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper
 		const auto& capital = country->getProcessedData().capitalStateName;
 		country->setOldWorld(
 			 country->getProcessedData().type != "colonial" && (capital.empty() || clayManager.stateIsInRegion(capital, "geographic_region_old_world")));
+		// And whether we border decentralized lands, which frontier colonization wants.
+		country->setFrontier(bordersDecentralizedLands(*country, clayManager, decentralizedProvinces));
 
 		// ORDER matters! We can set some laws without having other blocking them if we set them first.
 		// We go by what's *important*. Political first!
@@ -761,6 +797,12 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU5::Agreement>& e
 					newAgreement.libertyDesire = *libertyDesire - 50;
 				// and record overlordship locally for further use.
 				country2->second->setOverlord(V3Tag1);
+				// A union's junior partner or a crown land can't be a parliamentary republic in Vic3, which makes it a monarchy at start.
+				if ((newAgreement.type == "personal_union" || newAgreement.type == "crown_land") && country2->second->hasLaw("law_parliamentary_republic"))
+				{
+					country2->second->removeLaw("law_parliamentary_republic");
+					country2->second->addLaw("law_monarchy");
+				}
 				Log(LogLevel::Debug) << V3Tag2 << " (EU5 " << EU5Tag2 << ") becomes a " << newAgreement.type << " of " << V3Tag1 << " (EU5 " << EU5Tag1 << "), EU5 "
 											<< agreement.getAgreementType() << ".";
 			}

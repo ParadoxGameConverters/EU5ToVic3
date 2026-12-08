@@ -34,6 +34,29 @@ void mappers::LawMapping::registerKeys()
 	registerKeyword("old_world_only", [this](std::istream& theStream) {
 		oldWorldOnly = commonItems::getString(theStream) == "yes";
 	});
+	registerKeyword("frontier_only", [this](std::istream& theStream) {
+		frontierOnly = commonItems::getString(theStream) == "yes";
+	});
+	registerKeyword("religions", [this](std::istream& theStream) {
+		for (const auto& entry: commonItems::getStrings(theStream))
+			religions.emplace(entry);
+	});
+	registerKeyword("tags", [this](std::istream& theStream) {
+		for (const auto& entry: commonItems::getStrings(theStream))
+			tags.emplace(entry);
+	});
+	registerKeyword("not_tags", [this](std::istream& theStream) {
+		for (const auto& entry: commonItems::getStrings(theStream))
+			notTags.emplace(entry);
+	});
+	registerKeyword("cultures", [this](std::istream& theStream) {
+		for (const auto& entry: commonItems::getStrings(theStream))
+			cultures.emplace(entry);
+	});
+	registerKeyword("not_cultures", [this](std::istream& theStream) {
+		for (const auto& entry: commonItems::getStrings(theStream))
+			notCultures.emplace(entry);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 

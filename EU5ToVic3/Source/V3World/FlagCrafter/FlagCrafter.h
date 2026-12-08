@@ -36,6 +36,7 @@ namespace EU5
 {
 class CoatOfArms;
 class CoatOfArmsLoader;
+class EmblemInstance;
 class FlagDefinitionLoader;
 struct CoAContext;
 } // namespace EU5
@@ -77,6 +78,8 @@ class FlagCrafter
 	[[nodiscard]] const auto& getEU5TexturesToCopy() const { return eu5TexturesToCopy; }
 
   private:
+	[[nodiscard]] static EmblemInstance translateInstance(const EU5::EmblemInstance& eu5Instance);
+	[[nodiscard]] static int getAgeNumber(const std::string& age);
 	[[nodiscard]] bool tryAssigningFlagViaValue(const std::shared_ptr<Country>& country, const std::string& value) const;
 	[[nodiscard]] bool tryAssigningEU5Flag(const std::shared_ptr<Country>& country,
 		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,

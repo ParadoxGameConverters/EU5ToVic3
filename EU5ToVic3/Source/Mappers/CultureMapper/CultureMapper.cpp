@@ -36,8 +36,9 @@ std::string normalizeString(const std::string& input)
 		 '_');
 	return toReturn;
 }
+} // namespace
 
-std::string resolveReferences(const std::string& text, const EU5::EU5LocalizationLoader& eu5Locs)
+std::string mappers::CultureMapper::resolveReferences(const std::string& text, const EU5::EU5LocalizationLoader& eu5Locs)
 {
 	// Some names point elsewhere: name_bernard.walloon_dialect = "$name_bernard$".
 	std::string toReturn;
@@ -60,7 +61,7 @@ std::string resolveReferences(const std::string& text, const EU5::EU5Localizatio
 	return toReturn;
 }
 
-void copyNamePoolNames(mappers::CultureDef& cultureDef, const mappers::NameListEntry& namePool)
+void mappers::CultureMapper::copyNamePoolNames(mappers::CultureDef& cultureDef, const mappers::NameListEntry& namePool)
 {
 	cultureDef.commonLastNames.insert(namePool.getDynastyNames().begin(), namePool.getDynastyNames().end());
 	cultureDef.nobleLastNames.insert(namePool.getDynastyNames().begin(), namePool.getDynastyNames().end());
@@ -70,7 +71,7 @@ void copyNamePoolNames(mappers::CultureDef& cultureDef, const mappers::NameListE
 	cultureDef.femaleRegalFirstNames.insert(namePool.getFemaleNames().begin(), namePool.getFemaleNames().end());
 }
 
-std::string localizeName(const std::string& name, const std::vector<std::string>& qualifiers, const EU5::EU5LocalizationLoader& eu5Locs)
+std::string mappers::CultureMapper::localizeName(const std::string& name, const std::vector<std::string>& qualifiers, const EU5::EU5LocalizationLoader& eu5Locs)
 {
 	// EU5 names are mostly loc keys (name_john), sometimes two keys glued together (name_john.name_george for Johann Georg), and
 	// sometimes raw names (Brenner). A key is localized per culture, dialect or language (name_john.german_language), so we ask
@@ -117,7 +118,7 @@ std::string localizeName(const std::string& name, const std::vector<std::string>
 	return toReturn;
 }
 
-void addEU5Names(mappers::CultureDef& cultureDef,
+void mappers::CultureMapper::addEU5Names(mappers::CultureDef& cultureDef,
 	 const std::vector<std::string>& names,
 	 const std::vector<std::string>& qualifiers,
 	 const EU5::EU5LocalizationLoader& eu5Locs,
@@ -136,7 +137,7 @@ void addEU5Names(mappers::CultureDef& cultureDef,
 	}
 }
 
-bool copyEU5Names(mappers::CultureDef& cultureDef,
+bool mappers::CultureMapper::copyEU5Names(mappers::CultureDef& cultureDef,
 	 const std::string& eu5CultureName,
 	 const EU5::CultureLoader& cultureLoader,
 	 const EU5::EU5LocalizationLoader& eu5Locs)
@@ -174,7 +175,9 @@ bool copyEU5Names(mappers::CultureDef& cultureDef,
 	return !cultureDef.maleCommonFirstNames.empty() || !cultureDef.femaleCommonFirstNames.empty();
 }
 
-void importLocalizationForNeoCulture(mappers::CultureDef& newDef, const mappers::ColonialRegionMapping& colony, int colonialCulturesCount)
+void mappers::CultureMapper::importLocalizationForNeoCulture(mappers::CultureDef& newDef,
+	 const mappers::ColonialRegionMapping& colony,
+	 int colonialCulturesCount)
 {
 	if (colonialCulturesCount == 1)
 	{
@@ -204,7 +207,7 @@ void importLocalizationForNeoCulture(mappers::CultureDef& newDef, const mappers:
 	}
 }
 
-commonItems::Color generateCultureColors(const std::string& cultureName, const std::string& saltName)
+commonItems::Color mappers::CultureMapper::generateCultureColors(const std::string& cultureName, const std::string& saltName)
 {
 	const auto salt = std::accumulate(saltName.begin(), saltName.end(), 0, [](int sum, const char letter) {
 		return sum + static_cast<int>(static_cast<unsigned char>(letter));
@@ -223,9 +226,6 @@ commonItems::Color generateCultureColors(const std::string& cultureName, const s
 		b += 50;
 	return commonItems::Color{std::array{r, g, b}};
 }
-
-} // namespace
-
 
 void mappers::CultureMapper::loadMappingRules(std::istream& theStream)
 {

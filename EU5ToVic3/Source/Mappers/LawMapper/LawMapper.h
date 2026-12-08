@@ -30,6 +30,7 @@ class LawMapper: commonItems::parser
 	void registerKeys();
 
 	[[nodiscard]] bool isLawBlocked(const std::string& lawName, const std::set<std::string>& existingLaws, const std::set<std::string>& existingTechs) const;
+	[[nodiscard]] static bool isLawVisible(const LawMapping& lawMapping, const V3::Country& country);
 	[[nodiscard]] std::optional<std::string> pickCheapestLaw(const std::set<std::string>& nonBlockedLaws) const;
 
 	std::map<std::string, Laws> lawGroups;

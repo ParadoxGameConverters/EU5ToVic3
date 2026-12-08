@@ -39,8 +39,9 @@ std::vector<std::string> sortMap(const std::map<std::string, int>& theMap)
 
 	return sorted;
 }
+} // namespace
 
-bool isValidDemographicToken(const std::string& token)
+bool V3::SubState::isValidDemographicToken(const std::string& token)
 {
 	// Cultures and religions are script identifiers. Empty strings, "none", and anything with spaces, quotes, braces or other
 	// punctuation in it is the residue of a removed mod or a mangled save. We don't want any of it in Vic3 pops.
@@ -52,7 +53,7 @@ bool isValidDemographicToken(const std::string& token)
 	});
 }
 
-std::optional<std::string> getDominantToken(const std::map<std::string, double>& census)
+std::optional<std::string> V3::SubState::getDominantToken(const std::map<std::string, double>& census)
 {
 	if (census.empty())
 		return std::nullopt;
@@ -62,8 +63,6 @@ std::optional<std::string> getDominantToken(const std::map<std::string, double>&
 	});
 	return highest->first;
 }
-} // namespace
-
 
 V3::SubState::SubState(std::shared_ptr<State> theHomeState, ProvinceMap theProvinces): homeState(std::move(theHomeState)), provinces(std::move(theProvinces))
 {
@@ -510,10 +509,10 @@ bool V3::SubState::hasCapacity(const Building& building,
 	 const std::map<std::string, Tech>& techMap,
 	 const std::map<std::string, StateModifier>& traitMap) const
 {
-	// Check building cap first.
+	// Check building cap first. The cap is the most levels a state may hold, not how many more we may add.
 	if (building.isCappedByGov())
 	{
-		return getGovCapacity(building.getName(), lawsMap, techMap, traitMap) > 0;
+		return getGovCapacity(building.getName(), lawsMap, techMap, traitMap) > building.getLevel();
 	}
 
 	// If no cap on building, return true.
