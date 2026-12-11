@@ -48,43 +48,7 @@ EU5::Country::Country(std::istream& theStream, const int theID): countryID(theID
 void EU5::Country::registerKeys()
 {
 	registerKeyword("country_name", [this](std::istream& theStream) {
-		// Most countries are plainly named. Formed and renamed ones get a block.
-		std::string name;
-		std::string overrideName;
-		std::string overrideAdjective;
-		std::string adjective;
-		commonItems::parser adjectiveParser;
-		adjectiveParser.registerKeyword("Adjective", [&adjective](std::istream& theStream) {
-			adjective = commonItems::getString(theStream);
-		});
-		// What the player typed in when renaming us: country_name={ name="nomlaki_province" key={ Custom_Name="Polish California" } }.
-		adjectiveParser.registerKeyword("Custom_Name", [this](std::istream& theStream) {
-			playerGivenName = commonItems::getString(theStream);
-		});
-		adjectiveParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		commonItems::parser nameParser;
-		nameParser.registerKeyword("name", [&name](std::istream& theStream) {
-			name = commonItems::getString(theStream);
-		});
-		nameParser.registerKeyword("override_name", [&overrideName](std::istream& theStream) {
-			overrideName = commonItems::getString(theStream);
-		});
-		nameParser.registerKeyword("override_adj", [&overrideAdjective](std::istream& theStream) {
-			overrideAdjective = commonItems::getString(theStream);
-		});
-		nameParser.registerKeyword("key", [&adjectiveParser](std::istream& theStream) {
-			adjectiveParser.parseStream(theStream);
-		});
-		nameParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		nameParser.parseStream(theStream);
-		if (nameParser.foundScalar())
-		{
-			nameKey = *nameParser.getScalar();
-			return;
-		}
-
-		nameKey = overrideName.empty() ? name : overrideName;
-		adjectiveKey = overrideAdjective.empty() ? adjective : overrideAdjective;
+		parseName(theStream);
 	});
 	registerKeyword("flag", [this](std::istream& theStream) {
 		flagKey = commonItems::getString(theStream);
@@ -203,6 +167,58 @@ void EU5::Country::registerKeys()
 		startingTechLevel = commonItems::getInt(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void EU5::Country::parseName(std::istream& theStream)
+{
+	// Most countries are plainly named. Formed and renamed ones get a block.
+	std::string name;
+	std::string overrideName;
+	std::string overrideAdjective;
+	std::string adjective;
+	commonItems::parser adjectiveParser;
+	adjectiveParser.registerKeyword("Adjective", [&adjective](std::istream& theStream) {
+		adjective = commonItems::getString(theStream);
+	});
+	// What the player typed in when renaming us: country_name={ name="nomlaki_province" key={ Custom_Name="Polish California" } }.
+	adjectiveParser.registerKeyword("Custom_Name", [this](std::istream& theStream) {
+		playerGivenName = commonItems::getString(theStream);
+	});
+	adjectiveParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	commonItems::parser nameParser;
+	nameParser.registerKeyword("name", [&name](std::istream& theStream) {
+		name = commonItems::getString(theStream);
+	});
+	// Overrides are loc keys, unless we're named after our dynasty. Then they're entire localization structures:
+	// override_name={ key="game_dynasty_name_struct_notooltip" variables={ { key="NAME" value={ key="Kō" text=no } } ... } }.
+	// We don't assemble those, so such countries go by their own name.
+	commonItems::parser overrideNameParser;
+	overrideNameParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	commonItems::parser overrideAdjectiveParser;
+	overrideAdjectiveParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	nameParser.registerKeyword("override_name", [&overrideName, &overrideNameParser](std::istream& theStream) {
+		overrideNameParser.parseStream(theStream);
+		if (overrideNameParser.foundScalar())
+			overrideName = *overrideNameParser.getScalar();
+	});
+	nameParser.registerKeyword("override_adj", [&overrideAdjective, &overrideAdjectiveParser](std::istream& theStream) {
+		overrideAdjectiveParser.parseStream(theStream);
+		if (overrideAdjectiveParser.foundScalar())
+			overrideAdjective = *overrideAdjectiveParser.getScalar();
+	});
+	nameParser.registerKeyword("key", [&adjectiveParser](std::istream& theStream) {
+		adjectiveParser.parseStream(theStream);
+	});
+	nameParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	nameParser.parseStream(theStream);
+	if (nameParser.foundScalar())
+	{
+		nameKey = *nameParser.getScalar();
+		return;
+	}
+
+	nameKey = overrideName.empty() ? name : overrideName;
+	adjectiveKey = overrideAdjective.empty() ? adjective : overrideAdjective;
 }
 
 void EU5::Country::parseGovernment(std::istream& theStream)

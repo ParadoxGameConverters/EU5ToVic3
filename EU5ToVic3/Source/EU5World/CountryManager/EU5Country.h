@@ -168,6 +168,7 @@ class Country: commonItems::parser
 
   private:
 	void registerKeys();
+	void parseName(std::istream& theStream);
 	void parseGovernment(std::istream& theStream);
 	void parseCurrencies(std::istream& theStream);
 
