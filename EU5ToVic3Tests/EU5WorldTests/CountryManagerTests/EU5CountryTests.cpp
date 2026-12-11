@@ -179,6 +179,29 @@ TEST(EU5World_CountryTests, renamedCountriesGoByTheirOverrides)
 	EXPECT_EQ("kazusa_province", country.getAdjectiveKey());
 }
 
+TEST(EU5World_CountryTests, countriesNamedAfterDynastiesGoByTheirOwnNameAndKeepEverythingElse)
+{
+	// Anenokoji is ruled by the Ko, and named after them through a localization structure instead of a loc key.
+	std::stringstream input;
+	input << "country_name={\n";
+	input << "\tname=\"AKJ\"\n";
+	input << "\toverride_name={ key=\"game_dynasty_name_struct_notooltip\" variables={ { key=\"PREFIX\" } { key=\"NAME\" value={ key=\"Ko\" text=no } } { "
+				"key=\"SUFFIX\" value=\"descendant_suffix_japanese\" } } }\n";
+	input << "\toverride_adj={ key=\"game_dynasty_name_struct_notooltip\" variables={ { key=\"PREFIX\" } { key=\"NAME\" value={ key=\"Ko\" text=no } } { "
+				"key=\"SUFFIX\" value=\"descendant_suffix_japanese\" } } }\n";
+	input << "}\n";
+	input << "flag=kou_dynasty definition=AKJ primary_culture=686 primary_religion=2 capital=9250\n";
+	const EU5::Country country(input, 656);
+
+	EXPECT_EQ("AKJ", country.getNameKey());
+	EXPECT_TRUE(country.getAdjectiveKey().empty());
+	EXPECT_EQ("kou_dynasty", country.getFlagKey());
+	EXPECT_EQ("AKJ", country.getDefinition());
+	EXPECT_EQ(686, *country.getPrimaryCultureID());
+	EXPECT_EQ(2, *country.getReligionID());
+	EXPECT_EQ(9250, *country.getCapitalID());
+}
+
 TEST(EU5World_CountryTests, plainNamesHaveNoAdjectiveKey)
 {
 	std::stringstream input;
