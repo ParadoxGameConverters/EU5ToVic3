@@ -192,19 +192,15 @@ void EU5::Country::parseName(std::istream& theStream)
 	// Overrides are loc keys, unless we're named after our dynasty. Then they're entire localization structures:
 	// override_name={ key="game_dynasty_name_struct_notooltip" variables={ { key="NAME" value={ key="Kō" text=no } } ... } }.
 	// We don't assemble those, so such countries go by their own name.
-	commonItems::parser overrideNameParser;
-	overrideNameParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-	commonItems::parser overrideAdjectiveParser;
-	overrideAdjectiveParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-	nameParser.registerKeyword("override_name", [&overrideName, &overrideNameParser](std::istream& theStream) {
-		overrideNameParser.parseStream(theStream);
-		if (overrideNameParser.foundScalar())
-			overrideName = *overrideNameParser.getScalar();
+	nameParser.registerKeyword("override_name", [&overrideName](std::istream& theStream) {
+		const commonItems::stringOfItem overrideItem(theStream);
+		if (overrideItem.foundScalar())
+			overrideName = *overrideItem.getScalar();
 	});
-	nameParser.registerKeyword("override_adj", [&overrideAdjective, &overrideAdjectiveParser](std::istream& theStream) {
-		overrideAdjectiveParser.parseStream(theStream);
-		if (overrideAdjectiveParser.foundScalar())
-			overrideAdjective = *overrideAdjectiveParser.getScalar();
+	nameParser.registerKeyword("override_adj", [&overrideAdjective](std::istream& theStream) {
+		const commonItems::stringOfItem overrideItem(theStream);
+		if (overrideItem.foundScalar())
+			overrideAdjective = *overrideItem.getScalar();
 	});
 	nameParser.registerKeyword("key", [&adjectiveParser](std::istream& theStream) {
 		adjectiveParser.parseStream(theStream);
