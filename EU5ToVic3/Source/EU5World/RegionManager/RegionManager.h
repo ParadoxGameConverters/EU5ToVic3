@@ -33,6 +33,7 @@ class RegionManager: commonItems::parser
 
   private:
 	void registerKeys();
+	void registerContinent(const std::string& continentName, const std::shared_ptr<Continent>& continent);
 
 	std::map<std::string, std::shared_ptr<Province>> provinces;
 	std::map<std::string, std::shared_ptr<Area>> areas;

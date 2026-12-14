@@ -66,13 +66,16 @@ class World: commonItems::parser
 	[[nodiscard]] const auto& getFlagDefinitionLoader() const { return flagDefinitionLoader; }
 	[[nodiscard]] const auto& getCurrentAge() const { return currentAge; } // age_1_traditions .. age_6_revolutions
 	[[nodiscard]] std::string getHREmperor() const;
-	// The Empire is a loose bunch until the emperor's crown is made hereditary (erbkaisertum). EU4ToVic3 asked the same of reichskrieg.
+	// The Empire counts as decentralized until the emperor's crown is made hereditary (erbkaisertum_policy).
 	[[nodiscard]] bool isHREDecentralized() const;
 	[[nodiscard]] std::map<std::string, std::string> getHRELocalizations() const; // language -> what EU5 calls the Empire there
 
   private:
 	void registerKeys(const std::shared_ptr<Configuration>& theConfiguration, const commonItems::ConverterVersion& converterVersion);
 	void verifySave();
+	void verifySaveVersion(const Configuration& theConfiguration, const commonItems::ConverterVersion& converterVersion) const;
+	void locateUsedMods(std::istream& theStream, const Configuration& theConfiguration);
+	void registerLocations(std::istream& theStream);
 	void crosslinkDatabases();
 	void countHeads() const;
 

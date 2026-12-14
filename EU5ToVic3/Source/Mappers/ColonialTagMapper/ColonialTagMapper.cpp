@@ -48,15 +48,17 @@ std::vector<std::string> mappers::ColonialTagMapper::getColonialTagCandidates(co
 	if (knownColonialTags.contains(country.getTag()))
 		return candidates;
 
-	const auto addCandidate = [&candidates](const std::string& candidate) {
-		if (std::ranges::find(candidates, candidate) == candidates.end())
-			candidates.emplace_back(candidate);
-	};
 	for (const auto& mapping: colonialTagMappings)
 		if (const auto& match = mapping.matchColonialTag(country, colonialRegionMapper, clayManager); match)
-			addCandidate(*match);
+			addCandidate(candidates, *match);
 	for (const auto& mapping: colonialTagMappings)
 		if (const auto& match = mapping.matchColonialTagByLand(country, clayManager); match)
-			addCandidate(*match);
+			addCandidate(candidates, *match);
 	return candidates;
+}
+
+void mappers::ColonialTagMapper::addCandidate(std::vector<std::string>& candidates, const std::string& candidate)
+{
+	if (std::ranges::find(candidates, candidate) == candidates.end())
+		candidates.emplace_back(candidate);
 }

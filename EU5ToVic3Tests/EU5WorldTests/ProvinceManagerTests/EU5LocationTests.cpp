@@ -65,26 +65,6 @@ TEST(EU5World_LocationTests, linkedDataDefaultsToBlank)
 	EXPECT_DOUBLE_EQ(0, theLocation.getLocationWeight());
 }
 
-TEST(EU5World_LocationTests, linkedDataCanBeSet)
-{
-	EU5::Location theLocation(1, "stockholm");
-	theLocation.setOwnerTag("SWE");
-	theLocation.addCore("SWE");
-	theLocation.addCore("DAN");
-	theLocation.addPop(EU5::Pop("burghers", "swedish", "catholic", 2.5));
-	theLocation.addBuilding("marketplace");
-	theLocation.addCapital("SWE");
-	theLocation.setSea();
-
-	EXPECT_EQ("SWE", theLocation.getOwnerTag());
-	EXPECT_THAT(theLocation.getCores(), UnorderedElementsAre("SWE", "DAN"));
-	ASSERT_EQ(1, theLocation.getPops().size());
-	EXPECT_EQ("swedish", theLocation.getPops()[0].getCulture());
-	EXPECT_THAT(theLocation.getBuildings(), UnorderedElementsAre("marketplace"));
-	EXPECT_THAT(theLocation.getCapitals(), UnorderedElementsAre("SWE"));
-	EXPECT_TRUE(theLocation.isSea());
-}
-
 TEST(EU5World_LocationTests, populationSumsPopSizes)
 {
 	EU5::Location theLocation(1, "stockholm");

@@ -26,6 +26,7 @@ void EU5::Location::parseData(std::istream& theStream)
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
+	populationParser.clearRegisteredKeywords();
 }
 
 void EU5::Location::registerKeys()
@@ -73,15 +74,15 @@ void EU5::Location::registerKeys()
 	});
 	registerKeyword("population", [this](std::istream& theStream) {
 		// population={ pop_stats={...} last_culture={...} pops={ 0 1 2 } } - we only want the IDs, the stats are derived from pops.
-		parser populationParser;
-		populationParser.registerKeyword("pops", [this](std::istream& theStream) {
-			const auto& popList = commonItems::getLlongs(theStream);
-			popIDs.insert(popIDs.end(), popList.begin(), popList.end());
-		});
-		populationParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 		populationParser.parseStream(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	populationParser.registerKeyword("pops", [this](std::istream& theStream) {
+		const auto& popList = commonItems::getLlongs(theStream);
+		popIDs.insert(popIDs.end(), popList.begin(), popList.end());
+	});
+	populationParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
 void EU5::Location::addBuilding(const std::string& theBuilding, const int theLevel)

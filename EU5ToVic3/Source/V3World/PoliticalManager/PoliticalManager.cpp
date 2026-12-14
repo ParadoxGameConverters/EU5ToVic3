@@ -26,10 +26,10 @@ constexpr double LEADING_PACK_SHARE = 0.1;
 
 // The literacy effects we write only seed the game's setup. Vic3 then works literacy out from education access, which comes from a schools
 // law and the level of its institution, and without schools its peasants and laborers end up under 10% literate, whatever we wrote.
-// Countries above this get schools, at full investment, the way EU4ToVic3 did it.
+// Countries above this get schools, at full investment.
 constexpr double LITERATE_COUNTRY = 0.15;
 
-// Vic3 1.15 subject pact types. EU4ToVic3 counted only the first six; colonies, chartered companies and crown lands are subjects all the same.
+// Vic3 1.15 subject pact types. Colonies, chartered companies and crown lands are subjects as much as puppets and vassals.
 const std::set<std::string> subjectTypes =
 	 {"dominion", "protectorate", "tributary", "personal_union", "puppet", "vassal", "colony", "chartered_company", "crown_land"};
 
@@ -74,7 +74,7 @@ const std::set<std::string> blocLocalizations =
 
 double V3::PoliticalManager::determineLeadingPackTech(std::vector<std::pair<double, double>> techsAndPopulations)
 {
-	/* EU4ToVic3 measured everyone against the single best. In EU5 that's a one-province bishopric or imperial city that researches like
+	/* The single best is no measure of the world. In EU5 that's a one-province bishopric or imperial city that researches like
 	 * mad: by 1782 the Papacy had 580 advance points while France had 400, and there are dozens of such minors. Counting countries doesn't
 	 * help, the top tenth of them is still all minors. Counting people does. We go down from the most advanced until we have a tenth of
 	 * the world's people, and that's the bar. Anyone above it is as good as the leader.
@@ -445,8 +445,8 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 		if (!country->getSourceCountry()->isColony())
 			continue;
 
-		// EU4ToVic3 looked for C01-style tags. EU5 colonies are AAA56-style, and those that a mapping sent to a canonical Vic3 tag stay
-		// there. We only replace generated Vic3 tags. We don't want to delete canonical vic3 countries!
+		// EU5 colonies come with AAA56-style tags, and those that a mapping sent to a canonical Vic3 tag stay there. We only replace
+		// generated Vic3 tags. We don't want to delete canonical vic3 countries!
 		if (!countryMapper || !countryMapper->tagIsDynamic(tag))
 			continue;
 		colonies.emplace_back(tag, country);
@@ -489,8 +489,8 @@ void V3::PoliticalManager::setupTech()
 {
 	Log(LogLevel::Info) << "-> Setting up tech for landed EU5 countries.";
 
-	/* EU4ToVic3 handed out techs purely by rank: the world's best got everything tech_setup.txt has, whatever the year. That gave
-	 * early conversions railways and factories nobody could staff or pay for. EU5 knows how far along a country really is - the age
+	/* Techs handed out purely by rank would give the world's best everything tech_setup.txt has, whatever the year, and early conversions
+	 * railways and factories nobody could staff or pay for. EU5 knows how far along a country really is - the age
 	 * it's researching in - so a country's percentile is scaled down by that: a country deep into the age of revolutions keeps its full
 	 * percentile, one still in the age of traditions gets a sixth of it. The world leader of 1337 starts like vanilla's tier 6 laggards.
 	 */
@@ -549,7 +549,7 @@ void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper
 {
 	Log(LogLevel::Info) << "-> Setting up laws for landed EU5 countries.";
 	auto counter = 0;
-	std::map<std::string, int> lawCounter; // for the forums.
+	std::map<std::string, int> lawCounter; // how many countries got each law, for the log.
 	const auto decentralizedProvinces = getDecentralizedProvinces();
 
 	for (const auto& country: countries | std::views::values)
@@ -855,7 +855,7 @@ bool V3::PoliticalManager::addTreatyArticle(const Agreement& agreement)
 	if (!country1->getOverlord().empty() || !country2->getOverlord().empty())
 		return false;
 
-	// Unlike EU4ToVic3's defensive pacts we don't ask for international_relations. Whatever was signed in EU5 stands, and if the
+	// We don't ask for international_relations. Whatever was signed in EU5 stands, and if the
 	// game thinks the signatories are too backward for it, it'll dissolve the treaty on its own. Adds a bit of dynamism.
 
 	TreatyArticle newArticle;
@@ -890,12 +890,9 @@ bool V3::PoliticalManager::addTreatyArticle(const Agreement& agreement)
 	// pact, which is more than a guarantee.
 	if (articleExclusions.contains(newArticle.article))
 	{
-		const auto strength = [](const std::string& article) {
-			return static_cast<int>(std::distance(articleStrength.begin(), std::ranges::find(articleStrength, article)));
-		};
 		const auto& exclusions = articleExclusions.at(newArticle.article);
 		for (const auto& article: treaty.articles)
-			if (exclusions.contains(article.article) && strength(article.article) <= strength(newArticle.article))
+			if (exclusions.contains(article.article) && getArticleStrength(article.article) <= getArticleStrength(newArticle.article))
 				return false;
 		std::erase_if(treaty.articles, [&exclusions](const TreatyArticle& article) {
 			return exclusions.contains(article.article);
@@ -908,6 +905,12 @@ bool V3::PoliticalManager::addTreatyArticle(const Agreement& agreement)
 		treaty.start_date = agreement.start_date;
 	treaty.articles.emplace_back(newArticle);
 	return true;
+}
+
+int V3::PoliticalManager::getArticleStrength(const std::string& article)
+{
+	// The place in the list, strongest first. An article that's not on it is weaker than all that are.
+	return static_cast<int>(std::distance(articleStrength.begin(), std::ranges::find(articleStrength, article)));
 }
 
 void V3::PoliticalManager::createPowerBlocs()
@@ -1222,7 +1225,7 @@ void V3::PoliticalManager::convertTruces(const date& lastEU5Date)
 			const auto remainingTruceDays = truceEnd.getYear() * 365 + truceEnd.getMonth() * 30 + truceEnd.getDay() - conversionDateDays;
 			const auto remainingTruceMonths = static_cast<int>(std::round(static_cast<double>(remainingTruceDays) / 30.417)); // let's .. approximate.
 			if (remainingTruceMonths <= 0)
-				continue; // It ran out while we weren't looking.
+				continue; // The truce ran out before the save's last day.
 
 			country->addTruce(*targetTag, remainingTruceMonths);
 			counter++;

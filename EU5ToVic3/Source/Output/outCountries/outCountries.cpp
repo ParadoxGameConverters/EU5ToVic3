@@ -16,7 +16,6 @@ void OUT::outCommonCountry(std::ostream& output, const V3::Country& country)
 		output << "\tcolor " << *data.color << "\n";
 	if (data.primaryUnitColor)
 		output << "\tprimary_unit_color " << *data.primaryUnitColor << "\n";
-	// EU4ToVic3 wrote the map color into the next two. Fixed here.
 	if (data.secondaryUnitColor)
 		output << "\tsecondary_unit_color " << *data.secondaryUnitColor << "\n";
 	if (data.tertiaryUnitColor)

@@ -3,8 +3,8 @@
 #include "Parser.h"
 #include <set>
 
-/* One Vic3 law and what EU5 things vote for it. EU4ToVic3 voted with government forms, ideas and reforms. EU5 has government types,
- * laws with their policies, government reforms, estate privileges and societal values, so those are what we vote with.
+/* One Vic3 law and what EU5 things vote for it: government types, laws with their policies, government reforms, estate privileges and
+ * societal values.
  * Government type is a fallback vote, worth next to nothing, so that a country with nothing else to say still ends up somewhere sane.
  */
 

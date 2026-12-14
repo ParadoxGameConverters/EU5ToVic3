@@ -40,7 +40,11 @@ class War: commonItems::parser
   private:
 	void registerKeys();
 	void parseParticipant(std::istream& theStream);
+	void clearAllRegisteredKeywords();
 	void enlist(std::vector<int>& theSide, int countryID, bool primary) const;
+
+	parser nameParser;
+	parser goalParser;
 
 	long long warID = 0; // generational: EU5 counts up in the high bits, well past int.
 	std::string name;

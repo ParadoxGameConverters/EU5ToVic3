@@ -1,4 +1,5 @@
 #include "EU5Character.h"
+#include "CharacterRole.h"
 #include "CommonRegexes.h"
 #include "ParserHelpers.h"
 #include <sstream>
@@ -8,17 +9,15 @@ EU5::Character::Character(std::istream& theStream, const int theID): characterID
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
+	nameParser.clearRegisteredKeywords();
 }
 
 void EU5::Character::registerKeys()
 {
 	registerKeyword("first_name", [this](std::istream& theStream) {
-		// Most names are plain. Ones a player renamed come as a block: first_name={ name="name_laleh" key={ Custom_Name=Gaybo } }.
-		commonItems::parser nameParser;
-		nameParser.registerKeyword("name", [this](std::istream& theStream) {
-			firstName = commonItems::getString(theStream);
-		});
-		nameParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+		// Most names are plain: first_name=name_laleh. Ones a player renamed come as a block:
+		// first_name={ name="name_laleh" key={ Custom_Name=Gaybo } }. The block is read by nameParser's keys, and a plain name is
+		// what the parser found instead of a block, its scalar.
 		nameParser.parseStream(theStream);
 		if (nameParser.foundScalar())
 			firstName = *nameParser.getScalar();
@@ -55,36 +54,34 @@ void EU5::Character::registerKeys()
 			traits.emplace(trait);
 	});
 	registerKeyword("roles", [this](std::istream& theStream) {
-		// roles={ { type=ADMIRAL start=1810.10.9 end=1820.8.20 days=3606 } { type=GENERAL start=1820.12.18 } }
-		// Only a role without an end is held today. A general who is also an explorer leads armies.
-		for (const auto& blob: commonItems::blobList(theStream).getBlobs())
-		{
-			std::string type;
-			auto over = false;
-			parser roleParser;
-			roleParser.registerKeyword("type", [&type](std::istream& theStream) {
-				type = commonItems::getString(theStream);
-			});
-			roleParser.registerKeyword("end", [&over](std::istream& theStream) {
-				commonItems::ignoreItem("unused", theStream);
-				over = true;
-			});
-			roleParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-			auto blobStream = std::stringstream(blob);
-			roleParser.parseStream(blobStream);
-			if (over)
-				continue;
-			if (type == "GENERAL")
-				commanderRole = "general";
-			else if (type == "ADMIRAL" && commanderRole != "general")
-				commanderRole = "admiral";
-			else if (type == "EXPLORER" && commanderRole.empty())
-				commanderRole = "explorer";
-		}
+		parseRoles(theStream);
 	});
 	registerKeyword("death_data", [this](std::istream& theStream) {
 		commonItems::ignoreItem("unused", theStream);
 		dead = true;
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	nameParser.registerKeyword("name", [this](std::istream& theStream) {
+		firstName = commonItems::getString(theStream);
+	});
+	nameParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void EU5::Character::parseRoles(std::istream& theStream)
+{
+	// Of the roles held today, a general outranks an admiral and an admiral an explorer: a general who is also an explorer leads armies.
+	for (const auto& blob: commonItems::blobList(theStream).getBlobs())
+	{
+		auto blobStream = std::stringstream(blob);
+		const CharacterRole role(blobStream);
+		if (role.isOver())
+			continue;
+		if (role.getType() == "GENERAL")
+			commanderRole = "general";
+		else if (role.getType() == "ADMIRAL" && commanderRole != "general")
+			commanderRole = "admiral";
+		else if (role.getType() == "EXPLORER" && commanderRole.empty())
+			commanderRole = "explorer";
+	}
 }

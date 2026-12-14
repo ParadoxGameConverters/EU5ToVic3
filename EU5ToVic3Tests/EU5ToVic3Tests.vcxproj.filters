@@ -70,6 +70,18 @@
     <ClCompile Include="MapperTests\ColonialTagMapperTests\ColonialTagMapperTests.cpp">
       <Filter>MapperTests\ColonialTagMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="V3WorldTests\PoliticalManagerTests\TechValuesTests\TechValuesTests.cpp">
+      <Filter>V3WorldTests\PoliticalManagerTests\TechValuesTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ColonialCleanupMapperTests\ColonialCleanupMapperTests.cpp">
+      <Filter>MapperTests\ColonialCleanupMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\NationMergeMapperTests\NationMergeMapperTests.cpp">
+      <Filter>MapperTests\NationMergeMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\NationMergeMapperTests\MergeBlocksTests.cpp">
+      <Filter>MapperTests\NationMergeMapperTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\ColonialTagMapperTests\ColonialTagMappingTests.cpp">
       <Filter>MapperTests\ColonialTagMapperTests</Filter>
     </ClCompile>
@@ -318,12 +330,6 @@
     </ClCompile>
     <ClCompile Include="V3WorldTests\LoaderTests\TerrainLoaderTests\TerrainModifierLoaderTests.cpp">
       <Filter>V3WorldTests\LoaderTests\TerrainLoaderTests</Filter>
-    </ClCompile>
-    <ClCompile Include="V3WorldTests\LoaderTests\VanillaBuildingLoaderTests\VanillaBuildingEntriesTests.cpp">
-      <Filter>V3WorldTests\LoaderTests\VanillaBuildingLoaderTests</Filter>
-    </ClCompile>
-    <ClCompile Include="V3WorldTests\LoaderTests\VanillaBuildingLoaderTests\VanillaBuildingLoaderTests.cpp">
-      <Filter>V3WorldTests\LoaderTests\VanillaBuildingLoaderTests</Filter>
     </ClCompile>
     <ClCompile Include="V3WorldTests\LoaderTests\VanillaCharacterLoaderTests\VanillaCharacterEntriesTests.cpp">
       <Filter>V3WorldTests\LoaderTests\VanillaCharacterLoaderTests</Filter>
@@ -846,9 +852,6 @@
     <Filter Include="TestFiles\vic3installation\game\common\history\diplomatic_plays">
       <UniqueIdentifier>{e9f0af77-fd48-421a-98fa-f24330627fad}</UniqueIdentifier>
     </Filter>
-    <Filter Include="TestFiles\vic3installation\game\common\history\buildings">
-      <UniqueIdentifier>{ffad5bfd-de20-4289-9336-d034d4d13fa2}</UniqueIdentifier>
-    </Filter>
     <Filter Include="TestFiles\vic3installation\game\common\technology">
       <UniqueIdentifier>{f0567553-07b5-48dc-83ff-371eba4bad00}</UniqueIdentifier>
     </Filter>
@@ -978,6 +981,15 @@
     <Filter Include="MapperTests\ColonialRegionMapperTests">
       <UniqueIdentifier>{6899b28e-03e3-4aac-bfdb-b74391b1ca7f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests\ColonialCleanupMapperTests">
+      <UniqueIdentifier>{4ad3823e-6be3-4ceb-a294-47ec5278bbed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\NationMergeMapperTests">
+      <UniqueIdentifier>{6fe40fe7-baea-4b14-8ca6-be82386a3cfb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\PoliticalManagerTests\TechValuesTests">
+      <UniqueIdentifier>{86cc955b-ab53-426e-aedc-bc1610c96243}</UniqueIdentifier>
+    </Filter>
     <Filter Include="MapperTests\ColonialTagMapperTests">
       <UniqueIdentifier>{a4c19e7d-2b5f-4f83-8d6e-71e0b3c95f2a}</UniqueIdentifier>
     </Filter>
@@ -1082,9 +1094,6 @@
     </Filter>
     <Filter Include="V3WorldTests\LoaderTests\TerrainLoaderTests">
       <UniqueIdentifier>{475425c1-7aa3-4657-8c22-8ba591a8cc9d}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="V3WorldTests\LoaderTests\VanillaBuildingLoaderTests">
-      <UniqueIdentifier>{c966864f-7cc6-41e4-8378-c2718d674406}</UniqueIdentifier>
     </Filter>
     <Filter Include="V3WorldTests\LoaderTests\VanillaCharacterLoaderTests">
       <UniqueIdentifier>{f881fc37-9e16-4e90-9372-55285982516f}</UniqueIdentifier>
@@ -1453,12 +1462,6 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\history\diplomatic_plays\00_bbb.txt">
       <Filter>TestFiles\vic3installation\game\common\history\diplomatic_plays</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\history\buildings\00_west_europe.txt">
-      <Filter>TestFiles\vic3installation\game\common\history\buildings</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\history\buildings\01_south_europe.txt">
-      <Filter>TestFiles\vic3installation\game\common\history\buildings</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\country_tiers.txt">
       <Filter>TestFiles\configurables</Filter>

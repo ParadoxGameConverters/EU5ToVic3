@@ -22,9 +22,10 @@ void EU5::ReligionManager::registerKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& religionID, std::istream& theStream) {
+		// Deleted entries are left behind as 123=none: a lone value where the block should be. Those we skip.
 		const auto newReligion = std::make_shared<SaveReligion>(theStream, std::stoi(religionID));
 		if (newReligion->foundScalar())
-			return; // 123=none
+			return;
 		if (newReligion->getName().empty())
 		{
 			Log(LogLevel::Warning) << "Religion " << religionID << " has neither name nor definition. Dropping it.";

@@ -325,16 +325,6 @@ TEST(V3World_CountryTests, GetGovernmentBuildingMaxCapacities)
 	EXPECT_EQ(6, country.getGovBuildingMax("building_port", lawLoader.getLaws(), techLoader.getTechs()));
 }
 
-TEST(V3World_CountryTests, YearCapFactorHitsCurve)
-{
-	EXPECT_NEAR(1, V3::Country::yearCapFactor(date("1836.1.1")), 0.01);
-	EXPECT_NEAR(0.85, V3::Country::yearCapFactor(date("1821.1.1")), 0.01);
-	EXPECT_NEAR(0.5, V3::Country::yearCapFactor(date("1750.1.1")), 0.01);
-	EXPECT_NEAR(0.3, V3::Country::yearCapFactor(date("1650.1.1")), 0.015);
-	EXPECT_NEAR(0.2, V3::Country::yearCapFactor(date("1490.1.1")), 0.01);
-	EXPECT_NEAR(0.15, V3::Country::yearCapFactor(date("1350.1.1")), 0.01);
-}
-
 TEST(V3World_CountryTests, HasAnyOfLawUnlockingIsTrueIfAnyOfLawsArePresent)
 {
 	V3::Country country;

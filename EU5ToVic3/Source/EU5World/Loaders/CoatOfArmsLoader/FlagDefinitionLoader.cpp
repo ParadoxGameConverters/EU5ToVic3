@@ -83,7 +83,7 @@ void EU5::FlagDefinitionLoader::collectDefinitions(const std::string& listName,
 	 std::vector<FlagDefinition>& definitions) const
 {
 	if (seenLists.contains(listName) || !flagDefinitionLists.contains(listName))
-		return; // Been there, or nothing there. Lists including each other is a mod's idea of fun.
+		return; // A list already taken, which also stops lists that include each other, or a list that doesn't exist.
 	seenLists.emplace(listName);
 
 	const auto& listDefinitions = flagDefinitionLists.at(listName);

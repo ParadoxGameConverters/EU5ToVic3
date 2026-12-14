@@ -168,7 +168,7 @@ void EU5::CountryManager::linkLocations(const ProvinceManager& provinceManager) 
 		}
 	}
 
-	// Capitals are ours to tell.
+	// Locations don't say whose capital they are, countries do. Each capital location hears it from us.
 	auto capitalCounter = 0;
 	for (const auto& country: countries | std::views::values)
 	{
@@ -398,16 +398,17 @@ void EU5::CountryManager::linkAdvances(const AdvanceLoader& advanceLoader) const
 	Log(LogLevel::Info) << "<> " << counter << " countries know what they know.";
 }
 
-void EU5::CountryManager::flagCustomColors(const CountrySetupLoader& countrySetupLoader) const
+bool EU5::CountryManager::isSameColor(const commonItems::Color& a, const commonItems::Color& b)
 {
 	// Setup colors are often hsv, and the save writes them back as rgb, so a channel can be off by a rounding or two.
 	constexpr auto tolerance = 3;
-	const auto sameColor = [](const commonItems::Color& a, const commonItems::Color& b) {
-		const auto& [ar, ag, ab] = a.getRgbComponents();
-		const auto& [br, bg, bb] = b.getRgbComponents();
-		return std::abs(ar - br) <= tolerance && std::abs(ag - bg) <= tolerance && std::abs(ab - bb) <= tolerance;
-	};
+	const auto& [ar, ag, ab] = a.getRgbComponents();
+	const auto& [br, bg, bb] = b.getRgbComponents();
+	return std::abs(ar - br) <= tolerance && std::abs(ag - bg) <= tolerance && std::abs(ab - bb) <= tolerance;
+}
 
+void EU5::CountryManager::flagCustomColors(const CountrySetupLoader& countrySetupLoader) const
+{
 	auto counter = 0;
 	for (const auto& country: countries | std::views::values)
 	{
@@ -425,7 +426,7 @@ void EU5::CountryManager::flagCustomColors(const CountrySetupLoader& countrySetu
 			if (!setupColor)
 				continue;
 			known = true;
-			if (sameColor(*country->getColor(), *setupColor))
+			if (isSameColor(*country->getColor(), *setupColor))
 			{
 				matched = true;
 				break;
@@ -522,26 +523,7 @@ void EU5::CountryManager::mergeNations(const mappers::NationMergeMapper& nationM
 	{
 		if (!mergeBlock.shouldMerge())
 			continue;
-		std::shared_ptr<Country> master;
-		if (const auto& masterItr = std::ranges::find_if(mergeBlock.getMasters(),
-				  [this, &masters](const auto& tag) {
-					  const auto& country = getCountry(tag);
-					  return country && !country->getLocations().empty() && !masters.contains(tag);
-				  });
-			 masterItr != mergeBlock.getMasters().end())
-			master = getCountry(*masterItr);
-		// A master smaller than its neighbors couldn't eat them, so they'd be left standing beside it. The biggest of them masters instead.
-		for (const auto& country: countries | std::views::values)
-		{
-			if (masters.contains(country->getTag()) || country->getLocations().empty() || country->getCapital().empty() || !country->getOverlord().empty())
-				continue;
-			if (!std::ranges::any_of(mergeBlock.getRegions(), [&](const auto& region) {
-					 return regionManager.locationIsInRegion(country->getCapital(), region);
-				 }))
-				continue;
-			if (!master || country->getLocations().size() > master->getLocations().size())
-				master = country;
-		}
+		const auto& master = pickMergeMaster(mergeBlock, masters, regionManager);
 		if (!master)
 		{
 			Log(LogLevel::Debug) << "Nobody in configurables/merge_nations.txt is around to master "
@@ -554,38 +536,74 @@ void EU5::CountryManager::mergeNations(const mappers::NationMergeMapper& nationM
 		masters.emplace(master->getTag());
 	}
 
-	for (const auto& [blockPtr, master]: mergers)
+	for (const auto& [mergeBlock, master]: mergers)
+		mergeBlockIntoMaster(*mergeBlock, *master, masters, provinceManager, regionManager);
+}
+
+std::shared_ptr<EU5::Country> EU5::CountryManager::pickMergeMaster(const mappers::MergeBlock& mergeBlock,
+	 const std::set<std::string>& masters,
+	 const RegionManager& regionManager) const
+{
+	std::shared_ptr<Country> master;
+	if (const auto& masterItr = std::ranges::find_if(mergeBlock.getMasters(),
+			  [this, &masters](const auto& tag) {
+				  const auto& country = getCountry(tag);
+				  return country && !country->getLocations().empty() && !masters.contains(tag);
+			  });
+		 masterItr != mergeBlock.getMasters().end())
+		master = getCountry(*masterItr);
+
+	// A master smaller than its neighbors couldn't eat them, so they'd be left standing beside it. The biggest of them masters instead.
+	for (const auto& country: countries | std::views::values)
 	{
-		const auto& mergeBlock = *blockPtr;
-
-		for (const auto& slaveTag: mergeBlock.getSlaves())
-		{
-			if (const auto& slave = getCountry(slaveTag); slave)
-				eatCountry(*master, *slave, provinceManager);
-			else
-				Log(LogLevel::Debug) << "Country " << slaveTag << " in configurables/merge_nations.txt isn't around in the save. Skipping.";
-		}
-
-		// The small fry: whoever has their capital in our regions, is smaller than us, and answers to nobody else.
-		if (mergeBlock.getRegions().empty())
+		if (masters.contains(country->getTag()) || country->getLocations().empty() || !country->getOverlord().empty())
 			continue;
-		std::vector<std::shared_ptr<Country>> smallFry;
-		for (const auto& country: countries | std::views::values)
-		{
-			if (masters.contains(country->getTag()) || country->getLocations().empty() || country->getCapital().empty())
-				continue;
-			if (country->getLocations().size() >= master->getLocations().size())
-				continue;
-			if (!country->getOverlord().empty() && country->getOverlord() != master->getTag())
-				continue;
-			if (std::ranges::any_of(mergeBlock.getRegions(), [&](const auto& region) {
-					 return regionManager.locationIsInRegion(country->getCapital(), region);
-				 }))
-				smallFry.emplace_back(country);
-		}
-		for (const auto& country: smallFry)
-			eatCountry(*master, *country, provinceManager);
+		if (!hasCapitalInBlock(*country, mergeBlock, regionManager))
+			continue;
+		if (!master || country->getLocations().size() > master->getLocations().size())
+			master = country;
 	}
+	return master;
+}
+
+void EU5::CountryManager::mergeBlockIntoMaster(const mappers::MergeBlock& mergeBlock,
+	 Country& master,
+	 const std::set<std::string>& masters,
+	 const ProvinceManager& provinceManager,
+	 const RegionManager& regionManager) const
+{
+	for (const auto& slaveTag: mergeBlock.getSlaves())
+	{
+		if (const auto& slave = getCountry(slaveTag); slave)
+			eatCountry(master, *slave, provinceManager);
+		else
+			Log(LogLevel::Debug) << "Country " << slaveTag << " in configurables/merge_nations.txt isn't around in the save. Skipping.";
+	}
+
+	// The small fry: whoever has their capital in our regions, is smaller than us, and answers to nobody else.
+	std::vector<std::shared_ptr<Country>> smallFry;
+	for (const auto& country: countries | std::views::values)
+	{
+		if (masters.contains(country->getTag()) || country->getLocations().empty())
+			continue;
+		if (country->getLocations().size() >= master.getLocations().size())
+			continue;
+		if (!country->getOverlord().empty() && country->getOverlord() != master.getTag())
+			continue;
+		if (hasCapitalInBlock(*country, mergeBlock, regionManager))
+			smallFry.emplace_back(country);
+	}
+	for (const auto& country: smallFry)
+		eatCountry(master, *country, provinceManager);
+}
+
+bool EU5::CountryManager::hasCapitalInBlock(const Country& country, const mappers::MergeBlock& mergeBlock, const RegionManager& regionManager)
+{
+	if (country.getCapital().empty())
+		return false;
+	return std::ranges::any_of(mergeBlock.getRegions(), [&](const auto& region) {
+		return regionManager.locationIsInRegion(country.getCapital(), region);
+	});
 }
 
 void EU5::CountryManager::uniteShogunate(const std::string& shogunateMaster,
@@ -623,7 +641,7 @@ void EU5::CountryManager::eatCountry(Country& master, Country& target, const Pro
 		return;
 	Log(LogLevel::Info) << " - " << master.getTag() << " is assimilating " << target.getTag();
 
-	// Cores live in locations too.
+	// Locations list who has a core on them, so the target's cores are rewritten there as well.
 	for (const auto& coreID: target.getCoreLocationIDs())
 		if (const auto& location = provinceManager.getSeenLocationByID(coreID); location)
 		{
@@ -650,183 +668,234 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 	 const bool extreme,
 	 const bool absorb) const
 {
-	// Pregenerated by provinceMapper from locations.png, seas, lakes and wastelands included. Those have no owner, so nobody walks across.
-	auto getNeighbors = [&locationAdjacencies](const std::string& locationName) {
-		return locationAdjacencies.getAdjacencies(locationName);
-	};
-
-	auto handedOver = 0;
-	auto keptBack = 0;
-	auto united = 0;
-	auto folded = 0;
-	auto absorbed = 0;
+	ColonialCleanupTally tally;
 	for (const auto& region: colonialCleanupMapper.getRegions())
-	{
 		for (const auto& country: countries | std::views::values)
 		{
 			// Only powers from elsewhere. Whoever has their capital here is at home, colony or not.
 			if (country->getLocations().empty() || country->getCapital().empty() || regionManager.locationIsInRegion(country->getCapital(), region))
 				continue;
 
-			// Our colonies on this continent, by the EU5 region their capital is in.
-			std::map<std::string, std::vector<std::shared_ptr<Country>>> coloniesByRegion;
-			std::map<std::string, std::vector<std::shared_ptr<Country>>> otherSubjectsByRegion; // fiefdoms, vassals, tributaries
-			std::vector<std::shared_ptr<Country>> colonies;
-			for (const auto& subjectTag: country->getSubjects())
-			{
-				const auto& subject = getCountry(subjectTag);
-				if (!subject || subject->getLocations().empty())
-					continue;
-				std::optional<std::string> subjectRegion;
-				if (!subject->getCapital().empty() && regionManager.locationIsInRegion(subject->getCapital(), region))
-					subjectRegion = regionManager.getParentRegionName(subject->getCapital());
-				if (subject->isColony())
-				{
-					colonies.emplace_back(subject);
-					if (subjectRegion)
-						coloniesByRegion[*subjectRegion].emplace_back(subject);
-				}
-				else if (subjectRegion && subject->getSubjectType() != "personal_union" && !subject->isTradeCompany())
-					otherSubjectsByRegion[*subjectRegion].emplace_back(subject);
-			}
-
-			// Extreme: our fiefdoms and other subjects there are as much a patchwork. They join our colony in their region, or, where we
-			// have none, one another under the biggest of them.
+			auto subjects = sortColonialSubjects(*country, region, regionManager);
 			if (extreme)
-				for (const auto& [subjectRegion, subjects]: otherSubjectsByRegion)
-				{
-					auto& regionalColonies = coloniesByRegion[subjectRegion];
-					regionalColonies.insert(regionalColonies.end(), subjects.begin(), subjects.end());
-					colonies.insert(colonies.end(), subjects.begin(), subjects.end());
-				}
-
-			// Extreme: nobody can unite their colonies in game, so one region gets one colony per colonizer. The biggest one eats the rest.
-			// Texas and New England stay apart, eleven colonies along the east coast do not.
-			if (extreme)
-				for (auto& [colonyRegion, regionalColonies]: coloniesByRegion)
-				{
-					if (regionalColonies.size() < 2)
-						continue;
-					std::ranges::sort(regionalColonies, [](const auto& a, const auto& b) {
-						if (a->isColony() != b->isColony())
-							return a->isColony(); // A colony stays a colony, however small.
-						if (a->getLocations().size() != b->getLocations().size())
-							return a->getLocations().size() > b->getLocations().size();
-						return a->getTag() < b->getTag();
-					});
-					for (auto i = 1u; i < regionalColonies.size(); ++i)
-					{
-						if (!regionalColonies[i]->isColony())
-							++folded;
-						eatCountry(*regionalColonies.front(), *regionalColonies[i], provinceManager);
-					}
-					Log(LogLevel::Info) << " - " << country->getTag() << " unites its " << regionalColonies.size() << " subjects in " << colonyRegion << " under "
-											  << regionalColonies.front()->getTag();
-					united += static_cast<int>(regionalColonies.size() - 1);
-					regionalColonies.resize(1);
-				}
-
-			std::map<std::string, std::shared_ptr<Location>> holdings;
-			for (const auto& location: country->getLocations())
-				if (regionManager.locationIsInRegion(location->getName(), region))
-					holdings.emplace(location->getName(), location);
-
-			if (!holdings.empty())
-			{
-				// Every colony grows into our land from its own, one location at a time, all at once. Whoever gets somewhere first keeps it.
-				std::map<std::string, std::shared_ptr<Country>> claims;
-				std::queue<std::pair<std::string, std::shared_ptr<Country>>> frontier;
-				for (const auto& colony: colonies)
-					for (const auto& location: colony->getLocations())
-						if (regionManager.locationIsInRegion(location->getName(), region))
-							frontier.emplace(location->getName(), colony);
-				while (!frontier.empty())
-				{
-					const auto [locationName, colony] = frontier.front();
-					frontier.pop();
-					for (const auto& neighbor: getNeighbors(locationName))
-						if (holdings.contains(neighbor) && !claims.contains(neighbor))
-						{
-							claims.emplace(neighbor, colony);
-							frontier.emplace(neighbor, colony);
-						}
-				}
-
-				// Extreme: what no colony reached goes to our colony in its region anyway, if we have one there.
-				if (extreme)
-					for (const auto& locationName: holdings | std::views::keys)
-					{
-						if (claims.contains(locationName))
-							continue;
-						const auto& locationRegion = regionManager.getParentRegionName(locationName);
-						if (!locationRegion)
-							continue;
-						if (const auto& regionalColonies = coloniesByRegion.find(*locationRegion); regionalColonies != coloniesByRegion.end())
-							claims.emplace(locationName, regionalColonies->second.front());
-					}
-
-				std::map<std::string, int> receipts;
-				for (const auto& [locationName, colony]: claims)
-				{
-					country->giveLocation(holdings.at(locationName), *colony);
-					++receipts[colony->getTag()];
-				}
-				for (const auto& [colonyTag, count]: receipts)
-					Log(LogLevel::Info) << " - " << country->getTag() << " hands " << count << " locations in " << region << " over to " << colonyTag;
-				if (claims.size() < holdings.size())
-					Log(LogLevel::Debug) << country->getTag() << " keeps " << holdings.size() - claims.size() << " locations in " << region
-												<< " no colony of theirs reaches.";
-				handedOver += static_cast<int>(claims.size());
-				keptBack += static_cast<int>(holdings.size() - claims.size());
-			}
-
-			// Absorb: Siberia isn't overseas. What touches our land at home is ours, and what touches that is ours next. Land at home is
-			// whatever we hold off this continent; our leftovers on it don't count, or every colony next to them would be ours again.
+				uniteRegionalSubjects(*country, subjects, provinceManager, tally);
+			handOverColonialLand(*country, region, subjects, regionManager, locationAdjacencies, extreme, tally);
 			if (absorb)
-			{
-				std::vector<std::shared_ptr<Country>> candidates;
-				for (const auto& regionals: coloniesByRegion | std::views::values)
-					candidates.insert(candidates.end(), regionals.begin(), regionals.end());
-				if (!extreme) // extreme folded these into the above already.
-					for (const auto& regionals: otherSubjectsByRegion | std::views::values)
-						candidates.insert(candidates.end(), regionals.begin(), regionals.end());
-
-				std::set<std::string> home;
-				for (const auto& location: country->getLocations())
-					if (!regionManager.locationIsInRegion(location->getName(), region))
-						home.emplace(location->getName());
-
-				auto grown = true;
-				while (grown && !home.empty())
-				{
-					grown = false;
-					for (const auto& candidate: candidates)
-					{
-						if (candidate->getLocations().empty() || candidate->getOverlord() != country->getTag())
-							continue;
-						const auto touches = std::ranges::any_of(candidate->getLocations(), [&](const auto& location) {
-							return std::ranges::any_of(getNeighbors(location->getName()), [&home](const auto& neighbor) {
-								return home.contains(neighbor);
-							});
-						});
-						if (!touches)
-							continue;
-						for (const auto& location: candidate->getLocations())
-							home.emplace(location->getName());
-						eatCountry(*country, *candidate, provinceManager);
-						++absorbed;
-						grown = true;
-					}
-				}
-			}
+				absorbSubjectsNextDoor(*country, region, subjects, regionManager, provinceManager, locationAdjacencies, extreme, tally);
 		}
-	}
+
 	if (extreme)
-		Log(LogLevel::Info) << "<> " << united << " colonies and other subjects united with their neighbors, " << folded
+		Log(LogLevel::Info) << "<> " << tally.united << " colonies and other subjects united with their neighbors, " << tally.folded
 								  << " of them fiefdoms, vassals and such.";
 	if (absorb)
-		Log(LogLevel::Info) << "<> " << absorbed << " colonies and other subjects next door joined their overlords.";
-	Log(LogLevel::Info) << "<> " << handedOver << " colonial locations handed over to colonies, " << keptBack << " kept by their overlords.";
+		Log(LogLevel::Info) << "<> " << tally.absorbed << " colonies and other subjects next door joined their overlords.";
+	Log(LogLevel::Info) << "<> " << tally.handedOver << " colonial locations handed over to colonies, " << tally.keptBack << " kept by their overlords.";
+}
+
+EU5::CountryManager::ColonialSubjects EU5::CountryManager::sortColonialSubjects(const Country& country,
+	 const std::string& region,
+	 const RegionManager& regionManager) const
+{
+	ColonialSubjects subjects;
+	for (const auto& subjectTag: country.getSubjects())
+	{
+		const auto& subject = getCountry(subjectTag);
+		if (!subject || subject->getLocations().empty())
+			continue;
+		std::optional<std::string> subjectRegion;
+		if (!subject->getCapital().empty() && regionManager.locationIsInRegion(subject->getCapital(), region))
+			subjectRegion = regionManager.getParentRegionName(subject->getCapital());
+		if (subject->isColony())
+		{
+			subjects.colonies.emplace_back(subject);
+			if (subjectRegion)
+				subjects.coloniesByRegion[*subjectRegion].emplace_back(subject);
+		}
+		else if (subjectRegion && subject->getSubjectType() != "personal_union" && !subject->isTradeCompany())
+			subjects.otherSubjectsByRegion[*subjectRegion].emplace_back(subject);
+	}
+	return subjects;
+}
+
+void EU5::CountryManager::uniteRegionalSubjects(const Country& country,
+	 ColonialSubjects& subjects,
+	 const ProvinceManager& provinceManager,
+	 ColonialCleanupTally& tally) const
+{
+	// Our fiefdoms and other subjects there are as much a patchwork as our colonies. They join our colony in their region, or, where we
+	// have none, one another under the biggest of them.
+	for (const auto& [subjectRegion, regionalSubjects]: subjects.otherSubjectsByRegion)
+	{
+		auto& regionalColonies = subjects.coloniesByRegion[subjectRegion];
+		regionalColonies.insert(regionalColonies.end(), regionalSubjects.begin(), regionalSubjects.end());
+		subjects.colonies.insert(subjects.colonies.end(), regionalSubjects.begin(), regionalSubjects.end());
+	}
+
+	// Nobody can unite their colonies in game, so one region gets one colony per colonizer. The biggest one eats the rest.
+	// Texas and New England stay apart, eleven colonies along the east coast do not.
+	for (auto& [colonyRegion, regionalColonies]: subjects.coloniesByRegion)
+	{
+		if (regionalColonies.size() < 2)
+			continue;
+		std::ranges::sort(regionalColonies, [](const auto& a, const auto& b) {
+			if (a->isColony() != b->isColony())
+				return a->isColony(); // A colony stays a colony, however small.
+			if (a->getLocations().size() != b->getLocations().size())
+				return a->getLocations().size() > b->getLocations().size();
+			return a->getTag() < b->getTag();
+		});
+		for (auto i = 1u; i < regionalColonies.size(); ++i)
+		{
+			if (!regionalColonies[i]->isColony())
+				++tally.folded;
+			eatCountry(*regionalColonies.front(), *regionalColonies[i], provinceManager);
+		}
+		Log(LogLevel::Info) << " - " << country.getTag() << " unites its " << regionalColonies.size() << " subjects in " << colonyRegion << " under "
+								  << regionalColonies.front()->getTag();
+		tally.united += static_cast<int>(regionalColonies.size() - 1);
+		regionalColonies.resize(1);
+	}
+}
+
+void EU5::CountryManager::handOverColonialLand(Country& country,
+	 const std::string& region,
+	 const ColonialSubjects& subjects,
+	 const RegionManager& regionManager,
+	 const mappers::CoastalMapper& locationAdjacencies,
+	 const bool extreme,
+	 ColonialCleanupTally& tally) const
+{
+	std::map<std::string, std::shared_ptr<Location>> holdings;
+	for (const auto& location: country.getLocations())
+		if (regionManager.locationIsInRegion(location->getName(), region))
+			holdings.emplace(location->getName(), location);
+	if (holdings.empty())
+		return;
+
+	auto claims = spreadColonies(holdings, subjects.colonies, region, regionManager, locationAdjacencies);
+
+	// Extreme: what no colony reached goes to our colony in its region anyway, if we have one there.
+	if (extreme)
+		for (const auto& locationName: holdings | std::views::keys)
+		{
+			if (claims.contains(locationName))
+				continue;
+			const auto& locationRegion = regionManager.getParentRegionName(locationName);
+			if (!locationRegion)
+				continue;
+			if (const auto& regionalColonies = subjects.coloniesByRegion.find(*locationRegion); regionalColonies != subjects.coloniesByRegion.end())
+				claims.emplace(locationName, regionalColonies->second.front());
+		}
+
+	std::map<std::string, int> receipts;
+	for (const auto& [locationName, colony]: claims)
+	{
+		country.giveLocation(holdings.at(locationName), *colony);
+		++receipts[colony->getTag()];
+	}
+	for (const auto& [colonyTag, count]: receipts)
+		Log(LogLevel::Info) << " - " << country.getTag() << " hands " << count << " locations in " << region << " over to " << colonyTag;
+	if (claims.size() < holdings.size())
+		Log(LogLevel::Debug) << country.getTag() << " keeps " << holdings.size() - claims.size() << " locations in " << region << " no colony of theirs reaches.";
+	tally.handedOver += static_cast<int>(claims.size());
+	tally.keptBack += static_cast<int>(holdings.size() - claims.size());
+}
+
+std::map<std::string, std::shared_ptr<EU5::Country>> EU5::CountryManager::spreadColonies(const std::map<std::string, std::shared_ptr<Location>>& holdings,
+	 const std::vector<std::shared_ptr<Country>>& colonies,
+	 const std::string& region,
+	 const RegionManager& regionManager,
+	 const mappers::CoastalMapper& locationAdjacencies)
+{
+	// Every colony grows into the overlord's land from its own, one location at a time, all at once. Whoever gets somewhere first keeps it.
+	// The adjacencies are pregenerated by provinceMapper from locations.png, seas, lakes and wastelands included. Those have no owner, so
+	// nobody walks across.
+	std::map<std::string, std::shared_ptr<Country>> claims;
+	std::queue<std::pair<std::string, std::shared_ptr<Country>>> frontier;
+	for (const auto& colony: colonies)
+		for (const auto& location: colony->getLocations())
+			if (regionManager.locationIsInRegion(location->getName(), region))
+				frontier.emplace(location->getName(), colony);
+	while (!frontier.empty())
+	{
+		const auto [locationName, colony] = frontier.front();
+		frontier.pop();
+		for (const auto& neighbor: locationAdjacencies.getAdjacencies(locationName))
+			if (holdings.contains(neighbor) && !claims.contains(neighbor))
+			{
+				claims.emplace(neighbor, colony);
+				frontier.emplace(neighbor, colony);
+			}
+	}
+	return claims;
+}
+
+void EU5::CountryManager::absorbSubjectsNextDoor(Country& country,
+	 const std::string& region,
+	 const ColonialSubjects& subjects,
+	 const RegionManager& regionManager,
+	 const ProvinceManager& provinceManager,
+	 const mappers::CoastalMapper& locationAdjacencies,
+	 const bool extreme,
+	 ColonialCleanupTally& tally) const
+{
+	// Siberia isn't overseas. What touches our land at home is ours, and what touches that is ours next. Land at home is whatever we hold
+	// off this continent; our leftovers on it don't count, or every colony next to them would be ours again.
+	std::vector<std::shared_ptr<Country>> candidates;
+	for (const auto& regionals: subjects.coloniesByRegion | std::views::values)
+		candidates.insert(candidates.end(), regionals.begin(), regionals.end());
+	if (!extreme) // extreme folded these into the above already.
+		for (const auto& regionals: subjects.otherSubjectsByRegion | std::views::values)
+			candidates.insert(candidates.end(), regionals.begin(), regionals.end());
+
+	std::set<std::string> home;
+	for (const auto& location: country.getLocations())
+		if (!regionManager.locationIsInRegion(location->getName(), region))
+			home.emplace(location->getName());
+
+	auto grown = true;
+	while (grown && !home.empty())
+	{
+		grown = false;
+		for (const auto& candidate: candidates)
+		{
+			if (candidate->getLocations().empty() || candidate->getOverlord() != country.getTag())
+				continue;
+			const auto touches = std::ranges::any_of(candidate->getLocations(), [&](const auto& location) {
+				return std::ranges::any_of(locationAdjacencies.getAdjacencies(location->getName()), [&home](const auto& neighbor) {
+					return home.contains(neighbor);
+				});
+			});
+			if (!touches)
+				continue;
+			for (const auto& location: candidate->getLocations())
+				home.emplace(location->getName());
+			eatCountry(country, *candidate, provinceManager);
+			++tally.absorbed;
+			grown = true;
+		}
+	}
+}
+
+int EU5::CountryManager::sumHoldings(const std::map<std::string, int>& held)
+{
+	auto total = 0;
+	for (const auto& count: held | std::views::values)
+		total += count;
+	return total;
+}
+
+bool EU5::CountryManager::isFragment(const std::map<std::string, int>& held, const std::map<std::string, int>& stateSizes)
+{
+	// A fragment holds less than half of the state most of its land is in.
+	if (held.empty())
+		return false;
+	std::pair<std::string, int> mainState;
+	for (const auto& [state, count]: held)
+		if (count > mainState.second)
+			mainState = {state, count};
+	const auto& size = stateSizes.find(mainState.first);
+	return size != stateSizes.end() && sumHoldings(held) * 2 < size->second;
 }
 
 void EU5::CountryManager::mergeStateFragments(const std::map<std::string, std::vector<std::string>>& locationStates,
@@ -841,33 +910,11 @@ void EU5::CountryManager::mergeStateFragments(const std::map<std::string, std::v
 				for (const auto& state: states->second)
 					++holdings[tag][state];
 
-	auto sumHoldings = [](const std::map<std::string, int>& held) {
-		auto total = 0;
-		for (const auto& count: held | std::views::values)
-			total += count;
-		return total;
-	};
-	auto isFragment = [&holdings, &stateSizes](const std::string& tag) {
-		const auto& held = holdings[tag];
-		if (held.empty())
-			return false;
-		auto total = 0;
-		std::pair<std::string, int> mainState;
-		for (const auto& [state, count]: held)
-		{
-			total += count;
-			if (count > mainState.second)
-				mainState = {state, count};
-		}
-		const auto& size = stateSizes.find(mainState.first);
-		return size != stateSizes.end() && total * 2 < size->second;
-	};
-
 	std::vector<std::shared_ptr<Country>> fragments;
 	for (const auto& [tag, country]: countries)
-		if (isFragment(tag))
+		if (isFragment(holdings[tag], stateSizes))
 			fragments.emplace_back(country);
-	std::ranges::sort(fragments, [&holdings, &sumHoldings](const auto& a, const auto& b) {
+	std::ranges::sort(fragments, [&holdings](const auto& a, const auto& b) {
 		const auto sizeA = sumHoldings(holdings[a->getTag()]);
 		const auto sizeB = sumHoldings(holdings[b->getTag()]);
 		if (sizeA != sizeB)
@@ -879,52 +926,59 @@ void EU5::CountryManager::mergeStateFragments(const std::map<std::string, std::v
 	auto merged = 0;
 	for (const auto& fragment: fragments)
 	{
-		if (fragment->getLocations().empty() || !isFragment(fragment->getTag()))
+		if (fragment->getLocations().empty() || !isFragment(holdings[fragment->getTag()], stateSizes))
 			continue;
-		const auto& fragmentStates = holdings[fragment->getTag()];
-
-		std::shared_ptr<Country> best;
-		std::tuple<bool, bool, int, int> bestScore; // independent, our people, our share of the state, size.
-		for (const auto& [tag, candidate]: countries)
-		{
-			if (tag == fragment->getTag() || candidate->getLocations().empty())
-				continue;
-			auto shared = 0;
-			for (const auto& [state, count]: holdings[tag])
-				if (fragmentStates.contains(state))
-					shared += count;
-			if (shared == 0)
-				continue; // not a neighbor.
-
-			// Our faith alone won't do: a catholic imperial city would go to France.
-			if (fragment->getOverlord().empty())
-			{
-				if (candidate->getPrimaryCulture() != fragment->getPrimaryCulture())
-					continue;
-			}
-			else if (candidate->getOverlord() != fragment->getOverlord() && tag != fragment->getOverlord())
-				continue;
-
-			const std::tuple score{candidate->getOverlord().empty(),
-				 candidate->getPrimaryCulture() == fragment->getPrimaryCulture(),
-				 shared,
-				 static_cast<int>(candidate->getLocations().size())};
-			if (!best || score > bestScore)
-			{
-				best = candidate;
-				bestScore = score;
-			}
-		}
+		const auto& best = pickFragmentHost(*fragment, holdings);
 		if (!best)
 			continue;
 
-		for (const auto& [state, count]: fragmentStates)
+		for (const auto& [state, count]: holdings[fragment->getTag()])
 			holdings[best->getTag()][state] += count;
 		holdings[fragment->getTag()].clear();
 		eatCountry(*best, *fragment, provinceManager);
 		++merged;
 	}
 	Log(LogLevel::Info) << "<> " << merged << " countries holding less than half a state joined a neighbor.";
+}
+
+std::shared_ptr<EU5::Country> EU5::CountryManager::pickFragmentHost(const Country& fragment,
+	 const std::map<std::string, std::map<std::string, int>>& holdings) const
+{
+	const auto& fragmentStates = holdings.at(fragment.getTag());
+
+	std::shared_ptr<Country> best;
+	std::tuple<bool, bool, int, int> bestScore; // independent, our people, our share of the state, size.
+	for (const auto& [tag, candidate]: countries)
+	{
+		if (tag == fragment.getTag() || candidate->getLocations().empty() || !holdings.contains(tag))
+			continue;
+		auto shared = 0;
+		for (const auto& [state, count]: holdings.at(tag))
+			if (fragmentStates.contains(state))
+				shared += count;
+		if (shared == 0)
+			continue; // not a neighbor.
+
+		// Our faith alone won't do: a catholic imperial city would go to France.
+		if (fragment.getOverlord().empty())
+		{
+			if (candidate->getPrimaryCulture() != fragment.getPrimaryCulture())
+				continue;
+		}
+		else if (candidate->getOverlord() != fragment.getOverlord() && tag != fragment.getOverlord())
+			continue;
+
+		const std::tuple score{candidate->getOverlord().empty(),
+			 candidate->getPrimaryCulture() == fragment.getPrimaryCulture(),
+			 shared,
+			 static_cast<int>(candidate->getLocations().size())};
+		if (!best || score > bestScore)
+		{
+			best = candidate;
+			bestScore = score;
+		}
+	}
+	return best;
 }
 
 void EU5::CountryManager::filterDeadNations(const Configuration::DEADCORES removeType, const ProvinceManager& provinceManager)

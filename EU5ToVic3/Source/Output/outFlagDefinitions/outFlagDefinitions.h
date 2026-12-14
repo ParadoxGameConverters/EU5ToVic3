@@ -8,7 +8,7 @@
 #include <string>
 
 /* A flag definition list for every country that doesn't keep a vanilla one (common/flag_definitions/99_converted_flag_definitions.txt).
- * As EU4ToVic3: the default flag lets overlords put a canton on it and gives subjects its own, government variants trump it on Vic3's
+ * The default flag lets overlords put a canton on it and gives subjects its own, government variants trump it on Vic3's
  * government triggers.
  */
 

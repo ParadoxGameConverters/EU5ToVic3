@@ -27,18 +27,17 @@
 namespace
 {
 // A second (or third) primary culture is rare in Vic3. We grant one only when a culture other than our own makes up at least this share of
-// our people. Ivo's call was somewhere at 30-40%. EU5 accepted cultures don't enter into this at all, same as in EU4ToVic3.
+// our people. EU5 accepted cultures don't enter into this at all.
 constexpr double ADDITIONAL_PRIMARY_CULTURE_SHARE = 0.35;
 // ...and only when we're big enough to hold two peoples. A city state or a two-state duchy with a big minority is just that: a country with
-// a big minority. Ivo's call again.
+// a big minority.
 constexpr int MIN_STATES_FOR_ADDITIONAL_PRIMARY_CULTURE = 3;
-// EU4ToVic3 measured tech deficit in techs: 6 behind the leader was civilized, 31 behind was nothing. EU5 advances weigh as much as their
-// age, so by 1600 the leader runs hundreds of points ahead, and France 70 points behind a German bishopric came out decentralized.
-// We measure the deficit as a share of the leader's tech instead, and the leader is the leading pack (see PoliticalManager), not the one
-// bishopric. Up to 20% behind is fully westernized, 50% behind is nothing.
+// Tech deficit is a share of the leader's tech, not a number of techs: EU5 advances weigh as much as their age, so by 1600 the leader
+// runs hundreds of points ahead, and France 70 points behind a German bishopric would come out decentralized. The leader is the leading
+// pack (see PoliticalManager), not the one bishopric. Up to 20% behind is fully westernized, 50% behind is nothing.
 constexpr double FULLY_WESTERNIZED_TECH_DEFICIT = 0.20;
 constexpr double UNWESTERNIZED_TECH_DEFICIT = 0.50;
-// Missing every institution the leader has costs half of the civLevel. EU4ToVic3's 8 per institution was made for EU4's handful of them.
+// Missing every institution the leader has costs half of the civLevel.
 constexpr double INSTITUTION_DEFICIT_WEIGHT = 50.0;
 
 // Every country gets this much bureaucracy for free (base_values in 00_code_static_modifiers.txt). Administration covers the rest.
@@ -293,7 +292,8 @@ void V3::Country::generateDecentralizedLocs(const LocalizationLoader& v3LocLoade
 	if (culture.empty())
 		return; // Should never happen, but a blank culture would blow up capitalization below.
 
-	// TODO: EU5 - EU4ToVic3 asked EU4 localizations first. Plug in EU5 localizations once we load them.
+	// TODO: a culture that came through from EU5 unmapped has its name in EU5's localizations, and we only ask Vic3's here. Such a country
+	// goes by the culture's key.
 	const auto v3Locs = v3LocLoader.getLocForKey(culture, "english");
 
 	if (v3Locs && !v3Locs->empty())
@@ -392,8 +392,6 @@ void V3::Country::convertFromEU5Country(const ClayManager& clayManager,
 	// Sericulture can't be researched in Vic3. Vanilla grants it to those who grow silk, and so do we.
 	if (sourceCountry->ownsRawMaterial("silk"))
 		processedData.techs.emplace("sericulture");
-
-	// TODO: EU5 - custom flags and revolutionary colors, once flags are crafted.
 }
 
 void V3::Country::convertColors()
@@ -417,7 +415,7 @@ void V3::Country::convertColors()
 		processedData.color = sourceCountry->getColor();
 	if (!processedData.color)
 	{
-		// EU4ToVic3 left this to the game. The game assigns black, and we'd rather not.
+		// Left without a color the game paints the country black.
 		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " has no color. Painting " << tag << " ourselves.";
 		processedData.color = generateDecentralizedColors(tag);
 	}
@@ -430,18 +428,12 @@ void V3::Country::convertColors()
 void V3::Country::convertLocalizations()
 {
 	// EU5 locs. These came through country_name, so CHI ruled by the Yuan is Yuan, not China. They only reach the output for tags Vic3 has no
-	// names for: a vanilla tag goes by its vanilla name, same as in EU4ToVic3.
+	// names for: a vanilla tag goes by its vanilla name.
 	processedData.name = sourceCountry->getName("english");
 	processedData.adjective = sourceCountry->getAdjective("english");
 	processedData.namesByLanguage = sourceCountry->getAllNameLocalizations();
 	processedData.adjectivesByLanguage = sourceCountry->getAllAdjectiveLocalizations();
 
-	// A patch for localizations containing "'" - vic3 has an issue parsing those in debug mode, better to replace them with ` to avoid this.
-	// Same goes for '"', which would close our quoted strings early.
-	const auto sanitize = [](std::string& text) {
-		std::ranges::replace(text, '\'', '`');
-		std::ranges::replace(text, '"', '`');
-	};
 	sanitize(processedData.name);
 	sanitize(processedData.adjective);
 	for (auto& name: processedData.namesByLanguage | std::views::values)
@@ -451,6 +443,21 @@ void V3::Country::convertLocalizations()
 
 	if (processedData.namesByLanguage.empty())
 		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " has no name in any language. " << tag << " will go by its tag.";
+}
+
+void V3::Country::sanitize(std::string& text)
+{
+	// A patch for localizations containing "'" - vic3 has an issue parsing those in debug mode, better to replace them with ` to avoid this.
+	// Same goes for '"', which would close our quoted strings early.
+	std::ranges::replace(text, '\'', '`');
+	std::ranges::replace(text, '"', '`');
+}
+
+bool V3::Country::ownsState(const std::string& stateName) const
+{
+	return std::ranges::any_of(subStates, [&stateName](const auto& subState) {
+		return subState->getHomeStateName() == stateName;
+	});
 }
 
 void V3::Country::convertCapital(const ClayManager& clayManager)
@@ -463,14 +470,8 @@ void V3::Country::convertCapital(const ClayManager& clayManager)
 		}
 
 	// If that fails (capitals can get lost in transition, dead countries have no substates...), try anything.
-	// maybe historical? EU4ToVic3 took it whoever owned that state now. A capital in someone else's state is no capital, so only if
-	// we hold something there - or nothing at all.
+	// maybe historical? A capital in someone else's state is no capital, so only if we hold something there - or nothing at all.
 	const auto& historicalMatch = clayManager.getHistoricalCapitalState(sourceCountry->getTag());
-	const auto ownsState = [this](const std::string& stateName) {
-		return std::ranges::any_of(subStates, [&stateName](const auto& subState) {
-			return subState->getHomeStateName() == stateName;
-		});
-	};
 	if (historicalMatch && (subStates.empty() || ownsState(*historicalMatch)))
 	{
 		processedData.capitalStateName = *historicalMatch;
@@ -551,7 +552,7 @@ void V3::Country::convertCulture(const ClayManager& clayManager,
 {
 	// Cultures can be tricky. We may have neocultures generated for our pops, meaning we need to account for being a neoculture country.
 	// We also can easily have a primary culture with 0 actual pops in our country.
-	// Again, as for Vic2 and EU4ToVic3, we're *ignoring* accepted cultures completely.
+	// EU5's accepted cultures are ignored completely.
 
 	if (sourceCountry->getPrimaryCulture().empty())
 		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " had no primary culture!";
@@ -629,8 +630,7 @@ void V3::Country::convertCulture(const ClayManager& clayManager,
 
 void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMapper, const bool downTiers)
 {
-	// Downtiering, as EU4ToVic3 did it: a country Vic3 knows keeps Vic3's tier, and an empire is but a kingdom. Both make them eligible to
-	// form something.
+	// Downtiering: a country Vic3 knows keeps Vic3's tier, and an empire is but a kingdom. Both make them eligible to form something.
 	if (downTiers && vanillaData && !vanillaData->tier.empty())
 	{
 		processedData.tier = vanillaData->tier;
@@ -694,7 +694,6 @@ void V3::Country::copyVanillaData(const LocalizationLoader& v3LocLoader)
 	}
 
 	// By default we're copying DECENTRALIZED nations. This means their effects should be set as if they were decentralized.
-	// EU4ToVic3 had a VN (Voltaire's Nightmare, an EU4 mod) branch here that imported entire vanilla histories. EU5 has no such thing.
 	setDecentralizedEffects();
 
 	// do we have a name waiting for us?
@@ -705,7 +704,6 @@ void V3::Country::copyVanillaData(const LocalizationLoader& v3LocLoader)
 		processedData.namesByLanguage = *tagName;
 		processedData.adjectivesByLanguage = *tagAdj;
 	}
-	// TODO: EU5 - EU4ToVic3 checked EU4 localizations here for modded decentralized inputs.
 }
 
 std::string V3::Country::getName(const std::string& language) const
@@ -789,7 +787,7 @@ bool V3::Country::isCoastal() const
 
 bool V3::Country::isCultureDiscriminated(const std::string& culture, const mappers::CultureMapper& cultureMapper) const
 {
-	// Ported from EU4ToVic3: primary cultures are never discriminated, the rest depend on the citizenship law.
+	// Primary cultures are never discriminated, the rest depend on the citizenship law.
 	if (processedData.cultures.contains(culture))
 		return false;
 
@@ -1001,16 +999,15 @@ void V3::Country::calculateWesternization(const double topTech,
 
 void V3::Country::calculateBaseLiteracy()
 {
-	// EU4ToVic3 made literacy up out of religion, modifiers and universities, as EU4 had none. EU5 pops are literate or not, so we just ask
-	// them, and add (or take away) whatever our idea effects say.
+	// EU5 pops are literate or not, so we just ask them, and add (or take away) whatever our idea effects say.
 	processedData.literacy = sourceCountry->getLiteracy() / 100.0 + static_cast<double>(processedData.ideaEffect.literacy) / 100.0;
 	processedData.literacy = std::clamp(processedData.literacy, 0.0, 1.0);
 }
 
 void V3::Country::adjustLiteracy(const mappers::CultureMapper& cultureMapper, const Configuration::EUROCENTRISM eurocentrism)
 {
-	// EU4ToVic3 also capped literacy by date and civLevel, as its literacy was made up for an 1836-ish world. EU5's literacy is that of its
-	// date and its people already, so all we do is the eurocentric cultural mod.
+	// EU5's literacy is that of its date and its people already, so it needs no cap by date or civLevel. All we do is the eurocentric
+	// cultural mod.
 	if (eurocentrism == Configuration::EUROCENTRISM::EuroCentric && !processedData.cultures.empty())
 		processedData.literacy *= 1 + (static_cast<double>(cultureMapper.getLiteracyScoreForCulture(*processedData.cultures.begin())) - 5.0) * 10.0 / 100.0;
 	processedData.literacy = std::clamp(processedData.literacy, 0.0, 1.0);
@@ -1041,23 +1038,6 @@ void V3::Country::setTechs(const mappers::TechSetupMapper& techSetupMapper, cons
 	processedData.techs.insert(productionTechs.begin(), productionTechs.end());
 	processedData.techs.insert(militaryTechs.begin(), militaryTechs.end());
 	processedData.techs.insert(societyTechs.begin(), societyTechs.end());
-}
-
-double V3::Country::yearCapFactor(const date& targetDate)
-{
-	/*
-		Drop nominal literacy or industry according to starting date. The curve is crafted to hit the following literacy percentage points:
-		1836: 1
-		1821: 0.85
-		1750: 0.5
-		1650: 0.3
-		1490: 0.2
-		1350: 0.15
-		It will fail to hit those points exactly but won't err by much.
-	*/
-	const auto currentYear = std::fmax(targetDate.diffInYears(date("0.1.1")), 0);
-	const auto yearFactor = (0.1 + 4'614'700 * currentYear) / (1 + static_cast<double>(103'810'000.0f) * currentYear - 54'029 * pow(currentYear, 2));
-	return yearFactor;
 }
 
 int V3::Country::getPopCount() const
@@ -1118,7 +1098,7 @@ std::map<std::string, double> V3::Country::getJobBreakdown() const
 
 	const auto popCount = getPopCount();
 	if (popCount == 0)
-		return jobBreakdown; // No people, no shares. EU4ToVic3 divided by zero here.
+		return jobBreakdown; // No people, no shares.
 
 	for (auto [job, amount]: jobBreakdown)
 	{
@@ -1251,8 +1231,7 @@ void V3::Country::distributeGovAdmins(const double target, const int PMGeneratio
 		return;
 
 	// Pass out buildings by pop proportion of this subset of States. Generate production targets and account for throughput bonuses.
-	// EU4ToVic3 aimed a bit over the need, and those clerks then stood idle on the payroll. We round down instead: a sliver of
-	// missing bureaucracy is a nuisance, a surplus is money burned every week from day one.
+	// We round down: a sliver of missing bureaucracy is a nuisance, a surplus is money burned every week from day one.
 	const int throughputMax = getThroughputMax(techMap);
 	std::map<std::shared_ptr<SubState>, std::shared_ptr<Building>> govAdmins;
 	double generated = 0;

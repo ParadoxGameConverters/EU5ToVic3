@@ -2,6 +2,7 @@
 #include "Log.h"
 #include <cctype>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 
@@ -143,6 +144,85 @@ class Calculator
 		return variable->second;
 	throw std::runtime_error("unknown variable @" + name);
 }
+
+// Where a quoted string or a comment starting here ends.
+[[nodiscard]] std::size_t findVerbatimEnd(const std::string& script, const std::size_t position)
+{
+	const auto quoted = script[position] == '"';
+	const auto end = quoted ? script.find('"', position + 1) : script.find('\n', position);
+	if (end == std::string::npos)
+		return script.size();
+	return quoted ? end + 1 : end;
+}
+
+struct Definition
+{
+	std::string name;
+	std::size_t valueStart = 0;
+};
+
+// @name = value is a definition. @[...] never is, and @name == value is a comparison.
+[[nodiscard]] std::optional<Definition> findDefinition(const std::string& script, const std::size_t position)
+{
+	if (position + 1 >= script.size() || script[position + 1] == '[')
+		return std::nullopt;
+
+	auto nameEnd = position + 1;
+	while (nameEnd < script.size() && isNameCharacter(script[nameEnd]))
+		++nameEnd;
+	auto afterName = nameEnd;
+	while (afterName < script.size() && isSpace(script[afterName]))
+		++afterName;
+	if (afterName >= script.size() || script[afterName] != '=' || (afterName + 1 < script.size() && script[afterName + 1] == '='))
+		return std::nullopt;
+
+	auto valueStart = afterName + 1;
+	while (valueStart < script.size() && isSpace(script[valueStart]) && script[valueStart] != '\n')
+		++valueStart;
+	return Definition{script.substr(position + 1, nameEnd - position - 1), valueStart};
+}
+
+// Files the variable a definition defines, and tells us where the script goes on. A broken definition is dropped, line and all.
+[[nodiscard]] std::size_t readDefinition(const std::string& script, const Definition& definition, std::map<std::string, double>& variables)
+{
+	auto valueStart = definition.valueStart;
+	try
+	{
+		if (valueStart < script.size() && script[valueStart] == '@')
+		{
+			variables[definition.name] = readValue(script, valueStart, variables);
+			return valueStart;
+		}
+		auto valueEnd = valueStart;
+		while (valueEnd < script.size() && !isSpace(script[valueEnd]) && script[valueEnd] != '}' && script[valueEnd] != '#')
+			++valueEnd;
+		variables[definition.name] = std::stod(script.substr(valueStart, valueEnd - valueStart));
+		return valueEnd;
+	}
+	catch (const std::exception& e)
+	{
+		Log(LogLevel::Warning) << "Script variable @" << definition.name << " is broken (" << e.what() << "). Dropping it.";
+		const auto end = script.find('\n', valueStart);
+		return end == std::string::npos ? script.size() : end;
+	}
+}
+
+// What to write in place of the @name or @[ math ] starting here. Moves past it.
+[[nodiscard]] std::string resolveUse(const std::string& script, std::size_t& position, const std::map<std::string, double>& variables)
+{
+	try
+	{
+		return formatNumber(readValue(script, position, variables));
+	}
+	catch (const std::exception& e)
+	{
+		// Whatever it was, a zero won't trip the parser downstream.
+		Log(LogLevel::Warning) << "Script variable use is broken (" << e.what() << "). Substituting 0.";
+		while (position < script.size() && !isSpace(script[position]) && script[position] != '}')
+			++position;
+		return "0";
+	}
+}
 } // namespace
 
 std::string EU5::resolveScriptedVariables(const std::string& script)
@@ -155,76 +235,25 @@ std::string EU5::resolveScriptedVariables(const std::string& script)
 	while (position < script.size())
 	{
 		const auto character = script[position];
-
-		// Quoted strings and comments go through untouched.
 		if (character == '"' || character == '#')
 		{
-			const auto end = character == '"' ? script.find('"', position + 1) : script.find('\n', position);
-			const auto stop = end == std::string::npos ? script.size() : (character == '"' ? end + 1 : end);
-			resolved += script.substr(position, stop - position);
-			position = stop;
-			continue;
+			// Quoted strings and comments go through untouched.
+			const auto end = findVerbatimEnd(script, position);
+			resolved += script.substr(position, end - position);
+			position = end;
 		}
-		if (character != '@')
+		else if (character != '@')
 		{
 			resolved += character;
 			++position;
-			continue;
 		}
-
-		// @name = value is a definition. @[...] never is.
-		if (position + 1 < script.size() && script[position + 1] != '[')
+		else if (const auto& definition = findDefinition(script, position); definition)
 		{
-			auto nameEnd = position + 1;
-			while (nameEnd < script.size() && isNameCharacter(script[nameEnd]))
-				++nameEnd;
-			auto afterName = nameEnd;
-			while (afterName < script.size() && isSpace(script[afterName]))
-				++afterName;
-			if (afterName < script.size() && script[afterName] == '=' && (afterName + 1 >= script.size() || script[afterName + 1] != '='))
-			{
-				const auto name = script.substr(position + 1, nameEnd - position - 1);
-				auto valueStart = afterName + 1;
-				while (valueStart < script.size() && isSpace(script[valueStart]) && script[valueStart] != '\n')
-					++valueStart;
-				try
-				{
-					if (valueStart < script.size() && script[valueStart] == '@')
-					{
-						variables[name] = readValue(script, valueStart, variables);
-						position = valueStart;
-					}
-					else
-					{
-						auto valueEnd = valueStart;
-						while (valueEnd < script.size() && !isSpace(script[valueEnd]) && script[valueEnd] != '}' && script[valueEnd] != '#')
-							++valueEnd;
-						variables[name] = std::stod(script.substr(valueStart, valueEnd - valueStart));
-						position = valueEnd;
-					}
-				}
-				catch (const std::exception& e)
-				{
-					Log(LogLevel::Warning) << "Script variable @" << name << " is broken (" << e.what() << "). Dropping it.";
-					const auto end = script.find('\n', valueStart);
-					position = end == std::string::npos ? script.size() : end;
-				}
-				continue;
-			}
+			position = readDefinition(script, *definition, variables);
 		}
-
-		// Everything else is a use.
-		try
+		else
 		{
-			resolved += formatNumber(readValue(script, position, variables));
-		}
-		catch (const std::exception& e)
-		{
-			// Whatever it was, a zero won't trip the parser downstream.
-			Log(LogLevel::Warning) << "Script variable use is broken (" << e.what() << "). Substituting 0.";
-			while (position < script.size() && !isSpace(script[position]) && script[position] != '}')
-				++position;
-			resolved += "0";
+			resolved += resolveUse(script, position, variables);
 		}
 	}
 

@@ -168,9 +168,16 @@ class Country: commonItems::parser
 
   private:
 	void registerKeys();
-	void parseName(std::istream& theStream);
-	void parseGovernment(std::istream& theStream);
-	void parseCurrencies(std::istream& theStream);
+	void registerGovernmentKeys();
+	void clearAllRegisteredKeywords();
+
+	parser rankParser;
+	parser governmentParser;
+	parser lawsParser;
+	parser currencyParser;
+	parser variablesParser;
+	parser flagParser;
+	parser scoreParser;
 
 	std::string tag;
 	int countryID = 0;

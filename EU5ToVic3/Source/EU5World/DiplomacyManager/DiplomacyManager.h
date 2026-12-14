@@ -12,7 +12,7 @@
  * Agreement). We grab rivals, pacts and truces, and leave the opinions be.
  *
  * Truces: a 1337 start save has none, but the game knows truce/truce_days, and relations={ ID={ last_war=1337.4.1 war_score=9 } } is
- * there already. As in EU4 - and EU4ToVic3 - we expect the truce to sit in the relation with the target, next to last_war and war_score.
+ * there already. We expect the truce where EU4 had it: in the relation with the target, next to last_war and war_score.
  * If truce= carries a date, that's when it ends. If it doesn't, we work the end out the way the game does: TRUCE_YEARS (5) plus
  * SCALED_TRUCE_YEARS (10) times the war score, from the date of the last war.
  *

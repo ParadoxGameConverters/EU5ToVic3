@@ -21,9 +21,9 @@ void V3::Chunk::addSourceProvinceData(const EU5::Location& sourceLocation, doubl
 	data.sea = sourceLocation.isSea();
 	data.eu5Capitals = sourceLocation.getCapitals();
 
-	// Unlike EU4ToVic3's popratios we do NOT apply weight to pops here. A location maps into a single chunk in its entirety, so
-	// all of its people belong to this chunk, no matter how many other locations share the link. Weight decides ownership; pops get
-	// scaled only when the chunk is split across states.
+	// Weight is NOT applied to pops here. A location maps into a single chunk in its entirety, so all of its people belong to this chunk,
+	// no matter how many other locations share the link. Weight decides ownership; pops get scaled only when the chunk is split across
+	// states.
 
 	weightedSourceProvinceData.emplace_back(data, weight);
 }

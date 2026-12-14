@@ -79,7 +79,7 @@ void EU5::DiplomacyManager::registerKeys()
 	relationsParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	relationParser.registerKeyword("truce", [this](std::istream& theStream) {
-		// We haven't seen one yet. A date is the end of it, anything else just tells us there is one.
+		// None of our saves has a truce, so we take either shape: truce=1340.1.1 is the day it ends, anything else only says there is one.
 		currentTruce = true;
 		const commonItems::stringOfItem truce(theStream);
 		if (const auto& truceEnd = truce.getScalar(); truceEnd && std::regex_match(*truceEnd, std::regex(R"(\d+\.\d+\.\d+)")))

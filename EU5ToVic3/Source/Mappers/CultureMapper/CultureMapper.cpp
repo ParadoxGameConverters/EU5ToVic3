@@ -795,7 +795,7 @@ std::optional<bool> mappers::CultureMapper::doCulturesShareTradition(const std::
 
 	for (const auto& traitA: v3CultureDefinitions.at(cultureA).traditions)
 	{
-		// EU4ToVic3 skipped the actual traditions here and compared everything else. We compare traditions, as the name says.
+		// Traits we have no definition for, and traits that aren't traditions, don't count.
 		if (!v3TraitDefinitions.contains(traitA) || !v3TraitDefinitions.at(traitA).isTradition)
 			continue;
 

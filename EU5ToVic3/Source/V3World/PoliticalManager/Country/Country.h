@@ -20,12 +20,9 @@
 
 extern commonItems::Color::Factory laFabricaDeColor;
 
-/* V3 Country, ported from EU4ToVic3: vanilla definitions, the source country, substates, pop counts, conversion from EU5 (color, names,
+/* V3 Country: vanilla definitions, the source country, substates, pop counts, conversion from EU5 (color, names,
  * capital, cultures, religion, tier), westernization, literacy, wealth and techs, and the V3-side tech/law queries substates use for
  * infrastructure and buildings, and the economy's sectors, budgets and bureaucracy.
- *
- * TODO: EU5 - deferred until their mappers and the EU5 source side exist:
- *  - custom colors
  */
 
 namespace EU5
@@ -260,7 +257,6 @@ class Country: commonItems::parser
 	void setVanillaCharacterElements(const std::vector<std::string>& elements) { unprocessedData.vanillaCharacterElements = elements; }
 	void setVanillaDiplomaticPlayElements(const std::vector<std::string>& elements) { unprocessedData.vanillaDiplomaticPlayElements = elements; }
 
-	[[nodiscard]] static double yearCapFactor(const date& targetDate);
 	[[nodiscard]] int getTechInfraCap(const std::map<std::string, Tech>& techMap) const;
 	[[nodiscard]] double getTechInfraMult(const std::map<std::string, Tech>& techMap) const;
 	[[nodiscard]] int getThroughputMax(const std::map<std::string, Tech>& techMap) const;
@@ -288,7 +284,9 @@ class Country: commonItems::parser
 
 	void convertColors();
 	void convertLocalizations();
+	static void sanitize(std::string& text);
 	void convertCapital(const ClayManager& clayManager);
+	[[nodiscard]] bool ownsState(const std::string& stateName) const;
 	void convertReligion(const mappers::ReligionMapper& religionMapper);
 	void convertCulture(const ClayManager& clayManager,
 		 mappers::CultureMapper& cultureMapper,

@@ -164,38 +164,21 @@ void V3::ClayManager::catalogueRegionNames()
 	// two things (finland is both a short_key and the remains of region_finland), the more specific, modern meaning wins.
 	regionNames.clear();
 	regionStateNames.clear();
-	const auto registerName = [this](const std::string& name, const std::string& canonicalName, const std::set<std::string>& stateNames) {
-		if (name.empty())
-			return;
-		regionNames.emplace(name, canonicalName);
-		regionStateNames.emplace(canonicalName, stateNames);
-	};
-	const auto stateNamesOf = [](const std::map<std::string, std::shared_ptr<State>>& theStates) {
-		std::set<std::string> stateNames;
-		for (const auto& stateName: theStates | std::views::keys)
-			stateNames.emplace(stateName);
-		return stateNames;
-	};
-	const auto stripPrefix = [](const std::string& name, const std::string& prefix) -> std::optional<std::string> {
-		if (!name.starts_with(prefix) || name.size() == prefix.size())
-			return std::nullopt;
-		return name.substr(prefix.size());
-	};
 
 	// 1. States are regions of themselves.
 	for (const auto& stateName: states | std::views::keys)
-		registerName(stateName, stateName, {stateName});
+		registerRegionName(stateName, stateName, {stateName});
 
 	// 2. Strategic regions that are still alive.
 	for (const auto& superRegion: superRegions | std::views::values)
 		for (const auto& [regionName, region]: superRegion->getRegions())
-			registerName(regionName, regionName, stateNamesOf(region->getStates()));
+			registerRegionName(regionName, regionName, getStateNames(region->getStates()));
 
 	// 3. Geographic regions by full key, then 4. by short_key.
 	for (const auto& [regionName, geographicRegion]: geographicRegions)
-		registerName(regionName, regionName, stateNamesOf(geographicRegion->getStates()));
+		registerRegionName(regionName, regionName, getStateNames(geographicRegion->getStates()));
 	for (const auto& [regionName, geographicRegion]: geographicRegions)
-		registerName(geographicRegion->getShortKey(), regionName, stateNamesOf(geographicRegion->getStates()));
+		registerRegionName(geographicRegion->getShortKey(), regionName, getStateNames(geographicRegion->getStates()));
 
 	// 5. Legacy aliases. A configurable saying region_france (or just france) means the old strategic region, which now lives on as
 	// geographic_region_france_old. Failing that we take a same-named geographic region, and failing that a strategic region.
@@ -203,19 +186,19 @@ void V3::ClayManager::catalogueRegionNames()
 		if (const auto& base = stripPrefix(regionName, "geographic_region_"); base && base->ends_with("_old") && base->size() > 4)
 		{
 			const auto legacyName = base->substr(0, base->size() - 4);
-			registerName("region_" + legacyName, regionName, stateNamesOf(geographicRegion->getStates()));
-			registerName(legacyName, regionName, stateNamesOf(geographicRegion->getStates()));
+			registerRegionName("region_" + legacyName, regionName, getStateNames(geographicRegion->getStates()));
+			registerRegionName(legacyName, regionName, getStateNames(geographicRegion->getStates()));
 		}
 	for (const auto& [regionName, geographicRegion]: geographicRegions)
 		if (const auto& base = stripPrefix(regionName, "geographic_region_"); base && !base->ends_with("_old"))
 		{
-			registerName("region_" + *base, regionName, stateNamesOf(geographicRegion->getStates()));
-			registerName(*base, regionName, stateNamesOf(geographicRegion->getStates()));
+			registerRegionName("region_" + *base, regionName, getStateNames(geographicRegion->getStates()));
+			registerRegionName(*base, regionName, getStateNames(geographicRegion->getStates()));
 		}
 	for (const auto& superRegion: superRegions | std::views::values)
 		for (const auto& [regionName, region]: superRegion->getRegions())
 			if (const auto& base = stripPrefix(regionName, "region_"); base)
-				registerName(*base, regionName, stateNamesOf(region->getStates()));
+				registerRegionName(*base, regionName, getStateNames(region->getStates()));
 
 	// 6. And superregions, the strategic_regions files themselves.
 	for (const auto& [superRegionName, superRegion]: superRegions)
@@ -224,8 +207,31 @@ void V3::ClayManager::catalogueRegionNames()
 		for (const auto& region: superRegion->getRegions() | std::views::values)
 			for (const auto& stateName: region->getStates() | std::views::keys)
 				stateNames.emplace(stateName);
-		registerName(superRegionName, superRegionName, stateNames);
+		registerRegionName(superRegionName, superRegionName, stateNames);
 	}
+}
+
+void V3::ClayManager::registerRegionName(const std::string& name, const std::string& canonicalName, const std::set<std::string>& stateNames)
+{
+	if (name.empty())
+		return;
+	regionNames.emplace(name, canonicalName);
+	regionStateNames.emplace(canonicalName, stateNames);
+}
+
+std::set<std::string> V3::ClayManager::getStateNames(const std::map<std::string, std::shared_ptr<State>>& theStates)
+{
+	std::set<std::string> stateNames;
+	for (const auto& stateName: theStates | std::views::keys)
+		stateNames.emplace(stateName);
+	return stateNames;
+}
+
+std::optional<std::string> V3::ClayManager::stripPrefix(const std::string& name, const std::string& prefix)
+{
+	if (!name.starts_with(prefix) || name.size() == prefix.size())
+		return std::nullopt;
+	return name.substr(prefix.size());
 }
 
 void V3::ClayManager::catalogueParentRegions()
@@ -639,22 +645,7 @@ void V3::ClayManager::transferUnownedPeople()
 				continue;
 
 			// Same as splitting chunks: a share of people for a share of provinces.
-			const auto factor = static_cast<double>(overlap) / parkedProvinceCount;
-			auto sourceData = subState->getSourceProvinceData();
-			double weight = subState->getWeight().value_or(0);
-			for (const auto& [data, dataWeight]: parkedSubState->getSourceProvinceData())
-			{
-				auto scaledData = data;
-				for (auto& pop: scaledData.pops)
-				{
-					pop.setSize(pop.getSize() * factor);
-					people += pop.getSize();
-				}
-				sourceData.emplace_back(scaledData, dataWeight * factor);
-				weight += dataWeight * factor;
-			}
-			subState->setSourceProvinceData(sourceData);
-			subState->setWeight(weight);
+			people += takeInPeople(*parkedSubState, *subState, static_cast<double>(overlap) / parkedProvinceCount);
 		}
 	}
 
@@ -679,6 +670,27 @@ void V3::ClayManager::transferUnownedPeople()
 
 	Log(LogLevel::Info) << "<> " << counter << " substates on EU5-unowned land took in " << people << "k EU5 people, " << emptyCounter
 							  << " found nobody there and keep their own.";
+}
+
+double V3::ClayManager::takeInPeople(const SubState& parkedSubState, SubState& subState, const double share)
+{
+	double people = 0;
+	auto sourceData = subState.getSourceProvinceData();
+	double weight = subState.getWeight().value_or(0);
+	for (const auto& [data, dataWeight]: parkedSubState.getSourceProvinceData())
+	{
+		auto scaledData = data;
+		for (auto& pop: scaledData.pops)
+		{
+			pop.setSize(pop.getSize() * share);
+			people += pop.getSize();
+		}
+		sourceData.emplace_back(scaledData, dataWeight * share);
+		weight += dataWeight * share;
+	}
+	subState.setSourceProvinceData(sourceData);
+	subState.setWeight(weight);
+	return people;
 }
 
 bool V3::ClayManager::hasPeople(const SubState& subState)
@@ -909,7 +921,7 @@ void V3::ClayManager::squashAllSubStates(const PoliticalManager& politicalManage
 		{
 			if (!subState->getOwner())
 			{
-				// By now everyone should have an owner, decentralized countries included. EU4ToVic3 would crash here.
+				// By now everyone should have an owner, decentralized countries included. One without can't be filed under a tag.
 				Log(LogLevel::Warning) << "Substate in " << stateName << " has no owner at squashing time! Ditching.";
 				continue;
 			}
@@ -1138,11 +1150,11 @@ void V3::ClayManager::designatePortSites(const std::map<std::string, std::shared
 {
 	Log(LogLevel::Info) << "-> Designating port sites.";
 
-	// EU4ToVic3 gave every coastal state a port. Ports are expensive to staff and feed, and a market only needs one where its land
-	// breaks: one port per landmass a country holds, in its most populous coastal substate. The capital's landmass gets its port
-	// regardless of overseas holdings - every coastal country needs one to trade - in the capital itself if that's on the coast.
+	// A port is expensive to staff and feed, and a market only needs one where its land breaks: one port per landmass a country holds,
+	// in its most populous coastal substate. The capital's landmass gets its port regardless of overseas holdings - every coastal country
+	// needs one to trade - in the capital itself if that's on the coast.
 	auto counter = 0;
-	auto eu4Counter = 0; // what the old way would have built, for the log.
+	auto coastalCounter = 0; // what a port in every coastal substate would come to, for the log.
 	for (const auto& country: countries | std::views::values)
 	{
 		if (!country->getSourceCountry() || country->getProcessedData().type == "decentralized")
@@ -1155,7 +1167,7 @@ void V3::ClayManager::designatePortSites(const std::map<std::string, std::shared
 			{
 				if (!subState->isCoastal() || !subState->getVanillaBuildingElements().empty())
 					continue; // vanilla imports bring their own buildings.
-				++eu4Counter;
+				++coastalCounter;
 				if (subState->isCapital())
 				{
 					site = subState; // capital first.
@@ -1174,7 +1186,7 @@ void V3::ClayManager::designatePortSites(const std::map<std::string, std::shared
 		}
 	}
 
-	Log(LogLevel::Info) << "<> " << counter << " port sites designated, where a port in every coastal substate would make " << eu4Counter << ".";
+	Log(LogLevel::Info) << "<> " << counter << " port sites designated, where a port in every coastal substate would make " << coastalCounter << ".";
 }
 
 std::shared_ptr<V3::SuperRegion> V3::ClayManager::getParentSuperRegion(const std::string& regionName) const

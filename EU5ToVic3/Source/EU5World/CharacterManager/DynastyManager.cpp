@@ -18,9 +18,10 @@ void EU5::DynastyManager::registerKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& dynastyID, std::istream& theStream) {
+		// Dynasties that died out may be left as 123=none: a lone value where the block should be.
 		const auto newDynasty = std::make_shared<Dynasty>(theStream, std::stoi(dynastyID));
 		if (newDynasty->foundScalar())
-			return; // 123=none
+			return;
 		dynasties.emplace(newDynasty->getID(), newDynasty);
 	});
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);

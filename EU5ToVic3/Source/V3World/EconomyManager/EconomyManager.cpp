@@ -92,7 +92,7 @@ void V3::EconomyManager::establishBureaucracy(const Country& country,
 		govAdmin.setUpkeepPerLevel(calcLevelCost(govAdmin, country));
 	}
 
-	// EU4ToVic3 gave 10% extra for trade routes. Trade routes are gone, and a surplus is clerks on the payroll doing nothing.
+	// The target is the need and no more: a surplus is clerks on the payroll doing nothing.
 	// Nor do we hire clerks the treasury can't pay. A bureaucracy deficit hurts, a bankrupt state hurts a lot more.
 	double target = country.calculateBureaucracyTarget(lawsMap, defines);
 	if (govAdmin.getUpkeepPerLevel() > 0)
@@ -248,10 +248,9 @@ void V3::EconomyManager::assignCountryCPBudgets(const PoliticalManager& politica
 {
 	Log(LogLevel::Info) << "-> Assigning CP Budgets to Countries.";
 
-	// EU4ToVic3 always spent the whole global pool, however few and backwards the people it had to spend it on. We hand out
-	// construction points per person instead, the pool being meant for reference_population people of a vanilla-like world. Then
-	// each country gets its share scaled by how civilized, how productive and how wealthy it is. A 1337 world ends up with a lot
-	// less built than 1836, and it should - nobody there could staff or pay for it.
+	// Construction points are handed out per person: the global pool is meant for reference_population people of a vanilla-like world, so
+	// a world of fewer people gets less of it. Then each country gets its share scaled by how civilized, how productive and how wealthy
+	// it is. A 1337 world ends up with a lot less built than 1836, and it should - nobody there could staff or pay for it.
 	const auto centralizedPopulation = static_cast<double>(PoliticalManager::getCountriesPopCount(centralizedCountries));
 	if (centralizedPopulation <= 0)
 		return;
@@ -267,7 +266,7 @@ void V3::EconomyManager::assignCountryCPBudgets(const PoliticalManager& politica
 	for (const auto& country: centralizedCountries)
 	{
 		const double techFactor = (std::min(0.5, country->getProcessedData().productionTechPercentile) + 0.2) / 0.7;
-		// How industrial a country is: its westernization, or (EU4ToVic3's second way) how built-up it is for its people.
+		// How industrial a country is: its westernization, or how built-up it is for its people.
 		double civFactor = std::clamp(country->getProcessedData().civLevel / 100.0, 0.1, 1.0);
 		if (economyType != Configuration::ECONOMY::CivLevel)
 		{
@@ -478,8 +477,8 @@ std::map<std::string, std::tuple<int, double>> V3::EconomyManager::estimateBasic
 std::map<std::string, V3::Building> V3::EconomyManager::filterBuildingsForCountry(const Country& country,
 	 const std::map<std::string, std::tuple<int, double>>& basicPMs) const
 {
-	// EU4ToVic3 checked the building's own tech and stopped there, so countries started with factories running methods they
-	// couldn't legally or technically use. We want a legal PM in every group, or the building isn't ours to build.
+	// The building's own tech is not enough: its factories would start with methods the country can't legally or technically use.
+	// We want a legal PM in every group, or the building isn't ours to build.
 	std::map<std::string, Building> countryBuildings;
 	for (const auto& [buildingName, building]: buildings)
 	{
@@ -600,7 +599,6 @@ double V3::EconomyManager::getBaseSubStateWeight(const std::shared_ptr<SubState>
 double V3::EconomyManager::getDensityFactor(const double perCapitaDev) const
 {
 	// Plot a line between min and max per capita dev. Return a factor between minFactor and 1 based on % position on that line.
-	// EU4ToVic3 lost a pair of parentheses here and always got 1. We keep them.
 	constexpr double minFactor = 0.3;
 	const auto span = econDefines.getMaxDevPerPop() - econDefines.getMinDevPerPop();
 	if (span <= 0)

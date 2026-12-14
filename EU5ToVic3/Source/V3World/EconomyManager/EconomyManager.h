@@ -26,9 +26,8 @@ class Sector;
 /*
  * PreReqs: Clay(Substates merged under the right country), Pops, Laws, Tech, Port sites all must be converted first.
  *
- * Primarily handles buildings. This is EU4ToVic3's economy with EU5 inputs, and with the brakes EU4ToVic3 didn't have. Its starting
- * economies were famously unstable: factories nobody could staff, a port in every coastal state, a bureaucracy bigger than needed and
- * treasuries that went bankrupt within years. So on top of the old flow, stability is built in, not hoped for:
+ * Primarily handles buildings. Left unchecked, a converted economy starts with factories nobody can staff, a port in every coastal
+ * state, a bureaucracy bigger than needed and a treasury that goes bankrupt within years. So stability is built into the flow:
  *  - Workforce cap. A substate's buildings may employ at most max_employment_ratio (econ_defines.txt) of its working adults, counted
  *    as population x WORKING_ADULT_RATIO_BASE (Vic3 defines, no women-in-workforce bonus). Urban centers spawned by urban buildings
  *    count too. Subsistence buildings take everyone else.

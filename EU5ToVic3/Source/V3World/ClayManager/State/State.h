@@ -48,7 +48,6 @@ class State: commonItems::parser
 	[[nodiscard]] int getStatePopCount() const;
 	[[nodiscard]] int getStateSlavePopCount() const;
 	[[nodiscard]] double getTotalSubStateWeight() const;
-	// EU4ToVic3 had getInvestmentFactor() here for pop shaping. EU5 has real pops and pop shaping is gone.
 
   private:
 	void registerKeys();

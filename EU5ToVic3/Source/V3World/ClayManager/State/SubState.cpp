@@ -263,8 +263,8 @@ double V3::SubState::calcBuildingTerrainWeight(const std::string& building,
 double V3::SubState::calcBuildingEU5Weight(const Building& building, const mappers::BuildingMapper& buildingMapper, const BuildingGroups& buildingGroups) const
 {
 	// Weight from EU5 buildings and raw materials that map to this VIC3 building, in the substate's weighted data.
-	// A substate made from 5 full chunks each holding a brewery weighs 0.5 for building_food_industry, as EU4ToVic3 did with
-	// EU4 buildings. EU5 buildings have levels, so a level 3 brewery counts thrice, and a location producing wheat counts as one.
+	// A substate made from 5 full chunks each holding a brewery weighs 0.5 for building_food_industry. EU5 buildings have levels, so a
+	// level 3 brewery counts thrice, and a location producing wheat counts as one.
 	// Towns, cities and megalopolises lean towards urban buildings, as that's where EU5 kept its workshops.
 	const auto& category = buildingGroups.getAncestralCategory(building.getBuildingGroup());
 	const bool urban = category && *category == "urban";

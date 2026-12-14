@@ -7,8 +7,8 @@
 #include <optional>
 #include <string>
 
-/* EU5 draws its coats of arms with some 4000 textures, Vic3 has about a thousand. We never ship EU5's own pictures in the mod (Ivo's rule:
- * not ours to hand around, and 120 MB a conversion), so every EU5 pattern or emblem Vic3 lacks gets one of Vic3's to stand in for it.
+/* EU5 draws its coats of arms with some 4000 textures, Vic3 has about a thousand. A texture Vic3 lacks comes along from the user's EU5
+ * installation (see FlagCrafter). The ones EU5 doesn't have on disk either - a removed mod's - get one of Vic3's to stand in for them:
  * configurables/coa_substitutions.txt has a section per texture kind - colored_emblems, textured_emblems, patterns - and a link per
  * stand-in. First link that names an EU5 texture wins, kinds never mix. Whether the stand-in exists in Vic3 is FlagCrafter's worry. */
 

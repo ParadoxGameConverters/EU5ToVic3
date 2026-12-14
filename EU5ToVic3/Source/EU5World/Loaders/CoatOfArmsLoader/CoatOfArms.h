@@ -6,7 +6,7 @@
 #include <map>
 #include <memory>
 
-/* EU5 coats of arms are the very same Jomini CoAs CK3 and Vic3 use, so this is CK3ToEU4's CoatOfArms, minus the rendering bits:
+/* EU5 coats of arms are the very same Jomini CoAs CK3 and Vic3 use. We read them as written and render nothing:
  *
  *		SWE = {
  *			pattern = "pattern_solid.dds"

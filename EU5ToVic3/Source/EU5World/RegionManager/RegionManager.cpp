@@ -14,7 +14,7 @@ void EU5::RegionManager::loadRegions(const commonItems::ModFilesystem& modsFS)
 	std::ifstream defStream(*definitionsFile);
 	if (!defStream.is_open())
 		throw std::runtime_error("Could not open " + definitionsFile->string() + "!");
-	commonItems::absorbBOM(defStream); // Otherwise the first continent drags the BOM into her name and nobody knows her.
+	commonItems::absorbBOM(defStream); // Otherwise the first continent carries the BOM in its name and no lookup finds it.
 	registerKeys();
 	parseStream(defStream);
 	clearRegisteredKeywords();
@@ -36,25 +36,28 @@ void EU5::RegionManager::loadRegions(std::istream& theStream)
 void EU5::RegionManager::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& continentName, std::istream& theStream) {
-		auto newContinent = std::make_shared<Continent>(theStream);
-		continents.emplace(continentName, newContinent);
-		for (const auto& [superRegionName, superRegion]: newContinent->getSuperRegions())
+		registerContinent(continentName, std::make_shared<Continent>(theStream));
+	});
+}
+
+void EU5::RegionManager::registerContinent(const std::string& continentName, const std::shared_ptr<Continent>& continent)
+{
+	// Everything below the continent is filed by name as well, so that a region of any size is one lookup away.
+	continents.emplace(continentName, continent);
+	for (const auto& [superRegionName, superRegion]: continent->getSuperRegions())
+	{
+		superRegions.emplace(superRegionName, superRegion);
+		for (const auto& [regionName, region]: superRegion->getRegions())
 		{
-			superRegions.emplace(superRegionName, superRegion);
-			for (const auto& [regionName, region]: superRegion->getRegions())
+			regions.emplace(regionName, region);
+			for (const auto& [areaName, area]: region->getAreas())
 			{
-				regions.emplace(regionName, region);
-				for (const auto& [areaName, area]: region->getAreas())
-				{
-					areas.emplace(areaName, area);
-					for (const auto& [provinceName, province]: area->getProvinces())
-					{
-						provinces.emplace(provinceName, province);
-					}
-				}
+				areas.emplace(areaName, area);
+				for (const auto& [provinceName, province]: area->getProvinces())
+					provinces.emplace(provinceName, province);
 			}
 		}
-	});
+	}
 }
 
 bool EU5::RegionManager::locationIsInRegion(const std::string& location, const std::string& regionName) const
@@ -73,7 +76,7 @@ bool EU5::RegionManager::locationIsInRegion(const std::string& location, const s
 	if (const auto& continentItr = continents.find(regionName); continentItr != continents.end())
 		return continentItr->second->continentContainsLocation(location);
 
-	// Case in point.
+	// EU5 has one more level under the area: a province is a region of its locations too.
 	if (const auto& provinceItr = provinces.find(regionName); provinceItr != provinces.end())
 		return provinceItr->second->provinceContainsLocation(location);
 

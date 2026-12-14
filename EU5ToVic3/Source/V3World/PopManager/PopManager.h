@@ -10,7 +10,6 @@
 
 /* PopManager decides how many people live where.
  *
- * EU4ToVic3 had no people to work with, so it took vanilla Vic3 populations and reshaped them by EU4 development (pop shaping).
  * EU5 has actual pops, so we offer two ways (Configuration::POPULATION):
  *  - Save (default): EU5 pops as they are. Every substate gets the pops of the locations that map into it, a location split across
  *    several states leaving a share in each proportional to the provinces each got. Same culture/religion/type pops are merged.

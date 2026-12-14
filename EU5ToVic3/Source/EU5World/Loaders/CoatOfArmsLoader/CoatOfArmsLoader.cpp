@@ -23,7 +23,7 @@ void EU5::CoatOfArmsLoader::loadCoatsOfArms(const commonItems::ModFilesystem& mo
 		}
 	clearRegisteredKeywords();
 
-	// EU5's textures stay where they are. Vic3 draws with its own, see FlagCrafter.
+	// Only the script is loaded here. Which textures the coats draw with, and where Vic3 gets them from, is FlagCrafter's business.
 	Log(LogLevel::Info) << "<> " << coatsOfArms.size() << " coats of arms loaded.";
 }
 
@@ -93,9 +93,10 @@ void EU5::CoatOfArmsLoader::registerDynamicKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& ID, std::istream& theStream) {
+		// Coats nobody flies any more may be left as 123=none: a lone value where the block should be.
 		const auto coa = std::make_shared<CoatOfArms>(theStream);
 		if (coa->foundScalar())
-			return; // 123=none, the usual junk.
+			return;
 		dynamicCoatsOfArms[std::stoll(ID)] = coa;
 	});
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);

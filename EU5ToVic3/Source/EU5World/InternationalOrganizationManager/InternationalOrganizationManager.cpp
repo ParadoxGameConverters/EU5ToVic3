@@ -88,11 +88,11 @@ std::string EU5::InternationalOrganizationManager::determineUnionLeader(const In
 			return member;
 	}
 
-	// The game knows who's senior, it just tends not to write it down.
+	// Failing that, the union may name its senior_partner among the special statuses. Most don't.
 	if (const auto& seniors = theUnion.getCountriesWithStatus("senior_partner"); !seniors.empty())
 		return *seniors.begin();
 
-	// Regency, a dead ruler, a ruler from a mod that's gone... Biggest fish it is.
+	// Under a regency, or with a ruler who is dead or went with a removed mod, the member with the most locations is senior.
 	std::string biggest;
 	size_t mostLocations = 0;
 	for (const auto& member: theUnion.getMembers())

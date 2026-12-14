@@ -7,9 +7,6 @@
 #include <string>
 #include <vector>
 
-/* EU4ToVic3 also carried a VNColonialMapper and a VanillaBuildingLoader here, both serving VN (Voltaire's Nightmare, an EU4 mod with
- * a 1444-1836 timeline). EU5 has no such thing, so they're gone, along with the vn flag in injectVanillaSubStates. */
-
 namespace EU5
 {
 class ProvinceManager;
@@ -104,8 +101,12 @@ class ClayManager
 		 bool fromDW) const;
 	[[nodiscard]] std::shared_ptr<SubState> squashSubStates(const std::vector<std::shared_ptr<SubState>>& subStates) const;
 	[[nodiscard]] static bool hasPeople(const SubState& subState);
+	static double takeInPeople(const SubState& parkedSubState, SubState& subState, double share);
 	void loadStatesIntoGeographicRegions();
 	void catalogueRegionNames();
+	void registerRegionName(const std::string& name, const std::string& canonicalName, const std::set<std::string>& stateNames);
+	[[nodiscard]] static std::set<std::string> getStateNames(const std::map<std::string, std::shared_ptr<State>>& theStates);
+	[[nodiscard]] static std::optional<std::string> stripPrefix(const std::string& name, const std::string& prefix);
 	void catalogueParentRegions();
 
 	std::map<std::string, std::shared_ptr<State>> states;								 // geographical entities

@@ -33,13 +33,12 @@ class ProvinceManager: commonItems::parser
 
   private:
 	void registerKeys();
+	void parseLocation(const std::string& numberString, std::istream& theStream);
 
 	std::map<std::string, std::shared_ptr<Location>> seenLocations;
 	std::map<int, std::shared_ptr<Location>> seenLocationsByID; // Same as above, keyed by ID. Save refers to locations by ID only.
 
-	std::map<std::string, std::shared_ptr<Location>> locations;				// Important ones.
-	std::map<std::string, std::shared_ptr<Location>> wastelands;			// Wastelands we DO care for but can't use as we'd use regular Locations.
-	std::map<std::string, std::shared_ptr<Location>> discardedLocations; // RNW, lakes etc. Stuff we know about but don't care for.
+	std::map<std::string, std::shared_ptr<Location>> locations; // Those the save holds data for.
 };
 } // namespace EU5
 
