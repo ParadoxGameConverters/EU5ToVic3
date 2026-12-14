@@ -195,13 +195,8 @@ TEST(V3World_EconomyManagerTests, goldIsInheritedAsYearsOfIncomeAndPrestigeAsHal
 	bank->getSourceCountry()->setCredit(240);
 	const auto decentralized = std::make_shared<V3::Country>();
 	decentralized->setTag("DEC");
-	const std::map<std::string, std::shared_ptr<V3::Country>> countries{{"SAV", saver},
-		 {"HOA", hoarder},
-		 {"DEB", debtor},
-		 {"PAU", pauper},
-		 {"BOR", borrower},
-		 {"BNK", bank},
-		 {"DEC", decentralized}};
+	const std::map<std::string, std::shared_ptr<V3::Country>>
+		 countries{{"SAV", saver}, {"HOA", hoarder}, {"DEB", debtor}, {"PAU", pauper}, {"BOR", borrower}, {"BNK", bank}, {"DEC", decentralized}};
 	const auto economyManager = prepEconomy(countries);
 
 	std::stringstream log;

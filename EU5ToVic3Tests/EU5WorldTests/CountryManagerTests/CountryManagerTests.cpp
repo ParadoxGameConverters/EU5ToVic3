@@ -304,8 +304,8 @@ TEST(EU5World_CountryManagerTests, loansAndBondsAreDebtsOfTheirBorrowers)
 	loanInput << "\t603979786={ amount=53.5 interest=0.04865 borrower=3 key=\"government_bond\" bond=yes }\n";
 	loanInput << "\t922746893={ amount=100 interest=0.08007 month=55 loan_original_months=60 borrower=3 lender=4 }\n";
 	loanInput << "\t922746894={ amount=nan borrower=4 }\n";
-	loanInput << "\t922746895={ amount=40 borrower=99 }\n"; // gone, and its debts with it.
-	loanInput << "\t922746896={ amount=70 borrower=3 lender=5 }\n";  // a bank house with no land.
+	loanInput << "\t922746895={ amount=40 borrower=99 }\n";			 // gone, and its debts with it.
+	loanInput << "\t922746896={ amount=70 borrower=3 lender=5 }\n"; // a bank house with no land.
 	loanInput << "}\n";
 	countryManager.loadLoans(loanInput);
 

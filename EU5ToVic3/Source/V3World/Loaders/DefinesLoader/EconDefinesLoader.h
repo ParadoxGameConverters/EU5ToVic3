@@ -56,7 +56,7 @@ class EconDefinesLoader: commonItems::parser
 	int maxUniversitiesPerState = 3; // no state gets more university levels than this.
 
 	// What EU5 leaves in the coffers and the history books, see EconomyManager::inheritTreasuriesAndPrestige.
-	double maxTreasuryYears = 1;			  // EU5 gold less loans (or more loans than gold) counts for at most this many years of income.
+	double maxTreasuryYears = 1;			 // EU5 gold less loans (or more loans than gold) counts for at most this many years of income.
 	double prestigePerEU5Prestige = 0.5; // Vic3 prestige, at first, for a point of EU5 prestige.
 };
 } // namespace V3

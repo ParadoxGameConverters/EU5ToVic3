@@ -67,9 +67,9 @@ class Country: commonItems::parser
 	[[nodiscard]] auto getStability() const { return stability; }
 	[[nodiscard]] auto getGold() const { return gold; }
 	[[nodiscard]] auto getMonthlyGoldIncome() const { return monthlyGoldIncome; } // last month's, gross: taxes, tariffs, trade...
-	[[nodiscard]] auto getDebt() const { return debt; }								 // loans and government bonds, from the loan manager.
-	[[nodiscard]] auto getCredit() const { return credit; }							 // what we lent out, paid back when we convert.
-	[[nodiscard]] auto getPopulation() const { return population; } // last month's, in thousands.
+	[[nodiscard]] auto getDebt() const { return debt; }									// loans and government bonds, from the loan manager.
+	[[nodiscard]] auto getCredit() const { return credit; }								// what we lent out, paid back when we convert.
+	[[nodiscard]] auto getPopulation() const { return population; }					// last month's, in thousands.
 	[[nodiscard]] auto getStartingTechLevel() const { return startingTechLevel; }
 	[[nodiscard]] const auto& getLibertyDesire() const { return libertyDesire; } // 0-100, only subjects have one, if that.
 

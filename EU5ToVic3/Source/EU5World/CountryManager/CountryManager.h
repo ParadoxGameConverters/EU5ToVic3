@@ -147,7 +147,7 @@ class CountryManager: commonItems::parser
 	std::map<int, std::string> tags;
 	std::map<int, std::shared_ptr<Country>> countriesByID;
 	std::map<std::string, std::shared_ptr<Country>> countries;
-	std::map<int, double> debtsByCountryID;	 // from loadLoans, until linkLoans hands them out.
+	std::map<int, double> debtsByCountryID;	// from loadLoans, until linkLoans hands them out.
 	std::map<int, double> creditsByCountryID; // the same loans, owed to the bank houses that lent them.
 };
 } // namespace EU5
