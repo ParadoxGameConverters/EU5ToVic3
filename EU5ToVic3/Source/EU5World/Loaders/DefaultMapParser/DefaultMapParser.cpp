@@ -73,6 +73,7 @@ void EU5::DefaultMapParser::loadPorts(std::istream& theStream)
 {
 	// LandProvince;SeaZone;x;y;
 	// stockholm;stockholms_skargard;8532;6945;x
+	commonItems::absorbBOM(theStream); // Otherwise the header line is not recognized, and is taken for a port.
 	std::string line;
 	while (std::getline(theStream, line))
 	{

@@ -256,6 +256,7 @@ void EU5::CultureLoader::loadNativeCultures(std::istream& theStream)
 		if (!locationTemplate.getCulture().empty()) // Lakes, seas and wastelands have nobody.
 			nativeCultures[location] = locationTemplate.getCulture();
 	});
+	commonItems::absorbBOM(theStream); // Otherwise the first location carries the BOM in its name and nobody finds its natives.
 	nativesParser.parseStream(theStream);
 	nativesParser.clearRegisteredKeywords();
 }

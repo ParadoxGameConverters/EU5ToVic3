@@ -350,6 +350,7 @@ void V3::PoliticalManager::convertAllCountries(const ClayManager& clayManager,
 	 const EU5::CultureLoader& cultureLoader,
 	 const EU5::ReligionLoader& religionLoader,
 	 const LocalizationLoader& v3LocLoader,
+	 const EU5::EU5LocalizationLoader& eu5LocLoader,
 	 const bool downTiers) const
 {
 	Log(LogLevel::Info) << "-> Converting countries.";
@@ -362,7 +363,7 @@ void V3::PoliticalManager::convertAllCountries(const ClayManager& clayManager,
 		// this is a freshly-generated decentralized country with no source data whatsoever.
 		if (!country->getVanillaData() && !country->getSourceCountry() && country->getProcessedData().type == "decentralized")
 		{
-			country->generateDecentralizedData(v3LocLoader);
+			country->generateDecentralizedData(v3LocLoader, eu5LocLoader);
 			++decentralizedCounter;
 		}
 

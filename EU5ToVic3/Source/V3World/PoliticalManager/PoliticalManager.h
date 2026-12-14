@@ -97,6 +97,7 @@ class PoliticalManager
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::ReligionLoader& religionLoader,
 		 const LocalizationLoader& v3LocLoader,
+		 const EU5::EU5LocalizationLoader& eu5LocLoader,
 		 bool downTiers = false) const;
 	void determineAndApplyWesternization(const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
 	void attemptColonialTagReplacement(const mappers::ColonialRegionMapper& colonialRegionMapper, const ClayManager& clayManager);

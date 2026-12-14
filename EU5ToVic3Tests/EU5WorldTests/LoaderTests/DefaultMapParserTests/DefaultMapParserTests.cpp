@@ -1,3 +1,4 @@
+#include "CommonFunctions.h"
 #include "DefaultMapParser/DefaultMapParser.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
@@ -84,6 +85,18 @@ TEST(EU5World_DefaultMapParserTests, portsCanBeLoaded)
 	EXPECT_THAT(parser.getPorts().at("stockholm"), UnorderedElementsAre("stockholms_skargard", "alands_hav"));
 	EXPECT_TRUE(parser.isCoastal("norrtalje"));
 	EXPECT_FALSE(parser.isCoastal("uppsala"));
+}
+
+TEST(EU5World_DefaultMapParserTests, portsFileWithBOMLoadsItsPortsAndNothingElse)
+{
+	std::stringstream input;
+	input << commonItems::utf8BOM << "LandProvince;SeaZone;x;y;\n";
+	input << "stockholm;stockholms_skargard;8532;6945;x\n";
+	EU5::DefaultMapParser parser;
+	parser.loadPorts(input);
+
+	EXPECT_EQ(1, parser.getPorts().size()); // the header is still a header.
+	EXPECT_TRUE(parser.isCoastal("stockholm"));
 }
 
 TEST(EU5World_DefaultMapParserTests, brokenPortLinesAreSkippedWithWarnings)

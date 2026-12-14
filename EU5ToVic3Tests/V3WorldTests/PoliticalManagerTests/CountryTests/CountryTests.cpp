@@ -11,6 +11,7 @@
 #include "Loaders/LawLoader/LawLoader.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
 #include "Loaders/TechLoader/TechLoader.h"
+#include "LocalizationLoader/EU5LocalizationLoader.h"
 #include "PoliticalManager/Country/Country.h"
 #include "ReligionLoader/ReligionLoader.h"
 #include "ReligionMapper/ReligionMapper.h"
@@ -474,7 +475,7 @@ TEST(V3World_CountryTests, DecentralizedCountryCanBeGenerated)
 	state->setStateName("STATE_TEST");
 	country.addSubState(std::make_shared<V3::SubState>(state, V3::ProvinceMap{}));
 
-	country.generateDecentralizedData(V3::LocalizationLoader());
+	country.generateDecentralizedData(V3::LocalizationLoader(), EU5::EU5LocalizationLoader());
 
 	EXPECT_EQ("Swedish Federation", country.getName("english")); // culture name, capitalized, with a suffix seeded from the culture.
 	EXPECT_EQ("swedish", country.getAdjective("english"));
@@ -484,12 +485,33 @@ TEST(V3World_CountryTests, DecentralizedCountryCanBeGenerated)
 	EXPECT_TRUE(country.hasLaw("law_debt_slavery"));
 }
 
+TEST(V3World_CountryTests, DecentralizedCountryOfAnUnmappedEU5CultureGoesByItsEU5Name)
+{
+	// A culture no mapping rule caught keeps its EU5 key, and only EU5's localizations know what it's called.
+	V3::Country country;
+	country.setTag("X01");
+	V3::ProcessedData data;
+	data.cultures.emplace("yaqui_culture");
+	data.type = "decentralized";
+	country.setProcessedData(data);
+	std::stringstream locInput;
+	locInput << "l_english:\n";
+	locInput << " yaqui_culture: \"Yaqui\"\n";
+	EU5::EU5LocalizationLoader eu5LocLoader;
+	eu5LocLoader.loadLocalizations(locInput);
+
+	country.generateDecentralizedData(V3::LocalizationLoader(), eu5LocLoader);
+
+	EXPECT_TRUE(country.getName("english").starts_with("Yaqui "));
+	EXPECT_EQ("Yaqui", country.getAdjective("english"));
+}
+
 TEST(V3World_CountryTests, DecentralizedCountryWithoutCultureGetsNoName)
 {
 	V3::Country country;
 	country.setTag("X01");
 
-	country.generateDecentralizedData(V3::LocalizationLoader());
+	country.generateDecentralizedData(V3::LocalizationLoader(), EU5::EU5LocalizationLoader());
 
 	EXPECT_EQ("X01", country.getName("english"));
 }
@@ -503,7 +525,7 @@ TEST(V3World_CountryTests, DecentralizedCountryWithUtf8TagAndCultureStaysSane)
 	data.type = "decentralized";
 	country.setProcessedData(data);
 
-	country.generateDecentralizedData(V3::LocalizationLoader());
+	country.generateDecentralizedData(V3::LocalizationLoader(), EU5::EU5LocalizationLoader());
 
 	ASSERT_TRUE(country.getProcessedData().color);
 	for (const auto component: country.getProcessedData().color->getRgbComponents())
