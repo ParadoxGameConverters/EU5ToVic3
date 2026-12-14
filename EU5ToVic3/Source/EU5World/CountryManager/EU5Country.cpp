@@ -123,6 +123,9 @@ void EU5::Country::registerKeys()
 	registerKeyword("score", [this](std::istream& theStream) {
 		scoreParser.parseStream(theStream);
 	});
+	registerKeyword("last_month_gold_income", [this](std::istream& theStream) {
+		monthlyGoldIncome = commonItems::getDouble(theStream);
+	});
 	registerKeyword("last_months_population", [this](std::istream& theStream) {
 		population = commonItems::getDouble(theStream);
 	});
@@ -383,6 +386,9 @@ void EU5::Country::eatCountry(Country& target)
 		}
 		population += target.population;
 		gold += target.gold;
+		monthlyGoldIncome += target.monthlyGoldIncome;
+		debt += target.debt;
+		credit += target.credit;
 	}
 	coreLocationIDs.insert(target.coreLocationIDs.begin(), target.coreLocationIDs.end());
 

@@ -63,9 +63,12 @@ class Country: commonItems::parser
 	[[nodiscard]] const auto& getFlags() const { return flags; } // EU5 variables, the closest thing to EU4 country flags.
 	[[nodiscard]] auto getGreatPowerRank() const { return greatPowerRank; }
 	[[nodiscard]] auto getScorePlace() const { return scorePlace; }
-	[[nodiscard]] auto getPrestige() const { return prestige; }
+	[[nodiscard]] auto getPrestige() const { return prestige; } // -100 to 100.
 	[[nodiscard]] auto getStability() const { return stability; }
 	[[nodiscard]] auto getGold() const { return gold; }
+	[[nodiscard]] auto getMonthlyGoldIncome() const { return monthlyGoldIncome; } // last month's, gross: taxes, tariffs, trade...
+	[[nodiscard]] auto getDebt() const { return debt; }								 // loans and government bonds, from the loan manager.
+	[[nodiscard]] auto getCredit() const { return credit; }							 // what we lent out, paid back when we convert.
 	[[nodiscard]] auto getPopulation() const { return population; } // last month's, in thousands.
 	[[nodiscard]] auto getStartingTechLevel() const { return startingTechLevel; }
 	[[nodiscard]] const auto& getLibertyDesire() const { return libertyDesire; } // 0-100, only subjects have one, if that.
@@ -161,6 +164,8 @@ class Country: commonItems::parser
 		subjectType.clear();
 	}
 	void removeSubject(const std::string& theSubject) { subjects.erase(theSubject); }
+	void setDebt(const double theDebt) { debt = theDebt; }
+	void setCredit(const double theCredit) { credit = theCredit; }
 	void setAge(const int theAge) { age = theAge; }
 	void setTechs(const double theAdmTech, const double theDipTech, const double theMilTech)
 	{
@@ -218,6 +223,9 @@ class Country: commonItems::parser
 	double prestige = 0;
 	double stability = 0;
 	double gold = 0;
+	double monthlyGoldIncome = 0;
+	double debt = 0;
+	double credit = 0;
 	double population = 0;
 	int startingTechLevel = 0;
 	std::optional<double> libertyDesire;

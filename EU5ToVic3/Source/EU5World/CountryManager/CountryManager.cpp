@@ -32,6 +32,80 @@ void EU5::CountryManager::loadCountries(std::istream& theStream)
 	assignTags();
 }
 
+void EU5::CountryManager::loadLoans(std::istream& theStream)
+{
+	double amount = 0;
+	std::optional<int> borrower;
+	std::optional<int> lender;
+	commonItems::parser loanParser;
+	loanParser.registerKeyword("amount", [&amount](std::istream& loanStream) {
+		amount = commonItems::getDouble(loanStream);
+	});
+	loanParser.registerKeyword("borrower", [&borrower](std::istream& loanStream) {
+		borrower = commonItems::getInt(loanStream);
+	});
+	loanParser.registerKeyword("lender", [&lender](std::istream& loanStream) {
+		lender = commonItems::getInt(loanStream);
+	});
+	loanParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	commonItems::parser loanDatabaseParser;
+	loanDatabaseParser.registerRegex(commonItems::integerRegex, [&](const std::string& /*loanID*/, std::istream& loanStream) {
+		// Paid off loans stay behind as 123=none. Most loans come from nobody in particular; those that come from a bank house
+		// (a country too) are paid back to it when we convert.
+		amount = 0;
+		borrower.reset();
+		lender.reset();
+		loanParser.parseStream(loanStream);
+		if (!std::isfinite(amount) || amount <= 0)
+			return;
+		if (borrower)
+			debtsByCountryID[*borrower] += amount;
+		if (lender)
+			creditsByCountryID[*lender] += amount;
+	});
+	loanDatabaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	commonItems::parser loanManagerParser;
+	loanManagerParser.registerKeyword("database", [&loanDatabaseParser](std::istream& databaseStream) {
+		loanDatabaseParser.parseStream(databaseStream);
+	});
+	loanManagerParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	loanManagerParser.parseStream(theStream);
+}
+
+void EU5::CountryManager::linkLoans() const
+{
+	auto counter = 0;
+	auto lost = 0;
+	for (const auto& [countryID, debt]: debtsByCountryID)
+	{
+		if (const auto& country = getCountry(countryID); country)
+		{
+			country->setDebt(debt);
+			++counter;
+		}
+		else
+			++lost; // a country that's gone, its debts with it.
+	}
+	Log(LogLevel::Info) << "<> " << counter << " countries are in debt, " << lost << " debtors are nowhere to be found.";
+
+	// Only a lender on the map, with a location to its name, gets its money back. Bank houses mostly have none.
+	counter = 0;
+	lost = 0;
+	for (const auto& [countryID, credit]: creditsByCountryID)
+	{
+		if (const auto& country = getCountry(countryID); country && !country->getLocations().empty())
+		{
+			country->setCredit(credit);
+			++counter;
+		}
+		else
+			++lost;
+	}
+	Log(LogLevel::Info) << "<> " << counter << " countries on the map have money lent out, " << lost << " lenders are not on the map.";
+}
+
 void EU5::CountryManager::registerKeys()
 {
 	registerKeyword("tags", [this](std::istream& theStream) {

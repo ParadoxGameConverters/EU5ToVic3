@@ -259,6 +259,10 @@ void EU5::World::registerKeys(const std::shared_ptr<Configuration>& theConfigura
 		subunitManager.loadSubunits(theStream);
 		Log(LogLevel::Info) << "\t<> Imported " << subunitManager.getSubunits().size() << " regiments and ships.";
 	});
+	registerKeyword("loan_manager", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "\t-> Importing Loans";
+		countryManager.loadLoans(theStream);
+	});
 	registerKeyword("war_manager", [this](std::istream& theStream) {
 		Log(LogLevel::Info) << "\t-> Importing Wars";
 		warManager.loadWars(theStream);
@@ -396,6 +400,8 @@ void EU5::World::crosslinkDatabases()
 	warManager.linkCountries(countryManager);
 	Log(LogLevel::Info) << "-> Loading Advances into Countries.";
 	countryManager.linkAdvances(advanceLoader);
+	Log(LogLevel::Info) << "-> Loading Loans into Countries.";
+	countryManager.linkLoans();
 }
 
 std::string EU5::World::getHREmperor() const

@@ -246,6 +246,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	economyManager.setPMs();
 	economyManager.balanceTreasuries(); // after PMs, they decide what a level costs; before investment, which needs final levels.
 	economyManager.investCapital(politicalManager.getCountries());
+	economyManager.inheritTreasuriesAndPrestige(politicalManager.getCountries());
 
 	Log(LogLevel::Info) << "*** Goodbye, Vicky 3, and godspeed. ***";
 }

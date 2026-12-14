@@ -35,6 +35,9 @@ class CountryManager: commonItems::parser
 	CountryManager() = default;
 
 	void loadCountries(std::istream& theStream);
+	// loan_manager={ database={ 123={ amount=53.0 borrower=354 lender=12 ... } 124=none } } - loans and government bonds alike, all debt
+	// of their borrower, and money due to their lender if they have one. The save has them before the countries, so they wait for linkLoans.
+	void loadLoans(std::istream& theStream);
 
 	[[nodiscard]] const auto& getCountries() const { return countries; }
 	[[nodiscard]] const auto& getCountriesByID() const { return countriesByID; }
@@ -49,6 +52,7 @@ class CountryManager: commonItems::parser
 	void linkDiplomacy(const DiplomacyManager& diplomacyManager) const;
 	void linkInternationalOrganizations(const InternationalOrganizationManager& organizationManager) const;
 	void linkAdvances(const AdvanceLoader& advanceLoader) const;
+	void linkLoans() const;
 	void injectLocalizations(const EU5LocalizationLoader& localizationLoader) const;
 	// A country whose save color is not the setup color of its tag, flag or definition was repainted in EU5.
 	void flagCustomColors(const CountrySetupLoader& countrySetupLoader) const;
@@ -143,6 +147,8 @@ class CountryManager: commonItems::parser
 	std::map<int, std::string> tags;
 	std::map<int, std::shared_ptr<Country>> countriesByID;
 	std::map<std::string, std::shared_ptr<Country>> countries;
+	std::map<int, double> debtsByCountryID;	 // from loadLoans, until linkLoans hands them out.
+	std::map<int, double> creditsByCountryID; // the same loans, owed to the bank houses that lent them.
 };
 } // namespace EU5
 

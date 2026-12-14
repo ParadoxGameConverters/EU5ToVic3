@@ -62,5 +62,11 @@ void V3::EconDefinesLoader::registerKeys()
 	registerKeyword("max_universities_per_state", [this](std::istream& theStream) {
 		maxUniversitiesPerState = commonItems::getInt(theStream);
 	});
+	registerKeyword("max_treasury_years", [this](std::istream& theStream) {
+		maxTreasuryYears = commonItems::getDouble(theStream);
+	});
+	registerKeyword("prestige_per_eu5_prestige", [this](std::istream& theStream) {
+		prestigePerEU5Prestige = commonItems::getDouble(theStream);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

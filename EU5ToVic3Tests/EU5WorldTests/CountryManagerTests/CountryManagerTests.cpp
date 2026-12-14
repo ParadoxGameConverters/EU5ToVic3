@@ -289,6 +289,41 @@ TEST(EU5World_CountryManagerTests, advancesCanBeLinked)
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 researched advances are unknown to the installation (lost_mod_advance and others)."));
 }
 
+TEST(EU5World_CountryManagerTests, loansAndBondsAreDebtsOfTheirBorrowers)
+{
+	std::stringstream countryInput;
+	countryInput << "tags={ 3=SWE 4=DAN 5=FUG }\n";
+	countryInput << "database={ 3={ } 4={ } 5={ } }\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(countryInput);
+	countryManager.getCountry("DAN")->addLocation(std::make_shared<EU5::Location>(1, "copenhagen"));
+
+	std::stringstream loanInput;
+	loanInput << "database={\n";
+	loanInput << "\t822083584=none\n"; // paid off.
+	loanInput << "\t603979786={ amount=53.5 interest=0.04865 borrower=3 key=\"government_bond\" bond=yes }\n";
+	loanInput << "\t922746893={ amount=100 interest=0.08007 month=55 loan_original_months=60 borrower=3 lender=4 }\n";
+	loanInput << "\t922746894={ amount=nan borrower=4 }\n";
+	loanInput << "\t922746895={ amount=40 borrower=99 }\n"; // gone, and its debts with it.
+	loanInput << "\t922746896={ amount=70 borrower=3 lender=5 }\n";  // a bank house with no land.
+	loanInput << "}\n";
+	countryManager.loadLoans(loanInput);
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	countryManager.linkLoans();
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_DOUBLE_EQ(223.5, countryManager.getCountry("SWE")->getDebt()); // owed to a landless bank or not, a debt is a debt.
+	EXPECT_DOUBLE_EQ(0, countryManager.getCountry("SWE")->getCredit());
+	EXPECT_DOUBLE_EQ(0, countryManager.getCountry("DAN")->getDebt()); // lending is not owing, and garbage is no debt.
+	EXPECT_DOUBLE_EQ(100, countryManager.getCountry("DAN")->getCredit());
+	EXPECT_DOUBLE_EQ(0, countryManager.getCountry("FUG")->getCredit()); // not on the map, nobody to pay back.
+	EXPECT_THAT(log.str(), testing::HasSubstr("<> 1 countries are in debt, 1 debtors are nowhere to be found."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("<> 1 countries on the map have money lent out, 1 lenders are not on the map."));
+}
+
 TEST(EU5World_CountryManagerTests, nationsCanBeMerged)
 {
 	std::stringstream countryInput;
