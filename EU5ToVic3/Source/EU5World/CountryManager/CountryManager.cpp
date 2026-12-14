@@ -962,7 +962,8 @@ void EU5::CountryManager::absorbSubjectsNextDoor(Country& country,
 	// take our colonies and subjects instead, so that Russia reaches Kamchatka in one piece. Home is our land around our capital, off
 	// this continent. Whoever of our colonies and subjects based here borders home joins us and becomes home in turn, then whoever
 	// borders that, until nobody new does. Bordering means touching on the map, so colonies across the sea never join.
-	// Our own land here isn't home: whatever of it bordered a colony went to that colony in the hand-over, and comes back with it.
+	// Our own land here is home too, as far as it reaches home overland: Siberia we hold ourselves carries us on to the subjects beyond
+	// it. An outpost cut off from home by sea or someone else's land doesn't, and its neighbors stay as they are.
 	std::vector<std::shared_ptr<Country>> candidates;
 	for (const auto& regionals: subjects.coloniesByRegion | std::views::values)
 		candidates.insert(candidates.end(), regionals.begin(), regionals.end());
@@ -971,22 +972,45 @@ void EU5::CountryManager::absorbSubjectsNextDoor(Country& country,
 			candidates.insert(candidates.end(), regionals.begin(), regionals.end());
 
 	std::set<std::string> home;
+	std::set<std::string> ownHere; // our land on this continent that home hasn't reached yet
 	for (const auto& location: country.getLocations())
-		if (!regionManager.locationIsInRegion(location->getName(), region))
+	{
+		if (regionManager.locationIsInRegion(location->getName(), region))
+			ownHere.emplace(location->getName());
+		else
 			home.emplace(location->getName());
+	}
+	const auto bordersHome = [&home, &locationAdjacencies](const std::string& locationName) {
+		return std::ranges::any_of(locationAdjacencies.getAdjacencies(locationName), [&home](const auto& neighbor) {
+			return home.contains(neighbor);
+		});
+	};
 
 	auto grown = true;
 	while (grown && !home.empty())
 	{
 		grown = false;
+		for (auto reached = true; reached;)
+		{
+			reached = false;
+			for (auto locationItr = ownHere.begin(); locationItr != ownHere.end();)
+			{
+				if (!bordersHome(*locationItr))
+				{
+					++locationItr;
+					continue;
+				}
+				home.emplace(*locationItr);
+				locationItr = ownHere.erase(locationItr);
+				reached = true;
+			}
+		}
 		for (const auto& candidate: candidates)
 		{
 			if (candidate->getLocations().empty() || candidate->getOverlord() != country.getTag())
 				continue;
-			const auto touches = std::ranges::any_of(candidate->getLocations(), [&](const auto& location) {
-				return std::ranges::any_of(locationAdjacencies.getAdjacencies(location->getName()), [&home](const auto& neighbor) {
-					return home.contains(neighbor);
-				});
+			const auto touches = std::ranges::any_of(candidate->getLocations(), [&bordersHome](const auto& location) {
+				return bordersHome(location->getName());
 			});
 			if (!touches)
 				continue;

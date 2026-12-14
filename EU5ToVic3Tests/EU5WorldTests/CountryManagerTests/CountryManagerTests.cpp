@@ -810,6 +810,58 @@ TEST(EU5World_CountryManagerTests, coloniesNextDoorJoinTheirOverlordWhenAbsorbin
 	EXPECT_THAT(countryManager.getCountry("RUS")->getSubjects(), testing::UnorderedElementsAre("KAM", "ALK"));
 }
 
+TEST(EU5World_CountryManagerTests, ourOwnLandOverlandCarriesAbsorbingOnButAnOutpostDoesNot)
+{
+	std::stringstream countryInput;
+	countryInput << "tags={ 1=RUS 2=YAK 3=KAM }\n";
+	countryInput << "database={ 1={ country_name=RUS capital=1 } 2={ country_name=YAK capital=4 } 3={ country_name=KAM capital=6 } }\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(countryInput);
+
+	EU5::ProvinceManager provinceManager;
+	const std::vector<std::string> names{"moscow", "perm", "tobolsk", "yakutsk", "okhotsk", "kamchatka"};
+	for (auto id = 1; id <= 6; ++id)
+		provinceManager.registerLocation(id, names[id - 1]);
+	std::stringstream locationInput("locations={ 1={ owner=1 } 2={ owner=1 } 3={ owner=1 } 4={ owner=2 } 5={ owner=1 } 6={ owner=3 } }");
+	provinceManager.loadProvinces(locationInput);
+	provinceManager.linkCountries(countryManager);
+	countryManager.linkLocations(provinceManager);
+
+	// Russia holds Tobolsk and Okhotsk itself, no colony anywhere. Yakutia and Kamchatka are fiefdoms.
+	std::stringstream diplomacyInput;
+	diplomacyInput << "dependency={ first=1 second=2 named_targets={ { flag=subject_type target={ type=subject_type object=fiefdom } } } }\n";
+	diplomacyInput << "dependency={ first=1 second=3 named_targets={ { flag=subject_type target={ type=subject_type object=fiefdom } } } }\n";
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.loadDiplomacy(diplomacyInput);
+	diplomacyManager.linkCountries(countryManager);
+	countryManager.linkDiplomacy(diplomacyManager);
+
+	EU5::RegionManager regionManager;
+	std::stringstream regionInput;
+	regionInput << "europe = { eastern_europe = { russian_region = { moscow_area = { moscow_province = { moscow perm } } } } }\n";
+	regionInput << "asia = { north_asia = { siberia_region = { siberia_area = { siberia_province = { tobolsk yakutsk okhotsk kamchatka } } } } }\n";
+	regionManager.loadRegions(regionInput);
+
+	// Perm touches Tobolsk, Tobolsk touches Yakutsk. Okhotsk touches only Kamchatka.
+	std::stringstream adjacencyInput("perm = { tobolsk } tobolsk = { perm yakutsk } yakutsk = { tobolsk } okhotsk = { kamchatka } kamchatka = { okhotsk }");
+	mappers::CoastalMapper locationAdjacencies;
+	locationAdjacencies.loadAdjacencies(adjacencyInput);
+
+	std::stringstream cleanupInput("region = north_asia");
+	mappers::ColonialCleanupMapper colonialCleanupMapper;
+	colonialCleanupMapper.loadColonialCleanup(cleanupInput);
+
+	countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceManager, locationAdjacencies, false, true);
+
+	// Yakutia borders only Russia's own Tobolsk, which reaches Perm, and joins.
+	EXPECT_EQ("RUS", provinceManager.getSeenLocationByID(4)->getOwnerTag());
+	EXPECT_TRUE(countryManager.getCountry("YAK")->getLocations().empty());
+	// Kamchatka borders only Okhotsk, which reaches nothing of home, and stays apart.
+	EXPECT_EQ("KAM", provinceManager.getSeenLocationByID(6)->getOwnerTag());
+	EXPECT_EQ(5, countryManager.getCountry("RUS")->getLocations().size());
+	EXPECT_THAT(countryManager.getCountry("RUS")->getSubjects(), testing::UnorderedElementsAre("KAM"));
+}
+
 TEST(EU5World_CountryManagerTests, countriesHoldingLessThanHalfAStateJoinANeighbor)
 {
 	std::stringstream countryInput;
