@@ -32,6 +32,31 @@ void EU5::CountryManager::loadCountries(std::istream& theStream)
 	assignTags();
 }
 
+void EU5::CountryManager::registerKeys()
+{
+	registerKeyword("tags", [this](std::istream& theStream) {
+		tagsParser.parseStream(theStream);
+	});
+	registerKeyword("database", [this](std::istream& theStream) {
+		databaseParser.parseStream(theStream);
+	});
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	tagsParser.registerRegex(commonItems::integerRegex, [this](const std::string& countryID, std::istream& theStream) {
+		tags.emplace(std::stoi(countryID), commonItems::getString(theStream));
+	});
+	tagsParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& countryID, std::istream& theStream) {
+		// Countries that are gone for good may be left as 123=none.
+		const auto newCountry = std::make_shared<Country>(theStream, std::stoi(countryID));
+		if (newCountry->foundScalar())
+			return;
+		countriesByID.emplace(newCountry->getID(), newCountry);
+	});
+	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
 void EU5::CountryManager::loadLoans(std::istream& theStream)
 {
 	double amount = 0;
@@ -88,7 +113,7 @@ void EU5::CountryManager::linkLoans() const
 		else
 			++lost; // a country that's gone, its debts with it.
 	}
-	Log(LogLevel::Info) << "<> " << counter << " countries are in debt, " << lost << " debtors are nowhere to be found.";
+	Log(LogLevel::Info) << "<> " << counter << " countries are in debt, " << lost << " debtors have bankrupted.";
 
 	// Only a lender on the map, with a location to its name, gets its money back. Bank houses mostly have none.
 	counter = 0;
@@ -103,32 +128,7 @@ void EU5::CountryManager::linkLoans() const
 		else
 			++lost;
 	}
-	Log(LogLevel::Info) << "<> " << counter << " countries on the map have money lent out, " << lost << " lenders are not on the map.";
-}
-
-void EU5::CountryManager::registerKeys()
-{
-	registerKeyword("tags", [this](std::istream& theStream) {
-		tagsParser.parseStream(theStream);
-	});
-	registerKeyword("database", [this](std::istream& theStream) {
-		databaseParser.parseStream(theStream);
-	});
-	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-
-	tagsParser.registerRegex(commonItems::integerRegex, [this](const std::string& countryID, std::istream& theStream) {
-		tags.emplace(std::stoi(countryID), commonItems::getString(theStream));
-	});
-	tagsParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-
-	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& countryID, std::istream& theStream) {
-		// Countries that are gone for good may be left as 123=none.
-		const auto newCountry = std::make_shared<Country>(theStream, std::stoi(countryID));
-		if (newCountry->foundScalar())
-			return;
-		countriesByID.emplace(newCountry->getID(), newCountry);
-	});
-	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	Log(LogLevel::Info) << "<> " << counter << " countries are lenders, " << lost << " lenders have bankrupted.";
 }
 
 void EU5::CountryManager::assignTags()
@@ -295,7 +295,7 @@ void EU5::CountryManager::linkCharacters(const CharacterManager& characterManage
 			else
 			{
 				// EU5 prunes dead characters but doesn't always clear the posts they held. An heir or consort that is gone is just that.
-				Log(LogLevel::Debug) << country->getTag() << " has heir " << *heirID << " who doesn't exist! Ignoring.";
+				Log(LogLevel::Debug) << country->getTag() << " has heir " << *heirID << " who doesn't exist! Hunting accident!";
 				++goneCounter;
 			}
 		}
@@ -305,12 +305,12 @@ void EU5::CountryManager::linkCharacters(const CharacterManager& characterManage
 				country->setConsort(consort);
 			else
 			{
-				Log(LogLevel::Debug) << country->getTag() << " has consort " << *consortID << " who doesn't exist! Ignoring.";
+				Log(LogLevel::Debug) << country->getTag() << " has consort " << *consortID << " who doesn't exist! Papering the marriage over.";
 				++goneCounter;
 			}
 		}
 	}
-	Log(LogLevel::Info) << "<> " << counter << " rulers seated, " << goneCounter << " heirs and consorts long gone.";
+	Log(LogLevel::Info) << "<> " << counter << " rulers seated, " << goneCounter << " heirs and consorts defenestrated.";
 
 	// Commanders. A character knows its country by ID. A ruler or heir leading troops stays ruler or heir and isn't doubled.
 	std::map<int, std::shared_ptr<Country>> countriesByID;
@@ -430,7 +430,7 @@ void EU5::CountryManager::linkInternationalOrganizations(const InternationalOrga
 			Log(LogLevel::Info) << "<> The Celestial Emperor is " << country->getTag() << ".";
 		}
 		else
-			Log(LogLevel::Warning) << "The Middle Kingdom has no emperor we know of.";
+			Log(LogLevel::Warning) << "The Middle Kingdom has no emperor we know of. Warlord Era!";
 	}
 }
 
@@ -574,7 +574,10 @@ void EU5::CountryManager::injectLocalizations(const EU5LocalizationLoader& local
 				country->setLocalizationAdjective(language, adjective);
 				++counterAdj;
 			}
-		// Whatever the player typed in beats all of the above.
+
+
+		// Whatever the player typed in beats all of the above: always the name, and the adjective too unless the save names one of its
+		// own (Polish California keeps "Polish").
 		country->applyPlayerGivenName();
 	}
 	Log(LogLevel::Info) << "<> " << counter << " country names and " << counterAdj << " country adjectives loaded.";
@@ -588,9 +591,10 @@ void EU5::CountryManager::mergeNations(const mappers::NationMergeMapper& nationM
 	if (nationMergeMapper.getMergeShogunate())
 		uniteShogunate(nationMergeMapper.getShogunateMaster(), provinceManager, organizationManager);
 
-	// Each block's master is the first of its candidates still holding land. 500 years on, the one we listed is often gone or a
-	// minor, so the biggest independent country with its capital in the block's regions masters if it's bigger. Masters are never
-	// someone else's leftovers, whatever their regions say.
+	// All masters are picked before anyone is merged. A block's master is the first country on its list that still holds land, but
+	// 500 years on that one is often gone or a minor. So the biggest independent country with its capital in the block's regions
+	// masters instead, if it holds more locations than the listed one (or if none of the listed is left). A country masters one
+	// block at most.
 	std::vector<std::pair<const mappers::MergeBlock*, std::shared_ptr<Country>>> mergers;
 	std::set<std::string> masters;
 	for (const auto& mergeBlock: nationMergeMapper.getMergeBlocks())

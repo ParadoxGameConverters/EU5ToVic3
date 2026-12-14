@@ -157,7 +157,7 @@ TEST(EU5World_CountryManagerTests, charactersCanBeLinked)
 	ASSERT_NE(nullptr, sweden->getRuler());
 	EXPECT_EQ("name_magnus", sweden->getRuler()->getFirstName());
 	EXPECT_EQ(nullptr, sweden->getHeir());
-	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     SWE has heir 13 who doesn't exist! Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     SWE has heir 13 who doesn't exist! Hunting accident!"));
 }
 
 TEST(EU5World_CountryManagerTests, commandersReportToTheirCountry)
@@ -320,8 +320,8 @@ TEST(EU5World_CountryManagerTests, loansAndBondsAreDebtsOfTheirBorrowers)
 	EXPECT_DOUBLE_EQ(0, countryManager.getCountry("DAN")->getDebt()); // lending is not owing, and garbage is no debt.
 	EXPECT_DOUBLE_EQ(100, countryManager.getCountry("DAN")->getCredit());
 	EXPECT_DOUBLE_EQ(0, countryManager.getCountry("FUG")->getCredit()); // not on the map, nobody to pay back.
-	EXPECT_THAT(log.str(), testing::HasSubstr("<> 1 countries are in debt, 1 debtors are nowhere to be found."));
-	EXPECT_THAT(log.str(), testing::HasSubstr("<> 1 countries on the map have money lent out, 1 lenders are not on the map."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("<> 1 countries are in debt, 1 debtors have bankrupted."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("<> 1 countries are lenders, 1 lenders have bankrupted."));
 }
 
 TEST(EU5World_CountryManagerTests, nationsCanBeMerged)
