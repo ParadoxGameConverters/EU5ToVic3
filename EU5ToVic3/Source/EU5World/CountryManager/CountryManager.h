@@ -13,6 +13,7 @@
 namespace mappers
 {
 class NationMergeMapper;
+class MergeBlock;
 class ColonialCleanupMapper;
 class CoastalMapper;
 } // namespace mappers
@@ -79,14 +80,62 @@ class CountryManager: commonItems::parser
   private:
 	void registerKeys();
 	void assignTags();
+	[[nodiscard]] std::shared_ptr<Country> pickMergeMaster(const mappers::MergeBlock& mergeBlock,
+		 const std::set<std::string>& masters,
+		 const RegionManager& regionManager) const;
+	void mergeBlockIntoMaster(const mappers::MergeBlock& mergeBlock,
+		 Country& master,
+		 const std::set<std::string>& masters,
+		 const ProvinceManager& provinceManager,
+		 const RegionManager& regionManager) const;
+	[[nodiscard]] static bool hasCapitalInBlock(const Country& country, const mappers::MergeBlock& mergeBlock, const RegionManager& regionManager);
 	void uniteShogunate(const std::string& shogunateMaster,
 		 const ProvinceManager& provinceManager,
 		 const InternationalOrganizationManager& organizationManager) const;
 	void eatCountry(Country& master, Country& target, const ProvinceManager& provinceManager) const;
+
+	// A colonizer's subjects on one continent, by the EU5 region their capital is in.
+	struct ColonialSubjects
+	{
+		std::map<std::string, std::vector<std::shared_ptr<Country>>> coloniesByRegion;
+		std::map<std::string, std::vector<std::shared_ptr<Country>>> otherSubjectsByRegion; // fiefdoms, vassals, tributaries
+		std::vector<std::shared_ptr<Country>> colonies;
+	};
+	struct ColonialCleanupTally
+	{
+		int handedOver = 0;
+		int keptBack = 0;
+		int united = 0;
+		int folded = 0;
+		int absorbed = 0;
+	};
+	[[nodiscard]] ColonialSubjects sortColonialSubjects(const Country& country, const std::string& region, const RegionManager& regionManager) const;
+	void uniteRegionalSubjects(const Country& country, ColonialSubjects& subjects, const ProvinceManager& provinceManager, ColonialCleanupTally& tally) const;
+	void handOverColonialLand(Country& country,
+		 const std::string& region,
+		 const ColonialSubjects& subjects,
+		 const RegionManager& regionManager,
+		 const mappers::CoastalMapper& locationAdjacencies,
+		 bool extreme,
+		 ColonialCleanupTally& tally) const;
+	[[nodiscard]] static std::map<std::string, std::shared_ptr<Country>> spreadColonies(const std::map<std::string, std::shared_ptr<Location>>& holdings,
+		 const std::vector<std::shared_ptr<Country>>& colonies,
+		 const std::string& region,
+		 const RegionManager& regionManager,
+		 const mappers::CoastalMapper& locationAdjacencies);
+	void absorbSubjectsNextDoor(Country& country,
+		 const std::string& region,
+		 const ColonialSubjects& subjects,
+		 const RegionManager& regionManager,
+		 const ProvinceManager& provinceManager,
+		 const mappers::CoastalMapper& locationAdjacencies,
+		 bool extreme,
+		 ColonialCleanupTally& tally) const;
 	[[nodiscard]] bool cultureSurvivesInCores(const Country& country, const ProvinceManager& provinceManager) const;
 	[[nodiscard]] static bool isSameColor(const commonItems::Color& a, const commonItems::Color& b);
 	[[nodiscard]] static int sumHoldings(const std::map<std::string, int>& held);
 	[[nodiscard]] static bool isFragment(const std::map<std::string, int>& held, const std::map<std::string, int>& stateSizes);
+	[[nodiscard]] std::shared_ptr<Country> pickFragmentHost(const Country& fragment, const std::map<std::string, std::map<std::string, int>>& holdings) const;
 
 	parser tagsParser;
 	parser databaseParser;

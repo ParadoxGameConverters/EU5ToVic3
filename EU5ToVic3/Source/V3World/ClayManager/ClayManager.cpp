@@ -645,22 +645,7 @@ void V3::ClayManager::transferUnownedPeople()
 				continue;
 
 			// Same as splitting chunks: a share of people for a share of provinces.
-			const auto factor = static_cast<double>(overlap) / parkedProvinceCount;
-			auto sourceData = subState->getSourceProvinceData();
-			double weight = subState->getWeight().value_or(0);
-			for (const auto& [data, dataWeight]: parkedSubState->getSourceProvinceData())
-			{
-				auto scaledData = data;
-				for (auto& pop: scaledData.pops)
-				{
-					pop.setSize(pop.getSize() * factor);
-					people += pop.getSize();
-				}
-				sourceData.emplace_back(scaledData, dataWeight * factor);
-				weight += dataWeight * factor;
-			}
-			subState->setSourceProvinceData(sourceData);
-			subState->setWeight(weight);
+			people += takeInPeople(*parkedSubState, *subState, static_cast<double>(overlap) / parkedProvinceCount);
 		}
 	}
 
@@ -685,6 +670,27 @@ void V3::ClayManager::transferUnownedPeople()
 
 	Log(LogLevel::Info) << "<> " << counter << " substates on EU5-unowned land took in " << people << "k EU5 people, " << emptyCounter
 							  << " found nobody there and keep their own.";
+}
+
+double V3::ClayManager::takeInPeople(const SubState& parkedSubState, SubState& subState, const double share)
+{
+	double people = 0;
+	auto sourceData = subState.getSourceProvinceData();
+	double weight = subState.getWeight().value_or(0);
+	for (const auto& [data, dataWeight]: parkedSubState.getSourceProvinceData())
+	{
+		auto scaledData = data;
+		for (auto& pop: scaledData.pops)
+		{
+			pop.setSize(pop.getSize() * share);
+			people += pop.getSize();
+		}
+		sourceData.emplace_back(scaledData, dataWeight * share);
+		weight += dataWeight * share;
+	}
+	subState.setSourceProvinceData(sourceData);
+	subState.setWeight(weight);
+	return people;
 }
 
 bool V3::ClayManager::hasPeople(const SubState& subState)

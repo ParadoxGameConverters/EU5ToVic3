@@ -104,6 +104,7 @@ class ClayManager
 		 bool fromDW) const;
 	[[nodiscard]] std::shared_ptr<SubState> squashSubStates(const std::vector<std::shared_ptr<SubState>>& subStates) const;
 	[[nodiscard]] static bool hasPeople(const SubState& subState);
+	static double takeInPeople(const SubState& parkedSubState, SubState& subState, double share);
 	void loadStatesIntoGeographicRegions();
 	void catalogueRegionNames();
 	void registerRegionName(const std::string& name, const std::string& canonicalName, const std::set<std::string>& stateNames);

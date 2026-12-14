@@ -73,6 +73,9 @@ class World: commonItems::parser
   private:
 	void registerKeys(const std::shared_ptr<Configuration>& theConfiguration, const commonItems::ConverterVersion& converterVersion);
 	void verifySave();
+	void verifySaveVersion(const Configuration& theConfiguration, const commonItems::ConverterVersion& converterVersion) const;
+	void locateUsedMods(std::istream& theStream, const Configuration& theConfiguration);
+	void registerLocations(std::istream& theStream);
 	void crosslinkDatabases();
 	void countHeads() const;
 
