@@ -244,9 +244,6 @@
     <Filter Include="Vic3World\Loaders\TerrainLoader">
       <UniqueIdentifier>{8f1cf2e6-cae8-4a78-aa6c-655a313efa36}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Vic3World\Loaders\VanillaBuildingLoader">
-      <UniqueIdentifier>{4c13e674-f232-4a56-af2a-2b6fb1244547}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Vic3World\Loaders\VanillaCharacterLoader">
       <UniqueIdentifier>{4297df92-6b9e-40a0-98a7-0a8f89a003bc}</UniqueIdentifier>
     </Filter>
@@ -637,9 +634,6 @@
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialCleanupMapper\ColonialCleanupMapper.cpp">
       <Filter>Mappers\ColonialCleanupMapper</Filter>
     </ClCompile>
-    <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\AssimilationParser.cpp">
-      <Filter>Mappers\SuperGroupMapper</Filter>
-    </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupMapper.cpp">
       <Filter>Mappers\SuperGroupMapper</Filter>
     </ClCompile>
@@ -738,12 +732,6 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainModifierLoader.cpp">
       <Filter>Vic3World\Loaders\TerrainLoader</Filter>
-    </ClCompile>
-    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingEntries.cpp">
-      <Filter>Vic3World\Loaders\VanillaBuildingLoader</Filter>
-    </ClCompile>
-    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingLoader.cpp">
-      <Filter>Vic3World\Loaders\VanillaBuildingLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCharacterLoader\VanillaCharacterEntries.cpp">
       <Filter>Vic3World\Loaders\VanillaCharacterLoader</Filter>
@@ -1369,9 +1357,6 @@
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialCleanupMapper\ColonialCleanupMapper.h">
       <Filter>Mappers\ColonialCleanupMapper</Filter>
     </ClInclude>
-    <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\AssimilationParser.h">
-      <Filter>Mappers\SuperGroupMapper</Filter>
-    </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupMapper.h">
       <Filter>Mappers\SuperGroupMapper</Filter>
     </ClInclude>
@@ -1476,12 +1461,6 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainModifierLoader.h">
       <Filter>Vic3World\Loaders\TerrainLoader</Filter>
-    </ClInclude>
-    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingEntries.h">
-      <Filter>Vic3World\Loaders\VanillaBuildingLoader</Filter>
-    </ClInclude>
-    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingLoader.h">
-      <Filter>Vic3World\Loaders\VanillaBuildingLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCharacterLoader\VanillaCharacterEntries.h">
       <Filter>Vic3World\Loaders\VanillaCharacterLoader</Filter>

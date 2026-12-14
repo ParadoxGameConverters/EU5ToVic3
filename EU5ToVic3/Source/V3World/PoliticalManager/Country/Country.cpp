@@ -1040,23 +1040,6 @@ void V3::Country::setTechs(const mappers::TechSetupMapper& techSetupMapper, cons
 	processedData.techs.insert(societyTechs.begin(), societyTechs.end());
 }
 
-double V3::Country::yearCapFactor(const date& targetDate)
-{
-	/*
-		Drop nominal literacy or industry according to starting date. The curve is crafted to hit the following literacy percentage points:
-		1836: 1
-		1821: 0.85
-		1750: 0.5
-		1650: 0.3
-		1490: 0.2
-		1350: 0.15
-		It will fail to hit those points exactly but won't err by much.
-	*/
-	const auto currentYear = std::fmax(targetDate.diffInYears(date("0.1.1")), 0);
-	const auto yearFactor = (0.1 + 4'614'700 * currentYear) / (1 + static_cast<double>(103'810'000.0f) * currentYear - 54'029 * pow(currentYear, 2));
-	return yearFactor;
-}
-
 int V3::Country::getPopCount() const
 {
 	return getPopCount(subStates);

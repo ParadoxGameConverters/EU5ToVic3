@@ -4,7 +4,6 @@
 # (0 <-> INTMAX)
 # Total # of Construction Points(CP) in the globe
 global_construction_points = 1500000
-vn_global_construction_points = 871050 # Used only for mod: Voltaire's nightmare
 
 # (0 <-> 1)
 # Expected % of population living in centralized countries

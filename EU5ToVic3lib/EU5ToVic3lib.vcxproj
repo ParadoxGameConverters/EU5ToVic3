@@ -116,7 +116,6 @@
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\MergeBlock.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\NationMergeMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialCleanupMapper\ColonialCleanupMapper.cpp" />
-    <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\AssimilationParser.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupParser.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapper.cpp" />
@@ -166,8 +165,6 @@
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TechLoader\TechLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainModifierLoader.cpp" />
-    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingEntries.cpp" />
-    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCharacterLoader\VanillaCharacterEntries.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCharacterLoader\VanillaCharacterLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCountryHistoryLoader\VanillaCountryHistoryEntries.cpp" />
@@ -364,7 +361,6 @@
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\MergeBlock.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\NationMergeMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialCleanupMapper\ColonialCleanupMapper.h" />
-    <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\AssimilationParser.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupParser.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapper.h" />
@@ -420,8 +416,6 @@
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TechLoader\TechLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainModifierLoader.h" />
-    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingEntries.h" />
-    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaBuildingLoader\VanillaBuildingLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCharacterLoader\VanillaCharacterEntries.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCharacterLoader\VanillaCharacterLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCountryHistoryLoader\VanillaCountryHistoryEntries.h" />
