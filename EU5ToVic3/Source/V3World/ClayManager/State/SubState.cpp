@@ -862,6 +862,9 @@ void V3::SubState::generatePops(int totalAmount, const int slaveAmount)
 	const auto demoTotal = std::accumulate(demographics.begin(), demographics.end(), 0.0, [](double sum, const auto& demo) {
 		return sum + (demo.upperRatio + demo.middleRatio + demo.lowerRatio) / 3;
 	});
+	// Demographics summing to nothing have nothing to share the people out by.
+	if (demoTotal <= 0)
+		return;
 
 	// TODO: plug in poptypes via PopPoints.h. If needed.
 	for (const auto& demo: demographics)
