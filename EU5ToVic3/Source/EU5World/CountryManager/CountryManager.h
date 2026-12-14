@@ -63,10 +63,15 @@ class CountryManager: commonItems::parser
 		 const RegionManager& regionManager,
 		 const InternationalOrganizationManager& organizationManager,
 		 DiplomacyManager& diplomacyManager);
-	// Colonial powers hand their land on each colonial continent to their own colonies there, as far as their land reaches them.
-	// Extreme: first each colonizer's colonies within one EU5 region unite into one, and that one also takes whatever of the
-	// colonizer's land in its region no colony reached.
-	// Absorb: colonies and subjects there that border the colonizer's land at home, or one already absorbed, join the colonizer.
+	// Colonial cleanup. It runs on each colonial continent listed in colonial_cleanup.txt (the Americas, Siberia, Australia, southern
+	// Africa), for each colonizer there: a country holding land on that continent with its capital somewhere else. In order:
+	// 1. The colonizer's colonies and other subjects based on the continent are sorted by the EU5 region their capital is in.
+	// 2. Extreme only: in each region they unite into one, a colony if there is one there.
+	// 3. The colonizer's land on the continent goes to whichever of its colonies grows into it first overland. Extreme: the subjects
+	//    united in step 2 grow as well, and land none of them reached goes to the one in its region all the same.
+	// 4. Absorb only: whichever of those colonies and subjects connects to the colonizer's capital overland, across the colonizer's
+	//    own land, its subjects off the continent or those absorbed before it, joins the colonizer. Subjects based off the continent
+	//    are only passed through, never eaten.
 	void cleanUpColonies(const mappers::ColonialCleanupMapper& colonialCleanupMapper,
 		 const RegionManager& regionManager,
 		 const ProvinceManager& provinceManager,
@@ -121,8 +126,11 @@ class CountryManager: commonItems::parser
 		int folded = 0;
 		int absorbed = 0;
 	};
+	// Colonial cleanup, step 1: the colonizer's colonies and other subjects based on this continent, by region.
 	[[nodiscard]] ColonialSubjects sortColonialSubjects(const Country& country, const std::string& region, const RegionManager& regionManager) const;
+	// Step 2, extreme only: one colony per colonizer and region.
 	void uniteRegionalSubjects(const Country& country, ColonialSubjects& subjects, const ProvinceManager& provinceManager, ColonialCleanupTally& tally) const;
+	// Step 3: the colonizer's land on this continent goes to its colonies.
 	void handOverColonialLand(Country& country,
 		 const std::string& region,
 		 const ColonialSubjects& subjects,
@@ -130,11 +138,13 @@ class CountryManager: commonItems::parser
 		 const mappers::CoastalMapper& locationAdjacencies,
 		 bool extreme,
 		 ColonialCleanupTally& tally) const;
+	// Which colony reaches which of the colonizer's locations first, growing overland a location at a time.
 	[[nodiscard]] static std::map<std::string, std::shared_ptr<Country>> spreadColonies(const std::map<std::string, std::shared_ptr<Location>>& holdings,
 		 const std::vector<std::shared_ptr<Country>>& colonies,
 		 const std::string& region,
 		 const RegionManager& regionManager,
 		 const mappers::CoastalMapper& locationAdjacencies);
+	// Step 4, absorb only: colonies and subjects on this continent connected to the colonizer's capital overland join it.
 	void absorbSubjectsNextDoor(Country& country,
 		 const std::string& region,
 		 const ColonialSubjects& subjects,

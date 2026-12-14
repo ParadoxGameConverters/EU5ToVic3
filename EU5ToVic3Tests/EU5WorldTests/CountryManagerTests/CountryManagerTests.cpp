@@ -788,8 +788,8 @@ TEST(EU5World_CountryManagerTests, coloniesNextDoorJoinTheirOverlordWhenAbsorbin
 	regionInput << "america = { north_america = { alaska_region = { alaska_area = { alaska_province = { sitka } } } } }\n";
 	regionManager.loadRegions(regionInput);
 
-	// Perm at home touches Tobolsk, Tobolsk touches Yakutsk. Kamchatka and Sitka touch nobody.
-	std::stringstream adjacencyInput("perm = { tobolsk } tobolsk = { perm yakutsk } yakutsk = { tobolsk }");
+	// Moscow touches Perm, Perm touches Tobolsk, Tobolsk touches Yakutsk. Kamchatka and Sitka touch nobody.
+	std::stringstream adjacencyInput("moscow = { perm } perm = { moscow tobolsk } tobolsk = { perm yakutsk } yakutsk = { tobolsk }");
 	mappers::CoastalMapper locationAdjacencies;
 	locationAdjacencies.loadAdjacencies(adjacencyInput);
 
@@ -842,8 +842,9 @@ TEST(EU5World_CountryManagerTests, ourOwnLandOverlandCarriesAbsorbingOnButAnOutp
 	regionInput << "asia = { north_asia = { siberia_region = { siberia_area = { siberia_province = { tobolsk yakutsk okhotsk kamchatka } } } } }\n";
 	regionManager.loadRegions(regionInput);
 
-	// Perm touches Tobolsk, Tobolsk touches Yakutsk. Okhotsk touches only Kamchatka.
-	std::stringstream adjacencyInput("perm = { tobolsk } tobolsk = { perm yakutsk } yakutsk = { tobolsk } okhotsk = { kamchatka } kamchatka = { okhotsk }");
+	// Moscow touches Perm, Perm touches Tobolsk, Tobolsk touches Yakutsk. Okhotsk touches only Kamchatka.
+	std::stringstream adjacencyInput(
+		 "moscow = { perm } perm = { moscow tobolsk } tobolsk = { perm yakutsk } yakutsk = { tobolsk } okhotsk = { kamchatka } kamchatka = { okhotsk }");
 	mappers::CoastalMapper locationAdjacencies;
 	locationAdjacencies.loadAdjacencies(adjacencyInput);
 
@@ -860,6 +861,104 @@ TEST(EU5World_CountryManagerTests, ourOwnLandOverlandCarriesAbsorbingOnButAnOutp
 	EXPECT_EQ("KAM", provinceManager.getSeenLocationByID(6)->getOwnerTag());
 	EXPECT_EQ(5, countryManager.getCountry("RUS")->getLocations().size());
 	EXPECT_THAT(countryManager.getCountry("RUS")->getSubjects(), testing::UnorderedElementsAre("KAM"));
+}
+
+TEST(EU5World_CountryManagerTests, onlyLandReachingTheCapitalCarriesAbsorbing)
+{
+	std::stringstream countryInput;
+	countryInput << "tags={ 1=RUS 2=SIB 3=KAZ }\n";
+	countryInput << "database={ 1={ country_name=RUS capital=1 } 2={ country_name=SIB capital=4 } 3={ country_name=KAZ capital=5 } }\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(countryInput);
+
+	EU5::ProvinceManager provinceManager;
+	const std::vector<std::string> names{"moscow", "perm", "orenburg", "tobolsk", "omsk"};
+	for (auto id = 1; id <= 5; ++id)
+		provinceManager.registerLocation(id, names[id - 1]);
+	std::stringstream locationInput("locations={ 1={ owner=1 } 2={ owner=1 } 3={ owner=1 } 4={ owner=2 } 5={ owner=3 } }");
+	provinceManager.loadProvinces(locationInput);
+	provinceManager.linkCountries(countryManager);
+	countryManager.linkLocations(provinceManager);
+
+	// Siberia and Kazakhia are fiefdoms based in Siberia.
+	std::stringstream diplomacyInput;
+	diplomacyInput << "dependency={ first=1 second=2 named_targets={ { flag=subject_type target={ type=subject_type object=fiefdom } } } }\n";
+	diplomacyInput << "dependency={ first=1 second=3 named_targets={ { flag=subject_type target={ type=subject_type object=fiefdom } } } }\n";
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.loadDiplomacy(diplomacyInput);
+	diplomacyManager.linkCountries(countryManager);
+	countryManager.linkDiplomacy(diplomacyManager);
+
+	EU5::RegionManager regionManager;
+	std::stringstream regionInput;
+	regionInput << "europe = { eastern_europe = { russian_region = { moscow_area = { moscow_province = { moscow perm orenburg } } } } }\n";
+	regionInput << "asia = { north_asia = { siberia_region = { siberia_area = { siberia_province = { tobolsk omsk } } } } }\n";
+	regionManager.loadRegions(regionInput);
+
+	// Moscow touches Perm, Perm touches Tobolsk. Orenburg, ours but cut off from Moscow, touches only Omsk.
+	std::stringstream adjacencyInput("moscow = { perm } perm = { moscow tobolsk } tobolsk = { perm } orenburg = { omsk } omsk = { orenburg }");
+	mappers::CoastalMapper locationAdjacencies;
+	locationAdjacencies.loadAdjacencies(adjacencyInput);
+
+	std::stringstream cleanupInput("region = north_asia");
+	mappers::ColonialCleanupMapper colonialCleanupMapper;
+	colonialCleanupMapper.loadColonialCleanup(cleanupInput);
+
+	countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceManager, locationAdjacencies, false, true);
+
+	// Siberia borders Perm, which reaches Moscow, and joins. Kazakhia borders only Orenburg, which doesn't, and stays apart.
+	EXPECT_EQ("RUS", provinceManager.getSeenLocationByID(4)->getOwnerTag());
+	EXPECT_EQ("KAZ", provinceManager.getSeenLocationByID(5)->getOwnerTag());
+	EXPECT_THAT(countryManager.getCountry("RUS")->getSubjects(), testing::UnorderedElementsAre("KAZ"));
+}
+
+TEST(EU5World_CountryManagerTests, theWayToTheCapitalLeadsPastOurSubjectsAtHomeWithoutEatingThem)
+{
+	std::stringstream countryInput;
+	countryInput << "tags={ 1=RUS 2=URA 3=SIB }\n";
+	countryInput << "database={ 1={ country_name=RUS capital=1 } 2={ country_name=URA capital=2 } 3={ country_name=SIB capital=4 } }\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(countryInput);
+
+	EU5::ProvinceManager provinceManager;
+	const std::vector<std::string> names{"moscow", "ufa", "yekaterinburg", "tobolsk"};
+	for (auto id = 1; id <= 4; ++id)
+		provinceManager.registerLocation(id, names[id - 1]);
+	std::stringstream locationInput("locations={ 1={ owner=1 } 2={ owner=2 } 3={ owner=1 } 4={ owner=3 } }");
+	provinceManager.loadProvinces(locationInput);
+	provinceManager.linkCountries(countryManager);
+	countryManager.linkLocations(provinceManager);
+
+	// The Urals are a fiefdom at home, Siberia a fiefdom in Siberia.
+	std::stringstream diplomacyInput;
+	diplomacyInput << "dependency={ first=1 second=2 named_targets={ { flag=subject_type target={ type=subject_type object=fiefdom } } } }\n";
+	diplomacyInput << "dependency={ first=1 second=3 named_targets={ { flag=subject_type target={ type=subject_type object=fiefdom } } } }\n";
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.loadDiplomacy(diplomacyInput);
+	diplomacyManager.linkCountries(countryManager);
+	countryManager.linkDiplomacy(diplomacyManager);
+
+	EU5::RegionManager regionManager;
+	std::stringstream regionInput;
+	regionInput << "europe = { eastern_europe = { russian_region = { moscow_area = { moscow_province = { moscow ufa yekaterinburg } } } } }\n";
+	regionInput << "asia = { north_asia = { siberia_region = { siberia_area = { siberia_province = { tobolsk } } } } }\n";
+	regionManager.loadRegions(regionInput);
+
+	// Moscow touches Ufa of the Urals, Ufa touches our Yekaterinburg, Yekaterinburg touches Tobolsk.
+	std::stringstream adjacencyInput("moscow = { ufa } ufa = { moscow yekaterinburg } yekaterinburg = { ufa tobolsk } tobolsk = { yekaterinburg }");
+	mappers::CoastalMapper locationAdjacencies;
+	locationAdjacencies.loadAdjacencies(adjacencyInput);
+
+	std::stringstream cleanupInput("region = north_asia");
+	mappers::ColonialCleanupMapper colonialCleanupMapper;
+	colonialCleanupMapper.loadColonialCleanup(cleanupInput);
+
+	countryManager.cleanUpColonies(colonialCleanupMapper, regionManager, provinceManager, locationAdjacencies, false, true);
+
+	// Yekaterinburg reaches Moscow past the Urals, so Siberia next to it joins. The Urals stay a fiefdom.
+	EXPECT_EQ("RUS", provinceManager.getSeenLocationByID(4)->getOwnerTag());
+	EXPECT_EQ("URA", provinceManager.getSeenLocationByID(2)->getOwnerTag());
+	EXPECT_THAT(countryManager.getCountry("RUS")->getSubjects(), testing::UnorderedElementsAre("URA"));
 }
 
 TEST(EU5World_CountryManagerTests, countriesHoldingLessThanHalfAStateJoinANeighbor)

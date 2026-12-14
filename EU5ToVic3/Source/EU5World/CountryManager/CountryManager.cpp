@@ -782,6 +782,7 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 	 const bool absorb) const
 {
 	ColonialCleanupTally tally;
+	// Each colonial continent from colonial_cleanup.txt (an EU5 sub-continent such as north_asia), one after another.
 	for (const auto& region: colonialCleanupMapper.getRegions())
 		for (const auto& country: countries | std::views::values)
 		{
@@ -791,10 +792,14 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 			if (country->getLocations().empty() || country->getCapital().empty() || regionManager.locationIsInRegion(country->getCapital(), region))
 				continue;
 
+			// 1. Our colonies and subjects based on this continent, by the region their capital is in.
 			auto subjects = sortColonialSubjects(*country, region, regionManager);
+			// 2. Extreme: one per region.
 			if (extreme)
 				uniteRegionalSubjects(*country, subjects, provinceManager, tally);
+			// 3. Our land here goes to them.
 			handOverColonialLand(*country, region, subjects, regionManager, locationAdjacencies, extreme, tally);
+			// 4. Absorb: those that connect to our capital overland join us.
 			if (absorb)
 				absorbSubjectsNextDoor(*country, region, subjects, regionManager, provinceManager, locationAdjacencies, extreme, tally);
 		}
@@ -817,15 +822,20 @@ EU5::CountryManager::ColonialSubjects EU5::CountryManager::sortColonialSubjects(
 		const auto& subject = getCountry(subjectTag);
 		if (!subject || subject->getLocations().empty())
 			continue;
+		// The EU5 region the subject's capital is in, if that's on this continent. Subjects based elsewhere get none.
 		std::optional<std::string> subjectRegion;
 		if (!subject->getCapital().empty() && regionManager.locationIsInRegion(subject->getCapital(), region))
 			subjectRegion = regionManager.getParentRegionName(subject->getCapital());
+		// Every colony may grow into our land here (step 3), even one based elsewhere, from whatever land it holds here. Only those
+		// based here are sorted by region, for uniting (step 2) and absorbing (step 4).
 		if (subject->isColony())
 		{
 			subjects.colonies.emplace_back(subject);
 			if (subjectRegion)
 				subjects.coloniesByRegion[*subjectRegion].emplace_back(subject);
 		}
+		// Other subjects based here (fiefdoms, vassals, tributaries) are united and absorbed like colonies. They grow into our land only
+		// under extreme, once united with the colonies.
 		// Personal unions and trade companies are left out of all of it: a union partner is a crown of its own, not our holding, and a
 		// trade company carries over into Vic3 as a chartered company. Neither is folded into a colony nor absorbed.
 		else if (subjectRegion && subject->getSubjectType() != "personal_union" && !subject->isTradeCompany())
@@ -883,6 +893,7 @@ void EU5::CountryManager::handOverColonialLand(Country& country,
 	 const bool extreme,
 	 ColonialCleanupTally& tally) const
 {
+	// Our land on this continent, the only land we hand over.
 	std::map<std::string, std::shared_ptr<Location>> holdings;
 	for (const auto& location: country.getLocations())
 		if (regionManager.locationIsInRegion(location->getName(), region))
@@ -890,6 +901,7 @@ void EU5::CountryManager::handOverColonialLand(Country& country,
 	if (holdings.empty())
 		return;
 
+	// Each location goes to the colony that reaches it first overland. Land no colony reaches stays ours.
 	auto claims = spreadColonies(holdings, subjects.colonies, region, regionManager, locationAdjacencies);
 
 	// Extreme: our own land here that no colony grew into (cut off by sea or someone else's land) goes to our colony in its region
@@ -906,6 +918,7 @@ void EU5::CountryManager::handOverColonialLand(Country& country,
 				claims.emplace(locationName, regionalColonies->second.front());
 		}
 
+	// The hand-over itself. Owner and controller change, population and our cores here go along.
 	std::map<std::string, int> receipts;
 	for (const auto& [locationName, colony]: claims)
 	{
@@ -959,11 +972,13 @@ void EU5::CountryManager::absorbSubjectsNextDoor(Country& country,
 	 ColonialCleanupTally& tally) const
 {
 	// The hand-over turned around. Overseas, our colonies take our land. Where we colonize overland, as Russia does into Siberia, we
-	// take our colonies and subjects instead, so that Russia reaches Kamchatka in one piece. Home is our land around our capital, off
-	// this continent. Whoever of our colonies and subjects based here borders home joins us and becomes home in turn, then whoever
-	// borders that, until nobody new does. Bordering means touching on the map, so colonies across the sea never join.
-	// Our own land here is home too, as far as it reaches home overland: Siberia we hold ourselves carries us on to the subjects beyond
-	// it. An outpost cut off from home by sea or someone else's land doesn't, and its neighbors stay as they are.
+	// take our colonies and subjects instead, so that Russia reaches Kamchatka in one piece. A colony or subject joins us when it
+	// connects to our capital overland: across our own land, our subjects off this continent, or colonies and subjects that joined us
+	// before it. Touching means touching on the map, so colonies across the sea never join. Our subjects based off this continent are
+	// only passed through, never candidates: otherwise every country would swallow the vassals around it.
+	// It goes location by location, but only over our land and our subjects', with the adjacencies already loaded, so it's quick.
+
+	// A. The candidates: our colonies and subjects based here, as steps 1 and 2 of the cleanup left them.
 	std::vector<std::shared_ptr<Country>> candidates;
 	for (const auto& regionals: subjects.coloniesByRegion | std::views::values)
 		candidates.insert(candidates.end(), regionals.begin(), regionals.end());
@@ -971,14 +986,45 @@ void EU5::CountryManager::absorbSubjectsNextDoor(Country& country,
 		for (const auto& regionals: subjects.otherSubjectsByRegion | std::views::values)
 			candidates.insert(candidates.end(), regionals.begin(), regionals.end());
 
-	std::set<std::string> home;
-	std::set<std::string> ownHere; // our land on this continent that home hasn't reached yet
+	// B. Our own land, off this continent and on it.
+	std::set<std::string> ownThere; // our land off this continent, and our subjects' there
+	std::set<std::string> ownHere;  // our land on this continent that home hasn't reached yet
 	for (const auto& location: country.getLocations())
 	{
 		if (regionManager.locationIsInRegion(location->getName(), region))
 			ownHere.emplace(location->getName());
 		else
-			home.emplace(location->getName());
+			ownThere.emplace(location->getName());
+	}
+	// Our subjects based off this continent count as ours for the way there, as Russia reaches its Urals past its fiefdoms. They stay
+	// subjects all the same: nobody here eats them. Personal unions and trade companies aren't ours to pass through.
+	for (const auto& subjectTag: country.getSubjects())
+	{
+		const auto& subject = getCountry(subjectTag);
+		if (!subject || subject->getCapital().empty() || regionManager.locationIsInRegion(subject->getCapital(), region) ||
+			 subject->getSubjectType() == "personal_union" || subject->isTradeCompany())
+			continue;
+		for (const auto& location: subject->getLocations())
+			if (!regionManager.locationIsInRegion(location->getName(), region))
+				ownThere.emplace(location->getName());
+	}
+
+	// C. Home: that land as far as it reaches our capital overland, found by spreading from the capital across it. An exclave
+	// elsewhere carries nobody to us. Without our capital in hand there's no home and nobody joins.
+	std::set<std::string> home;
+	if (ownThere.contains(country.getCapital()))
+	{
+		std::queue<std::string> frontier;
+		frontier.emplace(country.getCapital());
+		home.emplace(country.getCapital());
+		while (!frontier.empty())
+		{
+			const auto locationName = frontier.front();
+			frontier.pop();
+			for (const auto& neighbor: locationAdjacencies.getAdjacencies(locationName))
+				if (ownThere.contains(neighbor) && home.emplace(neighbor).second)
+					frontier.emplace(neighbor);
+		}
 	}
 	const auto bordersHome = [&home, &locationAdjacencies](const std::string& locationName) {
 		return std::ranges::any_of(locationAdjacencies.getAdjacencies(locationName), [&home](const auto& neighbor) {
@@ -986,10 +1032,13 @@ void EU5::CountryManager::absorbSubjectsNextDoor(Country& country,
 		});
 	};
 
+	// D. Home grows until nothing new joins it. Each round:
 	auto grown = true;
 	while (grown && !home.empty())
 	{
 		grown = false;
+		// a) Our own land here that touches home becomes home, and so on along it: Siberia we hold ourselves carries home on to the
+		// subjects beyond it. An outpost cut off from home by sea or someone else's land stays out, and its neighbors with it.
 		for (auto reached = true; reached;)
 		{
 			reached = false;
@@ -1005,6 +1054,8 @@ void EU5::CountryManager::absorbSubjectsNextDoor(Country& country,
 				reached = true;
 			}
 		}
+		// b) Each candidate that touches home joins us, and all its land becomes home, so the next round reaches further. One already
+		// eaten, or no longer ours, is skipped.
 		for (const auto& candidate: candidates)
 		{
 			if (candidate->getLocations().empty() || candidate->getOverlord() != country.getTag())
