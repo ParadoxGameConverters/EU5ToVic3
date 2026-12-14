@@ -12,7 +12,9 @@ EU5::ImplementedObject::ImplementedObject(std::istream& theStream)
 void EU5::ImplementedObject::registerKeys()
 {
 	registerKeyword("object", [this](std::istream& theStream) {
-		object = commonItems::getString(theStream);
+		// object="" is no object.
+		if (auto theObject = commonItems::getString(theStream); !theObject.empty())
+			object = std::move(theObject);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
