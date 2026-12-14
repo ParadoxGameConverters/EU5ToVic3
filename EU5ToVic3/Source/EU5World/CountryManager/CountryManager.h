@@ -81,6 +81,9 @@ class CountryManager: commonItems::parser
 	// Countries holding less than half a Vic3 state, all told, join a neighbor in one of their states: one of their people
 	// when free, one with the same overlord (or the overlord itself) when a subject. locationStates lists each EU5 location's Vic3
 	// provinces by the state they're in, stateSizes counts each state's provinces.
+	// Unlike everything else here, this runs from V3World, after the EU5 world is done: a fragment is measured in Vic3 states, which
+	// only exist once the Vic3 map and the province mappings are loaded. It still merges EU5 countries, before Vic3 cuts the land into
+	// substates, so that everything from there on sees the merged countries.
 	void mergeStateFragments(const std::map<std::string, std::vector<std::string>>& locationStates,
 		 const std::map<std::string, int>& stateSizes,
 		 const ProvinceManager& provinceManager) const;
