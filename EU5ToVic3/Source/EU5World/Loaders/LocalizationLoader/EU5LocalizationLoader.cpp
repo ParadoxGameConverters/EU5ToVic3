@@ -9,7 +9,7 @@ namespace
 {
 bool hasFolderBelowLocalization(const fs::path& fileName, const std::set<std::string>& folderNames)
 {
-	// We only look below the localization folder. Whatever the user named his Steam library or his mod is none of our business.
+	// Only folders below "localization" count. Above it, a Steam library or a mod may be called anything, "replace" included.
 	auto belowLocalization = false;
 	for (const auto& component: fileName.parent_path())
 	{
@@ -150,7 +150,7 @@ std::pair<std::string, std::string> EU5::EU5LocalizationLoader::determineKeyLoca
 	if (keyEndPos == std::string::npos)
 		return blankReturn;
 
-	// Keys have no spaces or quotes in them. If this one does, it's not a key, it's a sentence that lost its way.
+	// Keys have no spaces or quotes in them. A line whose "key" does is a text with a colon in it, not a localization.
 	const auto key = text.substr(keyBeginPos, keyEndPos - keyBeginPos);
 	if (key.find_first_of(" \t\"") != std::string::npos)
 		return blankReturn;
@@ -161,7 +161,7 @@ std::pair<std::string, std::string> EU5::EU5LocalizationLoader::determineKeyLoca
 
 	const auto localizationEndPos = text.find_last_of('"');
 	if (localizationEndPos == quotePos)
-		return blankReturn; // Unterminated value, a single lonely quote. Whatever follows it is not to be trusted.
+		return blankReturn; // A single quote: the value never ends, and the line can't be trusted.
 
 	return std::make_pair(key, text.substr(quotePos + 1, localizationEndPos - quotePos - 1));
 }
@@ -181,7 +181,6 @@ bool EU5::EU5LocalizationLoader::isReplaceFile(const fs::path& fileName)
 
 bool EU5::EU5LocalizationLoader::isUselessFile(const fs::path& fileName)
 {
-	// Event texts are a third of all EU5 localization, in eleven languages, and we have no use for a single line of them.
-	// Not really worth the RAM.
+	// Event texts are a third of all EU5 localization, in eleven languages, and nothing we convert reads them. Skipping them saves the memory.
 	return hasFolderBelowLocalization(fileName, {"events", "qa_debug"});
 }

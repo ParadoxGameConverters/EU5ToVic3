@@ -628,7 +628,7 @@ std::optional<std::string> V3::FlagCrafter::translateTexture(const std::string& 
 	// Vic3 has it, or EU5 does and we bring it along, or a stand-in, or nothing.
 	auto& resolved = resolvedTextures[folder][texture];
 
-	// Vic3 has it? Lovely. Same texture in another format (EU5's pattern_solid.dds is Vic3's pattern_solid.tga) is just as lovely.
+	// Vic3 has it, or has the same texture in another format (EU5's pattern_solid.dds is Vic3's pattern_solid.tga).
 	if (const auto& known = findKnownTexture(folder, texture); known)
 	{
 		if (*known != texture)

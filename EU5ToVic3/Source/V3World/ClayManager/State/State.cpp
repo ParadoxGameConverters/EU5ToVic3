@@ -270,7 +270,7 @@ void V3::State::distributeNonTreatyPortPops(int incomingPops)
 		const auto& landShare = subState->getLandshare();
 		const auto& originalSubStatePopCount = subState->getSubStatePops().getPopCount();
 		if (originalSubStatePopCount <= 0)
-			continue; // Nobody here to multiply. EU4ToVic3 divided by zero here.
+			continue; // Nobody here to multiply, and nothing to divide by.
 		const double newPopCount = originalSubStatePopCount + static_cast<int>(std::round(landShare * incomingPops));
 		const double modifyFactor = newPopCount / originalSubStatePopCount;
 

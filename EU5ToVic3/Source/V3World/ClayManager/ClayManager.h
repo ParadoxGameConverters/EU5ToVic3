@@ -7,9 +7,6 @@
 #include <string>
 #include <vector>
 
-/* EU4ToVic3 also carried a VNColonialMapper and a VanillaBuildingLoader here, both serving VN (Voltaire's Nightmare, an EU4 mod with
- * a 1444-1836 timeline). EU5 has no such thing, so they're gone, along with the vn flag in injectVanillaSubStates. */
-
 namespace EU5
 {
 class ProvinceManager;

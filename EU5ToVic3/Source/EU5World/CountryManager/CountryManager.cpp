@@ -168,7 +168,7 @@ void EU5::CountryManager::linkLocations(const ProvinceManager& provinceManager) 
 		}
 	}
 
-	// Capitals are ours to tell.
+	// Locations don't say whose capital they are, countries do. Each capital location hears it from us.
 	auto capitalCounter = 0;
 	for (const auto& country: countries | std::views::values)
 	{
@@ -641,7 +641,7 @@ void EU5::CountryManager::eatCountry(Country& master, Country& target, const Pro
 		return;
 	Log(LogLevel::Info) << " - " << master.getTag() << " is assimilating " << target.getTag();
 
-	// Cores live in locations too.
+	// Locations list who has a core on them, so the target's cores are rewritten there as well.
 	for (const auto& coreID: target.getCoreLocationIDs())
 		if (const auto& location = provinceManager.getSeenLocationByID(coreID); location)
 		{

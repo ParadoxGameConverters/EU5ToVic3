@@ -101,7 +101,7 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 
 	Log(LogLevel::Info) << "<- Writing Diplomacy";
 	exportDiplomacy(outputName, world.getPoliticalManager());
-	// No diplomatic plays: like EU4ToVic3, we don't start Vic3 at war. EU5's wars are read, but go no further.
+	// No diplomatic plays: we don't start Vic3 at war. EU5's wars are read, but go no further.
 	Log(LogLevel::Progress) << "93 %";
 
 	// Log(LogLevel::Info) << "<- Writing Armed and Unarmed Conflicts";

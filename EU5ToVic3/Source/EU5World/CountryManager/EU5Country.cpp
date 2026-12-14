@@ -130,7 +130,7 @@ void EU5::Country::registerKeys()
 		greatPowerRank = commonItems::getInt(theStream);
 	});
 	registerKeyword("liberty_desire", [this](std::istream& theStream) {
-		// The game knows the token, but a 1337 start save has no subject with any. We take it if it's there.
+		// The game knows the key, but no subject in a 1337 start save carries it. We take it where it's there.
 		libertyDesire = commonItems::getDouble(theStream);
 	});
 	registerKeyword("score", [this](std::istream& theStream) {
@@ -366,7 +366,7 @@ void EU5::Country::eatCountry(Country& target)
 	if (target.tag == tag)
 		return;
 
-	// For weighted averages. Land is what we have, so land it is.
+	// Techs are averaged by the number of locations each of the two holds.
 	auto totalLocations = static_cast<double>(locations.size() + target.locations.size());
 	if (totalLocations == 0.0)
 		totalLocations = 1;

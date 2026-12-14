@@ -69,7 +69,7 @@ std::pair<std::string, std::string> V3::LocalizationLoader::determineKeyLocaliza
 	const auto localizationBeginPos = quotePos + 1;
 	const auto localizationEndPos = text.find_last_of('"', text.size());
 	if (localizationEndPos == quotePos)
-		return blankReturn; // Unterminated value, a single lonely quote. Whatever follows it is not to be trusted.
+		return blankReturn; // A single quote: the value never ends, and the line can't be trusted.
 
 	return std::make_pair(text.substr(keyBeginPos, keyEndPos - keyBeginPos), text.substr(localizationBeginPos, localizationEndPos - localizationBeginPos));
 }

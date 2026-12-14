@@ -233,7 +233,7 @@ bool V3::Character::isCharacterDryAndIncompetent(const EU5::Character& character
 	if (!traits.empty())
 		return false;
 
-	// EU4ToVic3 drew the line at 4 of 18 skill pips. EU5 skills run 0-100, so that's about 70 of 300.
+	// EU5 skills run 0-100 each. Three of them adding up to 70 or less make a poor ruler.
 	const auto sum = character.getADM() + character.getDIP() + character.getMIL();
 	return sum <= 70;
 }
@@ -248,14 +248,14 @@ void V3::Character::convertLeadership(const EU5::Character& character)
 	else
 		return;
 
-	// EU4ToVic3 took the rank from the leader's pips. EU5 commanders lead with their mil, 0-100. Mil 30 makes rank 2, 50 rank 3, 70 rank 4,
-	// and only 90+ makes a rank 5 marshal. An 1828 save had about 380 commanders, 13 of them at 90+.
+	// EU5 commanders lead with their mil, 0-100. Mil 30 makes rank 2, 50 rank 3, 70 rank 4, and only 90+ makes a rank 5 marshal. An 1828 save
+	// had about 380 commanders, 13 of them at 90+.
 	commanderRank = makeCommanderRank(static_cast<int>(std::round(character.getMIL() / 20)));
 }
 
 bool V3::Character::isCommanderSemiDryAndHyperCompetent(const EU5::Character& character) const
 {
-	// EU4ToVic3 drew the line at 22 of 24 leader pips. That's mil 80 for us.
+	// Mil 80 and up, of 100, is hypercompetent.
 	if (traits.size() > 1)
 		return false;
 	if (!general && !admiral)

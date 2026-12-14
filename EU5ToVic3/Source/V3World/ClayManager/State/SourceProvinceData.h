@@ -8,8 +8,7 @@
 
 /* This data is transferred from eu5 locations to v3 chunks, then passed along to v3 substates and then processed there.
  *
- * EU4ToVic3 carried popRatios (demographics reconstructed from province history), an investmentFactor (pop shaping) and a
- * territorialCore flag here. EU5 has actual pops, so we carry those instead, and the pop shaping machinery is gone entirely.
+ * EU5 has actual pops, so every location brings its own people along, and its buildings, raw material and rank for the economy.
  */
 
 namespace V3

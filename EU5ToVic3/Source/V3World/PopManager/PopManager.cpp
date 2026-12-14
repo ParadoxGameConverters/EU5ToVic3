@@ -545,7 +545,7 @@ int V3::PopManager::generatePopCountForNormalSubState(const std::shared_ptr<SubS
 	const auto& state = subState->getHomeState();
 	const auto totalWeight = state->getTotalSubStateWeight();
 	if (!subState->getWeight() || totalWeight <= 0)
-		return 0; // Weightless substates in weightless states get nothing. EU4ToVic3 divided by zero here.
+		return 0; // Weightless substates in weightless states get nothing.
 
 	const double subStateWeightRatio = *subState->getWeight() / totalWeight;
 

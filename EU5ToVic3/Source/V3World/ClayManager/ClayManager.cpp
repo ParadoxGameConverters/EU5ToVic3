@@ -921,7 +921,7 @@ void V3::ClayManager::squashAllSubStates(const PoliticalManager& politicalManage
 		{
 			if (!subState->getOwner())
 			{
-				// By now everyone should have an owner, decentralized countries included. EU4ToVic3 would crash here.
+				// By now everyone should have an owner, decentralized countries included. One without can't be filed under a tag.
 				Log(LogLevel::Warning) << "Substate in " << stateName << " has no owner at squashing time! Ditching.";
 				continue;
 			}
@@ -1150,11 +1150,11 @@ void V3::ClayManager::designatePortSites(const std::map<std::string, std::shared
 {
 	Log(LogLevel::Info) << "-> Designating port sites.";
 
-	// EU4ToVic3 gave every coastal state a port. Ports are expensive to staff and feed, and a market only needs one where its land
-	// breaks: one port per landmass a country holds, in its most populous coastal substate. The capital's landmass gets its port
-	// regardless of overseas holdings - every coastal country needs one to trade - in the capital itself if that's on the coast.
+	// A port is expensive to staff and feed, and a market only needs one where its land breaks: one port per landmass a country holds,
+	// in its most populous coastal substate. The capital's landmass gets its port regardless of overseas holdings - every coastal country
+	// needs one to trade - in the capital itself if that's on the coast.
 	auto counter = 0;
-	auto eu4Counter = 0; // what the old way would have built, for the log.
+	auto coastalCounter = 0; // what a port in every coastal substate would come to, for the log.
 	for (const auto& country: countries | std::views::values)
 	{
 		if (!country->getSourceCountry() || country->getProcessedData().type == "decentralized")
@@ -1167,7 +1167,7 @@ void V3::ClayManager::designatePortSites(const std::map<std::string, std::shared
 			{
 				if (!subState->isCoastal() || !subState->getVanillaBuildingElements().empty())
 					continue; // vanilla imports bring their own buildings.
-				++eu4Counter;
+				++coastalCounter;
 				if (subState->isCapital())
 				{
 					site = subState; // capital first.
@@ -1186,7 +1186,7 @@ void V3::ClayManager::designatePortSites(const std::map<std::string, std::shared
 		}
 	}
 
-	Log(LogLevel::Info) << "<> " << counter << " port sites designated, where a port in every coastal substate would make " << eu4Counter << ".";
+	Log(LogLevel::Info) << "<> " << counter << " port sites designated, where a port in every coastal substate would make " << coastalCounter << ".";
 }
 
 std::shared_ptr<V3::SuperRegion> V3::ClayManager::getParentSuperRegion(const std::string& regionName) const

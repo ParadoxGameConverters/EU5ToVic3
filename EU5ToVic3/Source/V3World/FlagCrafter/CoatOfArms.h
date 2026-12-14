@@ -6,8 +6,8 @@
 #include <vector>
 
 /* A Vic3 coat of arms as we'll write it into common/coat_of_arms/coat_of_arms. Everything in here is already translated and checked
- * against Vic3: textures exist in Vic3 (we never ship any), colors are Vic3 named colors, colorN references or rgb literals, parents are
- * coats we write ourselves. Values are ready for direct dump. These values are open to ease management.
+ * against Vic3: textures are Vic3's own or ones we bring along from EU5, colors are Vic3 named colors, colorN references or rgb literals,
+ * parents are coats we write ourselves. Values are ready for direct dump. These values are open to ease management.
  */
 
 namespace V3

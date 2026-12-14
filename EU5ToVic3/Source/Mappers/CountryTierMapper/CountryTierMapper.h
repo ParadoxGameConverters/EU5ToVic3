@@ -4,8 +4,8 @@
 #include "Parser.h"
 #include <filesystem>
 
-/* EU4ToVic3 had a vanilla and a VN (Voltaire's Nightmare) block here, keyed on EU4's numeric government rank. EU5 ranks are named
- * (rank_county, rank_duchy, rank_kingdom, rank_empire) and there is no VN, so we keep a single list, first match wins. */
+/* EU5 ranks are named (rank_county, rank_duchy, rank_kingdom, rank_empire). Each link takes a rank, and optionally a largest size, to a
+ * Vic3 tier. One list, first match wins. */
 
 namespace mappers
 {

@@ -12,16 +12,15 @@
 #include <set>
 #include <string>
 
-/* EU4ToVic3's FlagCrafter painted TGAs out of EU4 flag colors and emblems. EU5 has none of that: its flags are coats of arms, the very same
- * Jomini CoA script Vic3 reads, so we carry them over as text. No pixels get harmed.
+/* EU5 flags are coats of arms, the very same Jomini CoA script Vic3 reads, so we carry them over as text and paint nothing.
  *
  * For every country, in order:
- *  1. Vanilla Vic3 tags with a flag (a flag definition list or a coat of arms named after the tag) keep it. Same as EU4ToVic3.
+ *  1. Vanilla Vic3 tags with a flag (a flag definition list or a coat of arms named after the tag) keep it.
  *  2. A flag_code from country_mappings.txt that names a Vic3 coat of arms gets used.
  *  3. The EU5 country's own coat of arms: the save's flag key, through EU5's flag definition lists as far as we can evaluate them, into a
  *     coat of arms that we translate to Vic3 (and its subs' parents with it). If EU5 would show a different coat for a monarchy, a republic
  *     or a theocracy, those become Vic3 flag variants with Vic3's own government triggers. Every carried coat gets the four Vic3 variants
- *     EU4ToVic3 had: monarchy and republic (EU5's own if it has one, otherwise a tricolor of the coat's colors with its main charge), and
+ *     as well: monarchy and republic (EU5's own if it has one, otherwise a tricolor of the coat's colors with its main charge), and
  *     communist and fascist, crafted from the coat's colors and charge.
  *  4. Anyone still flagless (generated decentralized nations, broken saves) gets a plain coat made from their map color. Never nothing.
  *

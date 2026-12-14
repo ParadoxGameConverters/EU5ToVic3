@@ -28,14 +28,14 @@ void mappers::CoASubstitutionMapper::registerKeys()
 	for (const auto& folder: {"colored_emblems", "textured_emblems", "patterns"})
 		registerKeyword(folder, [this, folder](std::istream& theStream) {
 			currentFolder = folder;
-			sectionParser.parseStream(theStream); // patterns = 7, someone's been editing, is a lone value and nothing more.
+			sectionParser.parseStream(theStream); // A section turned into a lone value (patterns = 7) holds no links and reads as empty.
 		});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	sectionParser.registerKeyword("link", [this](std::istream& theStream) {
 		const CoASubstitutionMapping mapping(theStream);
 		if (mapping.foundScalar() || mapping.getVic3Texture().empty())
-			return; // Nothing to stand in. Intentional or not, we can't use it.
+			return; // A link without a Vic3 texture has nothing to stand in with.
 		for (const auto& eu5Texture: mapping.getEU5Textures())
 			substitutions[currentFolder].emplace(eu5Texture, mapping.getVic3Texture()); // First one wins.
 	});

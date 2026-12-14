@@ -2,7 +2,7 @@
 #define EU5_EMBLEM_INSTANCE_H
 #include "Parser.h"
 
-/* Same as CK3ToEU4's EmblemInstance, but we don't render anything, so we keep only what's actually written down and let Vic3 fill in its
+/* Where and how an emblem or a sub-coat is drawn. We render nothing, so we keep only what's actually written down and let Vic3 fill in its
  * own defaults for the rest. */
 
 namespace EU5

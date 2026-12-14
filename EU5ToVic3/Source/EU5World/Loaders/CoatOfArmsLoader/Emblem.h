@@ -4,7 +4,7 @@
 #include "Parser.h"
 #include <map>
 
-/* A colored or textured emblem, CK3ToEU4 style. Colors stay as written, as they can be a named color ("red"), a reference to the coat's own
+/* A colored or textured emblem of a coat of arms. Colors stay as written, as they can be a named color ("red"), a reference to the coat's own
  * colors ("color2"), or a literal we normalize to "rgb { r g b }". It's Vic3 side's job to figure out what each means over there.
  */
 

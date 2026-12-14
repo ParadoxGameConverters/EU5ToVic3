@@ -39,7 +39,7 @@ bool mappers::CountryMapper::tagIsDynamic(const std::string& tag) const
 	if (dynamicallyGeneratedTags.contains(tag))
 		return true;
 
-	// Generally a strong check for colonial tags, eg. C04. Can be used for other purposes.
+	// Anything shaped like a generated tag - a letter and two digits, X12 - counts as one, whoever generated it.
 	// Mangled saves can carry non-ascii tags, and is* functions don't take kindly to negative chars.
 	return isalpha(static_cast<unsigned char>(tag[0])) && isdigit(static_cast<unsigned char>(tag[1])) && isdigit(static_cast<unsigned char>(tag[2]));
 }
@@ -52,7 +52,7 @@ bool mappers::CountryMapper::tagIsNonCanon(const std::string& tag) const
 	if (dynamicallyGeneratedTags.contains(tag))
 		return true;
 
-	// A truism for non-canon countries, generally both dynamic C04, and converter-generated (by CK3toEU4), eg. Z0A, Y0B..
+	// So is anything shaped like a generated tag: a letter, a digit, and a digit or a letter (X12, X0A).
 	return isalpha(static_cast<unsigned char>(tag[0])) && isdigit(static_cast<unsigned char>(tag[1])) && isalnum(static_cast<unsigned char>(tag[2]));
 }
 
@@ -100,8 +100,7 @@ bool mappers::CountryMapper::tagIsAlreadyAssigned(const std::string& v3Tag) cons
 
 std::optional<std::string> mappers::CountryMapper::getV3Tag(const std::string& eu5Tag) const
 {
-	// EU4ToVic3 overrode EU4's REB/PIR/NAT pseudo-tags into REB here.
-	// TODO: EU5 - check whether EU5 saves carry rebel-like pseudo-countries and override them here if so.
+	// EU5's pseudo-countries (DUMMY, pirates, mercenaries) never get this far: EU5::CountryManager::filterDeadNations drops them.
 
 	if (eu5TagToV3TagMap.contains(eu5Tag))
 		return eu5TagToV3TagMap.at(eu5Tag);
@@ -231,7 +230,7 @@ void mappers::CountryMapper::relink(const std::string& eu5tag, const std::string
 {
 	if (!eu5TagToV3TagMap.contains(eu5tag))
 	{
-		// EU4ToVic3 complained here and then went on to .at() a missing key. We complain and bail.
+		// Nothing to relink, and going on would ask the map for a key it doesn't have.
 		Log(LogLevel::Warning) << "Relinking eu5 tag " + eu5tag + " failed, it was never linked!";
 		return;
 	}

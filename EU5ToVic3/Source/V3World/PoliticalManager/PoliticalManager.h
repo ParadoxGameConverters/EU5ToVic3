@@ -28,7 +28,7 @@
 #include <string>
 #include <vector>
 
-/* PoliticalManager, ported from EU4ToVic3: the country container, vanilla countries, EU5 country import, decentralized countries for
+/* PoliticalManager: the country container, vanilla countries, EU5 country import, decentralized countries for
  * leftover clay, conversion of all three kinds of countries, westernization, tech, laws, and diplomacy: subjects, treaties, power blocs
  * (the HRE among them), rivals and truces.
  *
@@ -37,12 +37,12 @@
  * Major formables are fitted to the world: they take in converted cultures of their heritage living on their land, and their territory
  * grows to the states nearby where their cultures are most of the people. The rest of each block goes out as vanilla wrote it.
  *
- * Incorporation, treaty ports and colonial claims are EU4ToVic3's: states away from the capital's region are incorporated only if
+ * Incorporation, treaty ports and colonial claims: states away from the capital's region are incorporated only if
  * they're someone's homeland the citizenship law accepts, lone port provinces far from home become treaty ports, and colonial nations
  * claim the decentralized land around them.
  *
- * Colonial tag replacement is EU4ToVic3's too. colonial_tags.txt speaks only Vic3 (capital states and colonial regions), so it is copied
- * as is. EU5 colonial nations come with dynamic tags (AAA56) and are mapped to generated ones (X12), which is what gets replaced.
+ * Colonial tag replacement: colonial_tags.txt speaks only Vic3 (capital states and colonial regions). EU5 colonial nations come with
+ * dynamic tags (AAA56) and are mapped to generated ones (X12), which is what gets replaced.
  */
 
 namespace EU5

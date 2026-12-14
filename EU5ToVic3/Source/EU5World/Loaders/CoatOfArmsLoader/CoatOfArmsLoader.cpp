@@ -23,7 +23,7 @@ void EU5::CoatOfArmsLoader::loadCoatsOfArms(const commonItems::ModFilesystem& mo
 		}
 	clearRegisteredKeywords();
 
-	// EU5's textures stay where they are. Vic3 draws with its own, see FlagCrafter.
+	// Only the script is loaded here. Which textures the coats draw with, and where Vic3 gets them from, is FlagCrafter's business.
 	Log(LogLevel::Info) << "<> " << coatsOfArms.size() << " coats of arms loaded.";
 }
 

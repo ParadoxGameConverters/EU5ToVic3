@@ -24,7 +24,7 @@ std::vector<std::string> sortLaws(const std::map<std::string, std::pair<double, 
 				 return true;
 			 if (b.second.first > a.second.first)
 				 return false;
-			 // A draw goes to the less progressive law. EU4ToVic3 went the other way, and its countries ended up with laws they couldn't afford.
+			 // A draw goes to the less progressive law. The more progressive one tends to need institutions the country can't afford.
 			 return a.second.second < b.second.second;
 		 });
 
@@ -112,10 +112,9 @@ std::optional<std::string> mappers::LawMapper::grantLawFromGroup(const std::stri
 	}
 
 	// failing all, well, look to "unselections" - laws that don't match at all but that aren't technically forbidden.
-	// EU4ToVic3 picked the most progressive one. Too-progressive laws are what drove its countries into bankruptcy, with institutions
-	// they couldn't pay for and industry their pops couldn't staff, so we pick the cheapest one instead: one that needs no institution
-	// if at all possible, and the least progressive of those. No worries at picking ancient laws (slave trade and such) since law_map.txt
-	// lists them only where they belong, and only listed laws are ever considered.
+	// We pick the cheapest one: one that needs no institution if at all possible, and the least progressive of those. A too progressive law
+	// brings institutions the country can't pay for and industry its pops can't staff. No worries at picking ancient laws (slave trade and
+	// such) since law_map.txt lists them only where they belong, and only listed laws are ever considered.
 	if (const auto& cheapest = pickCheapestLaw(nonBlockedLaws); cheapest)
 		return cheapest;
 
@@ -143,8 +142,8 @@ bool mappers::LawMapper::isLawBlocked(const std::string& lawName, const std::set
 	}
 
 	// unlocking_laws from our own group are about enacting a law in-game (legacy slavery only comes after the slave trade). At game start
-	// we set laws, we don't enact them, and a group holds one law only, so those can never be met and don't count. EU4ToVic3 never
-	// handed out legacy slavery because of this.
+	// we set laws, we don't enact them, and a group holds one law only, so those can never be met and don't count. Counting them would
+	// keep legacy slavery from everyone.
 	std::set<std::string> requiredLaws;
 	for (const auto& requiredLaw: law.requiredLaws)
 		if (!laws.contains(requiredLaw) || laws.at(requiredLaw).group != law.group)

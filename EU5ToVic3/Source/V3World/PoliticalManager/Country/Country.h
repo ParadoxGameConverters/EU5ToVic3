@@ -20,12 +20,9 @@
 
 extern commonItems::Color::Factory laFabricaDeColor;
 
-/* V3 Country, ported from EU4ToVic3: vanilla definitions, the source country, substates, pop counts, conversion from EU5 (color, names,
+/* V3 Country: vanilla definitions, the source country, substates, pop counts, conversion from EU5 (color, names,
  * capital, cultures, religion, tier), westernization, literacy, wealth and techs, and the V3-side tech/law queries substates use for
  * infrastructure and buildings, and the economy's sectors, budgets and bureaucracy.
- *
- * TODO: EU5 - deferred until their mappers and the EU5 source side exist:
- *  - custom colors
  */
 
 namespace EU5

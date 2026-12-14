@@ -4,7 +4,7 @@
 #include "Parser.h"
 #include <set>
 
-/* Same as EU4ToVic3's: we only want the names of whatever's defined at the top of a folder - coats of arms or flag definition lists.
+/* We only want the names of whatever's defined at the top of a folder - coats of arms or flag definition lists.
  * Both are littered with @variables, which we resolve first so @[ 333 / 768 ] doesn't masquerade as a coat named "333".
  */
 

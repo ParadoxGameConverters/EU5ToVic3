@@ -13,7 +13,8 @@ void EU5::CultureLoader::loadCultures(const commonItems::ModFilesystem& modFS, c
 {
 	registerKeys(colorFactory);
 
-	// Order matters only for verification, which comes at the end, but it's nice to go from the bottom up.
+	// Languages point at families, cultures at languages and groups. Nothing checks those pointers until all four are loaded, so any order
+	// would do; this one goes from what is pointed at to what points.
 	for (const auto& file: modFS.GetAllFilesInFolder("in_game/common/language_families"))
 		if (file.extension() == ".txt")
 			languageFamiliesParser.parseFile(file);
