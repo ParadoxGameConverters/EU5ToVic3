@@ -979,23 +979,49 @@ void EU5::CountryManager::absorbSubjectsNextDoor(Country& country,
 	// It goes location by location, but only over our land and our subjects', with the adjacencies already loaded, so it's quick.
 
 	// A. The candidates: our colonies and subjects based here, as steps 1 and 2 of the cleanup left them.
+	const auto candidates = gatherAbsorbCandidates(subjects, extreme);
+
+	// B. Home: our land off this continent, and our subjects' there, as far as it reaches our capital overland.
+	auto home = mapHome(country, region, regionManager, locationAdjacencies);
+
+	// C. Our own land here that home hasn't reached yet.
+	std::set<std::string> ownHere;
+	for (const auto& location: country.getLocations())
+		if (regionManager.locationIsInRegion(location->getName(), region))
+			ownHere.emplace(location->getName());
+
+	// D. Home grows until nothing new joins it. Each round, our own land here that connects to home becomes home: Siberia we hold
+	// ourselves carries home on to the subjects beyond it, while an outpost cut off by sea or someone else's land stays out, and its
+	// neighbors with it. Then each candidate touching home joins us, and its land becomes home, so the next round reaches further.
+	if (home.empty())
+		return;
+	do
+		spreadAcross(home, ownHere, locationAdjacencies);
+	while (absorbCandidatesTouchingHome(country, candidates, home, provinceManager, locationAdjacencies, tally));
+}
+
+std::vector<std::shared_ptr<EU5::Country>> EU5::CountryManager::gatherAbsorbCandidates(const ColonialSubjects& subjects, const bool extreme)
+{
 	std::vector<std::shared_ptr<Country>> candidates;
 	for (const auto& regionals: subjects.coloniesByRegion | std::views::values)
 		candidates.insert(candidates.end(), regionals.begin(), regionals.end());
 	if (!extreme) // extreme folded these into the above already.
 		for (const auto& regionals: subjects.otherSubjectsByRegion | std::views::values)
 			candidates.insert(candidates.end(), regionals.begin(), regionals.end());
+	return candidates;
+}
 
-	// B. Our own land, off this continent and on it.
-	std::set<std::string> ownThere; // our land off this continent, and our subjects' there
-	std::set<std::string> ownHere;  // our land on this continent that home hasn't reached yet
+std::set<std::string> EU5::CountryManager::mapHome(const Country& country,
+	 const std::string& region,
+	 const RegionManager& regionManager,
+	 const mappers::CoastalMapper& locationAdjacencies) const
+{
+	// Our land off this continent.
+	std::set<std::string> ownThere;
 	for (const auto& location: country.getLocations())
-	{
-		if (regionManager.locationIsInRegion(location->getName(), region))
-			ownHere.emplace(location->getName());
-		else
+		if (!regionManager.locationIsInRegion(location->getName(), region))
 			ownThere.emplace(location->getName());
-	}
+
 	// Our subjects based off this continent count as ours for the way there, as Russia reaches its Urals past its fiefdoms. They stay
 	// subjects all the same: nobody here eats them. Personal unions and trade companies aren't ours to pass through.
 	for (const auto& subjectTag: country.getSubjects())
@@ -1009,69 +1035,70 @@ void EU5::CountryManager::absorbSubjectsNextDoor(Country& country,
 				ownThere.emplace(location->getName());
 	}
 
-	// C. Home: that land as far as it reaches our capital overland, found by spreading from the capital across it. An exclave
-	// elsewhere carries nobody to us. Without our capital in hand there's no home and nobody joins.
+	// Home is as much of it as reaches our capital overland. An exclave elsewhere carries nobody to us. Without our capital in hand
+	// there's no home and nobody joins.
 	std::set<std::string> home;
-	if (ownThere.contains(country.getCapital()))
+	if (ownThere.erase(country.getCapital()))
 	{
-		std::queue<std::string> frontier;
-		frontier.emplace(country.getCapital());
 		home.emplace(country.getCapital());
-		while (!frontier.empty())
-		{
-			const auto locationName = frontier.front();
-			frontier.pop();
-			for (const auto& neighbor: locationAdjacencies.getAdjacencies(locationName))
-				if (ownThere.contains(neighbor) && home.emplace(neighbor).second)
-					frontier.emplace(neighbor);
-		}
+		spreadAcross(home, ownThere, locationAdjacencies);
 	}
-	const auto bordersHome = [&home, &locationAdjacencies](const std::string& locationName) {
-		return std::ranges::any_of(locationAdjacencies.getAdjacencies(locationName), [&home](const auto& neighbor) {
-			return home.contains(neighbor);
-		});
+	return home;
+}
+
+bool EU5::CountryManager::touches(const std::string& locationName, const std::set<std::string>& area, const mappers::CoastalMapper& locationAdjacencies)
+{
+	return std::ranges::any_of(locationAdjacencies.getAdjacencies(locationName), [&area](const auto& neighbor) {
+		return area.contains(neighbor);
+	});
+}
+
+void EU5::CountryManager::spreadAcross(std::set<std::string>& reached, std::set<std::string>& area, const mappers::CoastalMapper& locationAdjacencies)
+{
+	// Start from whatever of the area touches what's reached, then walk on through the area.
+	std::queue<std::string> frontier;
+	for (const auto& locationName: area)
+		if (touches(locationName, reached, locationAdjacencies))
+			frontier.emplace(locationName);
+	while (!frontier.empty())
+	{
+		const auto locationName = frontier.front();
+		frontier.pop();
+		if (!area.erase(locationName))
+			continue; // reached already
+		reached.emplace(locationName);
+		for (const auto& neighbor: locationAdjacencies.getAdjacencies(locationName))
+			if (area.contains(neighbor))
+				frontier.emplace(neighbor);
+	}
+}
+
+bool EU5::CountryManager::absorbCandidatesTouchingHome(Country& country,
+	 const std::vector<std::shared_ptr<Country>>& candidates,
+	 std::set<std::string>& home,
+	 const ProvinceManager& provinceManager,
+	 const mappers::CoastalMapper& locationAdjacencies,
+	 ColonialCleanupTally& tally) const
+{
+	const auto touchesHome = [&home, &locationAdjacencies](const auto& location) {
+		return touches(location->getName(), home, locationAdjacencies);
 	};
 
-	// D. Home grows until nothing new joins it. Each round:
-	auto grown = true;
-	while (grown && !home.empty())
+	auto joined = false;
+	for (const auto& candidate: candidates)
 	{
-		grown = false;
-		// a) Our own land here that touches home becomes home, and so on along it: Siberia we hold ourselves carries home on to the
-		// subjects beyond it. An outpost cut off from home by sea or someone else's land stays out, and its neighbors with it.
-		for (auto reached = true; reached;)
-		{
-			reached = false;
-			for (auto locationItr = ownHere.begin(); locationItr != ownHere.end();)
-			{
-				if (!bordersHome(*locationItr))
-				{
-					++locationItr;
-					continue;
-				}
-				home.emplace(*locationItr);
-				locationItr = ownHere.erase(locationItr);
-				reached = true;
-			}
-		}
-		// b) Each candidate that touches home joins us, and all its land becomes home, so the next round reaches further. One already
-		// eaten, or no longer ours, is skipped.
-		for (const auto& candidate: candidates)
-		{
-			if (candidate->getLocations().empty() || candidate->getOverlord() != country.getTag())
-				continue;
-			const auto touches = std::ranges::any_of(candidate->getLocations(), [&bordersHome](const auto& location) {
-				return bordersHome(location->getName());
-			});
-			if (!touches)
-				continue;
-			for (const auto& location: candidate->getLocations())
-				home.emplace(location->getName());
-			eatCountry(country, *candidate, provinceManager);
-			++tally.absorbed;
-			grown = true;
-		}
+		// One already eaten, or no longer ours, is skipped.
+		if (candidate->getLocations().empty() || candidate->getOverlord() != country.getTag())
+			continue;
+		if (!std::ranges::any_of(candidate->getLocations(), touchesHome))
+			continue;
+		for (const auto& location: candidate->getLocations())
+			home.emplace(location->getName());
+		eatCountry(country, *candidate, provinceManager);
+		++tally.absorbed;
+		joined = true;
 	}
+	return joined;
 }
 
 int EU5::CountryManager::sumHoldings(const std::map<std::string, int>& held)

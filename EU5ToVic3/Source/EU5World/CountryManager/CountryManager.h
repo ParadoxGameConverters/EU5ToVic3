@@ -156,6 +156,24 @@ class CountryManager: commonItems::parser
 		 const mappers::CoastalMapper& locationAdjacencies,
 		 bool extreme,
 		 ColonialCleanupTally& tally) const;
+	// Our colonies and subjects based on this continent, the ones that may join us.
+	[[nodiscard]] static std::vector<std::shared_ptr<Country>> gatherAbsorbCandidates(const ColonialSubjects& subjects, bool extreme);
+	// Our land off this continent, and our subjects' there, as far as it reaches our capital overland.
+	[[nodiscard]] std::set<std::string> mapHome(const Country& country,
+		 const std::string& region,
+		 const RegionManager& regionManager,
+		 const mappers::CoastalMapper& locationAdjacencies) const;
+	// Whether the location borders any of the area.
+	[[nodiscard]] static bool touches(const std::string& locationName, const std::set<std::string>& area, const mappers::CoastalMapper& locationAdjacencies);
+	// Moves into reached whatever of area connects to it overland, through area itself.
+	static void spreadAcross(std::set<std::string>& reached, std::set<std::string>& area, const mappers::CoastalMapper& locationAdjacencies);
+	// Candidates touching home join us, and their land becomes home. Tells whether anyone joined.
+	[[nodiscard]] bool absorbCandidatesTouchingHome(Country& country,
+		 const std::vector<std::shared_ptr<Country>>& candidates,
+		 std::set<std::string>& home,
+		 const ProvinceManager& provinceManager,
+		 const mappers::CoastalMapper& locationAdjacencies,
+		 ColonialCleanupTally& tally) const;
 	[[nodiscard]] bool cultureSurvivesInCores(const Country& country, const ProvinceManager& provinceManager) const;
 	[[nodiscard]] static bool isSameColor(const commonItems::Color& a, const commonItems::Color& b);
 	[[nodiscard]] static int sumHoldings(const std::map<std::string, int>& held);
