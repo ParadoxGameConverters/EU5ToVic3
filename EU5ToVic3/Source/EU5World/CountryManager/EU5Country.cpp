@@ -354,7 +354,10 @@ void EU5::Country::eatCountry(Country& target)
 	if (target.tag == tag)
 		return;
 
-	// Techs are averaged by the number of locations each of the two holds.
+	// A Vic3 country has one tech level, so when peers merge (a German union, a shogunate), the merger's techs are those of all its land:
+	// averaged by the number of locations each of the two holds. Our own subjects get no say. A big backward subject we take in
+	// is still ruled by us, and shouldn't drag us down with it.
+	const auto ownSubject = target.overlord == tag;
 	auto totalLocations = static_cast<double>(locations.size() + target.locations.size());
 	if (totalLocations == 0.0)
 		totalLocations = 1;
@@ -371,10 +374,13 @@ void EU5::Country::eatCountry(Country& target)
 		}
 		ownedLocationIDs.insert(ownedLocationIDs.end(), target.ownedLocationIDs.begin(), target.ownedLocationIDs.end());
 
-		admTech = myWeight * admTech + targetWeight * target.admTech;
-		dipTech = myWeight * dipTech + targetWeight * target.dipTech;
-		milTech = myWeight * milTech + targetWeight * target.milTech;
-		prestige = myWeight * prestige + targetWeight * target.prestige;
+		if (!ownSubject)
+		{
+			admTech = myWeight * admTech + targetWeight * target.admTech;
+			dipTech = myWeight * dipTech + targetWeight * target.dipTech;
+			milTech = myWeight * milTech + targetWeight * target.milTech;
+			prestige = myWeight * prestige + targetWeight * target.prestige;
+		}
 		population += target.population;
 		gold += target.gold;
 	}

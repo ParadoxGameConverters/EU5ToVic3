@@ -336,6 +336,46 @@ TEST(EU5World_CountryTests, greatPowersAreTheTopEight)
 	EXPECT_FALSE(EU5::Country(unranked, 3).isGP());
 }
 
+TEST(EU5World_CountryTests, peersMergingAverageTheirTechsByLand)
+{
+	EU5::Country bavaria("BAV", 1);
+	bavaria.setTechs(10, 20, 30);
+	bavaria.addLocation(prepLocation(1, "", {}));
+	bavaria.addLocation(prepLocation(2, "", {}));
+	bavaria.addLocation(prepLocation(3, "", {}));
+	EU5::Country nuremberg("NUR", 2);
+	nuremberg.setTechs(50, 60, 70);
+	nuremberg.addLocation(prepLocation(4, "", {}));
+
+	bavaria.eatCountry(nuremberg);
+
+	// Three parts Bavaria, one part Nuremberg.
+	EXPECT_DOUBLE_EQ(20, bavaria.getAdmTech());
+	EXPECT_DOUBLE_EQ(30, bavaria.getDipTech());
+	EXPECT_DOUBLE_EQ(40, bavaria.getMilTech());
+	EXPECT_EQ(4, bavaria.getLocations().size());
+}
+
+TEST(EU5World_CountryTests, eatingOurOwnSubjectKeepsOurTechs)
+{
+	EU5::Country portugal("POR", 1);
+	portugal.setTechs(50, 60, 70);
+	portugal.addLocation(prepLocation(1, "", {}));
+	EU5::Country colony("CNA", 2);
+	colony.setOverlord("POR", "colonial_nation");
+	colony.setTechs(10, 20, 30);
+	colony.addLocation(prepLocation(2, "", {}));
+	colony.addLocation(prepLocation(3, "", {}));
+	colony.addLocation(prepLocation(4, "", {}));
+
+	portugal.eatCountry(colony);
+
+	EXPECT_DOUBLE_EQ(50, portugal.getAdmTech());
+	EXPECT_DOUBLE_EQ(60, portugal.getDipTech());
+	EXPECT_DOUBLE_EQ(70, portugal.getMilTech());
+	EXPECT_EQ(4, portugal.getLocations().size());
+}
+
 TEST(EU5World_CountryTests, colonialSubjectsAreColonies)
 {
 	EU5::Country colony("CNA", 1);
