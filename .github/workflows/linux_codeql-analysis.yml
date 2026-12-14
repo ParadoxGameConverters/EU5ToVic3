@@ -41,7 +41,7 @@ jobs:
       run: cmake --preset x64-release-linux
 
     - name: Build solution
-      run: cmake --build --preset build-x64-release-linux --target EU5ToVic3Converter EU5ToVic3Tests -- -j40
+      run: cmake --build --preset build-x64-release-linux --target EU5ToVic3Converter EU5ToVic3Tests
 
     - name: Run Tests
       run: |
