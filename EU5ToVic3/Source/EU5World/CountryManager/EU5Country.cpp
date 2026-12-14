@@ -16,19 +16,6 @@ constexpr int GREAT_POWER_COUNT = 8;
 
 // How far must a societal value lean (-100 to 100) before it says something about us?
 constexpr int SOCIETAL_VALUE_LEANING = 30;
-
-std::set<std::string> getObjects(std::istream& theStream)
-{
-	// Reforms and privileges come as { { date=1333.4.1 days=730 object=alsno_stadga } { ... } }. We're after the objects.
-	std::set<std::string> objects;
-	for (const auto& blob: commonItems::blobList(theStream).getBlobs())
-	{
-		auto blobStream = std::stringstream(blob);
-		if (const EU5::ImplementedObject implemented(blobStream); implemented.getObject())
-			objects.emplace(*implemented.getObject());
-	}
-	return objects;
-}
 } // namespace
 
 EU5::Country::Country(std::string theTag, const int theID): tag(std::move(theTag)), countryID(theID)
@@ -201,11 +188,11 @@ void EU5::Country::registerGovernmentKeys()
 		lawsParser.parseStream(theStream);
 	});
 	governmentParser.registerKeyword("implemented_reforms", [this](std::istream& theStream) {
-		const auto& theReforms = getObjects(theStream);
+		const auto& theReforms = getImplementedObjects(theStream);
 		reforms.insert(theReforms.begin(), theReforms.end());
 	});
 	governmentParser.registerKeyword("implemented_privileges", [this](std::istream& theStream) {
-		const auto& thePrivileges = getObjects(theStream);
+		const auto& thePrivileges = getImplementedObjects(theStream);
 		privileges.insert(thePrivileges.begin(), thePrivileges.end());
 	});
 	governmentParser.registerKeyword("societal_values", [this](std::istream& theStream) {
