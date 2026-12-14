@@ -1,6 +1,9 @@
 #include "Configuration.h"
 #include "ConverterVersion.h"
 #include "gtest/gtest.h"
+#include <chrono>
+#include <filesystem>
+#include <fstream>
 #include <gmock/gmock-matchers.h>
 #include <sstream>
 #include <stdexcept>
@@ -266,17 +269,83 @@ TEST(ConfigurationTests, GarbageStartDateDefaultsWithWarnings)
 	EXPECT_EQ(Configuration::STARTDATE::Vanilla, configuration2.configBlock.startDate);
 }
 
-TEST(ConfigurationTests, EU5VersionIsReadFromContinueGameInDocuments)
+namespace
 {
+// EU5 1.4 (both the minimum and the maximum), as configurables/version.txt has it.
+commonItems::ConverterVersion EU5Only14()
+{
+	std::stringstream versionInput;
+	versionInput << "minSource = \"1.4\"\n";
+	versionInput << "maxSource = \"1.4\"\n";
+	commonItems::ConverterVersion converterVersion;
+	converterVersion.loadVersion(versionInput);
+	return converterVersion;
+}
+
+// Writes a documents folder whose continue_game.json is an hour younger or older than the test installation's eu5 executable.
+void writeContinueGame(const std::filesystem::path& folder, const std::string& version, const std::chrono::hours& ageAgainstExe)
+{
+	std::filesystem::create_directories(folder);
+	const auto continueGame = folder / "continue_game.json";
+	std::ofstream(continueGame) << "{\n\t\"rawGameVersion\":\t\"" << version << "\"\n}\n";
+	std::filesystem::last_write_time(continueGame, std::filesystem::last_write_time("TestFiles/eu5installation/binaries/eu5") + ageAgainstExe);
+}
+} // namespace
+
+TEST(ConfigurationTests, EU5VersionIsReadFromContinueGameSavedAfterTheUpdate)
+{
+	writeContinueGame("TestFiles/eu5documentsFresh", "1.4.9", std::chrono::hours(1));
 	std::stringstream configurationInput;
 	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
 	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
-	configurationInput << "EU5DocumentsDirectory = \"TestFiles\"\n"; // continue_game.json is here.
-	const commonItems::ConverterVersion converterVersion;
-	const auto configuration = Configuration(configurationInput, converterVersion);
+	configurationInput << "EU5DocumentsDirectory = \"TestFiles/eu5documentsFresh\"\n";
+	const auto configuration = Configuration(configurationInput, EU5Only14());
 
 	ASSERT_TRUE(configuration.getEU5Version());
 	EXPECT_EQ("1.4.9", configuration.getEU5Version()->toShortString());
+}
+
+TEST(ConfigurationTests, TooOldEU5VersionFromContinueGameSavedAfterTheUpdateThrowsException)
+{
+	writeContinueGame("TestFiles/eu5documentsFreshOld", "1.3.1", std::chrono::hours(1));
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "EU5DocumentsDirectory = \"TestFiles/eu5documentsFreshOld\"\n";
+
+	EXPECT_THROW(const auto configuration = Configuration(configurationInput, EU5Only14()), std::runtime_error);
+}
+
+TEST(ConfigurationTests, ContinueGameSavedBeforeTheUpdateIsIgnoredWithWarning)
+{
+	// The player updated EU5 to 1.4 but last saved under 1.3.1, and converts a 1.4 save they got from someone else.
+	writeContinueGame("TestFiles/eu5documentsStale", "1.3.1", -std::chrono::hours(1));
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "EU5DocumentsDirectory = \"TestFiles/eu5documentsStale\"\n";
+
+	const std::stringstream log;
+	auto* const stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const auto configuration = Configuration(configurationInput, EU5Only14());
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_FALSE(configuration.getEU5Version());
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] continue_game.json is older than the EU5 executable and doesn't know the current version.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([INFO] EU5 installation doesn't tell its version. We'll go by the save's.)"));
+}
+
+TEST(ConfigurationTests, ContinueGameSavedBeforeTheUpdateThrowsExceptionWhenAlreadyBeyondMaximum)
+{
+	// The player last saved under 1.5.0, so whatever they updated to is no older than that.
+	writeContinueGame("TestFiles/eu5documentsStaleNew", "1.5.0", -std::chrono::hours(1));
+	std::stringstream configurationInput;
+	configurationInput << "EU5Directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "Vic3Directory = \"TestFiles/vic3installation\"\n";
+	configurationInput << "EU5DocumentsDirectory = \"TestFiles/eu5documentsStaleNew\"\n";
+
+	EXPECT_THROW(const auto configuration = Configuration(configurationInput, EU5Only14()), std::runtime_error);
 }
 
 TEST(ConfigurationTests, MissingEU5VersionIsNoCauseForWarnings)

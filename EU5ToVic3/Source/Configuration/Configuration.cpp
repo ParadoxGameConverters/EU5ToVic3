@@ -8,6 +8,7 @@
 #include "ParserHelpers.h"
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <istream>
 #include <stdexcept>
 #include <string>
@@ -261,13 +262,42 @@ void Configuration::setOutputName()
 	Log(LogLevel::Info) << "Using output name " << outputName.string();
 }
 
+bool Configuration::predatesEU5Executable(const std::filesystem::path& file) const
+{
+	std::error_code errorCode;
+	const auto fileTime = std::filesystem::last_write_time(file, errorCode);
+	if (errorCode)
+		return false;
+
+	// EU5Path already points to game/, the executable sits next to it.
+	for (const auto& executable: {EU5Path / "../binaries/eu5.exe", EU5Path / "../binaries/eu5"})
+		if (const auto executableTime = std::filesystem::last_write_time(executable, errorCode); !errorCode)
+			return fileTime < executableTime;
+	return false;
+}
+
 void Configuration::verifyEU5Version(const commonItems::ConverterVersion& converterVersion)
 {
 	// EU5 installations don't say which version they are. Their clausewitz_branch.txt reads caesar/develop, and the exe is 1.0. The game
-	// does note its version down in the documents folder, in continue_game.json, every time it saves - and a game that made our save
-	// has saved at least once.
+	// does note its version down in the documents folder, in continue_game.json, every time it saves. After an update that note still holds
+	// the old version until the player saves again - and our save may well be someone else's. Since the version is compiled into the exe, a
+	// note older than the exe is such a leftover. Updates only go forward, so the leftover still tells us the least the installation can be:
+	// if even that is beyond what we support, we stop. Otherwise we ignore it.
 	if (const auto continueGame = EU5DocumentsPath / "continue_game.json"; commonItems::DoesFileExist(continueGame))
+	{
 		EU5Version = GameVersion::extractVersionByStringFromLauncher("rawGameVersion", continueGame);
+		if (EU5Version && predatesEU5Executable(continueGame))
+		{
+			if (!converterVersion.getMaxSource().isLargerishThan(*EU5Version))
+			{
+				Log(LogLevel::Error) << "EU5 version is at least v" << EU5Version->toShortString() << ", converter requires maximum v"
+											<< converterVersion.getMaxSource().toShortString() << "!";
+				throw std::runtime_error("Converter vs EU5 installation mismatch!");
+			}
+			Log(LogLevel::Warning) << "continue_game.json is older than the EU5 executable and doesn't know the current version.";
+			EU5Version.reset();
+		}
+	}
 	if (!EU5Version)
 	{
 		// Without it, we still have the save's own version to go by, and that one is checked when the save loads.
