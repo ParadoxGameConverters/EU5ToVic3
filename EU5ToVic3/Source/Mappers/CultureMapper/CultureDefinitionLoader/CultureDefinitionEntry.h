@@ -8,8 +8,8 @@ namespace mappers
 class CultureDefinitionEntry: commonItems::parser
 {
   public:
-	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
-	using commonItems::parser::getScalar;
+	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
+	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
 	explicit CultureDefinitionEntry(std::istream& theStream, bool skipProcessing, bool skipExport);
 
 	[[nodiscard]] const auto& getCultureDef() const { return cultureDef; }

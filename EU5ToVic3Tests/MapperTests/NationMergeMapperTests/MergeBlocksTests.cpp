@@ -1,8 +1,6 @@
 #include "NationMergeMapper/MergeBlock.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
-using testing::ElementsAre;
-using testing::UnorderedElementsAre;
 
 TEST(Mappers_MergeBlockTests, primitivesDefaultToDefaults)
 {
@@ -26,9 +24,9 @@ TEST(Mappers_MergeBlockTests, mergeBlockCanBeLoaded)
 	input << "merge = yes\n";
 
 	const mappers::MergeBlock block(input);
-	EXPECT_THAT(block.getMasters(), ElementsAre("FRA"));
-	EXPECT_THAT(block.getSlaves(), UnorderedElementsAre("ALE", "ALS"));
-	EXPECT_THAT(block.getRegions(), UnorderedElementsAre("france_region", "paris_province"));
+	EXPECT_THAT(block.getMasters(), testing::ElementsAre("FRA"));
+	EXPECT_THAT(block.getSlaves(), testing::UnorderedElementsAre("ALE", "ALS"));
+	EXPECT_THAT(block.getRegions(), testing::UnorderedElementsAre("france_region", "paris_province"));
 	EXPECT_TRUE(block.shouldMerge());
 }
 
@@ -41,7 +39,7 @@ TEST(Mappers_MergeBlockTests, mastersKeepTheirOrder)
 	input << "master = LBV\n";
 
 	const mappers::MergeBlock block(input);
-	EXPECT_THAT(block.getMasters(), ElementsAre("UBV", "BAV", "LBV"));
+	EXPECT_THAT(block.getMasters(), testing::ElementsAre("UBV", "BAV", "LBV"));
 }
 
 TEST(Mappers_MergeBlockTests, anythingButYesDoesNotMerge)

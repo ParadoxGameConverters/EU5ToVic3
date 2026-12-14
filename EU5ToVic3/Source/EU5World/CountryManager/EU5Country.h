@@ -23,8 +23,8 @@ class Character;
 class Country: commonItems::parser
 {
   public:
-	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
-	using commonItems::parser::getScalar;
+	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
+	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
 	Country() = default;
 	Country(std::string theTag, int theID);
 	Country(std::istream& theStream, int theID);

@@ -1,8 +1,6 @@
 #include "NationMergeMapper/NationMergeMapper.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
-using testing::ElementsAre;
-using testing::UnorderedElementsAre;
 
 TEST(Mappers_NationMergeMapperTests, primitivesDefaultToDefaults)
 {
@@ -51,13 +49,13 @@ TEST(Mappers_NationMergeMapperTests, mergeBlocksCanBeLoaded)
 	const auto& france = mapper.getMergeBlocks()[0];
 	const auto& ireland = mapper.getMergeBlocks()[1];
 
-	EXPECT_THAT(france.getMasters(), ElementsAre("FRA"));
-	EXPECT_THAT(france.getSlaves(), UnorderedElementsAre("ALE", "ALS"));
-	EXPECT_THAT(france.getRegions(), UnorderedElementsAre("france_region"));
+	EXPECT_THAT(france.getMasters(), testing::ElementsAre("FRA"));
+	EXPECT_THAT(france.getSlaves(), testing::UnorderedElementsAre("ALE", "ALS"));
+	EXPECT_THAT(france.getRegions(), testing::UnorderedElementsAre("france_region"));
 	EXPECT_TRUE(france.shouldMerge());
 
-	EXPECT_THAT(ireland.getMasters(), ElementsAre("IRE"));
-	EXPECT_THAT(ireland.getSlaves(), UnorderedElementsAre("ULS", "TYR"));
+	EXPECT_THAT(ireland.getMasters(), testing::ElementsAre("IRE"));
+	EXPECT_THAT(ireland.getSlaves(), testing::UnorderedElementsAre("ULS", "TYR"));
 	EXPECT_TRUE(ireland.getRegions().empty());
 	EXPECT_FALSE(ireland.shouldMerge());
 }

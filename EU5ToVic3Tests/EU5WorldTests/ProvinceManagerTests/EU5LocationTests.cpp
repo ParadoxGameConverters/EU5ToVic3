@@ -3,7 +3,6 @@
 #include <cmath>
 #include <gmock/gmock-matchers.h>
 #include <limits>
-using testing::UnorderedElementsAre;
 
 TEST(EU5World_LocationTests, PrimitivesDefaultToBlank)
 {
@@ -134,7 +133,7 @@ TEST(EU5World_LocationTests, saveLocationCanBeParsed)
 
 	EXPECT_EQ(3, *theLocation.getOwnerID());
 	EXPECT_EQ(3, *theLocation.getControllerID());
-	EXPECT_THAT(theLocation.getCoreIDs(), UnorderedElementsAre(3));
+	EXPECT_THAT(theLocation.getCoreIDs(), testing::UnorderedElementsAre(3));
 	EXPECT_EQ(12, *theLocation.getReligionID());
 	EXPECT_EQ(1851, *theLocation.getCultureID());
 	EXPECT_TRUE(theLocation.getCulture().empty()); // it's an ID, the linker will name it.
@@ -191,7 +190,7 @@ TEST(EU5World_LocationTests, buildingLevelsAddUp)
 	theLocation.addBuilding("brewery", 2);
 	theLocation.addBuilding("temple", 3);
 
-	EXPECT_THAT(theLocation.getBuildings(), UnorderedElementsAre("brewery", "temple"));
+	EXPECT_THAT(theLocation.getBuildings(), testing::UnorderedElementsAre("brewery", "temple"));
 	EXPECT_EQ(3, theLocation.getBuildingLevels().at("brewery"));
 	EXPECT_EQ(3, theLocation.getBuildingLevels().at("temple"));
 }

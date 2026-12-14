@@ -1,9 +1,6 @@
 #include "Mappers/SuperGroupMapper/SuperGroupParser.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
-using testing::ElementsAre;
-using testing::Pair;
-using testing::UnorderedElementsAre;
 
 TEST(Mappers_SuperGroupParserTests, PrimitivesDefaultToEmpty)
 {
@@ -19,5 +16,5 @@ TEST(Mappers_SuperGroupParserTests, SuperGroupCanBeLoaded)
 	input << "continents = { europe africa }\n";
 	const auto superRegion = mappers::SuperGroupParser(input);
 
-	EXPECT_THAT(superRegion.getContinentNames(), UnorderedElementsAre("africa", "europe"));
+	EXPECT_THAT(superRegion.getContinentNames(), testing::UnorderedElementsAre("africa", "europe"));
 }
