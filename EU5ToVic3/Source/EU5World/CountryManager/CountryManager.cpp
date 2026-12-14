@@ -763,7 +763,8 @@ void EU5::CountryManager::eatCountry(Country& master, Country& target, const Pro
 			location->setCores(cores);
 		}
 
-	// Their subjects answer to us now, and if they answered to someone, they don't anymore.
+	// The target's subjects now answer to us, under the same subject type (unless we were one of them). The target's own overlord
+	// loses it as a subject.
 	for (const auto& subjectTag: target.getSubjects())
 		if (const auto& subject = getCountry(subjectTag); subject && subjectTag != master.getTag())
 			subject->setOverlord(master.getTag(), subject->getSubjectType());
