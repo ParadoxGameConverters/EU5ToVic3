@@ -33,7 +33,8 @@ void EU5::War::registerKeys()
 		originalDefender = commonItems::getInt(theStream);
 	});
 	registerKeyword("war_name", [this](std::istream& theStream) {
-		// Either war_name=SCALIGER_WAR_NAME or war_name={ name=CRUSADE_WAR_NAME ... }
+		// Either war_name=SCALIGER_WAR_NAME or war_name={ name=CRUSADE_WAR_NAME ... }. The block is read by nameParser's keys, and a
+		// plain name is what the parser found instead of a block, its scalar.
 		nameParser.parseStream(theStream);
 		if (nameParser.foundScalar())
 			name = *nameParser.getScalar();

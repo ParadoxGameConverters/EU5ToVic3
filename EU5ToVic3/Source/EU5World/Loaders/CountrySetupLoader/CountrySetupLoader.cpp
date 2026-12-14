@@ -65,6 +65,8 @@ void EU5::CountrySetupLoader::registerKeys(const commonItems::Color::Factory& co
 void EU5::CountrySetupLoader::registerFormableKeys(const commonItems::Color::Factory& colorFactory)
 {
 	formablesParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& unused, std::istream& theStream) {
+		// A formable is filed under the tag it forms, so one without a tag is of no use. Neither is an entry that is a lone value
+		// (x = none) instead of a block.
 		const CountrySetup formable(theStream, colorFactory);
 		if (formable.foundScalar() || formable.getTag().empty())
 			return;

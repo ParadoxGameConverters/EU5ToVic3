@@ -9,6 +9,7 @@ EU5::CountryName::CountryName(std::istream& theStream)
 	clearRegisteredKeywords();
 	keyParser.clearRegisteredKeywords();
 
+	// country_name=SWE is no block for our keys to read. The parser hands us such a lone value as its scalar, and that is the name.
 	if (foundScalar())
 		name = *getScalar();
 }

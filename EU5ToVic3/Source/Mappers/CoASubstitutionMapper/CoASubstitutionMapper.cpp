@@ -35,7 +35,7 @@ void mappers::CoASubstitutionMapper::registerKeys()
 	sectionParser.registerKeyword("link", [this](std::istream& theStream) {
 		const CoASubstitutionMapping mapping(theStream);
 		if (mapping.foundScalar() || mapping.getVic3Texture().empty())
-			return; // A link without a Vic3 texture has nothing to stand in with.
+			return; // A link that is no block (link = x), or one without a Vic3 texture, has nothing to stand in with.
 		for (const auto& eu5Texture: mapping.getEU5Textures())
 			substitutions[currentFolder].emplace(eu5Texture, mapping.getVic3Texture()); // First one wins.
 	});

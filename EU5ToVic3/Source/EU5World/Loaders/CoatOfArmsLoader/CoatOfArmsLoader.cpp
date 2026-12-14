@@ -93,9 +93,10 @@ void EU5::CoatOfArmsLoader::registerDynamicKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& ID, std::istream& theStream) {
+		// Coats nobody flies any more may be left as 123=none: a lone value where the block should be.
 		const auto coa = std::make_shared<CoatOfArms>(theStream);
 		if (coa->foundScalar())
-			return; // 123=none, the usual junk.
+			return;
 		dynamicCoatsOfArms[std::stoll(ID)] = coa;
 	});
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
