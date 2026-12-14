@@ -23,11 +23,12 @@ class Character;
 class Country: commonItems::parser
 {
   public:
-	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
-	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
 	Country() = default;
 	Country(std::string theTag, int theID);
 	Country(std::istream& theStream, int theID);
+
+	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
+	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
 
 	// parsed data
 	[[nodiscard]] const auto& getTag() const { return tag; }

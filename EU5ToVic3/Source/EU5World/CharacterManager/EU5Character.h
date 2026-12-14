@@ -18,10 +18,11 @@ namespace EU5
 class Character: commonItems::parser
 {
   public:
-	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
-	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
 	Character() = default;
 	Character(std::istream& theStream, int theID);
+
+	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
+	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
 
 	[[nodiscard]] auto getID() const { return characterID; }
 	[[nodiscard]] const auto& getFirstName() const { return firstName; }

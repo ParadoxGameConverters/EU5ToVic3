@@ -12,9 +12,10 @@ namespace EU5
 class Subunit: commonItems::parser
 {
   public:
-	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
 	Subunit() = default;
 	explicit Subunit(std::istream& theStream);
+
+	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
 
 	[[nodiscard]] const auto& getOwnerID() const { return ownerID; }
 	[[nodiscard]] const auto& getHomeID() const { return homeID; }

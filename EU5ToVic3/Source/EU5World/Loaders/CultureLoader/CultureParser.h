@@ -9,10 +9,11 @@ namespace EU5
 class CultureParser: commonItems::parser
 {
   public:
-	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
-	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
 	CultureParser() = default;
 	CultureParser(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
+
+	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
+	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
 
 	[[nodiscard]] const auto& getLanguage() const { return language; } // This can be a language or a dialect.
 	[[nodiscard]] const auto& getColor() const { return color; }
