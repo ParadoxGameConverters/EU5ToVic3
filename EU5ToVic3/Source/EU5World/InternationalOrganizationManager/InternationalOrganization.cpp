@@ -47,7 +47,7 @@ void EU5::InternationalOrganization::registerKeys()
 	lawsParser.registerRegex(commonItems::catchallRegex, [this](const std::string& law, std::istream& theStream) {
 		// imperial_voting_law={ date=1333.4.1 days=730 object=free_electorate_policy }
 		// A law that's no block (golden_bull=7) has no policy either.
-		if (const ImplementedObject policy(theStream); policy.getObject() && !policy.getObject()->empty())
+		if (const ImplementedObject policy(theStream); policy.getObject())
 			laws[law] = *policy.getObject();
 	});
 }

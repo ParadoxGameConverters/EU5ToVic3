@@ -1,8 +1,6 @@
 #include "CultureLoader/CultureParser.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
-using testing::ElementsAre;
-using testing::UnorderedElementsAre;
 
 namespace
 {
@@ -41,8 +39,8 @@ TEST(EU5World_CultureParserTests, cultureCanBeLoaded)
 	EXPECT_EQ("francien_dialect", culture.getLanguage());
 	ASSERT_TRUE(culture.getColor());
 	EXPECT_EQ("= rgb { 20 50 210 }", culture.getColor()->outputRgb());
-	EXPECT_THAT(culture.getTags(), UnorderedElementsAre("french_gfx", "european_gfx"));
-	EXPECT_THAT(culture.getCultureGroups(), ElementsAre("french_group", "latin_group"));
+	EXPECT_THAT(culture.getTags(), testing::UnorderedElementsAre("french_gfx", "european_gfx"));
+	EXPECT_THAT(culture.getCultureGroups(), testing::ElementsAre("french_group", "latin_group"));
 }
 
 TEST(EU5World_CultureParserTests, cultureGroupsKeepOrderAndDropDuplicates)
@@ -52,7 +50,7 @@ TEST(EU5World_CultureParserTests, cultureGroupsKeepOrderAndDropDuplicates)
 	input << "culture_groups = { slavic_group west_slavic_group }\n"; // Repeated blocks add up.
 	const EU5::CultureParser culture(input, prepColorFactory());
 
-	EXPECT_THAT(culture.getCultureGroups(), ElementsAre("polish_group", "slavic_group", "west_slavic_group"));
+	EXPECT_THAT(culture.getCultureGroups(), testing::ElementsAre("polish_group", "slavic_group", "west_slavic_group"));
 }
 
 TEST(EU5World_CultureParserTests, unknownColorIsDroppedWithWarning)

@@ -25,3 +25,5 @@ tests.xml
 lib/
 build/
 /log.txt
+/.claude/
+/.mcp.json

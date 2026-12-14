@@ -17,7 +17,7 @@ void EU5::Character::registerKeys()
 	registerKeyword("first_name", [this](std::istream& theStream) {
 		// Most names are plain: first_name=name_laleh. Ones a player renamed come as a block:
 		// first_name={ name="name_laleh" key={ Custom_Name=Gaybo } }. The block is read by nameParser's keys, and a plain name is
-		// what the parser found instead of a block, its scalar.
+		// what the parser found instead of a block: the parser's scalar.
 		nameParser.parseStream(theStream);
 		if (nameParser.foundScalar())
 			firstName = *nameParser.getScalar();
@@ -75,8 +75,8 @@ void EU5::Character::parseRoles(std::istream& theStream)
 	{
 		auto blobStream = std::stringstream(blob);
 		const CharacterRole role(blobStream);
-		if (role.isOver())
-			continue;
+		if (role.hasEnded())
+			continue; // Held once, not anymore.
 		if (role.getType() == "GENERAL")
 			commanderRole = "general";
 		else if (role.getType() == "ADMIRAL" && commanderRole != "general")

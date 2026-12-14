@@ -10,7 +10,7 @@
  * Dead characters carry a death_data block; we keep them around anyway as countries may still point at them.
  *
  * We care for these as rulers, heirs and consorts, and as commanders: roles={ { type=GENERAL start=1820.12.18 } } is a general
- * right now, while a role with an end= is over. Explorers are commanders at sea. Cabinet seats and rebel leads we leave alone.
+ * right now, while a role with an end= has ended. Explorers are commanders at sea. Cabinet seats and rebel leads we leave alone.
  */
 
 namespace EU5
@@ -18,10 +18,11 @@ namespace EU5
 class Character: commonItems::parser
 {
   public:
-	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
-	using commonItems::parser::getScalar;
 	Character() = default;
 	Character(std::istream& theStream, int theID);
+
+	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
+	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
 
 	[[nodiscard]] auto getID() const { return characterID; }
 	[[nodiscard]] const auto& getFirstName() const { return firstName; }

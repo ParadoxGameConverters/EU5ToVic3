@@ -1,7 +1,6 @@
 #include "ColonialCleanupMapper/ColonialCleanupMapper.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
-using testing::UnorderedElementsAre;
 
 TEST(Mappers_ColonialCleanupMapperTests, mapperDefaultsToNoRegions)
 {
@@ -23,5 +22,5 @@ TEST(Mappers_ColonialCleanupMapperTests, regionsCanBeLoadedAndGarbageIgnored)
 	mappers::ColonialCleanupMapper mapper;
 	mapper.loadColonialCleanup(input);
 
-	EXPECT_THAT(mapper.getRegions(), UnorderedElementsAre("north_america", "south_america"));
+	EXPECT_THAT(mapper.getRegions(), testing::UnorderedElementsAre("north_america", "south_america"));
 }

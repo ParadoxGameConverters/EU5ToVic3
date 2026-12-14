@@ -2,7 +2,6 @@
 #include "ReligionLoader/ReligionLoader.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
-using testing::UnorderedElementsAre;
 
 namespace
 {
@@ -50,7 +49,7 @@ TEST(EU5World_ReligionLoaderTests, religionsCanBeLoadedFromStreams)
 	EXPECT_EQ("catholic", catholic->name);
 	EXPECT_EQ("christian", catholic->group);
 	EXPECT_EQ("= rgb { 204 204 0 }", catholic->color->outputRgb());
-	EXPECT_THAT(catholic->tags, UnorderedElementsAre("christian_gfx"));
+	EXPECT_THAT(catholic->tags, testing::UnorderedElementsAre("christian_gfx"));
 
 	EXPECT_EQ("= rgb { 200 200 10 }", loader.getReligionGroups().at("christian").color->outputRgb());
 	EXPECT_FALSE(loader.getReligionGroups().at("muslim").color);
@@ -65,7 +64,7 @@ TEST(EU5World_ReligionLoaderTests, groupsCanBeQueried)
 	EXPECT_FALSE(loader.getGroupForReligion("atheist")); // has no group
 	EXPECT_FALSE(loader.getGroupForReligion("nonsense"));
 
-	EXPECT_THAT(loader.getReligionsInGroup("christian"), UnorderedElementsAre("catholic", "orthodox"));
+	EXPECT_THAT(loader.getReligionsInGroup("christian"), testing::UnorderedElementsAre("catholic", "orthodox"));
 	EXPECT_TRUE(loader.getReligionsInGroup("nonsense").empty());
 }
 
@@ -117,7 +116,7 @@ TEST(EU5World_ReligionLoaderTests, religionsCanBeLoadedFromInstallation)
 	EXPECT_EQ(2, loader.getReligionGroups().size());
 	EXPECT_EQ("christian", loader.getGroupForReligion("catholic"));
 	EXPECT_EQ("= rgb { 204 204 0 }", loader.getReligion("catholic")->color->outputRgb());
-	EXPECT_THAT(loader.getReligion("catholic")->tags, UnorderedElementsAre("catholic_gfx", "western_christian_gfx", "christian_gfx", "abrahamic_gfx"));
+	EXPECT_THAT(loader.getReligion("catholic")->tags, testing::UnorderedElementsAre("catholic_gfx", "western_christian_gfx", "christian_gfx", "abrahamic_gfx"));
 	EXPECT_EQ("church_slavonic_language", loader.getReligion("bogomilism")->language);
 }
 

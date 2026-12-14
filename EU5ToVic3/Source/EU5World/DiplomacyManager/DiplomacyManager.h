@@ -32,6 +32,8 @@ class DiplomacyManager: commonItems::parser
 	void loadDiplomacy(std::istream& theStream);
 	void linkCountries(const CountryManager& countryManager);
 	void importUnions(const InternationalOrganizationManager& organizationManager);
+	// A country took another tag. Its pacts carry on under the new one.
+	void retagCountry(const std::string& oldTag, const std::string& newTag);
 
 	[[nodiscard]] const auto& getAgreements() const { return agreements; }
 	[[nodiscard]] const auto& getRivalIDs() const { return rivalIDs; }

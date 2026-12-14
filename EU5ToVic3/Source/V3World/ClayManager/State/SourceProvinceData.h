@@ -19,7 +19,6 @@ struct SourceProvinceData
 	std::string owner; // eu5 tag
 	double weight = 0; // absolute location weight - population, or development if there are no people.
 	std::vector<EU5::Pop> pops;
-	std::set<std::string> buildings;
 	std::map<std::string, int> buildingLevels; // eu5 building type -> levels, for the economy.
 	std::string rawMaterial;						 // the location's RGO good: wheat, iron, fish...
 	std::string rank;									 // rural_settlement, town, city, megalopolis

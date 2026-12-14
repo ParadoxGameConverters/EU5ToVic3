@@ -5,8 +5,6 @@
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
 #include <ranges>
-using testing::ElementsAre;
-using testing::UnorderedElementsAre;
 
 namespace
 {
@@ -72,8 +70,8 @@ TEST(EU5World_CultureLoaderTests, culturesCanBeLoadedFromStreams)
 {
 	const auto loader = prepStreamLoader();
 
-	EXPECT_THAT(getKeys(loader.getCultures()), UnorderedElementsAre("french", "breton", "dalmatian"));
-	EXPECT_THAT(loader.getCultureGroupNames(), UnorderedElementsAre("french_group", "latin_group"));
+	EXPECT_THAT(getKeys(loader.getCultures()), testing::UnorderedElementsAre("french", "breton", "dalmatian"));
+	EXPECT_THAT(loader.getCultureGroupNames(), testing::UnorderedElementsAre("french_group", "latin_group"));
 	EXPECT_TRUE(loader.containsLanguage("french_language"));
 	EXPECT_TRUE(loader.containsDialect("francien_dialect"));
 	EXPECT_TRUE(loader.containsDialect("norman_dialect"));
@@ -94,13 +92,13 @@ TEST(EU5World_CultureLoaderTests, cultureGroupsCanBeQueried)
 {
 	const auto loader = prepStreamLoader();
 
-	EXPECT_THAT(*loader.getCultureGroups("french"), ElementsAre("french_group", "latin_group"));
-	EXPECT_THAT(*loader.getCultureGroups("breton"), ElementsAre("french_group"));
+	EXPECT_THAT(*loader.getCultureGroups("french"), testing::ElementsAre("french_group", "latin_group"));
+	EXPECT_THAT(*loader.getCultureGroups("breton"), testing::ElementsAre("french_group"));
 	EXPECT_TRUE(loader.getCultureGroups("dalmatian")->empty());
 	EXPECT_FALSE(loader.getCultureGroups("nonsense"));
 
-	EXPECT_THAT(loader.getCulturesInGroup("french_group"), UnorderedElementsAre("french", "breton"));
-	EXPECT_THAT(loader.getCulturesInGroup("latin_group"), UnorderedElementsAre("french"));
+	EXPECT_THAT(loader.getCulturesInGroup("french_group"), testing::UnorderedElementsAre("french", "breton"));
+	EXPECT_THAT(loader.getCulturesInGroup("latin_group"), testing::UnorderedElementsAre("french"));
 	EXPECT_TRUE(loader.getCulturesInGroup("nonsense").empty());
 }
 
@@ -168,7 +166,7 @@ TEST(EU5World_CultureLoaderTests, garbageEntriesAreSkippedWithWarnings)
 	EXPECT_EQ(1, loader.getCultures().size());
 	EXPECT_EQ("french_language", loader.getCultures().at("french").getLanguage());
 	EXPECT_EQ(1, loader.getLanguages().size());
-	EXPECT_THAT(loader.getCultureGroupNames(), ElementsAre("french_group"));
+	EXPECT_THAT(loader.getCultureGroupNames(), testing::ElementsAre("french_group"));
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture broken_culture is not a block (none). Ignoring."));
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture another_broken_culture is not a block (7). Ignoring."));
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Language broken_language is not a block (none). Ignoring."));
@@ -181,17 +179,17 @@ TEST(EU5World_CultureLoaderTests, culturesCanBeLoadedFromInstallation)
 	EU5::CultureLoader loader;
 	loader.loadCultures(modFS, colors.getColorFactory());
 
-	EXPECT_THAT(getKeys(loader.getCultures()), UnorderedElementsAre("french", "norman", "breton", "dalmatian", "english", "mute"));
-	EXPECT_THAT(loader.getCultureGroupNames(), UnorderedElementsAre("french_group", "latin_group", "british_group"));
-	EXPECT_THAT(getKeys(loader.getLanguages()), UnorderedElementsAre("french_language", "english_language", "martian_language"));
-	EXPECT_THAT(getKeys(loader.getLanguageFamilies()), UnorderedElementsAre("romance_language_family", "germanic_language_family"));
+	EXPECT_THAT(getKeys(loader.getCultures()), testing::UnorderedElementsAre("french", "norman", "breton", "dalmatian", "english", "mute"));
+	EXPECT_THAT(loader.getCultureGroupNames(), testing::UnorderedElementsAre("french_group", "latin_group", "british_group"));
+	EXPECT_THAT(getKeys(loader.getLanguages()), testing::UnorderedElementsAre("french_language", "english_language", "martian_language"));
+	EXPECT_THAT(getKeys(loader.getLanguageFamilies()), testing::UnorderedElementsAre("romance_language_family", "germanic_language_family"));
 
 	EXPECT_EQ("french_language", loader.getLanguage("french"));
 	EXPECT_EQ("francien_dialect", loader.getDialect("french"));
 	EXPECT_EQ("french_language", loader.getLanguage("norman"));
 	EXPECT_EQ("germanic_language_family", loader.getLanguageFamily(*loader.getLanguage("english")));
 	EXPECT_EQ("= rgb { 20 50 210 }", loader.getColor("french")->outputRgb());
-	EXPECT_THAT(loader.getLanguages().at("french_language").getMaleNames(), ElementsAre("name_charles", "name_louis", "Jean-Baptiste", "name_philip"));
+	EXPECT_THAT(loader.getLanguages().at("french_language").getMaleNames(), testing::ElementsAre("name_charles", "name_louis", "Jean-Baptiste", "name_philip"));
 }
 
 TEST(EU5World_CultureLoaderTests, installationIsVerifiedAndPatchedUp)
@@ -206,7 +204,7 @@ TEST(EU5World_CultureLoaderTests, installationIsVerifiedAndPatchedUp)
 	std::cout.rdbuf(coutBuffer);
 
 	// norman's nonsense_group is gone, french_group stays.
-	EXPECT_THAT(*loader.getCultureGroups("norman"), ElementsAre("french_group"));
+	EXPECT_THAT(*loader.getCultureGroups("norman"), testing::ElementsAre("french_group"));
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture norman belongs to an unknown culture group nonsense_group. Dropping the group."));
 
 	// dalmatian speaks nonsense, but is still a culture.
@@ -245,7 +243,7 @@ TEST(EU5World_CultureLoaderTests, saveCulturesJoinAsTheirDefinitionsWithTheirOwn
 	loader.injectSaveCultures({merged, orphan, known});
 
 	ASSERT_TRUE(loader.containsCulture("latin_group"));
-	EXPECT_THAT(*loader.getCultureGroups("latin_group"), ElementsAre("latin_group", "french_group"));
+	EXPECT_THAT(*loader.getCultureGroups("latin_group"), testing::ElementsAre("latin_group", "french_group"));
 	EXPECT_EQ("norman_dialect", *loader.getDialect("latin_group"));
 	EXPECT_EQ("french_language", *loader.getLanguage("latin_group"));
 	ASSERT_TRUE(loader.containsCulture("modded"));
@@ -263,7 +261,7 @@ TEST(EU5World_CultureLoaderTests, locationsKnowTheirNativesAndEmptyOnesHaveNone)
 	EU5::CultureLoader loader;
 	loader.loadNativeCultures(templates);
 
-	EXPECT_THAT(loader.getNativeCultures(), UnorderedElementsAre(testing::Pair("stockholm", "swedish")));
+	EXPECT_THAT(loader.getNativeCultures(), testing::UnorderedElementsAre(testing::Pair("stockholm", "swedish")));
 }
 
 TEST(EU5World_CultureLoaderTests, templatesFileWithBOMKeepsItsFirstLocation)
@@ -274,5 +272,5 @@ TEST(EU5World_CultureLoaderTests, templatesFileWithBOMKeepsItsFirstLocation)
 	EU5::CultureLoader loader;
 	loader.loadNativeCultures(templates);
 
-	EXPECT_THAT(loader.getNativeCultures(), UnorderedElementsAre(testing::Pair("stockholm", "swedish"), testing::Pair("uppsala", "swedish")));
+	EXPECT_THAT(loader.getNativeCultures(), testing::UnorderedElementsAre(testing::Pair("stockholm", "swedish"), testing::Pair("uppsala", "swedish")));
 }

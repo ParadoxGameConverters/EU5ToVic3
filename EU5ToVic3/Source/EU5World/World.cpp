@@ -106,7 +106,7 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 		Log(LogLevel::Info) << "-> Merging Nations";
 		mappers::NationMergeMapper nationMergeMapper;
 		nationMergeMapper.loadNationMerge("configurables/merge_nations.txt");
-		countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager);
+		countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager, diplomacyManager);
 	}
 	if (theConfiguration->configBlock.colonialCleanup != Configuration::COLONIALCLEANUP::None)
 	{
@@ -259,6 +259,10 @@ void EU5::World::registerKeys(const std::shared_ptr<Configuration>& theConfigura
 		subunitManager.loadSubunits(theStream);
 		Log(LogLevel::Info) << "\t<> Imported " << subunitManager.getSubunits().size() << " regiments and ships.";
 	});
+	registerKeyword("loan_manager", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "\t-> Importing Loans";
+		countryManager.loadLoans(theStream);
+	});
 	registerKeyword("war_manager", [this](std::istream& theStream) {
 		Log(LogLevel::Info) << "\t-> Importing Wars";
 		warManager.loadWars(theStream);
@@ -396,6 +400,8 @@ void EU5::World::crosslinkDatabases()
 	warManager.linkCountries(countryManager);
 	Log(LogLevel::Info) << "-> Loading Advances into Countries.";
 	countryManager.linkAdvances(advanceLoader);
+	Log(LogLevel::Info) << "-> Loading Loans into Countries.";
+	countryManager.linkLoans();
 }
 
 std::string EU5::World::getHREmperor() const
@@ -443,8 +449,6 @@ void EU5::World::countHeads() const
 							  << provinceManager.getAllLocations().size() << " locations.";
 	Log(LogLevel::Info) << ">> " << pops << " pops make up " << static_cast<long long>(std::round(population * 1000)) << " people, "
 							  << static_cast<long long>(std::round(ownedPopulation * 1000)) << " of them in owned locations.";
-	Log(LogLevel::Info) << ">> " << cultureManager.getDynamicCultures().size() << " dynamic cultures, " << religionManager.getDynamicReligions().size()
-							  << " dynamic religions, " << diplomacyManager.getAgreements().size() << " agreements and " << warManager.getWars().size() << " wars.";
 }
 
 void EU5::World::verifySave()

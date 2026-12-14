@@ -16,19 +16,6 @@ constexpr int GREAT_POWER_COUNT = 8;
 
 // How far must a societal value lean (-100 to 100) before it says something about us?
 constexpr int SOCIETAL_VALUE_LEANING = 30;
-
-std::set<std::string> getObjects(std::istream& theStream)
-{
-	// Reforms and privileges come as { { date=1333.4.1 days=730 object=alsno_stadga } { ... } }. We're after the objects.
-	std::set<std::string> objects;
-	for (const auto& blob: commonItems::blobList(theStream).getBlobs())
-	{
-		auto blobStream = std::stringstream(blob);
-		if (const EU5::ImplementedObject implemented(blobStream); implemented.getObject())
-			objects.emplace(*implemented.getObject());
-	}
-	return objects;
-}
 } // namespace
 
 EU5::Country::Country(std::string theTag, const int theID): tag(std::move(theTag)), countryID(theID)
@@ -136,6 +123,9 @@ void EU5::Country::registerKeys()
 	registerKeyword("score", [this](std::istream& theStream) {
 		scoreParser.parseStream(theStream);
 	});
+	registerKeyword("last_month_gold_income", [this](std::istream& theStream) {
+		monthlyGoldIncome = commonItems::getDouble(theStream);
+	});
 	registerKeyword("last_months_population", [this](std::istream& theStream) {
 		population = commonItems::getDouble(theStream);
 	});
@@ -201,11 +191,11 @@ void EU5::Country::registerGovernmentKeys()
 		lawsParser.parseStream(theStream);
 	});
 	governmentParser.registerKeyword("implemented_reforms", [this](std::istream& theStream) {
-		const auto& theReforms = getObjects(theStream);
+		const auto& theReforms = getImplementedObjects(theStream);
 		reforms.insert(theReforms.begin(), theReforms.end());
 	});
 	governmentParser.registerKeyword("implemented_privileges", [this](std::istream& theStream) {
-		const auto& thePrivileges = getObjects(theStream);
+		const auto& thePrivileges = getImplementedObjects(theStream);
 		privileges.insert(thePrivileges.begin(), thePrivileges.end());
 	});
 	governmentParser.registerKeyword("societal_values", [this](std::istream& theStream) {
@@ -267,13 +257,14 @@ void EU5::Country::applyPlayerGivenName()
 	if (playerGivenName.empty())
 		return;
 
-	// The player typed the name in once, for every language.
+	// The player typed the name in once, for every language. English goes in first so that a country with no names at all
+	// still gets it, and getName's english fallback hands it to every other language.
 	namesByLanguage["english"] = playerGivenName;
 	for (auto& name: namesByLanguage | std::views::values)
 		name = playerGivenName;
 
 	// A renamed colony keeps the adjective of the location EU5 named it after ("Nomlaki" for "Polish California"), which is worse
-	// than none. Unless the save names an adjective of ours, the name doubles as one.
+	// than none. Unless the save names an adjective of ours, the name set above will double as an adjective.
 	if (!adjectiveKey.empty())
 		return;
 	adjectivesByLanguage["english"] = playerGivenName;
@@ -360,13 +351,39 @@ void EU5::Country::setOverlord(const std::string& theOverlord, const std::string
 	subjectType = theSubjectType;
 }
 
+void EU5::Country::takeTag(const std::string& theTag)
+{
+	tag = theTag;
+	nameKey = theTag;
+	adjectiveKey.clear();
+	flagKey = theTag;
+	color.reset();
+}
+
+void EU5::Country::retagRelation(const std::string& oldTag, const std::string& newTag)
+{
+	if (overlord == oldTag)
+		overlord = newTag;
+	for (auto* relations: {&subjects, &allies, &rivals})
+		if (relations->erase(oldTag))
+			relations->emplace(newTag);
+	if (auto truce = truces.extract(oldTag); !truce.empty())
+	{
+		truce.key() = newTag;
+		truces.insert(std::move(truce));
+	}
+}
+
 void EU5::Country::eatCountry(Country& target)
 {
 	// auto-cannibalism is forbidden
 	if (target.tag == tag)
 		return;
 
-	// Techs are averaged by the number of locations each of the two holds.
+	// A Vic3 country has one tech level, so when peers merge (a German union, a shogunate), the merger's techs are those of all its land:
+	// averaged by the number of locations each of the two holds. Our own subjects get no say. A big backward subject we take in
+	// is still ruled by us, and shouldn't drag us down with it.
+	const auto ownSubject = target.overlord == tag;
 	auto totalLocations = static_cast<double>(locations.size() + target.locations.size());
 	if (totalLocations == 0.0)
 		totalLocations = 1;
@@ -383,12 +400,18 @@ void EU5::Country::eatCountry(Country& target)
 		}
 		ownedLocationIDs.insert(ownedLocationIDs.end(), target.ownedLocationIDs.begin(), target.ownedLocationIDs.end());
 
-		admTech = myWeight * admTech + targetWeight * target.admTech;
-		dipTech = myWeight * dipTech + targetWeight * target.dipTech;
-		milTech = myWeight * milTech + targetWeight * target.milTech;
-		prestige = myWeight * prestige + targetWeight * target.prestige;
+		if (!ownSubject)
+		{
+			admTech = myWeight * admTech + targetWeight * target.admTech;
+			dipTech = myWeight * dipTech + targetWeight * target.dipTech;
+			milTech = myWeight * milTech + targetWeight * target.milTech;
+			prestige = myWeight * prestige + targetWeight * target.prestige;
+		}
 		population += target.population;
 		gold += target.gold;
+		monthlyGoldIncome += target.monthlyGoldIncome;
+		debt += target.debt;
+		credit += target.credit;
 	}
 	coreLocationIDs.insert(target.coreLocationIDs.begin(), target.coreLocationIDs.end());
 

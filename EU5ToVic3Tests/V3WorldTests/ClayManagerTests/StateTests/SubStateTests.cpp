@@ -59,6 +59,20 @@ TEST(V3World_SubStateTests, HomeStateNameCanBeSetAndRetrieved)
 	EXPECT_EQ("TEST_NAME", name);
 }
 
+TEST(V3World_SubStateTests, SubStateGeneratesNoPopsFromDemographicsOfNobody)
+{
+	V3::SubState subState;
+	V3::Demographic demo; // A culture and religion, but all ratios are 0.
+	demo.culture = "cul1";
+	demo.religion = "rel1";
+
+	subState.setDemographics({demo});
+
+	subState.generatePops(1000, 200);
+
+	EXPECT_TRUE(subState.getSubStatePops().getPops().empty());
+}
+
 TEST(V3World_SubStateTests, SubStateCanGeneratePopsFromDemographics)
 {
 	V3::SubState subState;

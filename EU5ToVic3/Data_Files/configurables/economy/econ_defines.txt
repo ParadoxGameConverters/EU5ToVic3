@@ -78,3 +78,16 @@ budget_margin = 0.1
 schools_per_university = 2
 # And no more than this many levels in one state. Vanilla 1836 has 74 levels in 42 states, five at most.
 max_universities_per_state = 3
+
+## What EU5 leaves behind (EconomyManager::inheritTreasuriesAndPrestige).
+## Ducats and pounds don't compare, so a country's net worth (gold and money lent out, less its loans and government bonds) comes
+## over as how many years of its own income it had saved (or owed), and the Vic3 country starts with that many years of its own
+## yearly gross income added to its treasury. Lenders get back what they lent, if they hold at least one location.
+
+# (0 <-> max)
+# Gold or debt counts for at most this many years of income. A hoard of centuries would otherwise drown the Vic3 economy.
+max_treasury_years = 1
+
+# EU5 prestige runs -100 to 100. Vic3 prestige comes from tier (kingdom 15, empire 25, hegemony 50), GDP, army and navy, and
+# a converted country gets this much on top per point of EU5 prestige, fading away over 5 years.
+prestige_per_eu5_prestige = 0.5

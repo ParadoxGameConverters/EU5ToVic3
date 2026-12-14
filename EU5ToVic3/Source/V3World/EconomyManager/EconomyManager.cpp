@@ -7,6 +7,7 @@
 #include "ClayManager/State/State.h"
 #include "ClayManager/State/StateModifier.h"
 #include "ClayManager/State/SubState.h"
+#include "CountryManager/EU5Country.h"
 #include "Loaders/BuildingLoader/BuildingGroupLoader.h"
 #include "Loaders/BuildingLoader/BuildingLoader.h"
 #include "Loaders/BuildingLoader/ProductionMethodLoader/ProductionMethodGroupLoader.h"
@@ -839,6 +840,33 @@ int V3::EconomyManager::getTrimPriority(const Building& building) const
 		group = buildingGroups.tryGetParentName(group);
 	}
 	return 3;
+}
+
+void V3::EconomyManager::inheritTreasuriesAndPrestige(const std::map<std::string, std::shared_ptr<Country>>& countries) const
+{
+	Log(LogLevel::Info) << "-> Inheriting EU5 treasuries and prestige.";
+
+	const auto maxYears = std::max(0.0, econDefines.getMaxTreasuryYears());
+	auto counter = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		const auto& sourceCountry = country->getSourceCountry();
+		if (!sourceCountry)
+			continue;
+
+		// Ducats don't buy pounds. What carries over is how long the country's net worth (gold and what it lent out, less its own loans
+		// and bonds) would have kept it going: 300 ducats on 50 a month is half a year, and the Vic3 country gets half a year of its own
+		// income. No income, no measure. Only lenders with a location of their own were handed back what they lent.
+		const auto yearlyIncome = sourceCountry->getMonthlyGoldIncome() * 12;
+		const auto netWorth = sourceCountry->getGold() + sourceCountry->getCredit() - sourceCountry->getDebt();
+		if (yearlyIncome > 0 && std::isfinite(netWorth))
+			country->setTreasuryYears(std::clamp(netWorth / yearlyIncome, -maxYears, maxYears));
+
+		if (std::isfinite(sourceCountry->getPrestige()))
+			country->setPrestige(std::clamp(sourceCountry->getPrestige(), -100.0, 100.0) * econDefines.getPrestigePerEU5Prestige());
+		++counter;
+	}
+	Log(LogLevel::Info) << "<> " << counter << " countries inherited their coffers and standing.";
 }
 
 void V3::EconomyManager::balanceTreasuries() const

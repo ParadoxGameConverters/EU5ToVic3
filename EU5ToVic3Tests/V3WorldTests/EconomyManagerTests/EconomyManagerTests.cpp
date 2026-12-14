@@ -176,6 +176,52 @@ TEST(V3World_EconomyManagerTests, solventTreasuriesAreLeftAlone)
 	EXPECT_EQ(10, barracks->getLevel());
 }
 
+TEST(V3World_EconomyManagerTests, goldIsInheritedAsYearsOfIncomeAndPrestigeAsHalfOfItself)
+{
+	auto makeHeir = [](const std::string& tag, const std::string& save) {
+		const auto country = std::make_shared<V3::Country>();
+		country->setTag(tag);
+		std::stringstream input(save);
+		country->setSourceCountry(std::make_shared<EU5::Country>(input, 1));
+		return country;
+	};
+	const auto saver = makeHeir("SAV", "currency_data={ gold=300 prestige=40 } last_month_gold_income=50");
+	const auto hoarder = makeHeir("HOA", "currency_data={ gold=1000000 prestige=250 } last_month_gold_income=50");
+	const auto debtor = makeHeir("DEB", "currency_data={ gold=-150 prestige=-20 } last_month_gold_income=50");
+	const auto pauper = makeHeir("PAU", "currency_data={ gold=300 }");
+	const auto borrower = makeHeir("BOR", "currency_data={ gold=300 } last_month_gold_income=50");
+	borrower->getSourceCountry()->setDebt(600);
+	const auto bank = makeHeir("BNK", "currency_data={ gold=60 } last_month_gold_income=50");
+	bank->getSourceCountry()->setCredit(240);
+	const auto decentralized = std::make_shared<V3::Country>();
+	decentralized->setTag("DEC");
+	const std::map<std::string, std::shared_ptr<V3::Country>>
+		 countries{{"SAV", saver}, {"HOA", hoarder}, {"DEB", debtor}, {"PAU", pauper}, {"BOR", borrower}, {"BNK", bank}, {"DEC", decentralized}};
+	const auto economyManager = prepEconomy(countries);
+
+	std::stringstream log;
+	std::streambuf* coutBuffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	economyManager.inheritTreasuriesAndPrestige(countries);
+	std::cout.rdbuf(coutBuffer);
+
+	// 300 ducats on 600 a year is half a year. A hoard or a debt of ages counts for a year at most. No income, no measure.
+	EXPECT_DOUBLE_EQ(0.5, saver->getProcessedData().treasuryYears);
+	EXPECT_DOUBLE_EQ(1, hoarder->getProcessedData().treasuryYears);
+	EXPECT_DOUBLE_EQ(-0.25, debtor->getProcessedData().treasuryYears);
+	EXPECT_DOUBLE_EQ(0, pauper->getProcessedData().treasuryYears);
+	EXPECT_DOUBLE_EQ(-0.5, borrower->getProcessedData().treasuryYears); // 300 in gold, 600 in loans.
+	EXPECT_DOUBLE_EQ(0.5, bank->getProcessedData().treasuryYears);		  // 60 in gold, 240 paid back.
+	EXPECT_DOUBLE_EQ(0, decentralized->getProcessedData().treasuryYears);
+
+	// Prestige past 100 is a broken save.
+	EXPECT_DOUBLE_EQ(20, saver->getProcessedData().prestige);
+	EXPECT_DOUBLE_EQ(50, hoarder->getProcessedData().prestige);
+	EXPECT_DOUBLE_EQ(-10, debtor->getProcessedData().prestige);
+	EXPECT_DOUBLE_EQ(0, decentralized->getProcessedData().prestige);
+	EXPECT_THAT(log.str(), testing::HasSubstr("<> 6 countries inherited their coffers and standing."));
+}
+
 TEST(V3World_EconomyManagerTests, productionMethodsAreTheMostBasicTheCountryMayRun)
 {
 	const auto templates = loadTestBuildings();

@@ -78,6 +78,8 @@
     <ClCompile Include="EU5WorldTests\LoaderTests\CoatOfArmsLoaderTests\CoatOfArmsTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\CoatOfArmsLoaderTests\ScriptedVariablesTests.cpp" />
     <ClCompile Include="EU5WorldTests\CountryManagerTests\EU5CountryTests.cpp" />
+    <ClCompile Include="EU5WorldTests\CountryManagerTests\CountryNameTests.cpp" />
+    <ClCompile Include="EU5WorldTests\CountryManagerTests\ImplementedObjectTests.cpp" />
     <ClCompile Include="EU5WorldTests\CountryManagerTests\CountryManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\ProvinceManagerTests\EU5PopManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\ProvinceManagerTests\ProvinceManagerLinkTests.cpp" />
@@ -85,6 +87,7 @@
     <ClCompile Include="EU5WorldTests\CultureManagerTests\CultureManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\ReligionManagerTests\ReligionManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterRoleTests.cpp" />
     <ClCompile Include="EU5WorldTests\DiplomacyManagerTests\DiplomacyManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\UnitManagerTests\SubunitManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\UnitTypeLoaderTests\UnitTypeLoaderTests.cpp" />
@@ -92,6 +95,7 @@
     <ClCompile Include="V3WorldTests\MilitaryManagerTests\MilitaryManagerTests.cpp" />
     <ClCompile Include="OutputTests\outMilitaryTests.cpp" />
     <ClCompile Include="EU5WorldTests\WarManagerTests\WarManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\WarManagerTests\WarParticipantTests.cpp" />
     <ClCompile Include="EU5WorldTests\CrosslinkTests.cpp" />
     <ClCompile Include="MapperTests\CultureMapperTests\CultureDefinitionLoaderTests\CultureDefinitionEntryTests.cpp" />
     <ClCompile Include="MapperTests\CultureMapperTests\CultureDefinitionLoaderTests\CultureDefinitionLoaderTests.cpp" />
@@ -136,6 +140,7 @@
     <ClCompile Include="EU5WorldTests\LoaderTests\ReligionLoaderTests\ReligionLoaderTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\ReligionLoaderTests\ReligionEntryTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\CultureLoaderTests\LanguageParserTests.cpp" />
+    <ClCompile Include="EU5WorldTests\LoaderTests\CultureLoaderTests\LanguageNamesTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\CultureLoaderTests\CultureParserTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\CultureLoaderTests\CultureLoaderTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\NamedColorLoaderTests\NamedColorLoaderTests.cpp" />
@@ -241,6 +246,7 @@
     <ClCompile Include="OutputTests\outWorldTests.cpp" />
     <ClCompile Include="OutputTests\outCommonHistoryStatesTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\AdvanceLoaderTests\AdvanceLoaderTests.cpp" />
+    <ClCompile Include="EU5WorldTests\LoaderTests\AdvanceLoaderTests\AdvanceEntryTests.cpp" />
     <ClCompile Include="MapperTests\IdeaEffectsMapperTests\IdeaEffectsMapperTests.cpp" />
     <ClCompile Include="MapperTests\IdeaEffectsMapperTests\IdeaEffectsMappingTests.cpp" />
     <ClCompile Include="MapperTests\LawMapperTests\LawMapperTests.cpp" />

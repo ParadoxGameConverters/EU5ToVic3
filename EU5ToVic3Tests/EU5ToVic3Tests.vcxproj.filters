@@ -31,6 +31,12 @@
     <ClCompile Include="EU5WorldTests\CountryManagerTests\EU5CountryTests.cpp">
       <Filter>EU5WorldTests\CountryManagerTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\CountryManagerTests\CountryNameTests.cpp">
+      <Filter>EU5WorldTests\CountryManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\CountryManagerTests\ImplementedObjectTests.cpp">
+      <Filter>EU5WorldTests\CountryManagerTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\CultureMapperTests\CultureDefinitionLoaderTests\CultureDefinitionEntryTests.cpp">
       <Filter>MapperTests\CultureMapperTests\CultureDefinitionLoaderTests</Filter>
     </ClCompile>
@@ -154,6 +160,9 @@
     <ClCompile Include="EU5WorldTests\LoaderTests\CultureLoaderTests\LanguageParserTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\CultureLoaderTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\CultureLoaderTests\LanguageNamesTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\CultureLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="EU5WorldTests\LoaderTests\CultureLoaderTests\CultureParserTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\CultureLoaderTests</Filter>
     </ClCompile>
@@ -214,6 +223,9 @@
     <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterManagerTests.cpp">
       <Filter>EU5WorldTests\CharacterManagerTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterRoleTests.cpp">
+      <Filter>EU5WorldTests\CharacterManagerTests</Filter>
+    </ClCompile>
     <ClCompile Include="EU5WorldTests\DiplomacyManagerTests\DiplomacyManagerTests.cpp">
       <Filter>EU5WorldTests\DiplomacyManagerTests</Filter>
     </ClCompile>
@@ -233,6 +245,9 @@
       <Filter>OutputTests</Filter>
     </ClCompile>
     <ClCompile Include="EU5WorldTests\WarManagerTests\WarManagerTests.cpp">
+      <Filter>EU5WorldTests\WarManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\WarManagerTests\WarParticipantTests.cpp">
       <Filter>EU5WorldTests\WarManagerTests</Filter>
     </ClCompile>
     <ClCompile Include="EU5WorldTests\CrosslinkTests.cpp">
@@ -512,6 +527,9 @@
       <Filter>OutputTests</Filter>
     </ClCompile>
     <ClCompile Include="EU5WorldTests\LoaderTests\AdvanceLoaderTests\AdvanceLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\AdvanceLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\AdvanceLoaderTests\AdvanceEntryTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\AdvanceLoaderTests</Filter>
     </ClCompile>
     <ClCompile Include="MapperTests\IdeaEffectsMapperTests\IdeaEffectsMapperTests.cpp">

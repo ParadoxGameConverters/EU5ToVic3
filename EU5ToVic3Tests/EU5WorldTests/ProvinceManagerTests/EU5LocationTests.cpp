@@ -3,7 +3,6 @@
 #include <cmath>
 #include <gmock/gmock-matchers.h>
 #include <limits>
-using testing::UnorderedElementsAre;
 
 TEST(EU5World_LocationTests, PrimitivesDefaultToBlank)
 {
@@ -58,7 +57,7 @@ TEST(EU5World_LocationTests, linkedDataDefaultsToBlank)
 	EXPECT_TRUE(theLocation.getOwnerTag().empty());
 	EXPECT_TRUE(theLocation.getCores().empty());
 	EXPECT_TRUE(theLocation.getPops().empty());
-	EXPECT_TRUE(theLocation.getBuildings().empty());
+	EXPECT_TRUE(theLocation.getBuildingLevels().empty());
 	EXPECT_TRUE(theLocation.getCapitals().empty());
 	EXPECT_FALSE(theLocation.isSea());
 	EXPECT_DOUBLE_EQ(0, theLocation.getPopulation());
@@ -134,7 +133,7 @@ TEST(EU5World_LocationTests, saveLocationCanBeParsed)
 
 	EXPECT_EQ(3, *theLocation.getOwnerID());
 	EXPECT_EQ(3, *theLocation.getControllerID());
-	EXPECT_THAT(theLocation.getCoreIDs(), UnorderedElementsAre(3));
+	EXPECT_THAT(theLocation.getCoreIDs(), testing::UnorderedElementsAre(3));
 	EXPECT_EQ(12, *theLocation.getReligionID());
 	EXPECT_EQ(1851, *theLocation.getCultureID());
 	EXPECT_TRUE(theLocation.getCulture().empty()); // it's an ID, the linker will name it.
@@ -191,7 +190,5 @@ TEST(EU5World_LocationTests, buildingLevelsAddUp)
 	theLocation.addBuilding("brewery", 2);
 	theLocation.addBuilding("temple", 3);
 
-	EXPECT_THAT(theLocation.getBuildings(), UnorderedElementsAre("brewery", "temple"));
-	EXPECT_EQ(3, theLocation.getBuildingLevels().at("brewery"));
-	EXPECT_EQ(3, theLocation.getBuildingLevels().at("temple"));
+	EXPECT_THAT(theLocation.getBuildingLevels(), testing::UnorderedElementsAre(testing::Pair("brewery", 3), testing::Pair("temple", 3)));
 }

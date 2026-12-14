@@ -183,7 +183,6 @@ TEST(EU5World_ProvinceManagerLinkTests, buildingsCanBeLinked)
 	std::cout.rdbuf(stdOutBuf);
 
 	const auto& stockholm = theProvinceManager.getSeenLocationByID(1);
-	EXPECT_THAT(stockholm->getBuildings(), testing::UnorderedElementsAre("brewery", "temple"));
-	EXPECT_EQ(2, stockholm->getBuildingLevels().at("temple"));
+	EXPECT_THAT(stockholm->getBuildingLevels(), testing::UnorderedElementsAre(testing::Pair("brewery", 1), testing::Pair("temple", 2)));
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 buildings stand in locations that don't exist. Demolishing them."));
 }

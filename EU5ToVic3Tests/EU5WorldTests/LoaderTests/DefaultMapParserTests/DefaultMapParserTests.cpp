@@ -2,7 +2,6 @@
 #include "DefaultMapParser/DefaultMapParser.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
-using testing::UnorderedElementsAre;
 
 namespace
 {
@@ -41,10 +40,10 @@ TEST(EU5World_DefaultMapParserTests, defaultMapCanBeLoadedFromStream)
 	EU5::DefaultMapParser parser;
 	parser.loadDefaultMap(input);
 
-	EXPECT_THAT(parser.getSeas(), UnorderedElementsAre("stockholms_skargard", "tralhavet", "alands_hav"));
-	EXPECT_THAT(parser.getLakes(), UnorderedElementsAre("malaren", "hjalmaren_lake"));
-	EXPECT_THAT(parser.getImpassables(), UnorderedElementsAre("s_jamtland_wasteland"));
-	EXPECT_THAT(parser.getNonOwnables(), UnorderedElementsAre("timimoun_qulaia_corridor", "sahel_corridor01"));
+	EXPECT_THAT(parser.getSeas(), testing::UnorderedElementsAre("stockholms_skargard", "tralhavet", "alands_hav"));
+	EXPECT_THAT(parser.getLakes(), testing::UnorderedElementsAre("malaren", "hjalmaren_lake"));
+	EXPECT_THAT(parser.getImpassables(), testing::UnorderedElementsAre("s_jamtland_wasteland"));
+	EXPECT_THAT(parser.getNonOwnables(), testing::UnorderedElementsAre("timimoun_qulaia_corridor", "sahel_corridor01"));
 	EXPECT_EQ("my_ports.csv", parser.getPortsFileName());
 
 	EXPECT_TRUE(parser.isSea("tralhavet"));
@@ -82,7 +81,7 @@ TEST(EU5World_DefaultMapParserTests, portsCanBeLoaded)
 	parser.loadPorts(input);
 
 	EXPECT_EQ(2, parser.getPorts().size());
-	EXPECT_THAT(parser.getPorts().at("stockholm"), UnorderedElementsAre("stockholms_skargard", "alands_hav"));
+	EXPECT_THAT(parser.getPorts().at("stockholm"), testing::UnorderedElementsAre("stockholms_skargard", "alands_hav"));
 	EXPECT_TRUE(parser.isCoastal("norrtalje"));
 	EXPECT_FALSE(parser.isCoastal("uppsala"));
 }
@@ -128,10 +127,10 @@ TEST(EU5World_DefaultMapParserTests, defaultMapAndPortsCanBeLoadedFromInstallati
 	EU5::DefaultMapParser parser;
 	parser.loadDefaultMap(modFS);
 
-	EXPECT_THAT(parser.getSeas(), UnorderedElementsAre("stockholms_skargard", "tralhavet", "alands_hav"));
-	EXPECT_THAT(parser.getLakes(), UnorderedElementsAre("malaren", "hjalmaren_lake"));
-	EXPECT_THAT(parser.getImpassables(), UnorderedElementsAre("s_jamtland_wasteland"));
-	EXPECT_THAT(parser.getNonOwnables(), UnorderedElementsAre("timimoun_qulaia_corridor"));
+	EXPECT_THAT(parser.getSeas(), testing::UnorderedElementsAre("stockholms_skargard", "tralhavet", "alands_hav"));
+	EXPECT_THAT(parser.getLakes(), testing::UnorderedElementsAre("malaren", "hjalmaren_lake"));
+	EXPECT_THAT(parser.getImpassables(), testing::UnorderedElementsAre("s_jamtland_wasteland"));
+	EXPECT_THAT(parser.getNonOwnables(), testing::UnorderedElementsAre("timimoun_qulaia_corridor"));
 	EXPECT_EQ(2, parser.getPorts().size());
 	EXPECT_TRUE(parser.isCoastal("stockholm"));
 	EXPECT_TRUE(parser.isCoastal("norrtalje"));

@@ -47,7 +47,6 @@ class Location: commonItems::parser
 	[[nodiscard]] const auto& getCulture() const { return culture; }
 	[[nodiscard]] const auto& getReligion() const { return religion; }
 	[[nodiscard]] const auto& getPops() const { return pops; }
-	[[nodiscard]] const auto& getBuildings() const { return buildings; }
 	[[nodiscard]] const auto& getBuildingLevels() const { return buildingLevels; }
 	[[nodiscard]] const auto& getCapitals() const { return capitals; }
 	[[nodiscard]] auto isSea() const { return sea; }
@@ -68,6 +67,8 @@ class Location: commonItems::parser
 	void setPops(const std::vector<Pop>& thePops) { pops = thePops; }
 	void addBuilding(const std::string& theBuilding, int theLevel = 1);
 	void addCapital(const std::string& theTag) { capitals.emplace(theTag); } // This location is capital of these tags.
+	// A country took another tag. Whatever we said of the old one, we say of the new.
+	void retagCountry(const std::string& oldTag, const std::string& newTag);
 	void setSea() { sea = true; }
 	void setLake() { lake = true; }
 	void setImpassable() { impassable = true; }
@@ -105,7 +106,6 @@ class Location: commonItems::parser
 	std::string culture;
 	std::string religion;
 	std::vector<Pop> pops;
-	std::set<std::string> buildings;
 	std::map<std::string, int> buildingLevels; // building type, sum of levels of all such buildings here.
 	std::set<std::string> capitals;
 	bool sea = false;

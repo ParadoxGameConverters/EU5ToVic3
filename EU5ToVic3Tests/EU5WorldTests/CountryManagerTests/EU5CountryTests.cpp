@@ -76,6 +76,7 @@ TEST(EU5World_CountryTests, saveCountryCanBeParsed)
 	input << "great_power_rank=27\n";
 	input << "capital=1\n";
 	input << "last_months_population=602.201\n";
+	input << "last_month_gold_income=61.5\n";
 	input << "institutions={ feudalism=yes legalism=yes }\n";
 	input << "researched_advances={ written_alphabet=yes mapmaking=yes }\n";
 	input << "starting_technology_level=3\n";
@@ -94,6 +95,7 @@ TEST(EU5World_CountryTests, saveCountryCanBeParsed)
 	EXPECT_EQ("rank_kingdom", country.getCountryRank());
 	EXPECT_EQ(1623, country.getScorePlace());
 	EXPECT_NEAR(284.85739, country.getGold(), 0.00001);
+	EXPECT_DOUBLE_EQ(61.5, country.getMonthlyGoldIncome());
 	EXPECT_NEAR(29.8987, country.getStability(), 0.00001);
 	EXPECT_NEAR(19.875, country.getPrestige(), 0.00001);
 	EXPECT_EQ("monarchy", country.getGovernmentType());
@@ -334,6 +336,52 @@ TEST(EU5World_CountryTests, greatPowersAreTheTopEight)
 	EXPECT_TRUE(EU5::Country(gp, 1).isGP());
 	EXPECT_FALSE(EU5::Country(notGP, 2).isGP());
 	EXPECT_FALSE(EU5::Country(unranked, 3).isGP());
+}
+
+TEST(EU5World_CountryTests, peersMergingAverageTheirTechsByLand)
+{
+	EU5::Country bavaria("BAV", 1);
+	bavaria.setTechs(10, 20, 30);
+	bavaria.addLocation(prepLocation(1, "", {}));
+	bavaria.addLocation(prepLocation(2, "", {}));
+	bavaria.addLocation(prepLocation(3, "", {}));
+	EU5::Country nuremberg("NUR", 2);
+	nuremberg.setTechs(50, 60, 70);
+	nuremberg.addLocation(prepLocation(4, "", {}));
+	bavaria.setDebt(100);
+	nuremberg.setDebt(25);
+	nuremberg.setCredit(10);
+
+	bavaria.eatCountry(nuremberg);
+
+	EXPECT_DOUBLE_EQ(125, bavaria.getDebt()); // their loans are ours now, and so is what they lent.
+	EXPECT_DOUBLE_EQ(10, bavaria.getCredit());
+
+	// Three parts Bavaria, one part Nuremberg.
+	EXPECT_DOUBLE_EQ(20, bavaria.getAdmTech());
+	EXPECT_DOUBLE_EQ(30, bavaria.getDipTech());
+	EXPECT_DOUBLE_EQ(40, bavaria.getMilTech());
+	EXPECT_EQ(4, bavaria.getLocations().size());
+}
+
+TEST(EU5World_CountryTests, eatingOurOwnSubjectKeepsOurTechs)
+{
+	EU5::Country portugal("POR", 1);
+	portugal.setTechs(50, 60, 70);
+	portugal.addLocation(prepLocation(1, "", {}));
+	EU5::Country colony("CNA", 2);
+	colony.setOverlord("POR", "colonial_nation");
+	colony.setTechs(10, 20, 30);
+	colony.addLocation(prepLocation(2, "", {}));
+	colony.addLocation(prepLocation(3, "", {}));
+	colony.addLocation(prepLocation(4, "", {}));
+
+	portugal.eatCountry(colony);
+
+	EXPECT_DOUBLE_EQ(50, portugal.getAdmTech());
+	EXPECT_DOUBLE_EQ(60, portugal.getDipTech());
+	EXPECT_DOUBLE_EQ(70, portugal.getMilTech());
+	EXPECT_EQ(4, portugal.getLocations().size());
 }
 
 TEST(EU5World_CountryTests, colonialSubjectsAreColonies)

@@ -15,8 +15,9 @@ void EU5::CharacterRole::registerKeys()
 		type = commonItems::getString(theStream);
 	});
 	registerKeyword("end", [this](std::istream& theStream) {
+		// When it ended doesn't matter, only that it did.
 		commonItems::ignoreItem("unused", theStream);
-		over = true;
+		ended = true;
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

@@ -1,0 +1,11 @@
+﻿# EU5 prestige, handed out in country history as a decaying modifier whose multiplier is the prestige itself.
+# One per sign, so the icon says whether it's glory or shame.
+
+converted_eu5_prestige_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_prestige_add = 1
+}
+converted_eu5_prestige_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_prestige_add = -1
+}

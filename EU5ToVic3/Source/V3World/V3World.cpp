@@ -75,6 +75,8 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	Log(LogLevel::Info) << "*** Hello Vicky 3, creating world. ***";
 	Log(LogLevel::Progress) << "46 %";
 	// World consolidation: countries holding less than half a state join a neighbor before anything is cut into substates.
+	// This reaches back into the EU5 world, which is otherwise done by now: whether a country is a fragment depends on Vic3 states,
+	// known only here, while the merge itself is of EU5 countries, so that chunks, substates and country import all see it.
 	if (configBlock.worldConsolidation)
 	{
 		Log(LogLevel::Info) << "-> Folding State Fragments Into Their Neighbors";
@@ -246,6 +248,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	economyManager.setPMs();
 	economyManager.balanceTreasuries(); // after PMs, they decide what a level costs; before investment, which needs final levels.
 	economyManager.investCapital(politicalManager.getCountries());
+	economyManager.inheritTreasuriesAndPrestige(politicalManager.getCountries());
 
 	Log(LogLevel::Info) << "*** Goodbye, Vicky 3, and godspeed. ***";
 }

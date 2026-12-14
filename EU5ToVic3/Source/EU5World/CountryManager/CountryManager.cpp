@@ -57,6 +57,80 @@ void EU5::CountryManager::registerKeys()
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
+void EU5::CountryManager::loadLoans(std::istream& theStream)
+{
+	double amount = 0;
+	std::optional<int> borrower;
+	std::optional<int> lender;
+	commonItems::parser loanParser;
+	loanParser.registerKeyword("amount", [&amount](std::istream& loanStream) {
+		amount = commonItems::getDouble(loanStream);
+	});
+	loanParser.registerKeyword("borrower", [&borrower](std::istream& loanStream) {
+		borrower = commonItems::getInt(loanStream);
+	});
+	loanParser.registerKeyword("lender", [&lender](std::istream& loanStream) {
+		lender = commonItems::getInt(loanStream);
+	});
+	loanParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	commonItems::parser loanDatabaseParser;
+	loanDatabaseParser.registerRegex(commonItems::integerRegex, [&](const std::string& /*loanID*/, std::istream& loanStream) {
+		// Paid off loans stay behind as 123=none. Most loans come from nobody in particular; those that come from a bank house
+		// (a country too) are paid back to it when we convert.
+		amount = 0;
+		borrower.reset();
+		lender.reset();
+		loanParser.parseStream(loanStream);
+		if (!std::isfinite(amount) || amount <= 0)
+			return;
+		if (borrower)
+			debtsByCountryID[*borrower] += amount;
+		if (lender)
+			creditsByCountryID[*lender] += amount;
+	});
+	loanDatabaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	commonItems::parser loanManagerParser;
+	loanManagerParser.registerKeyword("database", [&loanDatabaseParser](std::istream& databaseStream) {
+		loanDatabaseParser.parseStream(databaseStream);
+	});
+	loanManagerParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	loanManagerParser.parseStream(theStream);
+}
+
+void EU5::CountryManager::linkLoans() const
+{
+	auto counter = 0;
+	auto lost = 0;
+	for (const auto& [countryID, debt]: debtsByCountryID)
+	{
+		if (const auto& country = getCountry(countryID); country)
+		{
+			country->setDebt(debt);
+			++counter;
+		}
+		else
+			++lost; // a country that's gone, its debts with it.
+	}
+	Log(LogLevel::Info) << "<> " << counter << " countries are in debt, " << lost << " debtors have bankrupted.";
+
+	// Only a lender on the map, with a location to its name, gets its money back. Bank houses mostly have none.
+	counter = 0;
+	lost = 0;
+	for (const auto& [countryID, credit]: creditsByCountryID)
+	{
+		if (const auto& country = getCountry(countryID); country && !country->getLocations().empty())
+		{
+			country->setCredit(credit);
+			++counter;
+		}
+		else
+			++lost;
+	}
+	Log(LogLevel::Info) << "<> " << counter << " countries are lenders, " << lost << " lenders have bankrupted.";
+}
+
 void EU5::CountryManager::assignTags()
 {
 	// Tags are in the tags block. Should one be missing we can try the country's definition, which usually is the tag it was born as.
@@ -221,7 +295,7 @@ void EU5::CountryManager::linkCharacters(const CharacterManager& characterManage
 			else
 			{
 				// EU5 prunes dead characters but doesn't always clear the posts they held. An heir or consort that is gone is just that.
-				Log(LogLevel::Debug) << country->getTag() << " has heir " << *heirID << " who doesn't exist! Ignoring.";
+				Log(LogLevel::Debug) << country->getTag() << " has heir " << *heirID << " who doesn't exist! Hunting accident!";
 				++goneCounter;
 			}
 		}
@@ -231,12 +305,12 @@ void EU5::CountryManager::linkCharacters(const CharacterManager& characterManage
 				country->setConsort(consort);
 			else
 			{
-				Log(LogLevel::Debug) << country->getTag() << " has consort " << *consortID << " who doesn't exist! Ignoring.";
+				Log(LogLevel::Debug) << country->getTag() << " has consort " << *consortID << " who doesn't exist! Papering the marriage over.";
 				++goneCounter;
 			}
 		}
 	}
-	Log(LogLevel::Info) << "<> " << counter << " rulers seated, " << goneCounter << " heirs and consorts long gone.";
+	Log(LogLevel::Info) << "<> " << counter << " rulers seated, " << goneCounter << " heirs and consorts defenestrated.";
 
 	// Commanders. A character knows its country by ID. A ruler or heir leading troops stays ruler or heir and isn't doubled.
 	std::map<int, std::shared_ptr<Country>> countriesByID;
@@ -356,7 +430,7 @@ void EU5::CountryManager::linkInternationalOrganizations(const InternationalOrga
 			Log(LogLevel::Info) << "<> The Celestial Emperor is " << country->getTag() << ".";
 		}
 		else
-			Log(LogLevel::Warning) << "The Middle Kingdom has no emperor we know of.";
+			Log(LogLevel::Warning) << "The Middle Kingdom has no emperor we know of. Warlord Era!";
 	}
 }
 
@@ -500,7 +574,10 @@ void EU5::CountryManager::injectLocalizations(const EU5LocalizationLoader& local
 				country->setLocalizationAdjective(language, adjective);
 				++counterAdj;
 			}
-		// Whatever the player typed in beats all of the above.
+
+
+		// Whatever the player typed in beats all of the above: always the name, and the adjective too unless the save names one of its
+		// own (Polish California keeps "Polish").
 		country->applyPlayerGivenName();
 	}
 	Log(LogLevel::Info) << "<> " << counter << " country names and " << counterAdj << " country adjectives loaded.";
@@ -509,14 +586,16 @@ void EU5::CountryManager::injectLocalizations(const EU5LocalizationLoader& local
 void EU5::CountryManager::mergeNations(const mappers::NationMergeMapper& nationMergeMapper,
 	 const ProvinceManager& provinceManager,
 	 const RegionManager& regionManager,
-	 const InternationalOrganizationManager& organizationManager) const
+	 const InternationalOrganizationManager& organizationManager,
+	 DiplomacyManager& diplomacyManager)
 {
 	if (nationMergeMapper.getMergeShogunate())
-		uniteShogunate(nationMergeMapper.getShogunateMaster(), provinceManager, organizationManager);
+		uniteShogunate(nationMergeMapper.getShogunateMaster(), provinceManager, organizationManager, diplomacyManager);
 
-	// Each block's master is the first of its candidates still holding land. 500 years on, the one we listed is often gone or a
-	// minor, so the biggest independent country with its capital in the block's regions masters if it's bigger. Masters are never
-	// someone else's leftovers, whatever their regions say.
+	// All masters are picked before anyone is merged. A block's master is the first country on its list that still holds land, but
+	// 500 years on that one is often gone or a minor. So the biggest independent country with its capital in the block's regions
+	// masters instead, if it holds more locations than the listed one (or if none of the listed is left). A country masters one
+	// block at most.
 	std::vector<std::pair<const mappers::MergeBlock*, std::shared_ptr<Country>>> mergers;
 	std::set<std::string> masters;
 	for (const auto& mergeBlock: nationMergeMapper.getMergeBlocks())
@@ -608,13 +687,14 @@ bool EU5::CountryManager::hasCapitalInBlock(const Country& country, const mapper
 
 void EU5::CountryManager::uniteShogunate(const std::string& shogunateMaster,
 	 const ProvinceManager& provinceManager,
-	 const InternationalOrganizationManager& organizationManager) const
+	 const InternationalOrganizationManager& organizationManager,
+	 DiplomacyManager& diplomacyManager)
 {
 	const auto& shogunate = organizationManager.getOrganization("japanese_shogunate");
 	if (!shogunate)
 		return;
 
-	// Japan, if it's alive. Otherwise the shogun's country stands for it.
+	// Japan, if it's alive, eats the shogun and the daimyos. Otherwise the shogun eats the daimyos and becomes Japan.
 	auto japan = getCountry(shogunateMaster);
 	if (!japan || japan->getLocations().empty())
 		japan = getCountry(shogunate->getLeader());
@@ -633,6 +713,38 @@ void EU5::CountryManager::uniteShogunate(const std::string& shogunateMaster,
 	for (const auto& daimyoTag: daimyos)
 		if (const auto& daimyo = getCountry(daimyoTag); daimyo)
 			eatCountry(*japan, *daimyo, provinceManager);
+
+	if (!shogunateMaster.empty() && japan->getTag() != shogunateMaster)
+		retagCountry(japan, shogunateMaster, provinceManager, diplomacyManager);
+}
+
+void EU5::CountryManager::retagCountry(const std::shared_ptr<Country>& country,
+	 const std::string& newTag,
+	 const ProvinceManager& provinceManager,
+	 DiplomacyManager& diplomacyManager)
+{
+	const auto oldTag = country->getTag();
+	Log(LogLevel::Info) << " - " << oldTag << " becomes " << newTag;
+
+	// The tag's old holder is landless or we wouldn't be here. Its cores and subjects come to us, and the tag is free.
+	if (const auto& predecessor = getCountry(newTag); predecessor)
+	{
+		eatCountry(*country, *predecessor, provinceManager);
+		countries.erase(newTag);
+		countriesByID.erase(predecessor->getID());
+		tags.erase(predecessor->getID());
+	}
+
+	countries.erase(oldTag);
+	country->takeTag(newTag);
+	countries.emplace(newTag, country);
+	tags[country->getID()] = newTag;
+
+	for (const auto& location: provinceManager.getSeenLocations() | std::views::values)
+		location->retagCountry(oldTag, newTag);
+	for (const auto& other: countries | std::views::values)
+		other->retagRelation(oldTag, newTag);
+	diplomacyManager.retagCountry(oldTag, newTag);
 }
 
 void EU5::CountryManager::eatCountry(Country& master, Country& target, const ProvinceManager& provinceManager) const
@@ -651,7 +763,8 @@ void EU5::CountryManager::eatCountry(Country& master, Country& target, const Pro
 			location->setCores(cores);
 		}
 
-	// Their subjects answer to us now, and if they answered to someone, they don't anymore.
+	// The target's subjects now answer to us, under the same subject type (unless we were one of them). The target's own overlord
+	// loses it as a subject.
 	for (const auto& subjectTag: target.getSubjects())
 		if (const auto& subject = getCountry(subjectTag); subject && subjectTag != master.getTag())
 			subject->setOverlord(master.getTag(), subject->getSubjectType());
@@ -669,17 +782,24 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 	 const bool absorb) const
 {
 	ColonialCleanupTally tally;
+	// Each colonial continent from colonial_cleanup.txt (an EU5 sub-continent such as north_asia), one after another.
 	for (const auto& region: colonialCleanupMapper.getRegions())
 		for (const auto& country: countries | std::views::values)
 		{
-			// Only powers from elsewhere. Whoever has their capital here is at home, colony or not.
+			// Only colonizers: countries that rule land on this continent from a capital somewhere else. Whoever has their capital
+			// here is at home and keeps their land as it is: natives, the colonies themselves, a power that moved its capital over.
+			// Without land there's nothing to hand over, and without a capital we can't tell where a country is at home.
 			if (country->getLocations().empty() || country->getCapital().empty() || regionManager.locationIsInRegion(country->getCapital(), region))
 				continue;
 
+			// 1. Our colonies and subjects based on this continent, by the region their capital is in.
 			auto subjects = sortColonialSubjects(*country, region, regionManager);
+			// 2. Extreme: one per region.
 			if (extreme)
 				uniteRegionalSubjects(*country, subjects, provinceManager, tally);
+			// 3. Our land here goes to them.
 			handOverColonialLand(*country, region, subjects, regionManager, locationAdjacencies, extreme, tally);
+			// 4. Absorb: those that connect to our capital overland join us.
 			if (absorb)
 				absorbSubjectsNextDoor(*country, region, subjects, regionManager, provinceManager, locationAdjacencies, extreme, tally);
 		}
@@ -702,15 +822,22 @@ EU5::CountryManager::ColonialSubjects EU5::CountryManager::sortColonialSubjects(
 		const auto& subject = getCountry(subjectTag);
 		if (!subject || subject->getLocations().empty())
 			continue;
+		// The EU5 region the subject's capital is in, if that's on this continent. Subjects based elsewhere get none.
 		std::optional<std::string> subjectRegion;
 		if (!subject->getCapital().empty() && regionManager.locationIsInRegion(subject->getCapital(), region))
 			subjectRegion = regionManager.getParentRegionName(subject->getCapital());
+		// Every colony may grow into our land here (step 3), even one based elsewhere, from whatever land it holds here. Only those
+		// based here are sorted by region, for uniting (step 2) and absorbing (step 4).
 		if (subject->isColony())
 		{
 			subjects.colonies.emplace_back(subject);
 			if (subjectRegion)
 				subjects.coloniesByRegion[*subjectRegion].emplace_back(subject);
 		}
+		// Other subjects based here (fiefdoms, vassals, tributaries) are united and absorbed like colonies. They grow into our land only
+		// under extreme, once united with the colonies.
+		// Personal unions and trade companies are left out of all of it: a union partner is a crown of its own, not our holding, and a
+		// trade company carries over into Vic3 as a chartered company. Neither is folded into a colony nor absorbed.
 		else if (subjectRegion && subject->getSubjectType() != "personal_union" && !subject->isTradeCompany())
 			subjects.otherSubjectsByRegion[*subjectRegion].emplace_back(subject);
 	}
@@ -731,8 +858,9 @@ void EU5::CountryManager::uniteRegionalSubjects(const Country& country,
 		subjects.colonies.insert(subjects.colonies.end(), regionalSubjects.begin(), regionalSubjects.end());
 	}
 
-	// Nobody can unite their colonies in game, so one region gets one colony per colonizer. The biggest one eats the rest.
-	// Texas and New England stay apart, eleven colonies along the east coast do not.
+	// Nobody can unite their colonies in game, so each EU5 region gets one colony per colonizer: the biggest one eats the rest. Regions
+	// are whatever the EU5 map says, nothing is listed here. In vanilla, for example, all of a colonizer's colonies from New England to
+	// Florida lie in east_coast_region and become one, while its colony in Texas, in aridoamerica_region, stays apart from them.
 	for (auto& [colonyRegion, regionalColonies]: subjects.coloniesByRegion)
 	{
 		if (regionalColonies.size() < 2)
@@ -744,11 +872,11 @@ void EU5::CountryManager::uniteRegionalSubjects(const Country& country,
 				return a->getLocations().size() > b->getLocations().size();
 			return a->getTag() < b->getTag();
 		});
-		for (auto i = 1u; i < regionalColonies.size(); ++i)
+		for (const auto& subject: regionalColonies | std::views::drop(1))
 		{
-			if (!regionalColonies[i]->isColony())
+			if (!subject->isColony())
 				++tally.folded;
-			eatCountry(*regionalColonies.front(), *regionalColonies[i], provinceManager);
+			eatCountry(*regionalColonies.front(), *subject, provinceManager);
 		}
 		Log(LogLevel::Info) << " - " << country.getTag() << " unites its " << regionalColonies.size() << " subjects in " << colonyRegion << " under "
 								  << regionalColonies.front()->getTag();
@@ -765,6 +893,7 @@ void EU5::CountryManager::handOverColonialLand(Country& country,
 	 const bool extreme,
 	 ColonialCleanupTally& tally) const
 {
+	// Our land on this continent, the only land we hand over.
 	std::map<std::string, std::shared_ptr<Location>> holdings;
 	for (const auto& location: country.getLocations())
 		if (regionManager.locationIsInRegion(location->getName(), region))
@@ -772,9 +901,11 @@ void EU5::CountryManager::handOverColonialLand(Country& country,
 	if (holdings.empty())
 		return;
 
+	// Each location goes to the colony that reaches it first overland. Land no colony reaches stays ours.
 	auto claims = spreadColonies(holdings, subjects.colonies, region, regionManager, locationAdjacencies);
 
-	// Extreme: what no colony reached goes to our colony in its region anyway, if we have one there.
+	// Extreme: our own land here that no colony grew into (cut off by sea or someone else's land) goes to our colony in its region
+	// anyway, if we have one there. Land nobody owns is never ours to hand over.
 	if (extreme)
 		for (const auto& locationName: holdings | std::views::keys)
 		{
@@ -787,6 +918,7 @@ void EU5::CountryManager::handOverColonialLand(Country& country,
 				claims.emplace(locationName, regionalColonies->second.front());
 		}
 
+	// The hand-over itself. Owner and controller change, population and our cores here go along.
 	std::map<std::string, int> receipts;
 	for (const auto& [locationName, colony]: claims)
 	{
@@ -839,42 +971,134 @@ void EU5::CountryManager::absorbSubjectsNextDoor(Country& country,
 	 const bool extreme,
 	 ColonialCleanupTally& tally) const
 {
-	// Siberia isn't overseas. What touches our land at home is ours, and what touches that is ours next. Land at home is whatever we hold
-	// off this continent; our leftovers on it don't count, or every colony next to them would be ours again.
+	// The hand-over turned around. Overseas, our colonies take our land. Where we colonize overland, as Russia does into Siberia, we
+	// take our colonies and subjects instead, so that Russia reaches Kamchatka in one piece. A colony or subject joins us when it
+	// connects to our capital overland: across our own land, our subjects off this continent, or colonies and subjects that joined us
+	// before it. Touching means touching on the map, so colonies across the sea never join. Our subjects based off this continent are
+	// only passed through, never candidates: otherwise every country would swallow the vassals around it.
+	// It goes location by location, but only over our land and our subjects', with the adjacencies already loaded, so it's quick.
+
+	// A. The candidates: our colonies and subjects based here, as steps 1 and 2 of the cleanup left them.
+	const auto candidates = gatherAbsorbCandidates(subjects, extreme);
+
+	// B. Home: our land off this continent, and our subjects' there, as far as it reaches our capital overland.
+	auto home = mapHome(country, region, regionManager, locationAdjacencies);
+
+	// C. Our own land here that home hasn't reached yet.
+	std::set<std::string> ownHere;
+	for (const auto& location: country.getLocations())
+		if (regionManager.locationIsInRegion(location->getName(), region))
+			ownHere.emplace(location->getName());
+
+	// D. Home grows until nothing new joins it. Each round, our own land here that connects to home becomes home: Siberia we hold
+	// ourselves carries home on to the subjects beyond it, while an outpost cut off by sea or someone else's land stays out, and its
+	// neighbors with it. Then each candidate touching home joins us, and its land becomes home, so the next round reaches further.
+	if (home.empty())
+		return;
+	do
+		spreadAcross(home, ownHere, locationAdjacencies);
+	while (absorbCandidatesTouchingHome(country, candidates, home, provinceManager, locationAdjacencies, tally));
+}
+
+std::vector<std::shared_ptr<EU5::Country>> EU5::CountryManager::gatherAbsorbCandidates(const ColonialSubjects& subjects, const bool extreme)
+{
 	std::vector<std::shared_ptr<Country>> candidates;
 	for (const auto& regionals: subjects.coloniesByRegion | std::views::values)
 		candidates.insert(candidates.end(), regionals.begin(), regionals.end());
 	if (!extreme) // extreme folded these into the above already.
 		for (const auto& regionals: subjects.otherSubjectsByRegion | std::views::values)
 			candidates.insert(candidates.end(), regionals.begin(), regionals.end());
+	return candidates;
+}
 
-	std::set<std::string> home;
+std::set<std::string> EU5::CountryManager::mapHome(const Country& country,
+	 const std::string& region,
+	 const RegionManager& regionManager,
+	 const mappers::CoastalMapper& locationAdjacencies) const
+{
+	// Our land off this continent.
+	std::set<std::string> ownThere;
 	for (const auto& location: country.getLocations())
 		if (!regionManager.locationIsInRegion(location->getName(), region))
-			home.emplace(location->getName());
+			ownThere.emplace(location->getName());
 
-	auto grown = true;
-	while (grown && !home.empty())
+	// Our subjects based off this continent count as ours for the way there, as Russia reaches its Urals past its fiefdoms. They stay
+	// subjects all the same: nobody here eats them. Personal unions and trade companies aren't ours to pass through.
+	for (const auto& subjectTag: country.getSubjects())
 	{
-		grown = false;
-		for (const auto& candidate: candidates)
-		{
-			if (candidate->getLocations().empty() || candidate->getOverlord() != country.getTag())
-				continue;
-			const auto touches = std::ranges::any_of(candidate->getLocations(), [&](const auto& location) {
-				return std::ranges::any_of(locationAdjacencies.getAdjacencies(location->getName()), [&home](const auto& neighbor) {
-					return home.contains(neighbor);
-				});
-			});
-			if (!touches)
-				continue;
-			for (const auto& location: candidate->getLocations())
-				home.emplace(location->getName());
-			eatCountry(country, *candidate, provinceManager);
-			++tally.absorbed;
-			grown = true;
-		}
+		const auto& subject = getCountry(subjectTag);
+		if (!subject || subject->getCapital().empty() || regionManager.locationIsInRegion(subject->getCapital(), region) ||
+			 subject->getSubjectType() == "personal_union" || subject->isTradeCompany())
+			continue;
+		for (const auto& location: subject->getLocations())
+			if (!regionManager.locationIsInRegion(location->getName(), region))
+				ownThere.emplace(location->getName());
 	}
+
+	// Home is as much of it as reaches our capital overland. An exclave elsewhere carries nobody to us. Without our capital in hand
+	// there's no home and nobody joins.
+	std::set<std::string> home;
+	if (ownThere.erase(country.getCapital()))
+	{
+		home.emplace(country.getCapital());
+		spreadAcross(home, ownThere, locationAdjacencies);
+	}
+	return home;
+}
+
+bool EU5::CountryManager::touches(const std::string& locationName, const std::set<std::string>& area, const mappers::CoastalMapper& locationAdjacencies)
+{
+	return std::ranges::any_of(locationAdjacencies.getAdjacencies(locationName), [&area](const auto& neighbor) {
+		return area.contains(neighbor);
+	});
+}
+
+void EU5::CountryManager::spreadAcross(std::set<std::string>& reached, std::set<std::string>& area, const mappers::CoastalMapper& locationAdjacencies)
+{
+	// Start from whatever of the area touches what's reached, then walk on through the area.
+	std::queue<std::string> frontier;
+	for (const auto& locationName: area)
+		if (touches(locationName, reached, locationAdjacencies))
+			frontier.emplace(locationName);
+	while (!frontier.empty())
+	{
+		const auto locationName = frontier.front();
+		frontier.pop();
+		if (!area.erase(locationName))
+			continue; // reached already
+		reached.emplace(locationName);
+		for (const auto& neighbor: locationAdjacencies.getAdjacencies(locationName))
+			if (area.contains(neighbor))
+				frontier.emplace(neighbor);
+	}
+}
+
+bool EU5::CountryManager::absorbCandidatesTouchingHome(Country& country,
+	 const std::vector<std::shared_ptr<Country>>& candidates,
+	 std::set<std::string>& home,
+	 const ProvinceManager& provinceManager,
+	 const mappers::CoastalMapper& locationAdjacencies,
+	 ColonialCleanupTally& tally) const
+{
+	const auto touchesHome = [&home, &locationAdjacencies](const auto& location) {
+		return touches(location->getName(), home, locationAdjacencies);
+	};
+
+	auto joined = false;
+	for (const auto& candidate: candidates)
+	{
+		// One already eaten, or no longer ours, is skipped.
+		if (candidate->getLocations().empty() || candidate->getOverlord() != country.getTag())
+			continue;
+		if (!std::ranges::any_of(candidate->getLocations(), touchesHome))
+			continue;
+		for (const auto& location: candidate->getLocations())
+			home.emplace(location->getName());
+		eatCountry(country, *candidate, provinceManager);
+		++tally.absorbed;
+		joined = true;
+	}
+	return joined;
 }
 
 int EU5::CountryManager::sumHoldings(const std::map<std::string, int>& held)

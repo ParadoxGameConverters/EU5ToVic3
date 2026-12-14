@@ -12,7 +12,6 @@ void V3::Chunk::addSourceProvinceData(const EU5::Location& sourceLocation, doubl
 	data.owner = sourceLocation.getOwnerTag();
 	data.weight = sourceLocation.getLocationWeight();
 	data.pops = sourceLocation.getPops();
-	data.buildings = sourceLocation.getBuildings();
 	data.buildingLevels = sourceLocation.getBuildingLevels();
 	data.rawMaterial = sourceLocation.getRawMaterial();
 	data.rank = sourceLocation.getRank();

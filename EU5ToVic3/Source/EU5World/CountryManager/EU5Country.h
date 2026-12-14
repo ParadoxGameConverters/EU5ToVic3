@@ -23,11 +23,12 @@ class Character;
 class Country: commonItems::parser
 {
   public:
-	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
-	using commonItems::parser::getScalar;
 	Country() = default;
 	Country(std::string theTag, int theID);
 	Country(std::istream& theStream, int theID);
+
+	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
+	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
 
 	// parsed data
 	[[nodiscard]] const auto& getTag() const { return tag; }
@@ -62,10 +63,13 @@ class Country: commonItems::parser
 	[[nodiscard]] const auto& getFlags() const { return flags; } // EU5 variables, the closest thing to EU4 country flags.
 	[[nodiscard]] auto getGreatPowerRank() const { return greatPowerRank; }
 	[[nodiscard]] auto getScorePlace() const { return scorePlace; }
-	[[nodiscard]] auto getPrestige() const { return prestige; }
+	[[nodiscard]] auto getPrestige() const { return prestige; } // -100 to 100.
 	[[nodiscard]] auto getStability() const { return stability; }
 	[[nodiscard]] auto getGold() const { return gold; }
-	[[nodiscard]] auto getPopulation() const { return population; } // last month's, in thousands.
+	[[nodiscard]] auto getMonthlyGoldIncome() const { return monthlyGoldIncome; } // last month's, gross: taxes, tariffs, trade...
+	[[nodiscard]] auto getDebt() const { return debt; }									// loans and government bonds, from the loan manager.
+	[[nodiscard]] auto getCredit() const { return credit; }								// what we lent out, paid back when we convert.
+	[[nodiscard]] auto getPopulation() const { return population; }					// last month's, in thousands.
 	[[nodiscard]] auto getStartingTechLevel() const { return startingTechLevel; }
 	[[nodiscard]] const auto& getLibertyDesire() const { return libertyDesire; } // 0-100, only subjects have one, if that.
 
@@ -115,10 +119,17 @@ class Country: commonItems::parser
 	// name: serfdom, free_subjects, centralization, decentralization...
 	[[nodiscard]] std::set<std::string> getSocietalValueLeanings() const;
 	// Everything about how we're governed, in one bag: government type, laws, policies, reforms, privileges, societal value leanings.
-	// Their names don't overlap, so mappers voting on EU5 concepts can just look for theirs in here.
+	// EU5 has no idea groups, so this is what says what kind of country we are: idea_effects, law_map and ig_ideologies all match
+	// their EU5 names against it, whatever category they file them under. Vanilla names don't overlap, so a name means one thing.
+	// Mods may break that: Festival 1337 adds an ultramontanism societal value, and ultramontanism is also a vanilla church policy.
 	[[nodiscard]] std::set<std::string> getGovernmentElements() const;
 
 	void setTag(const std::string& theTag) { tag = theTag; }
+	// We become the country of that tag, as a shogun uniting Japan becomes Japan: its name, flag and color come with the tag. Our color
+	// would read as a repaint, and the shogun's own color is no choice of the player's.
+	void takeTag(const std::string& theTag);
+	// Someone we deal with now goes by another tag.
+	void retagRelation(const std::string& oldTag, const std::string& newTag);
 	void setID(const int theID) { countryID = theID; }
 	void setLocalizationName(const std::string& language, const std::string& name) { namesByLanguage[language] = name; }
 	void setLocalizationAdjective(const std::string& language, const std::string& adjective) { adjectivesByLanguage[language] = adjective; }
@@ -158,6 +169,8 @@ class Country: commonItems::parser
 		subjectType.clear();
 	}
 	void removeSubject(const std::string& theSubject) { subjects.erase(theSubject); }
+	void setDebt(const double theDebt) { debt = theDebt; }
+	void setCredit(const double theCredit) { credit = theCredit; }
 	void setAge(const int theAge) { age = theAge; }
 	void setTechs(const double theAdmTech, const double theDipTech, const double theMilTech)
 	{
@@ -215,6 +228,9 @@ class Country: commonItems::parser
 	double prestige = 0;
 	double stability = 0;
 	double gold = 0;
+	double monthlyGoldIncome = 0;
+	double debt = 0;
+	double credit = 0;
 	double population = 0;
 	int startingTechLevel = 0;
 	std::optional<double> libertyDesire;

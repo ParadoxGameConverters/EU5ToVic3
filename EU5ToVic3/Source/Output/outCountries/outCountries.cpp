@@ -2,6 +2,7 @@
 #include "ClayManager/State/SubState.h"
 #include "CommonFunctions.h"
 #include "Log.h"
+#include <cmath>
 #include <fstream>
 #include <ranges>
 
@@ -70,6 +71,16 @@ void OUT::outHistoryCountry(std::ostream& output, const V3::Country& country)
 		output << "\t\t\tlevel = " << level << "\n";
 		output << "\t\t}\n";
 	}
+	// EU5 prestige fades over 5 years like any of Vic3's own glories. A modifier per sign, so the icon tells which way it goes.
+	if (const auto prestige = country.getProcessedData().prestige; std::abs(prestige) >= 0.01)
+	{
+		output << "\t\tadd_modifier = {\n";
+		output << "\t\t\tname = " << (prestige > 0 ? "converted_eu5_prestige_positive" : "converted_eu5_prestige_negative") << "\n";
+		output << "\t\t\tdays = normal_modifier_time\n";
+		output << "\t\t\tis_decaying = yes\n";
+		output << "\t\t\tmultiplier = " << std::abs(prestige) << "\n";
+		output << "\t\t}\n";
+	}
 	for (const auto& [ig, modifier]: country.getProcessedData().igIdeologyModifiers)
 	{
 		if (modifier.addedIdeologies.empty() && modifier.removedIdeologies.empty())
@@ -129,6 +140,33 @@ void OUT::exportHistoryCountries(const std::filesystem::path& outputName, const 
 	for (const auto& country: countries | std::views::values)
 		if (!country->getSubStates().empty())
 			outHistoryCountry(output, *country);
+	output << "}\n";
+	output.close();
+}
+
+void OUT::outHistoryTreasury(std::ostream& output, const V3::Country& country)
+{
+	output << "\tc:" << country.getTag() << " ?= {\n";
+	output << "\t\tadd_treasury = {\n";
+	output << "\t\t\tvalue = yearly_gross_income\n";
+	output << "\t\t\tmultiply = " << country.getProcessedData().treasuryYears << "\n";
+	output << "\t\t}\n";
+	output << "\t}\n";
+}
+
+void OUT::exportHistoryTreasuries(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
+{
+	// Global history runs last, once buildings and pops are in and a country has an income to measure the treasury by. Vanilla does
+	// the same for its Haitian and Latin American debts.
+	std::filesystem::create_directories("output" / outputName / "common/history/global");
+	std::ofstream output("output" / outputName / "common/history/global/99_converted_treasuries.txt");
+	if (!output.is_open())
+		throw std::runtime_error("Could not create " + outputName.string() + "/common/history/global/99_converted_treasuries.txt");
+
+	output << commonItems::utf8BOM << "GLOBAL = {\n";
+	for (const auto& country: countries | std::views::values)
+		if (!country->getSubStates().empty() && std::abs(country->getProcessedData().treasuryYears) >= 0.01)
+			outHistoryTreasury(output, *country);
 	output << "}\n";
 	output.close();
 }

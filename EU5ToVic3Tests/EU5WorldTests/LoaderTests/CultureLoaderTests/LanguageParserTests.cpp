@@ -1,7 +1,6 @@
 #include "CultureLoader/LanguageParser.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
-using testing::ElementsAre;
 
 TEST(EU5World_LanguageParserTests, primitivesDefaultToBlank)
 {
@@ -32,10 +31,10 @@ TEST(EU5World_LanguageParserTests, languageCanBeLoaded)
 	ASSERT_TRUE(language.getColor());
 	EXPECT_EQ("= rgb { 10 20 30 }", language.getColor()->outputRgb());
 	EXPECT_EQ("romance_language_family", language.getFamily());
-	EXPECT_THAT(language.getMaleNames(), ElementsAre("name_charles", "name_louis", "Jean-Baptiste"));
-	EXPECT_THAT(language.getFemaleNames(), ElementsAre("name_jeanne"));
-	EXPECT_THAT(language.getDynastyNames(), ElementsAre("dyn_valois"));
-	EXPECT_THAT(language.getLowbornNames(), ElementsAre("Dupont"));
+	EXPECT_THAT(language.getMaleNames(), testing::ElementsAre("name_charles", "name_louis", "Jean-Baptiste"));
+	EXPECT_THAT(language.getFemaleNames(), testing::ElementsAre("name_jeanne"));
+	EXPECT_THAT(language.getDynastyNames(), testing::ElementsAre("dyn_valois"));
+	EXPECT_THAT(language.getLowbornNames(), testing::ElementsAre("Dupont"));
 }
 
 TEST(EU5World_LanguageParserTests, weightedNameListsAddUpAndLoseTheirWeightsAndTriggers)
@@ -55,7 +54,7 @@ TEST(EU5World_LanguageParserTests, weightedNameListsAddUpAndLoseTheirWeightsAndT
 	input << "}\n";
 	const EU5::LanguageParser language(input, commonItems::Color::Factory());
 
-	EXPECT_THAT(language.getMaleNames(), ElementsAre("name_john", "name_constantine", "name_basil", "name_leon", "name_john"));
+	EXPECT_THAT(language.getMaleNames(), testing::ElementsAre("name_john", "name_constantine", "name_basil", "name_leon", "name_john"));
 }
 
 TEST(EU5World_LanguageParserTests, dialectsAreLanguagesToo)
@@ -72,7 +71,7 @@ TEST(EU5World_LanguageParserTests, dialectsAreLanguagesToo)
 
 	ASSERT_EQ(2, language.getDialects().size());
 	EXPECT_TRUE(language.getDialects().at("turkish_dialect")->getMaleNames().empty());
-	EXPECT_THAT(language.getDialects().at("turkmen_dialect")->getMaleNames(), ElementsAre("Aly", "Aman"));
+	EXPECT_THAT(language.getDialects().at("turkmen_dialect")->getMaleNames(), testing::ElementsAre("Aly", "Aman"));
 }
 
 TEST(EU5World_LanguageParserTests, brokenDialectsAreSkippedWithWarning)
@@ -90,6 +89,6 @@ TEST(EU5World_LanguageParserTests, brokenDialectsAreSkippedWithWarning)
 	std::cout.rdbuf(coutBuffer);
 
 	ASSERT_EQ(1, language.getDialects().size());
-	EXPECT_THAT(language.getDialects().at("norman_dialect")->getMaleNames(), ElementsAre("name_rollo"));
+	EXPECT_THAT(language.getDialects().at("norman_dialect")->getMaleNames(), testing::ElementsAre("name_rollo"));
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Dialect broken_dialect is not a block (yes). Ignoring."));
 }

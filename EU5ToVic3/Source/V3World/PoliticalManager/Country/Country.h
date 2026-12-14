@@ -110,6 +110,8 @@ struct ProcessedData
 	double productionTechPercentile = 0;
 	double perCapitaDev = 0;
 	double treasuryHeadroom = 0; // GBP a week of projected income not yet spoken for by government-funded buildings.
+	double treasuryYears = 0;	  // EU5 gold less loans, in years of EU5 income. Vic3 adds that many years of its own income to the treasury.
+	double prestige = 0;			  // Vic3 prestige inherited from EU5, fading away.
 	mappers::IdeaEffect ideaEffect;
 	std::map<std::string, mappers::IGIdeologyMod> igIdeologyModifiers;
 	std::set<std::string> techs;
@@ -195,6 +197,8 @@ class Country: commonItems::parser
 	void setCPBudget(const int theBudget) { processedData.CPBudget = theBudget; }
 	void setProductionTechPercentile(const double productionScore) { processedData.productionTechPercentile = productionScore; }
 	void setPerCapitaDev(const double pDev) { processedData.perCapitaDev = pDev; }
+	void setTreasuryYears(const double theYears) { processedData.treasuryYears = theYears; }
+	void setPrestige(const double thePrestige) { processedData.prestige = thePrestige; }
 	void setTreasuryHeadroom(const double theHeadroom) { processedData.treasuryHeadroom = theHeadroom; }
 	void spendTreasury(const double theUpkeep) { processedData.treasuryHeadroom -= theUpkeep; }
 	[[nodiscard]] const auto& getTreasuryHeadroom() const { return processedData.treasuryHeadroom; }

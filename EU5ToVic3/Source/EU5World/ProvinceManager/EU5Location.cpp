@@ -85,9 +85,19 @@ void EU5::Location::registerKeys()
 	populationParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
+void EU5::Location::retagCountry(const std::string& oldTag, const std::string& newTag)
+{
+	if (ownerTag == oldTag)
+		ownerTag = newTag;
+	if (controllerTag == oldTag)
+		controllerTag = newTag;
+	for (auto* holders: {&cores, &capitals})
+		if (holders->erase(oldTag))
+			holders->emplace(newTag);
+}
+
 void EU5::Location::addBuilding(const std::string& theBuilding, const int theLevel)
 {
-	buildings.emplace(theBuilding);
 	buildingLevels[theBuilding] += theLevel;
 }
 

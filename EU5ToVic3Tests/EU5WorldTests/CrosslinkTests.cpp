@@ -164,7 +164,7 @@ TEST(EU5World_CrosslinkTests, locationsGetTheirPopsWithNamedDemographics)
 
 	EXPECT_TRUE(world.provinceManager.getSeenLocationByID(2)->getPops().empty()); // Its only pop is dead.
 	EXPECT_EQ("finnish", world.provinceManager.getSeenLocationByID(3)->getPops()[0].getCulture());
-	EXPECT_THAT(world.provinceManager.getSeenLocationByID(1)->getBuildings(), testing::UnorderedElementsAre("brewery"));
+	EXPECT_THAT(world.provinceManager.getSeenLocationByID(1)->getBuildingLevels(), testing::UnorderedElementsAre(testing::Pair("brewery", 1)));
 }
 
 TEST(EU5World_CrosslinkTests, countriesGetEverythingTheyNeed)

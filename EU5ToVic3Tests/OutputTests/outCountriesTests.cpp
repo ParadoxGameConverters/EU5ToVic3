@@ -1,6 +1,10 @@
+#include "ClayManager/State/SubState.h"
+#include "CommonFunctions.h"
 #include "Output/outCountries/outCountries.h"
 #include "PoliticalManager/Country/Country.h"
 #include "gtest/gtest.h"
+#include <filesystem>
+#include <fstream>
 #include <gmock/gmock-matchers.h>
 
 namespace
@@ -134,6 +138,80 @@ TEST(Output_OutCountriesTests, IGIdeologiesAreAlteredInGuardedIGs)
 	expected << "\t\t}\n";
 	expected << "\t}\n";
 	EXPECT_EQ(expected.str(), output.str());
+}
+
+TEST(Output_OutCountriesTests, PrestigeComesAsADecayingModifierOfItsSign)
+{
+	V3::Country glorious;
+	glorious.setTag("FRA");
+	glorious.setPrestige(42.5);
+	V3::Country shamed;
+	shamed.setTag("BYZ");
+	shamed.setPrestige(-10);
+	V3::Country plain;
+	plain.setTag("SWE");
+
+	std::stringstream gloriousOutput;
+	OUT::outHistoryCountry(gloriousOutput, glorious);
+	std::stringstream shamedOutput;
+	OUT::outHistoryCountry(shamedOutput, shamed);
+	std::stringstream plainOutput;
+	OUT::outHistoryCountry(plainOutput, plain);
+
+	std::stringstream expected;
+	expected << "\tc:FRA ?= {\n";
+	expected << "\t\tadd_modifier = {\n";
+	expected << "\t\t\tname = converted_eu5_prestige_positive\n";
+	expected << "\t\t\tdays = normal_modifier_time\n";
+	expected << "\t\t\tis_decaying = yes\n";
+	expected << "\t\t\tmultiplier = 42.5\n";
+	expected << "\t\t}\n";
+	expected << "\t}\n";
+	EXPECT_EQ(expected.str(), gloriousOutput.str());
+	EXPECT_THAT(shamedOutput.str(), testing::HasSubstr("name = converted_eu5_prestige_negative\n"));
+	EXPECT_THAT(shamedOutput.str(), testing::HasSubstr("multiplier = 10\n"));
+	EXPECT_EQ("\tc:SWE ?= {\n\t}\n", plainOutput.str());
+}
+
+TEST(Output_OutCountriesTests, TreasuryIsYearsOfIncome)
+{
+	V3::Country country;
+	country.setTag("SWE");
+	country.setTreasuryYears(-0.25);
+
+	std::stringstream output;
+	OUT::outHistoryTreasury(output, country);
+
+	EXPECT_EQ("\tc:SWE ?= {\n\t\tadd_treasury = {\n\t\t\tvalue = yearly_gross_income\n\t\t\tmultiply = -0.25\n\t\t}\n\t}\n", output.str());
+}
+
+TEST(Output_OutCountriesTests, OnlyCountriesWithStatesGetTheirTreasury)
+{
+	// Landless releasables have no history to add money to, and a treasury of zero years is no treasury.
+	const auto onMap = std::make_shared<V3::Country>();
+	onMap->setTag("GEN");
+	onMap->setTreasuryYears(0.5);
+	onMap->addSubState(std::make_shared<V3::SubState>());
+	const auto landless = std::make_shared<V3::Country>();
+	landless->setTag("FUG");
+	landless->setTreasuryYears(1);
+	const auto broke = std::make_shared<V3::Country>();
+	broke->setTag("SWE");
+	broke->addSubState(std::make_shared<V3::SubState>());
+
+	OUT::exportHistoryTreasuries("treasuryTest", {{"GEN", onMap}, {"FUG", landless}, {"SWE", broke}});
+
+	std::ifstream file("output/treasuryTest/common/history/global/99_converted_treasuries.txt");
+	std::stringstream contents;
+	contents << file.rdbuf();
+	file.close();
+	std::filesystem::remove_all("output/treasuryTest");
+
+	std::stringstream expected;
+	expected << commonItems::utf8BOM << "GLOBAL = {\n";
+	expected << "\tc:GEN ?= {\n\t\tadd_treasury = {\n\t\t\tvalue = yearly_gross_income\n\t\t\tmultiply = 0.5\n\t\t}\n\t}\n";
+	expected << "}\n";
+	EXPECT_EQ(expected.str(), contents.str());
 }
 
 TEST(Output_OutCountriesTests, ReleasableIsWrittenWithItsProvinces)

@@ -1,7 +1,6 @@
 #include "ReligionLoader/ReligionEntry.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
-using testing::UnorderedElementsAre;
 
 TEST(EU5World_ReligionEntryTests, primitivesDefaultToBlank)
 {
@@ -35,7 +34,7 @@ TEST(EU5World_ReligionEntryTests, entryCanBeLoaded)
 	ASSERT_TRUE(entry.getColor());
 	EXPECT_EQ("= rgb { 204 204 0 }", entry.getColor()->outputRgb());
 	EXPECT_EQ("church_slavonic_language", entry.getLanguage());
-	EXPECT_THAT(entry.getTags(), UnorderedElementsAre("protestant_gfx", "christian_gfx"));
+	EXPECT_THAT(entry.getTags(), testing::UnorderedElementsAre("protestant_gfx", "christian_gfx"));
 }
 
 TEST(EU5World_ReligionEntryTests, brokenColorIsDroppedWithWarning)

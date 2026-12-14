@@ -27,6 +27,8 @@ class EconDefinesLoader: commonItems::parser
 	[[nodiscard]] const auto& getBudgetMargin() const { return budgetMargin; }
 	[[nodiscard]] const auto& getSchoolsPerUniversity() const { return schoolsPerUniversity; }
 	[[nodiscard]] const auto& getMaxUniversitiesPerState() const { return maxUniversitiesPerState; }
+	[[nodiscard]] const auto& getMaxTreasuryYears() const { return maxTreasuryYears; }
+	[[nodiscard]] const auto& getPrestigePerEU5Prestige() const { return prestigePerEU5Prestige; }
 
   private:
 	void registerKeys();
@@ -52,6 +54,10 @@ class EconDefinesLoader: commonItems::parser
 	// Universities, see EconomyManager::foundUniversities.
 	double schoolsPerUniversity = 2; // EU5 school levels (universities, madrasas, confucian schools...) for one Vic3 university level.
 	int maxUniversitiesPerState = 3; // no state gets more university levels than this.
+
+	// What EU5 leaves in the coffers and the history books, see EconomyManager::inheritTreasuriesAndPrestige.
+	double maxTreasuryYears = 1;			 // EU5 gold less loans (or more loans than gold) counts for at most this many years of income.
+	double prestigePerEU5Prestige = 0.5; // Vic3 prestige, at first, for a point of EU5 prestige.
 };
 } // namespace V3
 #endif // ECON_DEFINES_LOADER_H
