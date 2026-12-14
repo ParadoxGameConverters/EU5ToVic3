@@ -785,7 +785,9 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 	for (const auto& region: colonialCleanupMapper.getRegions())
 		for (const auto& country: countries | std::views::values)
 		{
-			// Only powers from elsewhere. Whoever has their capital here is at home, colony or not.
+			// Only colonizers: countries that rule land on this continent from a capital somewhere else. Whoever has their capital
+			// here is at home and keeps their land as it is: natives, the colonies themselves, a power that moved its capital over.
+			// Without land there's nothing to hand over, and without a capital we can't tell where a country is at home.
 			if (country->getLocations().empty() || country->getCapital().empty() || regionManager.locationIsInRegion(country->getCapital(), region))
 				continue;
 
@@ -824,6 +826,8 @@ EU5::CountryManager::ColonialSubjects EU5::CountryManager::sortColonialSubjects(
 			if (subjectRegion)
 				subjects.coloniesByRegion[*subjectRegion].emplace_back(subject);
 		}
+		// Personal unions and trade companies are left out of all of it: a union partner is a crown of its own, not our holding, and a
+		// trade company carries over into Vic3 as a chartered company. Neither is folded into a colony nor absorbed.
 		else if (subjectRegion && subject->getSubjectType() != "personal_union" && !subject->isTradeCompany())
 			subjects.otherSubjectsByRegion[*subjectRegion].emplace_back(subject);
 	}
@@ -844,8 +848,9 @@ void EU5::CountryManager::uniteRegionalSubjects(const Country& country,
 		subjects.colonies.insert(subjects.colonies.end(), regionalSubjects.begin(), regionalSubjects.end());
 	}
 
-	// Nobody can unite their colonies in game, so one region gets one colony per colonizer. The biggest one eats the rest.
-	// Texas and New England stay apart, eleven colonies along the east coast do not.
+	// Nobody can unite their colonies in game, so each EU5 region gets one colony per colonizer: the biggest one eats the rest. Regions
+	// are whatever the EU5 map says, nothing is listed here. In vanilla, for example, all of a colonizer's colonies from New England to
+	// Florida lie in east_coast_region and become one, while its colony in Texas, in aridoamerica_region, stays apart from them.
 	for (auto& [colonyRegion, regionalColonies]: subjects.coloniesByRegion)
 	{
 		if (regionalColonies.size() < 2)
@@ -857,11 +862,11 @@ void EU5::CountryManager::uniteRegionalSubjects(const Country& country,
 				return a->getLocations().size() > b->getLocations().size();
 			return a->getTag() < b->getTag();
 		});
-		for (auto i = 1u; i < regionalColonies.size(); ++i)
+		for (const auto& subject: regionalColonies | std::views::drop(1))
 		{
-			if (!regionalColonies[i]->isColony())
+			if (!subject->isColony())
 				++tally.folded;
-			eatCountry(*regionalColonies.front(), *regionalColonies[i], provinceManager);
+			eatCountry(*regionalColonies.front(), *subject, provinceManager);
 		}
 		Log(LogLevel::Info) << " - " << country.getTag() << " unites its " << regionalColonies.size() << " subjects in " << colonyRegion << " under "
 								  << regionalColonies.front()->getTag();
@@ -887,7 +892,8 @@ void EU5::CountryManager::handOverColonialLand(Country& country,
 
 	auto claims = spreadColonies(holdings, subjects.colonies, region, regionManager, locationAdjacencies);
 
-	// Extreme: what no colony reached goes to our colony in its region anyway, if we have one there.
+	// Extreme: our own land here that no colony grew into (cut off by sea or someone else's land) goes to our colony in its region
+	// anyway, if we have one there. Land nobody owns is never ours to hand over.
 	if (extreme)
 		for (const auto& locationName: holdings | std::views::keys)
 		{
@@ -952,8 +958,11 @@ void EU5::CountryManager::absorbSubjectsNextDoor(Country& country,
 	 const bool extreme,
 	 ColonialCleanupTally& tally) const
 {
-	// Siberia isn't overseas. What touches our land at home is ours, and what touches that is ours next. Land at home is whatever we hold
-	// off this continent; our leftovers on it don't count, or every colony next to them would be ours again.
+	// The hand-over turned around. Overseas, our colonies take our land. Where we colonize overland, as Russia does into Siberia, we
+	// take our colonies and subjects instead, so that Russia reaches Kamchatka in one piece. Home is our land around our capital, off
+	// this continent. Whoever of our colonies and subjects based here borders home joins us and becomes home in turn, then whoever
+	// borders that, until nobody new does. Bordering means touching on the map, so colonies across the sea never join.
+	// Our own land here isn't home: whatever of it bordered a colony went to that colony in the hand-over, and comes back with it.
 	std::vector<std::shared_ptr<Country>> candidates;
 	for (const auto& regionals: subjects.coloniesByRegion | std::views::values)
 		candidates.insert(candidates.end(), regionals.begin(), regionals.end());
