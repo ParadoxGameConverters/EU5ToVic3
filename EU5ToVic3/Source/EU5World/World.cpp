@@ -443,8 +443,6 @@ void EU5::World::countHeads() const
 							  << provinceManager.getAllLocations().size() << " locations.";
 	Log(LogLevel::Info) << ">> " << pops << " pops make up " << static_cast<long long>(std::round(population * 1000)) << " people, "
 							  << static_cast<long long>(std::round(ownedPopulation * 1000)) << " of them in owned locations.";
-	Log(LogLevel::Info) << ">> " << cultureManager.getDynamicCultures().size() << " dynamic cultures, " << religionManager.getDynamicReligions().size()
-							  << " dynamic religions, " << diplomacyManager.getAgreements().size() << " agreements and " << warManager.getWars().size() << " wars.";
 }
 
 void EU5::World::verifySave()
