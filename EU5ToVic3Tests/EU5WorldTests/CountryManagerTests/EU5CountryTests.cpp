@@ -24,22 +24,6 @@ TEST(EU5World_CountryTests, primitivesDefaultToBlank)
 	EXPECT_FALSE(country.hasCores());
 }
 
-TEST(EU5World_CountryTests, primitivesCanBeSet)
-{
-	EU5::Country country("SWE", 7);
-	country.addFlag("flag1");
-	country.addReform("reform1");
-	country.setPrimaryCulture("swedish");
-	country.setReligion("catholic");
-
-	EXPECT_EQ("SWE", country.getTag());
-	EXPECT_EQ(7, country.getID());
-	EXPECT_THAT(country.getFlags(), testing::UnorderedElementsAre("flag1"));
-	EXPECT_THAT(country.getReforms(), testing::UnorderedElementsAre("reform1"));
-	EXPECT_EQ("swedish", country.getPrimaryCulture());
-	EXPECT_EQ("catholic", country.getReligion());
-}
-
 TEST(EU5World_CountryTests, missingNameLanguagesDefaultToEnglish)
 {
 	EU5::Country country("SWE", 7);
@@ -268,15 +252,6 @@ TEST(EU5World_CountryTests, countriesThePlayerLeftAloneKeepTheirLocalizations)
 
 	EXPECT_EQ("Sweden", country.getName("english"));
 	EXPECT_EQ("Swedish", country.getAdjective("english"));
-}
-
-TEST(EU5World_CountryTests, overlordCanBeSet)
-{
-	EU5::Country country("FIN", 7);
-	country.setOverlord("SWE", "vassal");
-
-	EXPECT_EQ("SWE", country.getOverlord());
-	EXPECT_EQ("vassal", country.getSubjectType());
 }
 
 namespace

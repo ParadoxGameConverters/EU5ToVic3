@@ -70,6 +70,18 @@
     <ClCompile Include="MapperTests\ColonialTagMapperTests\ColonialTagMapperTests.cpp">
       <Filter>MapperTests\ColonialTagMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="V3WorldTests\PoliticalManagerTests\TechValuesTests\TechValuesTests.cpp">
+      <Filter>V3WorldTests\PoliticalManagerTests\TechValuesTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ColonialCleanupMapperTests\ColonialCleanupMapperTests.cpp">
+      <Filter>MapperTests\ColonialCleanupMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\NationMergeMapperTests\NationMergeMapperTests.cpp">
+      <Filter>MapperTests\NationMergeMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\NationMergeMapperTests\MergeBlocksTests.cpp">
+      <Filter>MapperTests\NationMergeMapperTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\ColonialTagMapperTests\ColonialTagMappingTests.cpp">
       <Filter>MapperTests\ColonialTagMapperTests</Filter>
     </ClCompile>
@@ -968,6 +980,15 @@
     </Filter>
     <Filter Include="MapperTests\ColonialRegionMapperTests">
       <UniqueIdentifier>{6899b28e-03e3-4aac-bfdb-b74391b1ca7f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\ColonialCleanupMapperTests">
+      <UniqueIdentifier>{4ad3823e-6be3-4ceb-a294-47ec5278bbed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\NationMergeMapperTests">
+      <UniqueIdentifier>{6fe40fe7-baea-4b14-8ca6-be82386a3cfb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\PoliticalManagerTests\TechValuesTests">
+      <UniqueIdentifier>{86cc955b-ab53-426e-aedc-bc1610c96243}</UniqueIdentifier>
     </Filter>
     <Filter Include="MapperTests\ColonialTagMapperTests">
       <UniqueIdentifier>{a4c19e7d-2b5f-4f83-8d6e-71e0b3c95f2a}</UniqueIdentifier>
