@@ -87,7 +87,6 @@ void EU5::Location::registerKeys()
 
 void EU5::Location::addBuilding(const std::string& theBuilding, const int theLevel)
 {
-	buildings.emplace(theBuilding);
 	buildingLevels[theBuilding] += theLevel;
 }
 

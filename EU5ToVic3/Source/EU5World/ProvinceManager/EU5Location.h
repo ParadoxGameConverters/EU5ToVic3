@@ -47,7 +47,6 @@ class Location: commonItems::parser
 	[[nodiscard]] const auto& getCulture() const { return culture; }
 	[[nodiscard]] const auto& getReligion() const { return religion; }
 	[[nodiscard]] const auto& getPops() const { return pops; }
-	[[nodiscard]] const auto& getBuildings() const { return buildings; }
 	[[nodiscard]] const auto& getBuildingLevels() const { return buildingLevels; }
 	[[nodiscard]] const auto& getCapitals() const { return capitals; }
 	[[nodiscard]] auto isSea() const { return sea; }
@@ -105,7 +104,6 @@ class Location: commonItems::parser
 	std::string culture;
 	std::string religion;
 	std::vector<Pop> pops;
-	std::set<std::string> buildings;
 	std::map<std::string, int> buildingLevels; // building type, sum of levels of all such buildings here.
 	std::set<std::string> capitals;
 	bool sea = false;

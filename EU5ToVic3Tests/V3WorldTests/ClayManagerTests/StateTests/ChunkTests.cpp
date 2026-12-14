@@ -68,7 +68,7 @@ TEST(V3World_ChunkTests, CoresAndBuildingsAreTransferred)
 
 	const auto& [data, weight] = chunk.getSourceProvinceData()[0];
 	EXPECT_THAT(data.cores, testing::UnorderedElementsAre("TA1", "TA2"));
-	EXPECT_THAT(data.buildings, testing::UnorderedElementsAre("marketplace"));
+	EXPECT_THAT(data.buildingLevels, testing::UnorderedElementsAre(testing::Pair("marketplace", 1)));
 }
 
 TEST(V3World_ChunkTests, CapitalsCanBeReported)
