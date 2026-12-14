@@ -586,10 +586,11 @@ void EU5::CountryManager::injectLocalizations(const EU5LocalizationLoader& local
 void EU5::CountryManager::mergeNations(const mappers::NationMergeMapper& nationMergeMapper,
 	 const ProvinceManager& provinceManager,
 	 const RegionManager& regionManager,
-	 const InternationalOrganizationManager& organizationManager) const
+	 const InternationalOrganizationManager& organizationManager,
+	 DiplomacyManager& diplomacyManager)
 {
 	if (nationMergeMapper.getMergeShogunate())
-		uniteShogunate(nationMergeMapper.getShogunateMaster(), provinceManager, organizationManager);
+		uniteShogunate(nationMergeMapper.getShogunateMaster(), provinceManager, organizationManager, diplomacyManager);
 
 	// All masters are picked before anyone is merged. A block's master is the first country on its list that still holds land, but
 	// 500 years on that one is often gone or a minor. So the biggest independent country with its capital in the block's regions
@@ -686,13 +687,14 @@ bool EU5::CountryManager::hasCapitalInBlock(const Country& country, const mapper
 
 void EU5::CountryManager::uniteShogunate(const std::string& shogunateMaster,
 	 const ProvinceManager& provinceManager,
-	 const InternationalOrganizationManager& organizationManager) const
+	 const InternationalOrganizationManager& organizationManager,
+	 DiplomacyManager& diplomacyManager)
 {
 	const auto& shogunate = organizationManager.getOrganization("japanese_shogunate");
 	if (!shogunate)
 		return;
 
-	// Japan, if it's alive. Otherwise the shogun's country stands for it.
+	// Japan, if it's alive, eats the shogun and the daimyos. Otherwise the shogun eats the daimyos and becomes Japan.
 	auto japan = getCountry(shogunateMaster);
 	if (!japan || japan->getLocations().empty())
 		japan = getCountry(shogunate->getLeader());
@@ -711,6 +713,38 @@ void EU5::CountryManager::uniteShogunate(const std::string& shogunateMaster,
 	for (const auto& daimyoTag: daimyos)
 		if (const auto& daimyo = getCountry(daimyoTag); daimyo)
 			eatCountry(*japan, *daimyo, provinceManager);
+
+	if (!shogunateMaster.empty() && japan->getTag() != shogunateMaster)
+		retagCountry(japan, shogunateMaster, provinceManager, diplomacyManager);
+}
+
+void EU5::CountryManager::retagCountry(const std::shared_ptr<Country>& country,
+	 const std::string& newTag,
+	 const ProvinceManager& provinceManager,
+	 DiplomacyManager& diplomacyManager)
+{
+	const auto oldTag = country->getTag();
+	Log(LogLevel::Info) << " - " << oldTag << " becomes " << newTag;
+
+	// The tag's old holder is landless or we wouldn't be here. Its cores and subjects come to us, and the tag is free.
+	if (const auto& predecessor = getCountry(newTag); predecessor)
+	{
+		eatCountry(*country, *predecessor, provinceManager);
+		countries.erase(newTag);
+		countriesByID.erase(predecessor->getID());
+		tags.erase(predecessor->getID());
+	}
+
+	countries.erase(oldTag);
+	country->takeTag(newTag);
+	countries.emplace(newTag, country);
+	tags[country->getID()] = newTag;
+
+	for (const auto& location: provinceManager.getSeenLocations() | std::views::values)
+		location->retagCountry(oldTag, newTag);
+	for (const auto& other: countries | std::views::values)
+		other->retagRelation(oldTag, newTag);
+	diplomacyManager.retagCountry(oldTag, newTag);
 }
 
 void EU5::CountryManager::eatCountry(Country& master, Country& target, const ProvinceManager& provinceManager) const

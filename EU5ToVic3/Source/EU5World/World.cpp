@@ -106,7 +106,7 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 		Log(LogLevel::Info) << "-> Merging Nations";
 		mappers::NationMergeMapper nationMergeMapper;
 		nationMergeMapper.loadNationMerge("configurables/merge_nations.txt");
-		countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager);
+		countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager, diplomacyManager);
 	}
 	if (theConfiguration->configBlock.colonialCleanup != Configuration::COLONIALCLEANUP::None)
 	{

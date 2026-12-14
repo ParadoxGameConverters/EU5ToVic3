@@ -176,6 +176,17 @@ void EU5::DiplomacyManager::linkCountries(const CountryManager& countryManager)
 							  << " agreements dropped.";
 }
 
+void EU5::DiplomacyManager::retagCountry(const std::string& oldTag, const std::string& newTag)
+{
+	for (auto& agreement: agreements)
+	{
+		if (agreement.getFirstTag() == oldTag)
+			agreement.setFirstTag(newTag);
+		if (agreement.getSecondTag() == oldTag)
+			agreement.setSecondTag(newTag);
+	}
+}
+
 void EU5::DiplomacyManager::importUnions(const InternationalOrganizationManager& organizationManager)
 {
 	// Personal unions: the senior partner is the overlord of everyone else in the union.

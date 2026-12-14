@@ -125,6 +125,11 @@ class Country: commonItems::parser
 	[[nodiscard]] std::set<std::string> getGovernmentElements() const;
 
 	void setTag(const std::string& theTag) { tag = theTag; }
+	// We become the country of that tag, as a shogun uniting Japan becomes Japan: its name, flag and color come with the tag. Our color
+	// would read as a repaint, and the shogun's own color is no choice of the player's.
+	void takeTag(const std::string& theTag);
+	// Someone we deal with now goes by another tag.
+	void retagRelation(const std::string& oldTag, const std::string& newTag);
 	void setID(const int theID) { countryID = theID; }
 	void setLocalizationName(const std::string& language, const std::string& name) { namesByLanguage[language] = name; }
 	void setLocalizationAdjective(const std::string& language, const std::string& adjective) { adjectivesByLanguage[language] = adjective; }

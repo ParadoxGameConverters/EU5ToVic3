@@ -61,7 +61,8 @@ class CountryManager: commonItems::parser
 	void mergeNations(const mappers::NationMergeMapper& nationMergeMapper,
 		 const ProvinceManager& provinceManager,
 		 const RegionManager& regionManager,
-		 const InternationalOrganizationManager& organizationManager) const;
+		 const InternationalOrganizationManager& organizationManager,
+		 DiplomacyManager& diplomacyManager);
 	// Colonial powers hand their land on each colonial continent to their own colonies there, as far as their land reaches them.
 	// Extreme: first each colonizer's colonies within one EU5 region unite into one, and that one also takes whatever of the
 	// colonizer's land in its region no colony reached.
@@ -95,8 +96,15 @@ class CountryManager: commonItems::parser
 	[[nodiscard]] static bool hasCapitalInBlock(const Country& country, const mappers::MergeBlock& mergeBlock, const RegionManager& regionManager);
 	void uniteShogunate(const std::string& shogunateMaster,
 		 const ProvinceManager& provinceManager,
-		 const InternationalOrganizationManager& organizationManager) const;
+		 const InternationalOrganizationManager& organizationManager,
+		 DiplomacyManager& diplomacyManager);
 	void eatCountry(Country& master, Country& target, const ProvinceManager& provinceManager) const;
+	// The country goes by the new tag from now on, everywhere: here, on the map and in its pacts. Whoever held that tag before is
+	// eaten and gone.
+	void retagCountry(const std::shared_ptr<Country>& country,
+		 const std::string& newTag,
+		 const ProvinceManager& provinceManager,
+		 DiplomacyManager& diplomacyManager);
 
 	// A colonizer's subjects on one continent, by the EU5 region their capital is in.
 	struct ColonialSubjects

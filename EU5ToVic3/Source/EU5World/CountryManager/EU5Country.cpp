@@ -351,6 +351,29 @@ void EU5::Country::setOverlord(const std::string& theOverlord, const std::string
 	subjectType = theSubjectType;
 }
 
+void EU5::Country::takeTag(const std::string& theTag)
+{
+	tag = theTag;
+	nameKey = theTag;
+	adjectiveKey.clear();
+	flagKey = theTag;
+	color.reset();
+}
+
+void EU5::Country::retagRelation(const std::string& oldTag, const std::string& newTag)
+{
+	if (overlord == oldTag)
+		overlord = newTag;
+	for (auto* relations: {&subjects, &allies, &rivals})
+		if (relations->erase(oldTag))
+			relations->emplace(newTag);
+	if (auto truce = truces.extract(oldTag); !truce.empty())
+	{
+		truce.key() = newTag;
+		truces.insert(std::move(truce));
+	}
+}
+
 void EU5::Country::eatCountry(Country& target)
 {
 	// auto-cannibalism is forbidden

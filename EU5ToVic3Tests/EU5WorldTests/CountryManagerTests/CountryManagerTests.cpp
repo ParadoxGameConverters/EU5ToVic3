@@ -382,7 +382,7 @@ TEST(EU5World_CountryManagerTests, nationsCanBeMerged)
 	mappers::NationMergeMapper nationMergeMapper;
 	nationMergeMapper.loadNationMerge(mergeInput);
 
-	countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager);
+	countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager, diplomacyManager);
 	countryManager.filterDeadNations(Configuration::DEADCORES::LeaveAll, provinceManager);
 
 	EXPECT_EQ(3, countryManager.getCountry("BAV")->getLocations().size()); // Bavaria, and Nürnberg
@@ -395,6 +395,66 @@ TEST(EU5World_CountryManagerTests, nationsCanBeMerged)
 	EXPECT_FALSE(countryManager.getCountry("KMT"));
 	EXPECT_FALSE(countryManager.getCountry("SOU"));
 	EXPECT_FALSE(countryManager.getCountry("ASK"));
+}
+
+TEST(EU5World_CountryManagerTests, aShogunUnitingJapanWithoutJapanBecomesJapan)
+{
+	std::stringstream countryInput;
+	countryInput << "tags={ 1=ASK 2=KMT 3=JAP 4=KOR }\n";
+	countryInput << "database={\n";
+	countryInput << "\t1={ country_name=ASK capital=1 core_locations={ 1 } color=rgb { 162 32 65 } }\n";
+	countryInput << "\t2={ country_name=KMT capital=2 }\n";
+	countryInput << "\t3={ country_name=JAP core_locations={ 2 } }\n"; // long dead
+	countryInput << "\t4={ country_name=KOR capital=3 }\n";
+	countryInput << "}\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(countryInput);
+
+	EU5::ProvinceManager provinceManager;
+	provinceManager.registerLocation(1, "kamakura");
+	provinceManager.registerLocation(2, "kumamoto");
+	provinceManager.registerLocation(3, "hanseong");
+	std::stringstream locationInput("locations={ 1={ owner=1 cores={ 1 } } 2={ owner=2 cores={ 3 } } 3={ owner=4 } }");
+	provinceManager.loadProvinces(locationInput);
+	provinceManager.linkCountries(countryManager);
+	countryManager.linkLocations(provinceManager);
+
+	// Korea is the shogun's vassal.
+	std::stringstream diplomacyInput;
+	diplomacyInput << "dependency={ first=1 second=4 named_targets={ { flag=subject_type target={ type=subject_type object=vassal } } } }\n";
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.loadDiplomacy(diplomacyInput);
+	diplomacyManager.linkCountries(countryManager);
+	countryManager.linkDiplomacy(diplomacyManager);
+
+	std::stringstream organizationInput("database={ 5={ type=japanese_shogunate leader=1 all_members={ 2 } } }");
+	EU5::InternationalOrganizationManager organizationManager;
+	organizationManager.loadOrganizations(organizationInput);
+	organizationManager.linkCountries(countryManager);
+
+	std::stringstream mergeInput("merge_shogunate = yes shogunate_master = JAP");
+	mappers::NationMergeMapper nationMergeMapper;
+	nationMergeMapper.loadNationMerge(mergeInput);
+	countryManager.mergeNations(nationMergeMapper, provinceManager, EU5::RegionManager{}, organizationManager, diplomacyManager);
+
+	EXPECT_FALSE(countryManager.getCountry("ASK"));
+	EXPECT_FALSE(countryManager.getCountry(3)); // the old Japan is gone
+	const auto& japan = countryManager.getCountry("JAP");
+	ASSERT_TRUE(japan);
+	EXPECT_EQ(1, japan->getID());
+	EXPECT_EQ(2, japan->getLocations().size());
+	EXPECT_EQ("JAP", japan->getNameKey());
+	EXPECT_EQ("JAP", japan->getFlagKey());
+	EXPECT_FALSE(japan->getColor()); // Japan's, not Ashikaga's
+	EXPECT_THAT(japan->getSubjects(), testing::UnorderedElementsAre("KOR"));
+	EXPECT_EQ("JAP", countryManager.getCountry("KOR")->getOverlord());
+	EXPECT_EQ("JAP", provinceManager.getSeenLocationByID(1)->getOwnerTag());
+	EXPECT_THAT(provinceManager.getSeenLocationByID(1)->getCores(), testing::UnorderedElementsAre("JAP"));
+	EXPECT_EQ("JAP", provinceManager.getSeenLocationByID(2)->getOwnerTag());
+	EXPECT_THAT(provinceManager.getSeenLocationByID(2)->getCores(), testing::UnorderedElementsAre("JAP"));
+	ASSERT_EQ(1, diplomacyManager.getAgreements().size());
+	EXPECT_EQ("JAP", diplomacyManager.getAgreements()[0].getFirstTag());
+	EXPECT_EQ("KOR", diplomacyManager.getAgreements()[0].getSecondTag());
 }
 
 TEST(EU5World_CountryManagerTests, theBiggestIndependentMastersABlockWhoseMastersAreGoneOrSmaller)
@@ -440,7 +500,7 @@ TEST(EU5World_CountryManagerTests, theBiggestIndependentMastersABlockWhoseMaster
 	mappers::NationMergeMapper nationMergeMapper;
 	nationMergeMapper.loadNationMerge(mergeInput);
 
-	countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, EU5::InternationalOrganizationManager{});
+	countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, EU5::InternationalOrganizationManager{}, diplomacyManager);
 
 	EXPECT_EQ(3, countryManager.getCountry("BRA")->getLocations().size()); // Brandenburg, and Pomerania
 	EXPECT_TRUE(countryManager.getCountry("POM")->getLocations().empty());
@@ -474,7 +534,7 @@ TEST(EU5World_CountryManagerTests, eatenCountriesHandTheirSubjectsOver)
 	std::stringstream mergeInput("kalmar = { merge = yes master = SWE slave = DAN }");
 	mappers::NationMergeMapper nationMergeMapper;
 	nationMergeMapper.loadNationMerge(mergeInput);
-	countryManager.mergeNations(nationMergeMapper, provinceManager, EU5::RegionManager{}, EU5::InternationalOrganizationManager{});
+	countryManager.mergeNations(nationMergeMapper, provinceManager, EU5::RegionManager{}, EU5::InternationalOrganizationManager{}, diplomacyManager);
 
 	EXPECT_THAT(countryManager.getCountry("SWE")->getSubjects(), testing::UnorderedElementsAre("ICE"));
 	EXPECT_EQ("SWE", countryManager.getCountry("ICE")->getOverlord());

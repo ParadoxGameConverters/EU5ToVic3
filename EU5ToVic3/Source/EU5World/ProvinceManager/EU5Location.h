@@ -67,6 +67,8 @@ class Location: commonItems::parser
 	void setPops(const std::vector<Pop>& thePops) { pops = thePops; }
 	void addBuilding(const std::string& theBuilding, int theLevel = 1);
 	void addCapital(const std::string& theTag) { capitals.emplace(theTag); } // This location is capital of these tags.
+	// A country took another tag. Whatever we said of the old one, we say of the new.
+	void retagCountry(const std::string& oldTag, const std::string& newTag);
 	void setSea() { sea = true; }
 	void setLake() { lake = true; }
 	void setImpassable() { impassable = true; }
