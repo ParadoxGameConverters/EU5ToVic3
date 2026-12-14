@@ -28,7 +28,7 @@ class CountryName: commonItems::parser
 	std::string overrideName;
 	std::string adjective;
 	std::string overrideAdjective;
-	std::string playerGivenName;
+	std::string playerGivenName; // key={ Custom_Name="Polish California" }: what the player typed in, plain text. It beats every other name.
 };
 } // namespace EU5
 
