@@ -254,13 +254,14 @@ void EU5::Country::applyPlayerGivenName()
 	if (playerGivenName.empty())
 		return;
 
-	// The player typed the name in once, for every language.
+	// The player typed the name in once, for every language. English goes in first so that a country with no names at all
+	// still gets it, and getName's english fallback hands it to every other language.
 	namesByLanguage["english"] = playerGivenName;
 	for (auto& name: namesByLanguage | std::views::values)
 		name = playerGivenName;
 
 	// A renamed colony keeps the adjective of the location EU5 named it after ("Nomlaki" for "Polish California"), which is worse
-	// than none. Unless the save names an adjective of ours, the name doubles as one.
+	// than none. Unless the save names an adjective of ours, the name set above will double as an adjective.
 	if (!adjectiveKey.empty())
 		return;
 	adjectivesByLanguage["english"] = playerGivenName;
