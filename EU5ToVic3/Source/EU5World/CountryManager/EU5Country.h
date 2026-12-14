@@ -116,7 +116,9 @@ class Country: commonItems::parser
 	// name: serfdom, free_subjects, centralization, decentralization...
 	[[nodiscard]] std::set<std::string> getSocietalValueLeanings() const;
 	// Everything about how we're governed, in one bag: government type, laws, policies, reforms, privileges, societal value leanings.
-	// Their names don't overlap, so mappers voting on EU5 concepts can just look for theirs in here.
+	// EU5 has no idea groups, so this is what says what kind of country we are: idea_effects, law_map and ig_ideologies all match
+	// their EU5 names against it, whatever category they file them under. Vanilla names don't overlap, so a name means one thing.
+	// Mods may break that: Festival 1337 adds an ultramontanism societal value, and ultramontanism is also a vanilla church policy.
 	[[nodiscard]] std::set<std::string> getGovernmentElements() const;
 
 	void setTag(const std::string& theTag) { tag = theTag; }
