@@ -10,6 +10,7 @@
 #include "Loaders/DefinesLoader/Vic3DefinesLoader.h"
 #include "Loaders/LawLoader/Law.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
+#include "LocalizationLoader/EU5LocalizationLoader.h"
 #include "Log.h"
 #include "ParserHelpers.h"
 #include "PoliticalManager/TechValues/TechValues.h"
@@ -257,14 +258,14 @@ void V3::Country::registerVanillaTypeKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-void V3::Country::generateDecentralizedData(const LocalizationLoader& v3LocLoader)
+void V3::Country::generateDecentralizedData(const LocalizationLoader& v3LocLoader, const EU5::EU5LocalizationLoader& eu5LocLoader)
 {
 	// COMMON/COUNTRY DATA
 	processedData.color = generateDecentralizedColors(tag);
 	processedData.tier = "principality";													// this appears to be common for decentralized nations.
 	if (!subStates.empty())																		// this really shouldn't be empty.
 		processedData.capitalStateName = subStates.front()->getHomeStateName(); // any will do.
-	generateDecentralizedLocs(v3LocLoader);
+	generateDecentralizedLocs(v3LocLoader, eu5LocLoader);
 	setDecentralizedEffects();
 }
 
@@ -282,7 +283,7 @@ void V3::Country::setDecentralizedEffects()
 	processedData.populationEffects.emplace("effect_starting_pop_wealth_low");			 // no wealth
 }
 
-void V3::Country::generateDecentralizedLocs(const LocalizationLoader& v3LocLoader)
+void V3::Country::generateDecentralizedLocs(const LocalizationLoader& v3LocLoader, const EU5::EU5LocalizationLoader& eu5LocLoader)
 {
 	// We're basing the name off culture. Trouble is, culture can be either eu5 or vic3.
 	if (processedData.cultures.empty())
@@ -292,11 +293,13 @@ void V3::Country::generateDecentralizedLocs(const LocalizationLoader& v3LocLoade
 	if (culture.empty())
 		return; // Should never happen, but a blank culture would blow up capitalization below.
 
-	// TODO: a culture that came through from EU5 unmapped has its name in EU5's localizations, and we only ask Vic3's here. Such a country
-	// goes by the culture's key.
+	// A culture that came through from EU5 unmapped has its name in EU5's localizations, a Vic3 one in Vic3's.
+	const auto eu5Locs = eu5LocLoader.getTextForKey(culture, "english");
 	const auto v3Locs = v3LocLoader.getLocForKey(culture, "english");
 
-	if (v3Locs && !v3Locs->empty())
+	if (eu5Locs && !eu5Locs->empty())
+		processedData.name = *eu5Locs;
+	else if (v3Locs && !v3Locs->empty())
 		processedData.name = *v3Locs;
 	else
 		processedData.name = culture;

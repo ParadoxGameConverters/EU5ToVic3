@@ -7,6 +7,7 @@
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMapper/CultureMapper.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
+#include "LocalizationLoader/EU5LocalizationLoader.h"
 #include "PoliticalManager/Country/Country.h"
 #include "PoliticalManager/PoliticalManager.h"
 #include "PopManager/PopManager.h"
@@ -67,8 +68,13 @@ void convertDemographics(const V3::PopManager& popManager, const V3::ClayManager
 void convertAllCountries(const V3::PoliticalManager& politicalManager, const V3::ClayManager& clayManager)
 {
 	auto data = prepSourceData(clayManager);
-	politicalManager
-		 .convertAllCountries(clayManager, data.cultureMapper, data.religionMapper, data.cultureLoader, data.religionLoader, V3::LocalizationLoader());
+	politicalManager.convertAllCountries(clayManager,
+		 data.cultureMapper,
+		 data.religionMapper,
+		 data.cultureLoader,
+		 data.religionLoader,
+		 V3::LocalizationLoader(),
+		 EU5::EU5LocalizationLoader());
 }
 
 std::tuple<V3::PoliticalManager, V3::PopManager, V3::ClayManager> prepManagers()

@@ -178,7 +178,7 @@ class Country: commonItems::parser
 		 const EU5::EU5LocalizationLoader& eu5LocLoader,
 		 const date& conversionDate); // EU5 advances in EU4-sized techs, plus whatever idea effects add. 0 without a source.
 	void copyVanillaData(const LocalizationLoader& v3LocLoader);
-	void generateDecentralizedData(const LocalizationLoader& v3LocLoader);
+	void generateDecentralizedData(const LocalizationLoader& v3LocLoader, const EU5::EU5LocalizationLoader& eu5LocLoader);
 
 	// Decentralized World turns some vanilla nations (SWE, FRA, HUN...) into decentralized placeholders with DW capitals and cultures.
 	// An EU5 country landing on such a tag must not inherit any of that.
@@ -279,7 +279,7 @@ class Country: commonItems::parser
 	void registerKeys();
 	void registerVanillaTypeKeys();
 
-	void generateDecentralizedLocs(const LocalizationLoader& v3LocLoader);
+	void generateDecentralizedLocs(const LocalizationLoader& v3LocLoader, const EU5::EU5LocalizationLoader& eu5LocLoader);
 	void setDecentralizedEffects();
 
 	void convertColors();

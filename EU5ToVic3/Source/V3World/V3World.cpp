@@ -137,6 +137,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 		 sourceWorld.getCultureLoader(),
 		 sourceWorld.getReligionLoader(),
 		 localizationLoader,
+		 sourceWorld.getLocalizationLoader(),
 		 configBlock.downTiers);
 
 	Log(LogLevel::Progress) << "53 %";

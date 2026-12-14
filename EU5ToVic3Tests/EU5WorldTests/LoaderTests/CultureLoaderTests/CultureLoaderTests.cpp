@@ -1,3 +1,4 @@
+#include "CommonFunctions.h"
 #include "CultureLoader/CultureLoader.h"
 #include "CultureManager/SaveCulture.h"
 #include "NamedColorLoader/NamedColorLoader.h"
@@ -252,4 +253,26 @@ TEST(EU5World_CultureLoaderTests, saveCulturesJoinAsTheirDefinitionsWithTheirOwn
 	EXPECT_EQ("french_language", *loader.getLanguage("modded"));
 	// The installation's own cultures stay as they are.
 	EXPECT_EQ("francien_dialect", *loader.getDialect("french"));
+}
+
+TEST(EU5World_CultureLoaderTests, locationsKnowTheirNativesAndEmptyOnesHaveNone)
+{
+	std::stringstream templates;
+	templates << "stockholm = { topography = flatland culture = swedish }\n";
+	templates << "malaren = { topography = lakes }\n";
+	EU5::CultureLoader loader;
+	loader.loadNativeCultures(templates);
+
+	EXPECT_THAT(loader.getNativeCultures(), UnorderedElementsAre(testing::Pair("stockholm", "swedish")));
+}
+
+TEST(EU5World_CultureLoaderTests, templatesFileWithBOMKeepsItsFirstLocation)
+{
+	std::stringstream templates;
+	templates << commonItems::utf8BOM << "stockholm = { topography = flatland culture = swedish }\n";
+	templates << "uppsala = { topography = flatland culture = swedish }\n";
+	EU5::CultureLoader loader;
+	loader.loadNativeCultures(templates);
+
+	EXPECT_THAT(loader.getNativeCultures(), UnorderedElementsAre(testing::Pair("stockholm", "swedish"), testing::Pair("uppsala", "swedish")));
 }
