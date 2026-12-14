@@ -18,33 +18,37 @@ void EU5::ProvinceManager::loadProvinces(std::istream& theStream)
 void EU5::ProvinceManager::registerKeys()
 {
 	registerKeyword("locations", [this](const std::string& unused, std::istream& theStream) {
-		parseStream(theStream); // Double-tapping locations keyword.
+		parseStream(theStream); // locations={ locations={ 1={ ... } } }: the inner block holds the IDs, and the same keys read it.
 	});
 	registerRegex(commonItems::integerRegex, [this](const std::string& numberString, std::istream& theStream) {
-		// Step 1. Find what location we're talking about.
-		int locationID = 0;
-		try
-		{
-			locationID = std::stoi(numberString);
-		}
-		catch (const std::exception&)
-		{
-			Log(LogLevel::Warning) << "Location ID (" << numberString << ") is not a sane number. Ignoring.";
-			commonItems::ignoreItem(numberString, theStream);
-			return;
-		}
-		const auto theLocation = getSeenLocationByID(locationID);
-		if (!theLocation)
-		{
-			Log(LogLevel::Warning) << "Attempting to load location data for (" << numberString << ") which is NOT registered. THIS IS CORRUPTION-LEVEL BAD.";
-			commonItems::ignoreItem(numberString, theStream);
-			return;
-		}
-		theLocation->parseData(theStream);
-		locations.emplace(theLocation->getName(), theLocation);
-		// There is no Step 2.
+		parseLocation(numberString, theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void EU5::ProvinceManager::parseLocation(const std::string& numberString, std::istream& theStream)
+{
+	// The metadata registered every location under its ID before we got here. The data goes to the one registered under this ID.
+	int locationID = 0;
+	try
+	{
+		locationID = std::stoi(numberString);
+	}
+	catch (const std::exception&)
+	{
+		Log(LogLevel::Warning) << "Location ID (" << numberString << ") is not a sane number. Ignoring.";
+		commonItems::ignoreItem(numberString, theStream);
+		return;
+	}
+	const auto theLocation = getSeenLocationByID(locationID);
+	if (!theLocation)
+	{
+		Log(LogLevel::Warning) << "Attempting to load location data for (" << numberString << ") which is NOT registered. THIS IS CORRUPTION-LEVEL BAD.";
+		commonItems::ignoreItem(numberString, theStream);
+		return;
+	}
+	theLocation->parseData(theStream);
+	locations.emplace(theLocation->getName(), theLocation);
 }
 
 void EU5::ProvinceManager::registerLocation(int theLocationID, const std::string& locationName)
