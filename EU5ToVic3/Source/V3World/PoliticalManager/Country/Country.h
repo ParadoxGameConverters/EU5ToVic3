@@ -288,7 +288,9 @@ class Country: commonItems::parser
 
 	void convertColors();
 	void convertLocalizations();
+	static void sanitize(std::string& text);
 	void convertCapital(const ClayManager& clayManager);
+	[[nodiscard]] bool ownsState(const std::string& stateName) const;
 	void convertReligion(const mappers::ReligionMapper& religionMapper);
 	void convertCulture(const ClayManager& clayManager,
 		 mappers::CultureMapper& cultureMapper,

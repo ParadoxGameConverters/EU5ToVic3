@@ -436,12 +436,6 @@ void V3::Country::convertLocalizations()
 	processedData.namesByLanguage = sourceCountry->getAllNameLocalizations();
 	processedData.adjectivesByLanguage = sourceCountry->getAllAdjectiveLocalizations();
 
-	// A patch for localizations containing "'" - vic3 has an issue parsing those in debug mode, better to replace them with ` to avoid this.
-	// Same goes for '"', which would close our quoted strings early.
-	const auto sanitize = [](std::string& text) {
-		std::ranges::replace(text, '\'', '`');
-		std::ranges::replace(text, '"', '`');
-	};
 	sanitize(processedData.name);
 	sanitize(processedData.adjective);
 	for (auto& name: processedData.namesByLanguage | std::views::values)
@@ -451,6 +445,21 @@ void V3::Country::convertLocalizations()
 
 	if (processedData.namesByLanguage.empty())
 		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " has no name in any language. " << tag << " will go by its tag.";
+}
+
+void V3::Country::sanitize(std::string& text)
+{
+	// A patch for localizations containing "'" - vic3 has an issue parsing those in debug mode, better to replace them with ` to avoid this.
+	// Same goes for '"', which would close our quoted strings early.
+	std::ranges::replace(text, '\'', '`');
+	std::ranges::replace(text, '"', '`');
+}
+
+bool V3::Country::ownsState(const std::string& stateName) const
+{
+	return std::ranges::any_of(subStates, [&stateName](const auto& subState) {
+		return subState->getHomeStateName() == stateName;
+	});
 }
 
 void V3::Country::convertCapital(const ClayManager& clayManager)
@@ -466,11 +475,6 @@ void V3::Country::convertCapital(const ClayManager& clayManager)
 	// maybe historical? EU4ToVic3 took it whoever owned that state now. A capital in someone else's state is no capital, so only if
 	// we hold something there - or nothing at all.
 	const auto& historicalMatch = clayManager.getHistoricalCapitalState(sourceCountry->getTag());
-	const auto ownsState = [this](const std::string& stateName) {
-		return std::ranges::any_of(subStates, [&stateName](const auto& subState) {
-			return subState->getHomeStateName() == stateName;
-		});
-	};
 	if (historicalMatch && (subStates.empty() || ownsState(*historicalMatch)))
 	{
 		processedData.capitalStateName = *historicalMatch;

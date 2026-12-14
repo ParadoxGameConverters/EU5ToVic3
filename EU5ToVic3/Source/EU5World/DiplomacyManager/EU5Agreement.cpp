@@ -1,5 +1,6 @@
 #include "EU5Agreement.h"
 #include "CommonRegexes.h"
+#include "NamedTarget.h"
 #include "ParserHelpers.h"
 
 EU5::Agreement::Agreement(std::istream& theStream, std::string theAgreementClass): agreementClass(std::move(theAgreementClass))
@@ -36,25 +37,8 @@ void EU5::Agreement::registerKeys()
 void EU5::Agreement::parseNamedTarget(std::istream& theStream)
 {
 	// { flag=subject_type target={ type=subject_type object=vassal } } - we're after the object, if the flag says it's a type.
-	std::string flag;
-	std::string object;
-
-	parser targetParser;
-	targetParser.registerKeyword("object", [&object](std::istream& theStream) {
-		object = commonItems::getString(theStream);
-	});
-	targetParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-
-	parser namedTargetParser;
-	namedTargetParser.registerKeyword("flag", [&flag](std::istream& theStream) {
-		flag = commonItems::getString(theStream);
-	});
-	namedTargetParser.registerKeyword("target", [&targetParser](std::istream& theStream) {
-		targetParser.parseStream(theStream);
-	});
-	namedTargetParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-	namedTargetParser.parseStream(theStream);
-
-	if ((flag == "subject_type" || flag == "scripted_relation_type") && !object.empty())
-		agreementType = object;
+	const NamedTarget namedTarget(theStream);
+	const auto& flag = namedTarget.getFlag();
+	if ((flag == "subject_type" || flag == "scripted_relation_type") && !namedTarget.getObject().empty())
+		agreementType = namedTarget.getObject();
 }

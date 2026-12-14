@@ -33,6 +33,9 @@ class CountrySetupLoader: commonItems::parser
 
   private:
 	void registerKeys(const commonItems::Color::Factory& colorFactory);
+	void registerFormableKeys(const commonItems::Color::Factory& colorFactory);
+
+	parser formablesParser;
 
 	std::map<std::string, CountrySetup> countrySetups;
 	std::map<std::string, CountrySetup> formables; // by the tag they form, not by their own key (RUS_f).

@@ -1,6 +1,7 @@
 #include "CultureLoader.h"
 #include "CommonRegexes.h"
 #include "CultureManager/SaveCulture.h"
+#include "LocationTemplate.h"
 #include "Log.h"
 #include "ParserHelpers.h"
 #include <algorithm>
@@ -80,12 +81,10 @@ void EU5::CultureLoader::registerKeys(const commonItems::Color::Factory& colorFa
 
 	cultureGroupsParser.registerRegex(commonItems::catchallRegex, [this](const std::string& groupName, std::istream& theStream) {
 		// Culture groups are names with modifiers attached. We need the names.
-		commonItems::parser groupParser;
-		groupParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		groupParser.parseStream(theStream);
-		if (groupParser.foundScalar())
+		const commonItems::stringOfItem group(theStream);
+		if (group.foundScalar())
 		{
-			Log(LogLevel::Warning) << "Culture group " << groupName << " is not a block (" << *groupParser.getScalar() << "). Ignoring.";
+			Log(LogLevel::Warning) << "Culture group " << groupName << " is not a block (" << *group.getScalar() << "). Ignoring.";
 			return;
 		}
 		cultureGroupNames.emplace(groupName);
@@ -251,22 +250,13 @@ void EU5::CultureLoader::loadNativeCultures(const commonItems::ModFilesystem& mo
 
 void EU5::CultureLoader::loadNativeCultures(std::istream& theStream)
 {
-	// stockholm = { topography = flatland vegetation = grasslands climate = continental religion = catholic culture = swedish ... }
-	std::string culture;
-	parser templateParser;
-	templateParser.registerKeyword("culture", [&culture](std::istream& stream) {
-		culture = commonItems::getString(stream);
+	nativesParser.registerRegex(commonItems::catchallRegex, [this](const std::string& location, std::istream& theStream) {
+		const LocationTemplate locationTemplate(theStream);
+		if (!locationTemplate.getCulture().empty()) // Lakes, seas and wastelands have nobody.
+			nativeCultures[location] = locationTemplate.getCulture();
 	});
-	templateParser.IgnoreUnregisteredItems();
-
-	parser locationsParser;
-	locationsParser.registerRegex(commonItems::catchallRegex, [this, &culture, &templateParser](const std::string& location, std::istream& stream) {
-		culture.clear();
-		templateParser.parseStream(stream);
-		if (!culture.empty()) // Lakes, seas and wastelands have nobody.
-			nativeCultures[location] = culture;
-	});
-	locationsParser.parseStream(theStream);
+	nativesParser.parseStream(theStream);
+	nativesParser.clearRegisteredKeywords();
 }
 
 std::optional<std::string> EU5::CultureLoader::getLanguage(const std::string& culture) const

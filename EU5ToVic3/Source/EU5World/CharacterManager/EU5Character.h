@@ -49,6 +49,9 @@ class Character: commonItems::parser
 
   private:
 	void registerKeys();
+	void parseRoles(std::istream& theStream);
+
+	parser nameParser;
 
 	int characterID = 0;
 	std::string firstName;

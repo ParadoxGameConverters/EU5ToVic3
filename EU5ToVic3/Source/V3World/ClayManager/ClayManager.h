@@ -106,6 +106,9 @@ class ClayManager
 	[[nodiscard]] static bool hasPeople(const SubState& subState);
 	void loadStatesIntoGeographicRegions();
 	void catalogueRegionNames();
+	void registerRegionName(const std::string& name, const std::string& canonicalName, const std::set<std::string>& stateNames);
+	[[nodiscard]] static std::set<std::string> getStateNames(const std::map<std::string, std::shared_ptr<State>>& theStates);
+	[[nodiscard]] static std::optional<std::string> stripPrefix(const std::string& name, const std::string& prefix);
 	void catalogueParentRegions();
 
 	std::map<std::string, std::shared_ptr<State>> states;								 // geographical entities

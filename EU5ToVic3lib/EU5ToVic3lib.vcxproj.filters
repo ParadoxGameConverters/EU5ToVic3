@@ -405,6 +405,12 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\CountryManager\EU5Country.cpp">
       <Filter>EU5World\CountryManager</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CountryManager\CountryName.cpp">
+      <Filter>EU5World\CountryManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CountryManager\ImplementedObject.cpp">
+      <Filter>EU5World\CountryManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\CountryManager\CountryManager.cpp">
       <Filter>EU5World\CountryManager</Filter>
     </ClCompile>
@@ -435,6 +441,9 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\CharacterManager\EU5Character.cpp">
       <Filter>EU5World\CharacterManager</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CharacterManager\CharacterRole.cpp">
+      <Filter>EU5World\CharacterManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\CharacterManager\DynastyManager.cpp">
       <Filter>EU5World\CharacterManager</Filter>
     </ClCompile>
@@ -447,10 +456,16 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\DiplomacyManager\EU5Agreement.cpp">
       <Filter>EU5World\DiplomacyManager</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\DiplomacyManager\NamedTarget.cpp">
+      <Filter>EU5World\DiplomacyManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\WarManager\WarManager.cpp">
       <Filter>EU5World\WarManager</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\WarManager\EU5War.cpp">
+      <Filter>EU5World\WarManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\WarManager\WarParticipant.cpp">
       <Filter>EU5World\WarManager</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureDefinitionLoader\CultureDefinitionEntry.cpp">
@@ -578,6 +593,12 @@
       <Filter>EU5World\Loaders\CultureLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\CultureLoader.cpp">
+      <Filter>EU5World\Loaders\CultureLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\LanguageNames.cpp">
+      <Filter>EU5World\Loaders\CultureLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\LocationTemplate.cpp">
       <Filter>EU5World\Loaders\CultureLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\NamedColorLoader\NamedColorLoader.cpp">
@@ -907,6 +928,9 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceLoader.cpp">
       <Filter>EU5World\Loaders\AdvanceLoader</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceEntry.cpp">
+      <Filter>EU5World\Loaders\AdvanceLoader</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapper.cpp">
       <Filter>Mappers\IdeaEffectsMapper</Filter>
     </ClCompile>
@@ -968,6 +992,9 @@
       <Filter>EU5World\UnitManager</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitTypeLoader.cpp">
+      <Filter>EU5World\Loaders\UnitTypeLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitType.cpp">
       <Filter>EU5World\Loaders\UnitTypeLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.cpp">
@@ -1089,6 +1116,12 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\CountryManager\EU5Country.h">
       <Filter>EU5World\CountryManager</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CountryManager\CountryName.h">
+      <Filter>EU5World\CountryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CountryManager\ImplementedObject.h">
+      <Filter>EU5World\CountryManager</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\CountryManager\CountryManager.h">
       <Filter>EU5World\CountryManager</Filter>
     </ClInclude>
@@ -1119,6 +1152,9 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\CharacterManager\EU5Character.h">
       <Filter>EU5World\CharacterManager</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CharacterManager\CharacterRole.h">
+      <Filter>EU5World\CharacterManager</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\CharacterManager\DynastyManager.h">
       <Filter>EU5World\CharacterManager</Filter>
     </ClInclude>
@@ -1131,10 +1167,16 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\DiplomacyManager\EU5Agreement.h">
       <Filter>EU5World\DiplomacyManager</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\DiplomacyManager\NamedTarget.h">
+      <Filter>EU5World\DiplomacyManager</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\WarManager\WarManager.h">
       <Filter>EU5World\WarManager</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\WarManager\EU5War.h">
+      <Filter>EU5World\WarManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\WarManager\WarParticipant.h">
       <Filter>EU5World\WarManager</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureDefinitionLoader\CultureDefinitionEntry.h">
@@ -1283,6 +1325,12 @@
       <Filter>EU5World\Loaders\CultureLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\CultureLoader.h">
+      <Filter>EU5World\Loaders\CultureLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\LanguageNames.h">
+      <Filter>EU5World\Loaders\CultureLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\LocationTemplate.h">
       <Filter>EU5World\Loaders\CultureLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\NamedColorLoader\NamedColorLoader.h">
@@ -1639,6 +1687,9 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceLoader.h">
       <Filter>EU5World\Loaders\AdvanceLoader</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceEntry.h">
+      <Filter>EU5World\Loaders\AdvanceLoader</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapper.h">
       <Filter>Mappers\IdeaEffectsMapper</Filter>
     </ClInclude>
@@ -1700,6 +1751,9 @@
       <Filter>EU5World\UnitManager</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitTypeLoader.h">
+      <Filter>EU5World\Loaders\UnitTypeLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitType.h">
       <Filter>EU5World\Loaders\UnitTypeLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.h">

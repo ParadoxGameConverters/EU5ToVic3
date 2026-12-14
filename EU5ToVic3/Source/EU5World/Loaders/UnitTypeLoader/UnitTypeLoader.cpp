@@ -2,6 +2,7 @@
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include "UnitType.h"
 #include <set>
 
 void EU5::UnitTypeLoader::loadUnitTypes(const commonItems::ModFilesystem& modFS)
@@ -24,22 +25,11 @@ void EU5::UnitTypeLoader::loadUnitTypes(std::istream& theStream)
 void EU5::UnitTypeLoader::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& unitType, std::istream& theStream) {
-		std::string category;
-		std::string copyFrom;
-		parser unitParser;
-		unitParser.registerKeyword("category", [&category](std::istream& stream) {
-			category = commonItems::getString(stream);
-		});
-		unitParser.registerKeyword("copy_from", [&copyFrom](std::istream& stream) {
-			copyFrom = commonItems::getString(stream);
-		});
-		unitParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		unitParser.parseStream(theStream);
-
 		// Mods override a type whole. One that only copies another takes its category from there.
-		copiedFrom[unitType] = copyFrom;
-		if (!category.empty())
-			categories[unitType] = category;
+		const UnitType theType(theStream);
+		copiedFrom[unitType] = theType.getCopyFrom();
+		if (!theType.getCategory().empty())
+			categories[unitType] = theType.getCategory();
 		else
 			categories.erase(unitType);
 	});

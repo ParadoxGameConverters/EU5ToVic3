@@ -164,38 +164,21 @@ void V3::ClayManager::catalogueRegionNames()
 	// two things (finland is both a short_key and the remains of region_finland), the more specific, modern meaning wins.
 	regionNames.clear();
 	regionStateNames.clear();
-	const auto registerName = [this](const std::string& name, const std::string& canonicalName, const std::set<std::string>& stateNames) {
-		if (name.empty())
-			return;
-		regionNames.emplace(name, canonicalName);
-		regionStateNames.emplace(canonicalName, stateNames);
-	};
-	const auto stateNamesOf = [](const std::map<std::string, std::shared_ptr<State>>& theStates) {
-		std::set<std::string> stateNames;
-		for (const auto& stateName: theStates | std::views::keys)
-			stateNames.emplace(stateName);
-		return stateNames;
-	};
-	const auto stripPrefix = [](const std::string& name, const std::string& prefix) -> std::optional<std::string> {
-		if (!name.starts_with(prefix) || name.size() == prefix.size())
-			return std::nullopt;
-		return name.substr(prefix.size());
-	};
 
 	// 1. States are regions of themselves.
 	for (const auto& stateName: states | std::views::keys)
-		registerName(stateName, stateName, {stateName});
+		registerRegionName(stateName, stateName, {stateName});
 
 	// 2. Strategic regions that are still alive.
 	for (const auto& superRegion: superRegions | std::views::values)
 		for (const auto& [regionName, region]: superRegion->getRegions())
-			registerName(regionName, regionName, stateNamesOf(region->getStates()));
+			registerRegionName(regionName, regionName, getStateNames(region->getStates()));
 
 	// 3. Geographic regions by full key, then 4. by short_key.
 	for (const auto& [regionName, geographicRegion]: geographicRegions)
-		registerName(regionName, regionName, stateNamesOf(geographicRegion->getStates()));
+		registerRegionName(regionName, regionName, getStateNames(geographicRegion->getStates()));
 	for (const auto& [regionName, geographicRegion]: geographicRegions)
-		registerName(geographicRegion->getShortKey(), regionName, stateNamesOf(geographicRegion->getStates()));
+		registerRegionName(geographicRegion->getShortKey(), regionName, getStateNames(geographicRegion->getStates()));
 
 	// 5. Legacy aliases. A configurable saying region_france (or just france) means the old strategic region, which now lives on as
 	// geographic_region_france_old. Failing that we take a same-named geographic region, and failing that a strategic region.
@@ -203,19 +186,19 @@ void V3::ClayManager::catalogueRegionNames()
 		if (const auto& base = stripPrefix(regionName, "geographic_region_"); base && base->ends_with("_old") && base->size() > 4)
 		{
 			const auto legacyName = base->substr(0, base->size() - 4);
-			registerName("region_" + legacyName, regionName, stateNamesOf(geographicRegion->getStates()));
-			registerName(legacyName, regionName, stateNamesOf(geographicRegion->getStates()));
+			registerRegionName("region_" + legacyName, regionName, getStateNames(geographicRegion->getStates()));
+			registerRegionName(legacyName, regionName, getStateNames(geographicRegion->getStates()));
 		}
 	for (const auto& [regionName, geographicRegion]: geographicRegions)
 		if (const auto& base = stripPrefix(regionName, "geographic_region_"); base && !base->ends_with("_old"))
 		{
-			registerName("region_" + *base, regionName, stateNamesOf(geographicRegion->getStates()));
-			registerName(*base, regionName, stateNamesOf(geographicRegion->getStates()));
+			registerRegionName("region_" + *base, regionName, getStateNames(geographicRegion->getStates()));
+			registerRegionName(*base, regionName, getStateNames(geographicRegion->getStates()));
 		}
 	for (const auto& superRegion: superRegions | std::views::values)
 		for (const auto& [regionName, region]: superRegion->getRegions())
 			if (const auto& base = stripPrefix(regionName, "region_"); base)
-				registerName(*base, regionName, stateNamesOf(region->getStates()));
+				registerRegionName(*base, regionName, getStateNames(region->getStates()));
 
 	// 6. And superregions, the strategic_regions files themselves.
 	for (const auto& [superRegionName, superRegion]: superRegions)
@@ -224,8 +207,31 @@ void V3::ClayManager::catalogueRegionNames()
 		for (const auto& region: superRegion->getRegions() | std::views::values)
 			for (const auto& stateName: region->getStates() | std::views::keys)
 				stateNames.emplace(stateName);
-		registerName(superRegionName, superRegionName, stateNames);
+		registerRegionName(superRegionName, superRegionName, stateNames);
 	}
+}
+
+void V3::ClayManager::registerRegionName(const std::string& name, const std::string& canonicalName, const std::set<std::string>& stateNames)
+{
+	if (name.empty())
+		return;
+	regionNames.emplace(name, canonicalName);
+	regionStateNames.emplace(canonicalName, stateNames);
+}
+
+std::set<std::string> V3::ClayManager::getStateNames(const std::map<std::string, std::shared_ptr<State>>& theStates)
+{
+	std::set<std::string> stateNames;
+	for (const auto& stateName: theStates | std::views::keys)
+		stateNames.emplace(stateName);
+	return stateNames;
+}
+
+std::optional<std::string> V3::ClayManager::stripPrefix(const std::string& name, const std::string& prefix)
+{
+	if (!name.starts_with(prefix) || name.size() == prefix.size())
+		return std::nullopt;
+	return name.substr(prefix.size());
 }
 
 void V3::ClayManager::catalogueParentRegions()

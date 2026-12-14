@@ -890,12 +890,9 @@ bool V3::PoliticalManager::addTreatyArticle(const Agreement& agreement)
 	// pact, which is more than a guarantee.
 	if (articleExclusions.contains(newArticle.article))
 	{
-		const auto strength = [](const std::string& article) {
-			return static_cast<int>(std::distance(articleStrength.begin(), std::ranges::find(articleStrength, article)));
-		};
 		const auto& exclusions = articleExclusions.at(newArticle.article);
 		for (const auto& article: treaty.articles)
-			if (exclusions.contains(article.article) && strength(article.article) <= strength(newArticle.article))
+			if (exclusions.contains(article.article) && getArticleStrength(article.article) <= getArticleStrength(newArticle.article))
 				return false;
 		std::erase_if(treaty.articles, [&exclusions](const TreatyArticle& article) {
 			return exclusions.contains(article.article);
@@ -908,6 +905,12 @@ bool V3::PoliticalManager::addTreatyArticle(const Agreement& agreement)
 		treaty.start_date = agreement.start_date;
 	treaty.articles.emplace_back(newArticle);
 	return true;
+}
+
+int V3::PoliticalManager::getArticleStrength(const std::string& article)
+{
+	// The place in the list, strongest first. An article that's not on it is weaker than all that are.
+	return static_cast<int>(std::distance(articleStrength.begin(), std::ranges::find(articleStrength, article)));
 }
 
 void V3::PoliticalManager::createPowerBlocs()

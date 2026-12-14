@@ -160,6 +160,7 @@ class PoliticalManager
 		 const ClayManager& clayManager,
 		 const std::set<std::string>& decentralizedProvinces);
 	[[nodiscard]] bool addTreatyArticle(const Agreement& agreement);
+	[[nodiscard]] static int getArticleStrength(const std::string& article);
 	[[nodiscard]] bool isEU5CountryConvertedAndLanded(const std::string& eu5Tag) const;
 	[[nodiscard]] bool isValidForColonialReplacement(const std::string& tag) const;
 	void changeTag(const std::string& replacement, const std::string& tag);

@@ -36,6 +36,7 @@ namespace EU5
 {
 class CoatOfArms;
 class CoatOfArmsLoader;
+class Emblem;
 class EmblemInstance;
 class FlagDefinitionLoader;
 struct CoAContext;
@@ -90,6 +91,11 @@ class FlagCrafter
 	[[nodiscard]] std::optional<std::string> craftVariant(FLAGTYPE flagType, const std::string& baseCoAKey);
 	[[nodiscard]] std::optional<std::pair<Emblem, bool>> getMainCharge(const CoatOfArms& coa) const; // the charge, and if it's textured
 	[[nodiscard]] std::string namedColor(const std::string& name, const commonItems::Color& fallback) const;
+	[[nodiscard]] static std::string getBaseColor(const CoatOfArms& base, const std::string& colorKey, const std::string& fallback);
+	[[nodiscard]] std::optional<Emblem> placeCharge(const std::string& texture,
+		 const std::string& color,
+		 const std::vector<double>& position,
+		 double scale) const;
 
 	[[nodiscard]] std::optional<std::string> importEU5CoA(const std::string& eu5Key,
 		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
@@ -98,6 +104,11 @@ class FlagCrafter
 		 const std::string& eu5Key,
 		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
 		 const commonItems::Color::Factory& eu5ColorFactory);
+	void translateEmblem(const EU5::Emblem& eu5Emblem,
+		 const std::string& folder,
+		 const std::string& eu5Key,
+		 const commonItems::Color::Factory& eu5ColorFactory,
+		 CoatOfArms& coa);
 	[[nodiscard]] std::optional<std::string> translateTexture(const std::string& folder, const std::string& texture);
 	[[nodiscard]] std::optional<std::string> findKnownTexture(const std::string& folder, const std::string& texture) const;
 	[[nodiscard]] std::optional<std::string> translateColor(const std::string& color, const commonItems::Color::Factory& eu5ColorFactory);

@@ -1,5 +1,6 @@
 #include "InternationalOrganization.h"
 #include "CommonRegexes.h"
+#include "CountryManager/ImplementedObject.h"
 #include "ParserHelpers.h"
 #include <algorithm>
 #include <ranges>
@@ -45,15 +46,9 @@ void EU5::InternationalOrganization::registerKeys()
 
 	lawsParser.registerRegex(commonItems::catchallRegex, [this](const std::string& law, std::istream& theStream) {
 		// imperial_voting_law={ date=1333.4.1 days=730 object=free_electorate_policy }
-		std::string policy;
-		parser policyParser;
-		policyParser.registerKeyword("object", [&policy](std::istream& theStream) {
-			policy = commonItems::getString(theStream);
-		});
-		policyParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		policyParser.parseStream(theStream); // A law that's no block (golden_bull=7) has no policy either.
-		if (!policyParser.foundScalar() && !policy.empty())
-			laws[law] = policy;
+		// A law that's no block (golden_bull=7) has no policy either.
+		if (const ImplementedObject policy(theStream); policy.getObject() && !policy.getObject()->empty())
+			laws[law] = *policy.getObject();
 	});
 }
 

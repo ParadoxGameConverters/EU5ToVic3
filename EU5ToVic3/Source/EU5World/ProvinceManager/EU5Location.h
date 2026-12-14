@@ -78,6 +78,8 @@ class Location: commonItems::parser
   private:
 	void registerKeys();
 
+	parser populationParser;
+
 	int locID = 0;
 	std::string name;
 

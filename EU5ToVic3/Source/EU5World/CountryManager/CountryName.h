@@ -1,0 +1,35 @@
+#ifndef EU5_COUNTRY_NAME_H
+#define EU5_COUNTRY_NAME_H
+#include "Parser.h"
+
+/* country_name in a country's save block. Most countries are plainly named: country_name=SWE. Formed and renamed ones get a block:
+ *		country_name={ name="nomlaki_province" override_name="POL" override_adj="POL_ADJ" key={ Adjective="..." Custom_Name="Polish California" } }
+ * Names and adjectives are localization keys, and an override beats what it overrides. Custom_Name is what the player typed in when
+ * renaming the country, as plain text.
+ */
+
+namespace EU5
+{
+class CountryName: commonItems::parser
+{
+  public:
+	explicit CountryName(std::istream& theStream);
+
+	[[nodiscard]] const auto& getNameKey() const { return overrideName.empty() ? name : overrideName; }
+	[[nodiscard]] const auto& getAdjectiveKey() const { return overrideAdjective.empty() ? adjective : overrideAdjective; }
+	[[nodiscard]] const auto& getPlayerGivenName() const { return playerGivenName; }
+
+  private:
+	void registerKeys();
+
+	parser keyParser;
+
+	std::string name;
+	std::string overrideName;
+	std::string adjective;
+	std::string overrideAdjective;
+	std::string playerGivenName;
+};
+} // namespace EU5
+
+#endif // EU5_COUNTRY_NAME_H

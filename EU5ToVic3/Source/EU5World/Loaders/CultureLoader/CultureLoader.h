@@ -65,6 +65,7 @@ class CultureLoader: commonItems::parser
 	parser cultureGroupsParser;
 	parser languagesParser;
 	parser languageFamiliesParser;
+	parser nativesParser;
 
 	std::map<std::string, CultureParser> cultures;
 	std::set<std::string> cultureGroupNames;

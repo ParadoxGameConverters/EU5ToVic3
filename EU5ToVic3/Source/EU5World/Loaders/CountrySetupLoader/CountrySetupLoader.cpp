@@ -41,15 +41,10 @@ void EU5::CountrySetupLoader::loadFormables(const commonItems::ModFilesystem& mo
 
 void EU5::CountrySetupLoader::loadFormables(std::istream& theStream, const commonItems::Color::Factory& colorFactory)
 {
+	registerFormableKeys(colorFactory);
 	commonItems::absorbBOM(theStream);
-	parser formableParser;
-	formableParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& key, std::istream& stream) {
-		const CountrySetup formable(stream, colorFactory);
-		if (formable.foundScalar() || formable.getTag().empty())
-			return;
-		formables[formable.getTag()] = formable; // Mods override.
-	});
-	formableParser.parseStream(theStream);
+	formablesParser.parseStream(theStream);
+	formablesParser.clearRegisteredKeywords();
 }
 
 void EU5::CountrySetupLoader::registerKeys(const commonItems::Color::Factory& colorFactory)
@@ -64,6 +59,16 @@ void EU5::CountrySetupLoader::registerKeys(const commonItems::Color::Factory& co
 		if (!newSetup.getColor())
 			Log(LogLevel::Warning) << "Country setup for " << tag << " has no usable color. Vic3 side will paint it as it sees fit.";
 		countrySetups[tag] = newSetup; // Mods override.
+	});
+}
+
+void EU5::CountrySetupLoader::registerFormableKeys(const commonItems::Color::Factory& colorFactory)
+{
+	formablesParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& unused, std::istream& theStream) {
+		const CountrySetup formable(theStream, colorFactory);
+		if (formable.foundScalar() || formable.getTag().empty())
+			return;
+		formables[formable.getTag()] = formable; // Mods override.
 	});
 }
 

@@ -20,6 +20,8 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\EmblemInstance.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\ScriptedVariables.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\CountryManager\EU5Country.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CountryManager\CountryName.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CountryManager\ImplementedObject.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\CountryManager\CountryManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5PopManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\BuildingManager\BuildingManager.cpp" />
@@ -30,12 +32,15 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\ReligionManager\SaveReligion.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\CharacterManager\CharacterManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\CharacterManager\EU5Character.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\CharacterManager\CharacterRole.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\CharacterManager\DynastyManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\CharacterManager\EU5Dynasty.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\DiplomacyManager\DiplomacyManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\DiplomacyManager\EU5Agreement.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\DiplomacyManager\NamedTarget.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\WarManager\WarManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\WarManager\EU5War.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\WarManager\WarParticipant.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureDefinitionLoader\CultureDefinitionEntry.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureDefinitionLoader\CultureDefinitionLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureMapper.cpp" />
@@ -75,6 +80,8 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\LanguageParser.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\CultureParser.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\CultureLoader.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\LanguageNames.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\LocationTemplate.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\NamedColorLoader\NamedColorLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Location.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\ProvinceManager.cpp" />
@@ -188,6 +195,7 @@
     <ClCompile Include="..\EU5ToVic3\Source\Output\outReligions\outReligions.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outLocalizations\outLocalizations.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceLoader.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceEntry.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\PoliticalManager\TechValues\TechValues.cpp" />
@@ -209,6 +217,7 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\UnitManager\EU5Subunit.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\UnitManager\SubunitManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitTypeLoader.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitType.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\MilitaryManager\MilitaryManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outMilitary\outMilitary.cpp" />
@@ -250,6 +259,8 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\EmblemInstance.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CoatOfArmsLoader\ScriptedVariables.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\CountryManager\EU5Country.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CountryManager\CountryName.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CountryManager\ImplementedObject.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\CountryManager\CountryManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5PopManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\BuildingManager\BuildingManager.h" />
@@ -260,12 +271,15 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\ReligionManager\SaveReligion.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\CharacterManager\CharacterManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\CharacterManager\EU5Character.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\CharacterManager\CharacterRole.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\CharacterManager\DynastyManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\CharacterManager\EU5Dynasty.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\DiplomacyManager\DiplomacyManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\DiplomacyManager\EU5Agreement.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\DiplomacyManager\NamedTarget.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\WarManager\WarManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\WarManager\EU5War.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\WarManager\WarParticipant.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureDefinitionLoader\CultureDefinitionEntry.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureDefinitionLoader\CultureDefinitionLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureMapper.h" />
@@ -311,6 +325,8 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\LanguageParser.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\CultureParser.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\CultureLoader.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\LanguageNames.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\CultureLoader\LocationTemplate.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\NamedColorLoader\NamedColorLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\EU5Location.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\ProvinceManager\ProvinceManager.h" />
@@ -434,6 +450,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\Output\outReligions\outReligions.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outLocalizations\outLocalizations.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceLoader.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceEntry.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\TechValues\TechValues.h" />
@@ -455,6 +472,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\UnitManager\EU5Subunit.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\UnitManager\SubunitManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitTypeLoader.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitType.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\MilitaryManager\MilitaryManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outMilitary\outMilitary.h" />

@@ -84,6 +84,9 @@ class CountryManager: commonItems::parser
 		 const InternationalOrganizationManager& organizationManager) const;
 	void eatCountry(Country& master, Country& target, const ProvinceManager& provinceManager) const;
 	[[nodiscard]] bool cultureSurvivesInCores(const Country& country, const ProvinceManager& provinceManager) const;
+	[[nodiscard]] static bool isSameColor(const commonItems::Color& a, const commonItems::Color& b);
+	[[nodiscard]] static int sumHoldings(const std::map<std::string, int>& held);
+	[[nodiscard]] static bool isFragment(const std::map<std::string, int>& held, const std::map<std::string, int>& stateSizes);
 
 	parser tagsParser;
 	parser databaseParser;

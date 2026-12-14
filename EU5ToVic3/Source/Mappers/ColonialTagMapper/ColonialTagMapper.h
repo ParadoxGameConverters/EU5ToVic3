@@ -29,6 +29,7 @@ class ColonialTagMapper: commonItems::parser
 
   private:
 	void registerKeys();
+	static void addCandidate(std::vector<std::string>& candidates, const std::string& candidate);
 
 	std::vector<ColonialTagMapping> colonialTagMappings;
 	std::set<std::string> knownColonialTags;
