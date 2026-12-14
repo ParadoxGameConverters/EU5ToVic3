@@ -1,5 +1,5 @@
 #!/bin/bash
 
 cmake -H. -Bbuild &&
-cmake --build build -- -j40
+cmake --build build -- -j$(nproc)
 
