@@ -75,8 +75,8 @@ void EU5::Character::parseRoles(std::istream& theStream)
 	{
 		auto blobStream = std::stringstream(blob);
 		const CharacterRole role(blobStream);
-		if (role.isOver())
-			continue;
+		if (role.hasEnded())
+			continue; // Held once, not anymore.
 		if (role.getType() == "GENERAL")
 			commanderRole = "general";
 		else if (role.getType() == "ADMIRAL" && commanderRole != "general")

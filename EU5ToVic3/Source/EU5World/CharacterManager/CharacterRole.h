@@ -14,13 +14,13 @@ class CharacterRole: commonItems::parser
 	explicit CharacterRole(std::istream& theStream);
 
 	[[nodiscard]] const auto& getType() const { return type; }
-	[[nodiscard]] auto isOver() const { return over; }
+	[[nodiscard]] auto hasEnded() const { return ended; }
 
   private:
 	void registerKeys();
 
 	std::string type;
-	bool over = false;
+	bool ended = false; // The role has an end date, so the character no longer holds it.
 };
 } // namespace EU5
 

@@ -10,7 +10,7 @@
  * Dead characters carry a death_data block; we keep them around anyway as countries may still point at them.
  *
  * We care for these as rulers, heirs and consorts, and as commanders: roles={ { type=GENERAL start=1820.12.18 } } is a general
- * right now, while a role with an end= is over. Explorers are commanders at sea. Cabinet seats and rebel leads we leave alone.
+ * right now, while a role with an end= has ended. Explorers are commanders at sea. Cabinet seats and rebel leads we leave alone.
  */
 
 namespace EU5
