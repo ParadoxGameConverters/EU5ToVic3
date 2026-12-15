@@ -14,7 +14,7 @@
 #               tradition for republics. A country only ever gets one of them, so all of them in one advance are one vote.
 #               Each such key still belongs to a category above.
 #
-# Keys not listed anywhere don't vote either; the converter logs them, so that new ones from a patch or a mod can be added.
+# Keys not listed anywhere don't vote either. The converter warns about them: a patch or a mod brought keys that need adding.
 # Covers all 544 advance keys of EU5 and its DLCs as installed on 2026-12-15.
 
 military = {

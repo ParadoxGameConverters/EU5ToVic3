@@ -68,7 +68,7 @@ TEST(EU5World_AdvanceLoaderTests, unknownKeysAreGatheredAndReported)
 	EXPECT_EQ("mil", loader.getAdvance("rocketry")->category);
 	EXPECT_EQ("adm", loader.getAdvance("moon")->category); // nothing we know of.
 	EXPECT_THAT(log.str(),
-		 testing::HasSubstr("<> 2 advance keys are not in advance_categories.txt (lunar_base and others). They don't count towards any technology."));
+		 testing::HasSubstr("[WARNING] 2 advance keys are not in advance_categories.txt (lunar_base and others). They don't count towards any technology."));
 }
 
 TEST(EU5World_AdvanceLoaderTests, garbageAdvancesAreSurvived)

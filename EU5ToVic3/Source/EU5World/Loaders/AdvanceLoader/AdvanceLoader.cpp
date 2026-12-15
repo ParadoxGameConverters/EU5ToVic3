@@ -38,13 +38,14 @@ void EU5::AdvanceLoader::registerKeys(const mappers::AdvanceCategoryMapper& cate
 
 void EU5::AdvanceLoader::reportUnknownKeys() const
 {
-	// New keys come with patches and mods. They don't vote until someone sorts them into advance_categories.txt.
+	// New keys come with patches and mods. Either the converter is behind the game, or the mods' keys were never added to
+	// advance_categories.txt. Until they are, they don't vote.
 	if (unknownKeys.empty())
 		return;
 	for (const auto& key: unknownKeys)
 		Log(LogLevel::Debug) << "Advance key " << key << " is not in advance_categories.txt.";
-	Log(LogLevel::Info) << "<> " << unknownKeys.size() << " advance keys are not in advance_categories.txt (" << *unknownKeys.begin()
-							  << " and others). They don't count towards any technology.";
+	Log(LogLevel::Warning) << unknownKeys.size() << " advance keys are not in advance_categories.txt (" << *unknownKeys.begin()
+								  << " and others). They don't count towards any technology.";
 }
 
 std::optional<EU5::Advance> EU5::AdvanceLoader::getAdvance(const std::string& name) const
