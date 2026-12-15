@@ -9,8 +9,9 @@ mappers::AdvanceCategoryMapper prepCategories()
 	std::stringstream input;
 	input << "military = { unlock_unit land_morale_modifier discipline }\n";
 	input << "production = { unlock_building global_merchant_power global_production_efficiency }\n";
-	input << "society = { unlock_law monthly_legitimacy global_max_literacy }\n";
+	input << "society = { unlock_law monthly_legitimacy monthly_republican_tradition monthly_devotion global_max_literacy }\n";
 	input << "ignore = { icon requires }\n";
+	input << "alternatives = { monthly_legitimacy monthly_republican_tradition monthly_devotion }\n";
 	mappers::AdvanceCategoryMapper categoryMapper;
 	categoryMapper.loadMappingRules(input);
 	return categoryMapper;
@@ -104,4 +105,23 @@ TEST(EU5World_AdvanceEntryTests, loneValueIsNoAdvance)
 	const EU5::AdvanceEntry advance(input, prepCategories());
 
 	EXPECT_TRUE(advance.foundScalar());
+}
+
+TEST(EU5World_AdvanceEntryTests, alternativesVoteOnceTogether)
+{
+	// One infantry bonus, and legitimacy for monarchies, republican tradition for republics, devotion for theocracies.
+	std::stringstream input;
+	input << "{ land_morale_modifier = 0.05 monthly_legitimacy = 0.1 monthly_republican_tradition = 0.1 monthly_devotion = 0.1 }";
+	const EU5::AdvanceEntry advance(input, prepCategories());
+
+	EXPECT_EQ("mil", advance.getCategory()); // 1 to 1, and war wins draws
+}
+
+TEST(EU5World_AdvanceEntryTests, alternativesStillVoteForTheirCategory)
+{
+	std::stringstream input;
+	input << "{ monthly_republican_tradition = 0.1 monthly_devotion = 0.1 }";
+	const EU5::AdvanceEntry advance(input, prepCategories());
+
+	EXPECT_EQ("adm", advance.getCategory());
 }

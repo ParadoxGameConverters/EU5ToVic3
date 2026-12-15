@@ -9,7 +9,7 @@
  *		pikemen_advance = { age = age_2_renaissance unlock_unit = a_pikemen land_morale_modifier = 0.05 ... }
  *		admin_choice = { age = age_6_revolutions for = adm ... }
  * Few say whom they're "for". For the others each key is a vote for the category advance_categories.txt puts it in, and the most
- * votes win.
+ * votes win. Keys that are alternatives of one bonus (legitimacy, republican tradition, devotion...) vote once together.
  */
 
 namespace EU5
@@ -32,7 +32,8 @@ class AdvanceEntry: commonItems::parser
 
 	int age = 1;
 	std::string declaredCategory;
-	std::map<std::string, int> votes; // mil, dip or adm -> how many of the advance's keys advance_categories.txt puts there
+	std::map<std::string, int> votes;		  // mil, dip or adm -> how many of the advance's keys advance_categories.txt puts there
+	std::set<std::string> votedAlternatives; // alternatives blocks that have already voted, by their first key
 	std::set<std::string> unknownKeys;
 };
 } // namespace EU5

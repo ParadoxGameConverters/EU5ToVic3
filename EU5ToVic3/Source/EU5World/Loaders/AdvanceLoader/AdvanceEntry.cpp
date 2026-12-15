@@ -37,6 +37,9 @@ void EU5::AdvanceEntry::registerKeys(const mappers::AdvanceCategoryMapper& categ
 	});
 	registerRegex(commonItems::catchallRegex, [this, &categoryMapper](const std::string& key, std::istream& theStream) {
 		commonItems::ignoreItem(key, theStream);
+		// legitimacy, republican tradition and devotion are one bonus for three governments: one vote, not three.
+		if (const auto& alternatives = categoryMapper.getAlternatives(key); alternatives && !votedAlternatives.emplace(*alternatives).second)
+			return;
 		if (const auto& category = categoryMapper.getCategory(key); category)
 			++votes[*category];
 		else if (!categoryMapper.isKnown(key))

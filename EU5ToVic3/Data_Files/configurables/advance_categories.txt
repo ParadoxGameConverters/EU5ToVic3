@@ -10,6 +10,10 @@
 #             and exploration, control and proximity.
 # ignore:     not effects, but the advance's own setup (age, prerequisites, icon...). Keys here don't vote.
 #
+# alternatives: one bonus written out for each kind of country that can get it, such as legitimacy for monarchies and republican
+#               tradition for republics. A country only ever gets one of them, so all of them in one advance are one vote.
+#               Each such key still belongs to a category above.
+#
 # Keys not listed anywhere don't vote either; the converter logs them, so that new ones from a patch or a mod can be added.
 # Covers all 544 advance keys of EU5 and its DLCs as installed on 2026-12-15.
 
@@ -172,6 +176,9 @@ society = {
 	can_recruit_explorer recruit_explorer_cost_modifier exploration_mission_speed exploration_mission_speed_modifier
 	exploration_preparation_time_modifier exploration_maintenance_efficiency
 }
+
+# The government's own currency: monarchy, republic, theocracy, tribe, steppe horde. 66 advances list two to five of them.
+alternatives = { monthly_legitimacy monthly_republican_tradition monthly_devotion monthly_tribal_cohesion monthly_horde_unity }
 
 ignore = {
 	age for requires in_tree_of depth potential allow allow_children government country_type icon content_priority
