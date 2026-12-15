@@ -29,8 +29,7 @@ class InternationalOrganization: commonItems::parser
 	InternationalOrganization() = default;
 	InternationalOrganization(std::istream& theStream, int theID);
 
-	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
-	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
 
 	[[nodiscard]] auto getID() const { return organizationID; }
 	[[nodiscard]] const auto& getType() const { return type; }

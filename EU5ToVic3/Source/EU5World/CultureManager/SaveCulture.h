@@ -4,9 +4,12 @@
 #include "Parser.h"
 
 /* A culture as the save knows it, in culture_manager={ database={ 1851={ name=swedish culture_definition=swedish ... } } }.
- * Everything in the save refers to cultures by this ID. Vanilla runtime cultures mirror common/cultures one to one (name and
- * culture_definition match), but runtime ones (or ones from mods that were removed mid-game) need not have a definition in the
- * installation at all. Those we call dynamic and keep for generation on the Vic3 side.
+ * Everything in the save refers to cultures by this ID. Most mirror common/cultures one to one (name and culture_definition match).
+ * Runtime ones need not. When a whole culture group merges, the new culture is named after the group, and one of its members
+ * serves as its backbone, a definition the installation knows:
+ *   2087={ name="italian_group" key="italian_group_merge" culture_definition=acciaioli_bank_culture language=tuscan_dialect
+ *          merged_culture_group=italian_group ... }
+ * Ones from mods that were removed mid-game stem from nothing we know; we flag those as coming from a missing mod.
  */
 
 namespace EU5
@@ -17,8 +20,7 @@ class SaveCulture: commonItems::parser
 	SaveCulture() = default;
 	SaveCulture(std::istream& theStream, int theID);
 
-	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
-	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
 
 	[[nodiscard]] auto getID() const { return cultureID; }
 	[[nodiscard]] const auto& getName() const { return name; }
@@ -27,9 +29,9 @@ class SaveCulture: commonItems::parser
 	[[nodiscard]] const auto& getMergedCultureGroup() const { return mergedCultureGroup; }
 	[[nodiscard]] const auto& getColor() const { return color; }
 	[[nodiscard]] auto getSize() const { return size; }
-	[[nodiscard]] auto isDynamic() const { return dynamic; }
+	[[nodiscard]] auto isFromMissingMod() const { return fromMissingMod; }
 
-	void setDynamic() { dynamic = true; }
+	void setFromMissingMod() { fromMissingMod = true; }
 
   private:
 	void registerKeys();
@@ -41,7 +43,7 @@ class SaveCulture: commonItems::parser
 	std::string mergedCultureGroup; // set when a whole culture group merged into this one, as Italians and Germans do late in the game.
 	std::optional<commonItems::Color> color;
 	double size = 0; // thousands of people, as with pops.
-	bool dynamic = false;
+	bool fromMissingMod = false;
 };
 } // namespace EU5
 

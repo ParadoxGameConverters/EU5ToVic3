@@ -559,7 +559,7 @@ TEST(V3World_SubStateTests, GarbageCultureFallsBackToLocationDominantCulture)
 	convertDemographics(subState);
 	std::cout.rdbuf(cout_buffer);
 
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location stockholm has a pop with invalid culture "", substituting swedish.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     Location stockholm has a pop with invalid culture "", substituting swedish.)"));
 	ASSERT_EQ(3, subState.getSourcePops().size());
 	EXPECT_EQ("swedish", subState.getSourcePops()[2].getCulture());
 	EXPECT_EQ("catholic", subState.getSourcePops()[2].getReligion());
@@ -576,7 +576,7 @@ TEST(V3World_SubStateTests, GarbageReligionFallsBackToLocationDominantReligion)
 	convertDemographics(subState);
 	std::cout.rdbuf(cout_buffer);
 
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location stockholm has a pop with invalid religion "none", substituting lutheran.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     Location stockholm has a pop with invalid religion "none", substituting lutheran.)"));
 	EXPECT_EQ("lutheran", subState.getSourcePops()[1].getReligion());
 }
 
@@ -592,8 +592,10 @@ TEST(V3World_SubStateTests, GarbageDemographicsFallBackToOwnerWhenLocationIsAllG
 	convertDemographics(subState);
 	std::cout.rdbuf(cout_buffer);
 
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location stockholm has a pop with invalid culture "mod culture", substituting swedish.)"));
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location stockholm has a pop with invalid religion "{junk}", substituting catholic.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     Location stockholm has a pop with invalid culture "mod culture", substituting swedish.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     Location stockholm has a pop with invalid religion "{junk}", substituting catholic.)"));
+	EXPECT_EQ(1, subState.getDemographicFixes().invalidCultures);
+	EXPECT_EQ(1, subState.getDemographicFixes().invalidReligions);
 	ASSERT_EQ(1, subState.getSourcePops().size());
 	EXPECT_EQ("swedish", subState.getSourcePops()[0].getCulture()); // owner's
 	EXPECT_EQ("catholic", subState.getSourcePops()[0].getReligion());
@@ -617,8 +619,8 @@ TEST(V3World_SubStateTests, GarbageDemographicsFallBackToDefaultWithoutOwnerInfo
 	convertDemographics(subState);
 	std::cout.rdbuf(cout_buffer);
 
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location stockholm has a pop with invalid culture "", substituting default_culture.)"));
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location stockholm has a pop with invalid religion "", substituting default_religion.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     Location stockholm has a pop with invalid culture "", substituting default_culture.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     Location stockholm has a pop with invalid religion "", substituting default_religion.)"));
 	ASSERT_EQ(1, subState.getSourcePops().size());
 	EXPECT_EQ("default_culture", subState.getSourcePops()[0].getCulture());
 	EXPECT_EQ("default_religion", subState.getSourcePops()[0].getReligion());
@@ -638,8 +640,9 @@ TEST(V3World_SubStateTests, NegativeAndNaNPopsAreDropped)
 	convertDemographics(subState);
 	std::cout.rdbuf(cout_buffer);
 
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location stockholm has a danish/catholic pop of size -2. Dropping it.)"));
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location stockholm has a finnish/catholic pop of size)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     Location stockholm has a danish/catholic pop of size -2. Dropping it.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     Location stockholm has a finnish/catholic pop of size)"));
+	EXPECT_EQ(2, subState.getDemographicFixes().brokenSizes);
 	ASSERT_EQ(1, subState.getSourcePops().size());
 	EXPECT_EQ("swedish", subState.getSourcePops()[0].getCulture());
 }
@@ -655,10 +658,10 @@ TEST(V3World_SubStateTests, AbsurdlyLargePopsAreDroppedInsteadOfOverflowing)
 	std::stringstream log;
 	std::streambuf* cout_buffer = std::cout.rdbuf();
 	std::cout.rdbuf(log.rdbuf());
-	subState.generatePopsFromSource(1.0);
+	EXPECT_EQ(1, subState.generatePopsFromSource(1.0));
 	std::cout.rdbuf(cout_buffer);
 
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Substate in STATE_TEST has a danish/catholic pop of)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     Substate in STATE_TEST has a danish/catholic pop of)"));
 	const auto& pops = subState.getSubStatePops().getPops();
 	ASSERT_EQ(1, pops.size());
 	EXPECT_EQ(V3::Pop("swedish", "catholic", "", 3000), pops[0]);
@@ -696,9 +699,11 @@ TEST(V3World_SubStateTests, CulturesAndReligionsEU5DoesNotKnowFallBackToDefaults
 	std::cout.rdbuf(cout_buffer);
 
 	EXPECT_THAT(log.str(),
-		 testing::HasSubstr(R"([WARNING] Substate in STATE_TEST has a pop with unknown EU5 culture atlantean, substituting default_culture.)"));
+		 testing::HasSubstr(R"([DEBUG]     Substate in STATE_TEST has a pop with unknown EU5 culture atlantean, substituting default_culture.)"));
 	EXPECT_THAT(log.str(),
-		 testing::HasSubstr(R"([WARNING] Substate in STATE_TEST has a pop with unknown EU5 religion poseidonism, substituting default_religion.)"));
+		 testing::HasSubstr(R"([DEBUG]     Substate in STATE_TEST has a pop with unknown EU5 religion poseidonism, substituting default_religion.)"));
+	EXPECT_EQ(1, subState.getDemographicFixes().unknownCultures);
+	EXPECT_EQ(1, subState.getDemographicFixes().unknownReligions);
 	ASSERT_EQ(1, subState.getSourcePops().size());
 	EXPECT_EQ("default_culture", subState.getSourcePops()[0].getCulture());
 	EXPECT_EQ("default_religion", subState.getSourcePops()[0].getReligion());

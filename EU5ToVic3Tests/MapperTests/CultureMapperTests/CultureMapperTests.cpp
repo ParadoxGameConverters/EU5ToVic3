@@ -165,7 +165,7 @@ TEST(Mappers_CultureMapperTests, noMatchesMatchesRequestRecordsAndWarnsOnce)
 	const auto& match = culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "nonsense", "", "SOMESTATE", "");
 	std::cout.rdbuf(cout_buffer);
 
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] ! CultureMapper - Attempting to match culture nonsense in state SOMESTATE failed.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     Culture nonsense in state SOMESTATE matches nothing. It passes through under its own name.)"));
 	EXPECT_EQ("nonsense", *match);
 	EXPECT_TRUE(culMapper.getUnMappedCultures().contains("nonsense"));
 }
@@ -588,9 +588,11 @@ TEST(Mappers_CultureMapperTests, generatedCulturesFallThroughTheirGroupsInOrder)
 
 	// test_language has no names, and nobody gave twogroup_culture a pool.
 	EXPECT_TRUE(def.maleCommonFirstNames.empty());
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] EU5 culture twogroup_culture has no names in EU5 (language: test_language))"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     EU5 culture twogroup_culture has no names in EU5 (language: test_language))"));
 	// unmapped_culture has nothing at all.
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] EU5 culture unmapped_culture (language: ) has no mapped traits! Rectify!)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     EU5 culture unmapped_culture (language: ) has no mapped traits.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 3 EU5 cultures have no traits in the culture_trait maps."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 5 EU5 cultures have no names, in EU5 or in name_list_map.txt. Their people are nameless."));
 }
 
 TEST(Mappers_CultureMapperTests, neoCulturesGetGeneratedDefinitions)
@@ -645,8 +647,33 @@ TEST(Mappers_CultureMapperTests, unknownCulturesGetNoDefinitions)
 	std::cout.rdbuf(cout_buffer);
 
 	// there's nothing to build it from.
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] EU5 cultures don't contain garbage_culture? What are we even doing?)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     EU5 cultures don't contain garbage_culture. It gets no definition.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 8 cultures in use are unknown to EU5 and get no definition."));
 	EXPECT_FALSE(culMapper.getV3CultureDefinitions().contains("garbage_culture"));
+}
+
+TEST(Mappers_CultureMapperTests, culturesWithHeritageButNoLanguageSpeakGreek)
+{
+	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
+	// colonial_group maps to a heritage, but to no language.
+	const commonItems::Color::Factory colorFactory;
+	std::stringstream cultures("speechless = { culture_groups = { colonial_group } }");
+	cultureLoader.loadCultures(cultures, colorFactory);
+	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+	ASSERT_EQ("speechless", *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "speechless", "", "STATE_TEST_1", "GAT"));
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	generateDefinitions(culMapper, clayManager, cultureLoader, religionLoader);
+	std::cout.rdbuf(cout_buffer);
+
+	const auto& def = culMapper.getV3CultureDefinitions().at("speechless");
+	EXPECT_EQ("testtrait8", def.heritage);
+	EXPECT_EQ("language_greek", def.language);
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr("[DEBUG]     EU5 culture speechless (language: ) has no language in culture_trait_language_map.txt. Speaking Greek."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 EU5 cultures have no language in culture_trait_language_map.txt. They speak Greek."));
 }
 
 TEST(Mappers_CultureMapperTests, cultureMapperCanCompareCulturalTraits)

@@ -143,8 +143,14 @@ void EU5::ProvinceManager::linkCountries(const CountryManager& countryManager) c
 				location->addCore(coreOwner->getTag());
 	}
 
+	auto orphanedLocations = 0;
 	for (const auto& [ownerID, locationCount]: brokenOwners)
-		Log(LogLevel::Warning) << "Country " << ownerID << " owns " << locationCount << " locations but doesn't exist! Those are unowned now.";
+	{
+		Log(LogLevel::Debug) << "Country " << ownerID << " owns " << locationCount << " locations but doesn't exist. Those are unowned now.";
+		orphanedLocations += locationCount;
+	}
+	if (!brokenOwners.empty())
+		Log(LogLevel::Warning) << brokenOwners.size() << " countries that don't exist own " << orphanedLocations << " locations. Those are unowned now.";
 
 	Log(LogLevel::Info) << "<> " << counter << " locations updated.";
 }
@@ -167,8 +173,14 @@ void EU5::ProvinceManager::linkCultures(const CultureManager& cultureManager) co
 			++brokenCultures[*location->getCultureID()];
 	}
 
+	auto unculturedLocations = 0;
 	for (const auto& [cultureID, locationCount]: brokenCultures)
-		Log(LogLevel::Warning) << "Culture " << cultureID << " is dominant in " << locationCount << " locations but has no definition!";
+	{
+		Log(LogLevel::Debug) << "Culture " << cultureID << " is dominant in " << locationCount << " locations but has no definition.";
+		unculturedLocations += locationCount;
+	}
+	if (!brokenCultures.empty())
+		Log(LogLevel::Warning) << brokenCultures.size() << " cultures without a definition are dominant in " << unculturedLocations << " locations.";
 
 	Log(LogLevel::Info) << "<> " << counter << " locations updated.";
 }
@@ -191,8 +203,14 @@ void EU5::ProvinceManager::linkReligions(const ReligionManager& religionManager)
 			++brokenReligions[*location->getReligionID()];
 	}
 
+	auto unbelievingLocations = 0;
 	for (const auto& [religionID, locationCount]: brokenReligions)
-		Log(LogLevel::Warning) << "Religion " << religionID << " is dominant in " << locationCount << " locations but has no definition!";
+	{
+		Log(LogLevel::Debug) << "Religion " << religionID << " is dominant in " << locationCount << " locations but has no definition.";
+		unbelievingLocations += locationCount;
+	}
+	if (!brokenReligions.empty())
+		Log(LogLevel::Warning) << brokenReligions.size() << " religions without a definition are dominant in " << unbelievingLocations << " locations.";
 
 	Log(LogLevel::Info) << "<> " << counter << " locations updated.";
 }

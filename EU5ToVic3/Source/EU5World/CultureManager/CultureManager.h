@@ -4,7 +4,7 @@
 #include "SaveCulture.h"
 #include <map>
 
-/* Runtime culture database from the save. Maps save IDs to culture names, and knows which of those the installation never heard of. */
+/* Runtime culture database from the save. Maps save IDs to culture names, and knows which of those come from mods that are missing. */
 
 namespace EU5
 {
@@ -15,12 +15,11 @@ class CultureManager: commonItems::parser
 	CultureManager() = default;
 
 	void loadCultures(std::istream& theStream);
-	void flagDynamicCultures(const CultureLoader& cultureLoader) const;
+	void flagCulturesFromMissingMods(const CultureLoader& cultureLoader) const;
 
 	[[nodiscard]] const auto& getCultures() const { return cultures; }
 	[[nodiscard]] std::shared_ptr<SaveCulture> getCulture(int theID) const;
 	[[nodiscard]] std::optional<std::string> getCultureName(int theID) const;
-	[[nodiscard]] std::vector<std::shared_ptr<SaveCulture>> getDynamicCultures() const;
 
   private:
 	void registerKeys();

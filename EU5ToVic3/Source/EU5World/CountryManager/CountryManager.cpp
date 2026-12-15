@@ -182,6 +182,7 @@ std::shared_ptr<EU5::Country> EU5::CountryManager::getCountry(const std::string&
 void EU5::CountryManager::linkCultures(const CultureManager& cultureManager) const
 {
 	auto counter = 0;
+	auto brokenLinks = 0;
 	for (const auto& country: countries | std::views::values)
 	{
 		if (const auto& primaryID = country->getPrimaryCultureID(); primaryID)
@@ -192,25 +193,37 @@ void EU5::CountryManager::linkCultures(const CultureManager& cultureManager) con
 				++counter;
 			}
 			else
-				Log(LogLevel::Warning) << country->getTag() << " has primary culture " << *primaryID << " which has no definition! Leaving it cultureless.";
+			{
+				Log(LogLevel::Debug) << country->getTag() << " has primary culture " << *primaryID << " which has no definition. Leaving it cultureless.";
+				++brokenLinks;
+			}
 		}
 		for (const auto& cultureID: country->getAcceptedCultureIDs())
 			if (const auto& cultureName = cultureManager.getCultureName(cultureID); cultureName)
 				country->addAcceptedCulture(*cultureName);
 			else
-				Log(LogLevel::Warning) << country->getTag() << " accepts culture " << cultureID << " which has no definition! Ignoring.";
+			{
+				Log(LogLevel::Debug) << country->getTag() << " accepts culture " << cultureID << " which has no definition. Ignoring.";
+				++brokenLinks;
+			}
 		for (const auto& cultureID: country->getToleratedCultureIDs())
 			if (const auto& cultureName = cultureManager.getCultureName(cultureID); cultureName)
 				country->addToleratedCulture(*cultureName);
 			else
-				Log(LogLevel::Warning) << country->getTag() << " tolerates culture " << cultureID << " which has no definition! Ignoring.";
+			{
+				Log(LogLevel::Debug) << country->getTag() << " tolerates culture " << cultureID << " which has no definition. Ignoring.";
+				++brokenLinks;
+			}
 	}
 	Log(LogLevel::Info) << "<> " << counter << " countries updated.";
+	if (brokenLinks > 0)
+		Log(LogLevel::Warning) << brokenLinks << " country cultures (primary, accepted or tolerated) have no definition. Ignored them.";
 }
 
 void EU5::CountryManager::linkReligions(const ReligionManager& religionManager) const
 {
 	auto counter = 0;
+	auto godless = 0;
 	for (const auto& country: countries | std::views::values)
 	{
 		const auto& religionID = country->getReligionID();
@@ -222,9 +235,14 @@ void EU5::CountryManager::linkReligions(const ReligionManager& religionManager) 
 			++counter;
 		}
 		else
-			Log(LogLevel::Warning) << country->getTag() << " has religion " << *religionID << " which has no definition! Leaving it godless.";
+		{
+			Log(LogLevel::Debug) << country->getTag() << " has religion " << *religionID << " which has no definition. Leaving it godless.";
+			++godless;
+		}
 	}
 	Log(LogLevel::Info) << "<> " << counter << " countries updated.";
+	if (godless > 0)
+		Log(LogLevel::Warning) << godless << " countries have a religion without a definition. Left them godless.";
 }
 
 void EU5::CountryManager::linkLocations(const ProvinceManager& provinceManager) const

@@ -45,6 +45,7 @@ V3::PoliticalManager prepPoliticalManager(const std::map<std::string, std::share
 	diplomaticRules << "10 = { vassal tributary appanage }\n";
 	diplomaticRules << "25 = { personal_union royal_marriage }\n";
 	diplomaticRules << "50 = { alliance }\n";
+	diplomaticRules << "ignore = { trade_access }\n";
 
 	V3::PoliticalManager politicalManager;
 	politicalManager.loadCountryMapper(countryMapper);
@@ -158,6 +159,29 @@ TEST(V3World_PoliticalManagerTests, LandlessAndUnknownCountriesGetNoAgreements)
 	EXPECT_TRUE(politicalManager.getTreaties().empty());
 	EXPECT_TRUE(politicalManager.getCountry("SWE")->getRelations().empty());
 	EXPECT_TRUE(politicalManager.getCountry("FIN")->getOverlord().empty());
+}
+
+TEST(V3World_PoliticalManagerTests, AgreementsMissingFromTheMapAreWarnedAboutOnce)
+{
+	auto politicalManager = prepPoliticalManager({{"SWE", eu5Country("SWE", "")}, {"DAN", eu5Country("DAN", "")}});
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	politicalManager.convertDiplomacy({agreement("lunar_pact", "SWE", "DAN"),
+													  agreement("lunar_pact", "DAN", "SWE"),
+													  agreement("mars_pact", "SWE", "DAN"),
+													  agreement("trade_access", "SWE", "DAN"),
+													  agreement("royal_marriage", "SWE", "DAN")},
+		 conversionDate);
+	std::cout.rdbuf(stdOutBuf);
+
+	// Ignored on purpose, or good for relations only: nothing to warn about.
+	EXPECT_TRUE(politicalManager.getAgreements().empty());
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 2 EU5 agreement types are not in diplomatic_map.txt (lunar_pact and others). Dropped them."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     EU5 agreement mars_pact is not in diplomatic_map.txt."));
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("trade_access")));
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("royal_marriage")));
 }
 
 TEST(V3World_PoliticalManagerTests, AlliancesGuaranteesAndAccessBecomeTreaties)

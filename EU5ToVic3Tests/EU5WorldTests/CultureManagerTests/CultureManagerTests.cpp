@@ -20,10 +20,19 @@ EU5::CultureManager prepCultures()
 	input << "\t\tlanguage=swedish_dialect\n";
 	input << "\t\topinion_sparse={ 1854=positive 1853=enemy }\n";
 	input << "\t}\n";
-	input << "\t1900={ name=gothic_revival culture_definition=swedish language=swedish_dialect }\n"; // a runtime culture off a vanilla template.
-	input << "\t1901={ culture_definition=norwegian }\n";															 // nameless, but has a definition.
-	input << "\t1902={ size=4 }\n";																						 // nothing to call it by.
-	input << "\t1903=none\n";																								 // deleted.
+	input << "\t2087={\n"; // a whole culture group merged into one culture, with one of its members as the backbone.
+	input << "\t\tname=\"italian_group\"\n";
+	input << "\t\tkey=\"italian_group_merge\"\n";
+	input << "\t\tsize=8439.57884\n";
+	input << "\t\tculture_definition=acciaioli_bank_culture\n";
+	input << "\t\tcolor=rgb { 95 79 211 }\n";
+	input << "\t\tlanguage=tuscan_dialect\n";
+	input << "\t\tmerged_culture_group=italian_group\n";
+	input << "\t}\n";
+	input << "\t1901={ culture_definition=norwegian }\n";																// nameless, but has a definition.
+	input << "\t1902={ size=4 }\n";																							// nothing to call it by.
+	input << "\t1903=none\n";																									// deleted.
+	input << "\t1904={ name=modded culture_definition=gone_with_the_mod language=swedish_dialect }\n"; // from a mod that's gone.
 	input << "}\n";
 
 	EU5::CultureManager cultureManager;
@@ -42,14 +51,14 @@ TEST(EU5World_SaveCultureTests, primitivesDefaultToBlank)
 	EXPECT_TRUE(culture.getLanguage().empty());
 	EXPECT_FALSE(culture.getColor());
 	EXPECT_DOUBLE_EQ(0, culture.getSize());
-	EXPECT_FALSE(culture.isDynamic());
+	EXPECT_FALSE(culture.isFromMissingMod());
 }
 
 TEST(EU5World_CultureManagerTests, culturesCanBeLoaded)
 {
 	const auto cultureManager = prepCultures();
 
-	EXPECT_EQ(4, cultureManager.getCultures().size());
+	EXPECT_EQ(5, cultureManager.getCultures().size());
 	const auto& swedish = cultureManager.getCulture(1851);
 	ASSERT_NE(nullptr, swedish);
 	EXPECT_EQ(1851, swedish->getID());
@@ -59,6 +68,19 @@ TEST(EU5World_CultureManagerTests, culturesCanBeLoaded)
 	EXPECT_EQ(commonItems::Color(std::array{0, 104, 165}), *swedish->getColor());
 	EXPECT_NEAR(542.43356, swedish->getSize(), 0.00001);
 	EXPECT_EQ("dakelh_culture", *cultureManager.getCultureName(0)); // 0 is a culture too.
+}
+
+TEST(EU5World_CultureManagerTests, mergedCultureIsNamedAfterItsGroupAndStemsFromAMember)
+{
+	const auto cultureManager = prepCultures();
+
+	const auto& italian = cultureManager.getCulture(2087);
+	ASSERT_NE(nullptr, italian);
+	EXPECT_EQ("italian_group", italian->getName());
+	EXPECT_EQ("acciaioli_bank_culture", italian->getDefinition());
+	EXPECT_EQ("tuscan_dialect", italian->getLanguage());
+	EXPECT_EQ("italian_group", italian->getMergedCultureGroup());
+	EXPECT_EQ(commonItems::Color(std::array{95, 79, 211}), *italian->getColor());
 }
 
 TEST(EU5World_CultureManagerTests, namelessCulturesUseTheirDefinitionOrAreDropped)
@@ -71,20 +93,26 @@ TEST(EU5World_CultureManagerTests, namelessCulturesUseTheirDefinitionOrAreDroppe
 	EXPECT_FALSE(cultureManager.getCultureName(42));
 }
 
-TEST(EU5World_CultureManagerTests, culturesUnknownToTheInstallationAreDynamic)
+TEST(EU5World_CultureManagerTests, culturesStemmingFromNothingKnownComeFromMissingMods)
 {
 	const auto cultureManager = prepCultures();
 	std::stringstream input;
 	input << "swedish = { language = swedish_dialect }\n";
 	input << "norwegian = { language = norwegian_dialect }\n";
 	input << "dakelh_culture = { language = nadene_language }\n";
+	input << "acciaioli_bank_culture = { language = tuscan_dialect }\n";
 	EU5::CultureLoader cultureLoader;
 	cultureLoader.loadCultures(input, commonItems::Color::Factory());
 
-	cultureManager.flagDynamicCultures(cultureLoader);
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	cultureManager.flagCulturesFromMissingMods(cultureLoader);
+	std::cout.rdbuf(stdOutBuf);
 
-	EXPECT_FALSE(cultureManager.getCulture(1851)->isDynamic());
-	EXPECT_TRUE(cultureManager.getCulture(1900)->isDynamic());
-	ASSERT_EQ(1, cultureManager.getDynamicCultures().size());
-	EXPECT_EQ("gothic_revival", cultureManager.getDynamicCultures()[0]->getName());
+	EXPECT_FALSE(cultureManager.getCulture(1851)->isFromMissingMod());
+	EXPECT_FALSE(cultureManager.getCulture(2087)->isFromMissingMod()); // italian_group is unknown by name, but stems from a culture we know.
+	EXPECT_TRUE(cultureManager.getCulture(1904)->isFromMissingMod());
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     Culture modded (gone_with_the_mod) comes from a mod that is missing."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 cultures come from mods that are missing."));
 }

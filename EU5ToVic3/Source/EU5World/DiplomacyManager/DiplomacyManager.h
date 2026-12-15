@@ -43,7 +43,11 @@ class DiplomacyManager: commonItems::parser
 
   private:
 	void registerKeys();
-	void storeRelation(int targetID);
+	void storeTruce(int targetID);
+	// linkCountries in parts. Each turns IDs into tags, returns how many it linked and warns once about the broken ones.
+	int linkAgreements(const CountryManager& countryManager);
+	int linkRivals(const CountryManager& countryManager);
+	int linkTruces(const CountryManager& countryManager);
 
 	parser countryParser;
 	parser rivalsParser;

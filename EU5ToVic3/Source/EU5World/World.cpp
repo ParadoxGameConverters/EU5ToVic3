@@ -1,4 +1,5 @@
 #include "World.h"
+#include "AdvanceCategoryMapper/AdvanceCategoryMapper.h"
 #include "CoastalMapper/CoastalMapper.h"
 #include "ColonialCleanupMapper/ColonialCleanupMapper.h"
 #include "CommonRegexes.h"
@@ -73,7 +74,9 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	Log(LogLevel::Info) << "\t\tLocalizations";
 	localizationLoader.loadLocalizations(modFS);
 	Log(LogLevel::Info) << "\t\tAdvances";
-	advanceLoader.loadAdvances(modFS);
+	mappers::AdvanceCategoryMapper advanceCategoryMapper;
+	advanceCategoryMapper.loadMappingRules("configurables/advance_categories.txt");
+	advanceLoader.loadAdvances(modFS, advanceCategoryMapper);
 	Log(LogLevel::Info) << "\t\tHeraldry";
 	coatOfArmsLoader.loadCoatsOfArms(modFS);
 	flagDefinitionLoader.loadFlagDefinitions(modFS);
@@ -93,9 +96,9 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	Log(LogLevel::Progress) << "17 %";
 
 	Log(LogLevel::Info) << "-> Telling Natives From Newcomers";
-	cultureManager.flagDynamicCultures(cultureLoader);
-	cultureLoader.injectSaveCultures(cultureManager.getDynamicCultures());
-	religionManager.flagDynamicReligions(religionLoader);
+	cultureManager.flagCulturesFromMissingMods(cultureLoader); // Before the injection, after which we know every save culture by name.
+	cultureLoader.injectSaveCultures(cultureManager.getCultures());
+	religionManager.flagReligionsFromMissingMods(religionLoader);
 	Log(LogLevel::Progress) << "18 %";
 
 	Log(LogLevel::Info) << "-> Untangling the Ball of Yarn";

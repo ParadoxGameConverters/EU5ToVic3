@@ -1,68 +1,32 @@
 #include "AdvanceEntry.h"
 #include "CommonRegexes.h"
+#include "Log.h"
 #include "ParserHelpers.h"
-#include <algorithm>
-#include <regex>
-
-namespace
-{
-bool startsWithAnyOf(const std::string& key, const std::vector<std::string>& prefixes)
-{
-	return std::ranges::any_of(prefixes, [&key](const std::string& prefix) {
-		return key.starts_with(prefix);
-	});
-}
-
-bool containsAnyOf(const std::string& key, const std::vector<std::string>& fragments)
-{
-	return std::ranges::any_of(fragments, [&key](const std::string& fragment) {
-		return key.find(fragment) != std::string::npos;
-	});
-}
-} // namespace
-
-// What does this key do for a country? We only care whether it smells of war or of the economy. Everything else is society.
-std::optional<std::string> EU5::AdvanceEntry::categorizeKey(const std::string& key)
-{
-	static const std::vector<std::string> militaryPrefixes =
-		 {"unlock_unit", "unlock_levy", "army_", "navy_", "naval_", "land_", "fort_", "siege", "discipline", "global_manpower", "global_sailors"};
-	static const std::vector<std::string> militaryFragments = {"morale", "regiment", "_ship", "artillery", "infantry", "cavalry", "flagship"};
-	static const std::vector<std::string> productionPrefixes = {"unlock_building", "unlock_production_method", "unlock_road", "global_production"};
-	static const std::vector<std::string> productionFragments =
-		 {"trade", "merchant", "export", "build", "food", "prosperity", "development", "goods", "raw_material", "market", "_output", "_input"};
-
-	if (startsWithAnyOf(key, militaryPrefixes) || containsAnyOf(key, militaryFragments))
-		return "mil";
-	if (startsWithAnyOf(key, productionPrefixes) || containsAnyOf(key, productionFragments))
-		return "dip";
-	return std::nullopt;
-}
+#include <charconv>
 
 int EU5::AdvanceEntry::parseAge(const std::string& ageName)
 {
-	// age_1_traditions, age_2_renaissance... Mods may add their own, so we read the number rather than the name.
-	static const std::regex agePattern(R"(age_(\d+))");
-	if (std::smatch match; std::regex_search(ageName, match, agePattern))
-		try
-		{
-			const auto age = std::stoi(match[1].str());
-			if (age >= 1)
-				return age;
-		}
-		catch (std::exception&)
-		{
-		}
-	return 1; // An advance of no particular age is as old as can be.
+	// age_1_traditions, age_2_renaissance... Mods may add their own, so we read the number up to the next _ rather than the name.
+	if (ageName.starts_with("age_"))
+	{
+		const auto numberEnd = std::min(ageName.find('_', 4), ageName.size());
+		int age = 0;
+		if (const auto [end, error] = std::from_chars(ageName.data() + 4, ageName.data() + numberEnd, age);
+			 error == std::errc() && end == ageName.data() + numberEnd && age >= 1)
+			return age;
+	}
+	Log(LogLevel::Warning) << "Advance age " << ageName << " is not age_<number>_<name>. Counting it as age 1.";
+	return 1; // as old as can be
 }
 
-EU5::AdvanceEntry::AdvanceEntry(std::istream& theStream)
+EU5::AdvanceEntry::AdvanceEntry(std::istream& theStream, const mappers::AdvanceCategoryMapper& categoryMapper)
 {
-	registerKeys();
+	registerKeys(categoryMapper);
 	parseStream(theStream);
 	clearRegisteredKeywords();
 }
 
-void EU5::AdvanceEntry::registerKeys()
+void EU5::AdvanceEntry::registerKeys(const mappers::AdvanceCategoryMapper& categoryMapper)
 {
 	registerKeyword("age", [this](std::istream& theStream) {
 		age = parseAge(commonItems::getString(theStream));
@@ -70,10 +34,15 @@ void EU5::AdvanceEntry::registerKeys()
 	registerKeyword("for", [this](std::istream& theStream) {
 		declaredCategory = commonItems::getString(theStream);
 	});
-	registerRegex(commonItems::catchallRegex, [this](const std::string& key, std::istream& theStream) {
+	registerRegex(commonItems::catchallRegex, [this, &categoryMapper](const std::string& key, std::istream& theStream) {
 		commonItems::ignoreItem(key, theStream);
-		if (const auto& category = categorizeKey(key); category)
+		// legitimacy, republican tradition and devotion are one bonus for three governments: one vote, not three.
+		if (const auto& alternatives = categoryMapper.getAlternatives(key); alternatives && !votedAlternatives.emplace(*alternatives).second)
+			return;
+		if (const auto& category = categoryMapper.getCategory(key); category)
 			++votes[*category];
+		else if (!categoryMapper.isKnown(key))
+			unknownKeys.emplace(key);
 	});
 }
 
@@ -82,10 +51,22 @@ std::string EU5::AdvanceEntry::getCategory() const
 	if (declaredCategory == "adm" || declaredCategory == "dip" || declaredCategory == "mil")
 		return declaredCategory;
 	if (votes.empty())
-		return "adm"; // Society needs no votes, it's what's left over.
+		return "adm"; // An advance that does nothing we know of is society.
 
-	// Most votes win. In a draw, war comes before money.
-	const auto mil = votes.contains("mil") ? votes.at("mil") : 0;
-	const auto dip = votes.contains("dip") ? votes.at("dip") : 0;
-	return mil >= dip ? "mil" : "dip";
+	// Most votes win. In a draw, war comes before money, and money before society.
+	const auto mil = getVotes("mil");
+	const auto dip = getVotes("dip");
+	const auto adm = getVotes("adm");
+	if (mil >= dip && mil >= adm)
+		return "mil";
+	if (dip >= adm)
+		return "dip";
+	return "adm";
+}
+
+int EU5::AdvanceEntry::getVotes(const std::string& category) const
+{
+	if (const auto& votesItr = votes.find(category); votesItr != votes.end())
+		return votesItr->second;
+	return 0;
 }

@@ -63,7 +63,7 @@ class PopManager
   private:
 	void generatePopsForShovedSubStates(const std::shared_ptr<State>& state, int unassignedPopCount, int unassignedProvinceCount) const;
 	void generatePopsForNormalSubStates(const std::shared_ptr<State>& state, int unassignedPopCount, int unassignedSlavePopCount) const;
-	void generatePopsForSaveSubStates(const std::shared_ptr<State>& state, double populationMultiplier) const;
+	int generatePopsForSaveSubStates(const std::shared_ptr<State>& state, double populationMultiplier) const; // returns absurd pops dropped
 	[[nodiscard]] int generatePopCountForShovedSubState(const std::shared_ptr<SubState>& subState, int unassignedPopCount, int unassignedProvinces) const;
 	[[nodiscard]] int generatePopCountForNormalSubState(const std::shared_ptr<SubState>& subState, int unassignedPopCount) const;
 	void generateShovedPops(const std::shared_ptr<State>& state) const;

@@ -240,7 +240,7 @@ TEST(EU5World_CultureLoaderTests, saveCulturesJoinAsTheirDefinitionsWithTheirOwn
 	const auto orphan = std::make_shared<EU5::SaveCulture>(orphanInput, 2088);
 	const auto known = std::make_shared<EU5::SaveCulture>(knownInput, 1);
 
-	loader.injectSaveCultures({merged, orphan, known});
+	loader.injectSaveCultures({{2087, merged}, {2088, orphan}, {1, known}});
 
 	ASSERT_TRUE(loader.containsCulture("latin_group"));
 	EXPECT_THAT(*loader.getCultureGroups("latin_group"), testing::ElementsAre("latin_group", "french_group"));

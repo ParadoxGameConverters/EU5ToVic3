@@ -105,8 +105,10 @@ TEST(EU5World_DiplomacyManagerTests, countriesCanBeLinkedAndDanglingOnesDropped)
 	EXPECT_EQ("SWE", diplomacyManager.getAgreements()[0].getFirstTag());
 	EXPECT_EQ("FIN", diplomacyManager.getAgreements()[0].getSecondTag());
 	EXPECT_THAT(diplomacyManager.getRivals().at("SWE"), testing::UnorderedElementsAre("DAN"));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Agreement tributary between 4 and 99 points to a country that doesn't exist. Dropping it."));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] SWE is rivaling country 99 which doesn't exist. Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     Agreement tributary between 4 and 99 points to a country that doesn't exist. Dropping it."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     SWE is rivaling country 99 which doesn't exist. Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 agreements point to countries that don't exist. Dropped them."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 rivalries point to countries that don't exist. Dropped them."));
 }
 
 TEST(EU5World_DiplomacyManagerTests, trucesCanBeLoaded)
@@ -168,4 +170,25 @@ TEST(EU5World_DiplomacyManagerTests, unionsWithoutASeniorAreDissolved)
 
 	EXPECT_TRUE(diplomacyManager.getAgreements().empty());
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Union 53 has no senior partner. Dissolving it."));
+}
+
+TEST(EU5World_DiplomacyManagerTests, unionsComeWithTagsAndSurviveLinking)
+{
+	std::stringstream input;
+	input << "database={ 54={ type=marriage_union all_members={ 3 4 } } }\n";
+	EU5::InternationalOrganizationManager organizationManager;
+	organizationManager.loadOrganizations(input);
+	const auto countryManager = prepCountries();
+	organizationManager.linkCountries(countryManager);
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.importUnions(organizationManager);
+
+	diplomacyManager.linkCountries(countryManager);
+
+	ASSERT_EQ(1, diplomacyManager.getAgreements().size());
+	const auto& marriageUnion = diplomacyManager.getAgreements()[0];
+	EXPECT_EQ("marriage_union", marriageUnion.getAgreementType());
+	EXPECT_FALSE(marriageUnion.getFirstID());
+	EXPECT_EQ("DAN", marriageUnion.getFirstTag()); // members go by tag.
+	EXPECT_EQ("SWE", marriageUnion.getSecondTag());
 }

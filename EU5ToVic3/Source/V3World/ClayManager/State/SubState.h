@@ -107,8 +107,19 @@ class SubState
 		 const EU5::ReligionLoader& religionLoader,
 		 const std::string& defaultCulture,
 		 const std::string& defaultReligion);
-	void generatePops(int totalAmount, int slaveAmount);		 // Vanilla population: absolute numbers from outside, colors from demographics.
-	void generatePopsFromSource(double populationMultiplier); // Save population: EU5 pops as they are.
+	// What converting demographics had to fix, pop by pop. Each fix is a debug line, PopManager adds them up into one warning each.
+	struct DemographicFixes
+	{
+		int brokenSizes = 0;
+		int invalidCultures = 0;
+		int invalidReligions = 0;
+		int unknownCultures = 0;
+		int unknownReligions = 0;
+		int unmatchedCultures = 0;
+	};
+	[[nodiscard]] const auto& getDemographicFixes() const { return demographicFixes; }
+	void generatePops(int totalAmount, int slaveAmount);		// Vanilla population: absolute numbers from outside, colors from demographics.
+	int generatePopsFromSource(double populationMultiplier); // Save population: EU5 pops as they are. Returns how many it dropped.
 
 	[[nodiscard]] const auto& getHomeState() const { return homeState; }
 	[[nodiscard]] const auto& getOwner() const { return owner; }
@@ -193,7 +204,8 @@ class SubState
 
 	[[nodiscard]] std::vector<EU5::Pop> sterilizeSourcePops(const SourceProvinceData& sourceData,
 		 const std::string& defaultCulture,
-		 const std::string& defaultReligion) const;
+		 const std::string& defaultReligion,
+		 DemographicFixes& fixes) const;
 	[[nodiscard]] std::pair<std::string, std::string> getOwnerDemographics() const;
 	[[nodiscard]] EU5::Pop mapSourcePop(const EU5::Pop& pop,
 		 const ClayManager& clayManager,
@@ -202,7 +214,8 @@ class SubState
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::ReligionLoader& religionLoader,
 		 const std::string& defaultCulture,
-		 const std::string& defaultReligion) const;
+		 const std::string& defaultReligion,
+		 DemographicFixes& fixes) const;
 
 	void sortBuildingsByWeight();
 
@@ -252,6 +265,7 @@ class SubState
 	std::map<std::string, int> resources;				// potential for a given resource based on landshare. {building_group -> #}
 	std::map<std::string, double> terrainFrequency; // Normalized vector (math-wise) of terrain in substate as %
 	std::vector<Demographic> demographics;
+	DemographicFixes demographicFixes;
 	std::vector<EU5::Pop> sourcePops; // sterilized EU5 pops, already scaled to this substate's share of the chunks.
 	SubStatePops subStatePops;
 	int vanillaPopCount = 0;							// What pop of substate would be without adjustments

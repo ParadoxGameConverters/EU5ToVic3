@@ -37,8 +37,6 @@ chartered_company = { trade_company }
 # The Hanseatic League is a league of free cities, and EU5's imperial free cities answer to the emperor without being anyone's subjects.
 power_bloc = { hanseatic_member imperial_free_city direct_imperial_free_city }
 
-# Not converted: secessionists (rebels, not a subject anyone keeps) and state_bank (a bank, not a country with land).
-
 # Treaty articles. Vic3 1.15 has no defensive pacts or alliances as pacts anymore, they're articles in treaties (common/history/treaties).
 # Mutual articles (alliance, defensive_pact) bind both sides, directed ones (guarantee_independence, military_access) go from first
 # (the source, the one giving) to second (the target, the one receiving), same as EU5's one-way relations.
@@ -53,8 +51,22 @@ military_access = { military_access }
 # Embargoes are still pacts. First embargoes second.
 embargo = { embargo_nation }
 
-# Not converted: trade relations (trade_access, exclusive_trade_rights_with_isolated, fondaco_rights...). Vic3 trade privileges are
-# about market access in 1836 and have nothing to do with these.
+# NOT CONVERTED:
+# EU5 agreements with no Vic3 counterpart. They neither become anything nor warm relations, unless a boost below lists them. The
+# converter warns about any agreement it finds in none of the lists here, since that's a patch or a mod it doesn't know yet.
+ignore = {
+	# Subjects that aren't: rebels nobody keeps, and a bank with no land.
+	secessionists state_bank
+	# Trade. Vic3 trade privileges are about market access in 1836 and have nothing to do with these.
+	trade_access exclusive_trade_rights_with_isolated fondaco_rights tariff_exemption enforced_tariff_exemption divert_trade
+	forced_divert_trade deny_market_access food_access sound_toll_exemption block_foreign_building
+	# Meddling, sponsorship, support and family ties between courts. Vic3 has no standing pacts for them.
+	agitate_for_liberty sow_discontent corrupt_officials support_heir support_military send_officers military_sponsorship
+	wako_sponsorship knowledge_sharing anti_piracy_agreement anti_coalition_treaty strengthen_family_ties inheritance_contract
+	# Subject and situation specific arrangements.
+	appanage_grant_admin_autonomy curb_pronoia_military_action parias_payments scutage union_of_crowns_pact iberian_wedding_pact
+	italian_wars_forced_access
+}
 
 # RELATIONSHIP BOOSTS:
 # You can alter both left and right side. Can also make left negative.

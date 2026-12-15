@@ -27,8 +27,8 @@ class CoatOfArms: commonItems::parser
 	CoatOfArms() = default;
 	explicit CoatOfArms(std::istream& theStream);
 
-	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
-	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
 
 	[[nodiscard]] const auto& getPattern() const { return pattern; }
 	[[nodiscard]] const auto& getColors() const { return colors; }

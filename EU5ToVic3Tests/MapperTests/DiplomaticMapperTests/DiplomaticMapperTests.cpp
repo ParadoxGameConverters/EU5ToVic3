@@ -50,3 +50,20 @@ TEST(Mappers_DiplomaticMapperTests, typesAndBoostsDontGetInEachOthersWay)
 	EXPECT_EQ(10, mapper.getRelationshipBoost("vassal"));
 	EXPECT_EQ(0, mapper.getRelationshipBoost("march"));
 }
+
+TEST(Mappers_DiplomaticMapperTests, agreementsAreKnownByTypeBoostOrBeingIgnored)
+{
+	std::stringstream input;
+	input << "vassal = { vassal }\n";
+	input << "25 = { royal_marriage }\n";
+	input << "ignore = { trade_access }\n";
+	mappers::DiplomaticMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_TRUE(mapper.isKnown("vassal"));
+	EXPECT_TRUE(mapper.isKnown("royal_marriage"));
+	EXPECT_TRUE(mapper.isKnown("trade_access"));
+	EXPECT_FALSE(mapper.getAgreementType("trade_access")); // ignore is no Vic3 type
+	EXPECT_EQ(0, mapper.getRelationshipBoost("trade_access"));
+	EXPECT_FALSE(mapper.isKnown("lunar_pact"));
+}

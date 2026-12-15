@@ -112,6 +112,7 @@
     <ClCompile Include="MapperTests\ColonialTagMapperTests\ColonialTagMapperTests.cpp" />
     <ClCompile Include="V3WorldTests\PoliticalManagerTests\TechValuesTests\TechValuesTests.cpp" />
     <ClCompile Include="MapperTests\ColonialCleanupMapperTests\ColonialCleanupMapperTests.cpp" />
+    <ClCompile Include="MapperTests\AdvanceCategoryMapperTests\AdvanceCategoryMapperTests.cpp" />
     <ClCompile Include="MapperTests\NationMergeMapperTests\NationMergeMapperTests.cpp" />
     <ClCompile Include="MapperTests\NationMergeMapperTests\MergeBlocksTests.cpp" />
     <ClCompile Include="MapperTests\ColonialTagMapperTests\ColonialTagMappingTests.cpp" />

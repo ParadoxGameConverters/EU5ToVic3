@@ -113,7 +113,8 @@ TEST(EU5World_CountryManagerTests, culturesAndReligionsCanBeLinked)
 	EXPECT_EQ("catholic", countryManager.getCountry("SWE")->getReligion());
 	EXPECT_EQ("danish", countryManager.getCountry("DAN")->getPrimaryCulture());
 	EXPECT_TRUE(countryManager.getCountry("FIN")->getPrimaryCulture().empty());
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] FIN has primary culture 1047 which has no definition! Leaving it cultureless."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     FIN has primary culture 1047 which has no definition. Leaving it cultureless."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 country cultures (primary, accepted or tolerated) have no definition. Ignored them."));
 }
 
 TEST(EU5World_CountryManagerTests, locationsAndCapitalsCanBeLinked)
@@ -270,8 +271,13 @@ TEST(EU5World_CountryManagerTests, advancesCanBeLinked)
 	advances << "brewery = { age = age_2_renaissance unlock_building = brewery }\n";
 	advances << "muskets = { age = age_3_discovery unlock_unit = musketeers }\n";
 	advances << "not_yet = { age = age_6_revolutions }\n";
+	std::stringstream categories;
+	categories << "military = { unlock_unit }\n";
+	categories << "production = { unlock_building }\n";
+	mappers::AdvanceCategoryMapper categoryMapper;
+	categoryMapper.loadMappingRules(categories);
 	EU5::AdvanceLoader advanceLoader;
-	advanceLoader.loadAdvances(advances);
+	advanceLoader.loadAdvances(advances, categoryMapper);
 
 	std::stringstream log;
 	auto* stdOutBuf = std::cout.rdbuf();

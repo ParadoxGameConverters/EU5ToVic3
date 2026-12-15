@@ -4,6 +4,7 @@
 #include "LanguageParser.h"
 #include "ModLoader/ModFilesystem.h"
 #include "Parser.h"
+#include <map>
 #include <memory>
 #include <vector>
 
@@ -29,8 +30,8 @@ class CultureLoader: commonItems::parser
 	void loadLanguageFamilies(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
 
 	// Cultures that exist only in the save: merged ones (italian_group, german_group) and leftovers of removed mods. They become regular
-	// cultures here, so that the mappers can map them by group and language like any other.
-	void injectSaveCultures(const std::vector<std::shared_ptr<SaveCulture>>& saveCultures);
+	// cultures here, so that the mappers can map them by group and language like any other. Ones we already know are left alone.
+	void injectSaveCultures(const std::map<int, std::shared_ptr<SaveCulture>>& saveCultures);
 
 	// in_game/map_data/location_templates.txt says who lived where when the world was made. Those are the natives, everyone else came later.
 	void loadNativeCultures(const commonItems::ModFilesystem& modFS);

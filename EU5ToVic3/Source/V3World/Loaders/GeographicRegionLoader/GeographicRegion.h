@@ -20,8 +20,8 @@ class GeographicRegion: commonItems::parser
 	GeographicRegion() = default;
 	explicit GeographicRegion(std::istream& theStream, std::string theName);
 
-	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
-	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
 
 	[[nodiscard]] const auto& getName() const { return name; }
 	[[nodiscard]] const auto& getShortKey() const { return shortKey; }

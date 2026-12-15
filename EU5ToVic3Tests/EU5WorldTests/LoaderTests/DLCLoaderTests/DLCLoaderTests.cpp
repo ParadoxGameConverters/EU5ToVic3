@@ -19,8 +19,12 @@ TEST(EU5World_DLCLoaderTests, LoadersSeeWhatDLCsBring)
 	loader.loadDLCs("TestFiles/eu5installation/game");
 	const auto modFS = commonItems::ModFilesystem("TestFiles/eu5installation/game", loader.getDLCs());
 
+	std::stringstream categories;
+	categories << "military = { unlock_unit }\n";
+	mappers::AdvanceCategoryMapper categoryMapper;
+	categoryMapper.loadMappingRules(categories);
 	EU5::AdvanceLoader advanceLoader;
-	advanceLoader.loadAdvances(modFS);
+	advanceLoader.loadAdvances(modFS, categoryMapper);
 
 	ASSERT_TRUE(advanceLoader.getAdvance("dlc_advance"));
 	EXPECT_EQ(2, advanceLoader.getAdvance("dlc_advance")->age);

@@ -82,6 +82,9 @@
     <ClCompile Include="MapperTests\ColonialCleanupMapperTests\ColonialCleanupMapperTests.cpp">
       <Filter>MapperTests\ColonialCleanupMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\AdvanceCategoryMapperTests\AdvanceCategoryMapperTests.cpp">
+      <Filter>MapperTests\AdvanceCategoryMapperTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\NationMergeMapperTests\NationMergeMapperTests.cpp">
       <Filter>MapperTests\NationMergeMapperTests</Filter>
     </ClCompile>
@@ -1001,6 +1004,9 @@
     </Filter>
     <Filter Include="MapperTests\ColonialCleanupMapperTests">
       <UniqueIdentifier>{4ad3823e-6be3-4ceb-a294-47ec5278bbed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\AdvanceCategoryMapperTests">
+      <UniqueIdentifier>{631d09eb-f3af-455f-85f0-8debe5cb48c5}</UniqueIdentifier>
     </Filter>
     <Filter Include="MapperTests\NationMergeMapperTests">
       <UniqueIdentifier>{6fe40fe7-baea-4b14-8ca6-be82386a3cfb}</UniqueIdentifier>

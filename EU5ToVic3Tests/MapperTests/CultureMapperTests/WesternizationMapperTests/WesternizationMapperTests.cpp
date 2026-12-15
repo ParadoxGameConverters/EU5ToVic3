@@ -31,7 +31,7 @@ TEST(Mappers_WesternizationMapperTests, MismatchedTraitsReturnMaxValues)
 	EXPECT_EQ(8, mapper.getIndustryForCulture(culture));
 }
 
-TEST(Mappers_WesternizationMapperTests, unknownTraitsReturnZeroAndWarn)
+TEST(Mappers_WesternizationMapperTests, unknownTraitsReturnZeroAndAreNotLinked)
 {
 	mappers::WesternizationMapper mapper;
 	mapper.loadMappingRules("TestFiles/configurables/westernization.txt");
@@ -41,13 +41,25 @@ TEST(Mappers_WesternizationMapperTests, unknownTraitsReturnZeroAndWarn)
 	culture.language = "unknown";
 	culture.heritage = "unknown2";
 
-	std::stringstream log;
-	std::streambuf* cout_buffer = std::cout.rdbuf();
-	std::cout.rdbuf(log.rdbuf());
 	EXPECT_EQ(0, mapper.getWesternizationForCulture(culture));
 	EXPECT_EQ(0, mapper.getLiteracyForCulture(culture));
 	EXPECT_EQ(0, mapper.getIndustryForCulture(culture));
-	std::cout.rdbuf(cout_buffer);
+	EXPECT_FALSE(mapper.isLinked(culture));
+}
 
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Culture random has no westernization.txt traits linked!)"));
+TEST(Mappers_WesternizationMapperTests, anyKnownTraitLinksACulture)
+{
+	mappers::WesternizationMapper mapper;
+	mapper.loadMappingRules("TestFiles/configurables/westernization.txt");
+
+	mappers::CultureDef byLanguage;
+	byLanguage.language = "testtrait";
+	mappers::CultureDef byHeritage;
+	byHeritage.heritage = "testtrait2";
+	mappers::CultureDef byTradition;
+	byTradition.traditions = {"unknown", "testtrait3"};
+
+	EXPECT_TRUE(mapper.isLinked(byLanguage));
+	EXPECT_TRUE(mapper.isLinked(byHeritage));
+	EXPECT_TRUE(mapper.isLinked(byTradition));
 }

@@ -80,7 +80,8 @@ TEST(EU5World_ProvinceManagerLinkTests, countriesCanBeLinked)
 	EXPECT_THAT(theProvinceManager.getSeenLocationByID(2)->getCores(), testing::UnorderedElementsAre("SWE")); // 99 is no one.
 	EXPECT_TRUE(theProvinceManager.getSeenLocationByID(3)->getOwnerTag().empty());
 	EXPECT_TRUE(theProvinceManager.getSeenLocationByID(4)->getOwnerTag().empty()); // 77 is no one either.
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country 77 owns 1 locations but doesn't exist! Those are unowned now."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     Country 77 owns 1 locations but doesn't exist. Those are unowned now."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 countries that don't exist own 1 locations. Those are unowned now."));
 }
 
 TEST(EU5World_ProvinceManagerLinkTests, culturesAndReligionsCanBeLinked)
@@ -97,8 +98,10 @@ TEST(EU5World_ProvinceManagerLinkTests, culturesAndReligionsCanBeLinked)
 	EXPECT_EQ("swedish", theProvinceManager.getSeenLocationByID(1)->getCulture());
 	EXPECT_EQ("catholic", theProvinceManager.getSeenLocationByID(1)->getReligion());
 	EXPECT_TRUE(theProvinceManager.getSeenLocationByID(2)->getCulture().empty());
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture 666 is dominant in 1 locations but has no definition!"));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Religion 999 is dominant in 1 locations but has no definition!"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     Culture 666 is dominant in 1 locations but has no definition."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     Religion 999 is dominant in 1 locations but has no definition."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 cultures without a definition are dominant in 1 locations."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 religions without a definition are dominant in 1 locations."));
 }
 
 TEST(EU5World_ProvinceManagerLinkTests, popsCanBeLinkedWithFallbacksForBrokenDemographics)
