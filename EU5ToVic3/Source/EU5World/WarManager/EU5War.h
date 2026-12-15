@@ -18,10 +18,10 @@ namespace EU5
 class War: commonItems::parser
 {
   public:
-	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
-	using commonItems::parser::getScalar;
 	War() = default;
 	War(std::istream& theStream, long long theID);
+
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
 
 	[[nodiscard]] auto getID() const { return warID; }
 	[[nodiscard]] const auto& getName() const { return name; }

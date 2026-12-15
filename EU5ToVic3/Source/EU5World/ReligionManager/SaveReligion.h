@@ -13,10 +13,10 @@ namespace EU5
 class SaveReligion: commonItems::parser
 {
   public:
-	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
-	using commonItems::parser::getScalar;
 	SaveReligion() = default;
 	SaveReligion(std::istream& theStream, int theID);
+
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
 
 	[[nodiscard]] auto getID() const { return religionID; }
 	[[nodiscard]] const auto& getName() const { return name; }

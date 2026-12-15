@@ -14,10 +14,11 @@ namespace EU5
 class LanguageParser: commonItems::parser
 {
   public:
-	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
-	using commonItems::parser::getScalar;
 	LanguageParser() = default;
 	LanguageParser(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
+
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
 
 	[[nodiscard]] const auto& getColor() const { return color; }
 	[[nodiscard]] const auto& getFamily() const { return family; }

@@ -16,11 +16,11 @@ namespace EU5
 class Pop: commonItems::parser
 {
   public:
-	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
-	using commonItems::parser::getScalar;
 	Pop() = default;
 	explicit Pop(std::istream& theStream);
 	Pop(std::string theType, std::string theCulture, std::string theReligion, double theSize);
+
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
 
 	[[nodiscard]] const auto& getType() const { return type; }
 	[[nodiscard]] const auto& getEstate() const { return estate; }

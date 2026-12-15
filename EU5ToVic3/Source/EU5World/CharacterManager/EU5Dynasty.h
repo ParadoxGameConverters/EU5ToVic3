@@ -13,10 +13,10 @@ namespace EU5
 class Dynasty: commonItems::parser
 {
   public:
-	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
-	using commonItems::parser::getScalar;
 	Dynasty() = default;
 	Dynasty(std::istream& theStream, int theID);
+
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
 
 	[[nodiscard]] auto getID() const { return dynastyID; }
 	[[nodiscard]] const auto& getKey() const { return key; }	  // canute_dynasty

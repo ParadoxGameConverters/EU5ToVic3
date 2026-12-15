@@ -15,8 +15,9 @@ namespace EU5
 class AdvanceEntry: commonItems::parser
 {
   public:
-	using commonItems::parser::foundScalar; // Was it a lone value (@x = 5) where the block should be?
 	explicit AdvanceEntry(std::istream& theStream);
+
+	using commonItems::parser::foundScalar; // Was it a lone value (@x = 5) where the block should be?
 
 	[[nodiscard]] auto getAge() const { return age; }
 	[[nodiscard]] std::string getCategory() const;
