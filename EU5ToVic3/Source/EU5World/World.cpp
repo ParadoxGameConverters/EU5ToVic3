@@ -1,4 +1,5 @@
 #include "World.h"
+#include "AdvanceCategoryMapper/AdvanceCategoryMapper.h"
 #include "CoastalMapper/CoastalMapper.h"
 #include "ColonialCleanupMapper/ColonialCleanupMapper.h"
 #include "CommonRegexes.h"
@@ -73,7 +74,9 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	Log(LogLevel::Info) << "\t\tLocalizations";
 	localizationLoader.loadLocalizations(modFS);
 	Log(LogLevel::Info) << "\t\tAdvances";
-	advanceLoader.loadAdvances(modFS);
+	mappers::AdvanceCategoryMapper advanceCategoryMapper;
+	advanceCategoryMapper.loadMappingRules("configurables/advance_categories.txt");
+	advanceLoader.loadAdvances(modFS, advanceCategoryMapper);
 	Log(LogLevel::Info) << "\t\tHeraldry";
 	coatOfArmsLoader.loadCoatsOfArms(modFS);
 	flagDefinitionLoader.loadFlagDefinitions(modFS);
