@@ -1,22 +1,19 @@
 #include "AdvanceEntry.h"
 #include "CommonRegexes.h"
 #include "ParserHelpers.h"
-#include <regex>
+#include <charconv>
 
 int EU5::AdvanceEntry::parseAge(const std::string& ageName)
 {
-	// age_1_traditions, age_2_renaissance... Mods may add their own, so we read the number rather than the name.
-	static const std::regex agePattern(R"(age_(\d+))");
-	if (std::smatch match; std::regex_search(ageName, match, agePattern))
-		try
-		{
-			const auto age = std::stoi(match[1].str());
-			if (age >= 1)
-				return age;
-		}
-		catch (std::exception&)
-		{
-		}
+	// age_1_traditions, age_2_renaissance... Mods may add their own, so we read the number up to the next _ rather than the name.
+	if (ageName.starts_with("age_"))
+	{
+		const auto numberEnd = std::min(ageName.find('_', 4), ageName.size());
+		int age = 0;
+		if (const auto [end, error] = std::from_chars(ageName.data() + 4, ageName.data() + numberEnd, age);
+			 error == std::errc() && end == ageName.data() + numberEnd && age >= 1)
+			return age;
+	}
 	return 1; // An advance of no particular age is as old as can be.
 }
 

@@ -37,10 +37,19 @@ TEST(EU5World_AdvanceEntryTests, ageIsReadFromItsNumber)
 	modInput << "= { age = age_12_far_future }";
 	std::stringstream brokenInput;
 	brokenInput << "= { age = age_of_nothing }";
+	std::stringstream bareInput;
+	bareInput << "= { age = age_7 }";
+	std::stringstream zeroInput;
+	zeroInput << "= { age = age_0_before_time }";
+	std::stringstream ordinalInput;
+	ordinalInput << "= { age = age_3rd_discovery }";
 
 	EXPECT_EQ(2, EU5::AdvanceEntry(input, categoryMapper).getAge());
 	EXPECT_EQ(12, EU5::AdvanceEntry(modInput, categoryMapper).getAge());
 	EXPECT_EQ(1, EU5::AdvanceEntry(brokenInput, categoryMapper).getAge());
+	EXPECT_EQ(7, EU5::AdvanceEntry(bareInput, categoryMapper).getAge());
+	EXPECT_EQ(1, EU5::AdvanceEntry(zeroInput, categoryMapper).getAge());
+	EXPECT_EQ(1, EU5::AdvanceEntry(ordinalInput, categoryMapper).getAge());
 }
 
 TEST(EU5World_AdvanceEntryTests, declaredCategoryBeatsVotes)
