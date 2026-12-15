@@ -36,16 +36,16 @@ void EU5::ReligionManager::registerKeys()
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-void EU5::ReligionManager::flagDynamicReligions(const ReligionLoader& religionLoader) const
+void EU5::ReligionManager::flagReligionsFromMissingMods(const ReligionLoader& religionLoader) const
 {
 	auto counter = 0;
 	for (const auto& religion: religions | std::views::values)
-		if (!religionLoader.containsReligion(religion->getName()))
+		if (!religionLoader.containsReligion(religion->getName()) && !religionLoader.containsReligion(religion->getDefinition()))
 		{
-			religion->setDynamic();
+			religion->setFromMissingMod();
 			++counter;
 		}
-	Log(LogLevel::Info) << "<> " << counter << " religions are unknown to the installation and will need generating.";
+	Log(LogLevel::Info) << "<> " << counter << " religions come from mods that are missing.";
 }
 
 std::shared_ptr<EU5::SaveReligion> EU5::ReligionManager::getReligion(const int theID) const
@@ -60,13 +60,4 @@ std::optional<std::string> EU5::ReligionManager::getReligionName(const int theID
 	if (const auto& religion = getReligion(theID); religion)
 		return religion->getName();
 	return std::nullopt;
-}
-
-std::vector<std::shared_ptr<EU5::SaveReligion>> EU5::ReligionManager::getDynamicReligions() const
-{
-	std::vector<std::shared_ptr<SaveReligion>> dynamicReligions;
-	for (const auto& religion: religions | std::views::values)
-		if (religion->isDynamic())
-			dynamicReligions.emplace_back(religion);
-	return dynamicReligions;
 }

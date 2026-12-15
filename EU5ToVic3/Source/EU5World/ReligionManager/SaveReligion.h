@@ -4,8 +4,8 @@
 #include "Parser.h"
 
 /* A religion as the save knows it, in religion_manager={ database={ 12={ name=catholic key=catholic definition=catholic group=christian
- * ... } } }. Pops, locations, characters and countries all refer to religions by this ID. As with cultures, a religion unknown to the
- * installation is dynamic and will need generating on the Vic3 side.
+ * ... } } }. Pops, locations, characters and countries all refer to religions by this ID. As with cultures, one that stems from nothing
+ * the installation knows comes from a missing mod, and we flag it.
  */
 
 namespace EU5
@@ -25,9 +25,9 @@ class SaveReligion: commonItems::parser
 	[[nodiscard]] const auto& getGroup() const { return group; }
 	[[nodiscard]] const auto& getLanguage() const { return language; }
 	[[nodiscard]] const auto& getColor() const { return color; }
-	[[nodiscard]] auto isDynamic() const { return dynamic; }
+	[[nodiscard]] auto isFromMissingMod() const { return fromMissingMod; }
 
-	void setDynamic() { dynamic = true; }
+	void setFromMissingMod() { fromMissingMod = true; }
 
   private:
 	void registerKeys();
@@ -38,7 +38,7 @@ class SaveReligion: commonItems::parser
 	std::string group;
 	std::string language; // liturgical
 	std::optional<commonItems::Color> color;
-	bool dynamic = false;
+	bool fromMissingMod = false;
 };
 } // namespace EU5
 

@@ -20,10 +20,11 @@ EU5::CultureManager prepCultures()
 	input << "\t\tlanguage=swedish_dialect\n";
 	input << "\t\topinion_sparse={ 1854=positive 1853=enemy }\n";
 	input << "\t}\n";
-	input << "\t1900={ name=gothic_revival culture_definition=swedish language=swedish_dialect }\n"; // a runtime culture off a vanilla template.
-	input << "\t1901={ culture_definition=norwegian }\n";															 // nameless, but has a definition.
-	input << "\t1902={ size=4 }\n";																						 // nothing to call it by.
-	input << "\t1903=none\n";																								 // deleted.
+	input << "\t1900={ name=gothic_revival culture_definition=swedish language=swedish_dialect }\n";	// a runtime culture off a vanilla template.
+	input << "\t1901={ culture_definition=norwegian }\n";																// nameless, but has a definition.
+	input << "\t1902={ size=4 }\n";																							// nothing to call it by.
+	input << "\t1903=none\n";																									// deleted.
+	input << "\t1904={ name=modded culture_definition=gone_with_the_mod language=swedish_dialect }\n"; // from a mod that's gone.
 	input << "}\n";
 
 	EU5::CultureManager cultureManager;
@@ -42,14 +43,14 @@ TEST(EU5World_SaveCultureTests, primitivesDefaultToBlank)
 	EXPECT_TRUE(culture.getLanguage().empty());
 	EXPECT_FALSE(culture.getColor());
 	EXPECT_DOUBLE_EQ(0, culture.getSize());
-	EXPECT_FALSE(culture.isDynamic());
+	EXPECT_FALSE(culture.isFromMissingMod());
 }
 
 TEST(EU5World_CultureManagerTests, culturesCanBeLoaded)
 {
 	const auto cultureManager = prepCultures();
 
-	EXPECT_EQ(4, cultureManager.getCultures().size());
+	EXPECT_EQ(5, cultureManager.getCultures().size());
 	const auto& swedish = cultureManager.getCulture(1851);
 	ASSERT_NE(nullptr, swedish);
 	EXPECT_EQ(1851, swedish->getID());
@@ -71,7 +72,7 @@ TEST(EU5World_CultureManagerTests, namelessCulturesUseTheirDefinitionOrAreDroppe
 	EXPECT_FALSE(cultureManager.getCultureName(42));
 }
 
-TEST(EU5World_CultureManagerTests, culturesUnknownToTheInstallationAreDynamic)
+TEST(EU5World_CultureManagerTests, culturesStemmingFromNothingKnownComeFromMissingMods)
 {
 	const auto cultureManager = prepCultures();
 	std::stringstream input;
@@ -81,10 +82,9 @@ TEST(EU5World_CultureManagerTests, culturesUnknownToTheInstallationAreDynamic)
 	EU5::CultureLoader cultureLoader;
 	cultureLoader.loadCultures(input, commonItems::Color::Factory());
 
-	cultureManager.flagDynamicCultures(cultureLoader);
+	cultureManager.flagCulturesFromMissingMods(cultureLoader);
 
-	EXPECT_FALSE(cultureManager.getCulture(1851)->isDynamic());
-	EXPECT_TRUE(cultureManager.getCulture(1900)->isDynamic());
-	ASSERT_EQ(1, cultureManager.getDynamicCultures().size());
-	EXPECT_EQ("gothic_revival", cultureManager.getDynamicCultures()[0]->getName());
+	EXPECT_FALSE(cultureManager.getCulture(1851)->isFromMissingMod());
+	EXPECT_FALSE(cultureManager.getCulture(1900)->isFromMissingMod()); // runtime, but stems from swedish.
+	EXPECT_TRUE(cultureManager.getCulture(1904)->isFromMissingMod());
 }

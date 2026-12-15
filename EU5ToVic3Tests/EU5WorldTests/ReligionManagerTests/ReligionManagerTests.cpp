@@ -44,7 +44,7 @@ TEST(EU5World_SaveReligionTests, primitivesDefaultToBlank)
 	EXPECT_TRUE(religion.getGroup().empty());
 	EXPECT_TRUE(religion.getLanguage().empty());
 	EXPECT_FALSE(religion.getColor());
-	EXPECT_FALSE(religion.isDynamic());
+	EXPECT_FALSE(religion.isFromMissingMod());
 }
 
 TEST(EU5World_ReligionManagerTests, religionsCanBeLoaded)
@@ -64,7 +64,7 @@ TEST(EU5World_ReligionManagerTests, religionsCanBeLoaded)
 	EXPECT_FALSE(religionManager.getReligionName(15));
 }
 
-TEST(EU5World_ReligionManagerTests, religionsUnknownToTheInstallationAreDynamic)
+TEST(EU5World_ReligionManagerTests, religionsStemmingFromNothingKnownComeFromMissingMods)
 {
 	const auto religionManager = prepReligions();
 	std::stringstream input;
@@ -72,10 +72,8 @@ TEST(EU5World_ReligionManagerTests, religionsUnknownToTheInstallationAreDynamic)
 	EU5::ReligionLoader religionLoader;
 	religionLoader.loadReligions(input, commonItems::Color::Factory());
 
-	religionManager.flagDynamicReligions(religionLoader);
+	religionManager.flagReligionsFromMissingMods(religionLoader);
 
-	EXPECT_FALSE(religionManager.getReligion(12)->isDynamic());
-	ASSERT_EQ(1, religionManager.getDynamicReligions().size());
-	EXPECT_EQ("kalevan_usko", religionManager.getDynamicReligions()[0]->getName());
-	EXPECT_EQ("finnic_pagan", religionManager.getDynamicReligions()[0]->getGroup());
+	EXPECT_FALSE(religionManager.getReligion(12)->isFromMissingMod());
+	EXPECT_TRUE(religionManager.getReligion(13)->isFromMissingMod());
 }

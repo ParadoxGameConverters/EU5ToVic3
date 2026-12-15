@@ -35,16 +35,17 @@ void EU5::CultureManager::registerKeys()
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-void EU5::CultureManager::flagDynamicCultures(const CultureLoader& cultureLoader) const
+void EU5::CultureManager::flagCulturesFromMissingMods(const CultureLoader& cultureLoader) const
 {
+	// A runtime culture has a name of its own, but stems from a definition we know. One from a missing mod has neither.
 	auto counter = 0;
 	for (const auto& culture: cultures | std::views::values)
-		if (!cultureLoader.containsCulture(culture->getName()))
+		if (!cultureLoader.containsCulture(culture->getName()) && !cultureLoader.containsCulture(culture->getDefinition()))
 		{
-			culture->setDynamic();
+			culture->setFromMissingMod();
 			++counter;
 		}
-	Log(LogLevel::Info) << "<> " << counter << " cultures are unknown to the installation and will need generating.";
+	Log(LogLevel::Info) << "<> " << counter << " cultures come from mods that are missing.";
 }
 
 std::shared_ptr<EU5::SaveCulture> EU5::CultureManager::getCulture(const int theID) const
@@ -59,13 +60,4 @@ std::optional<std::string> EU5::CultureManager::getCultureName(const int theID) 
 	if (const auto& culture = getCulture(theID); culture)
 		return culture->getName();
 	return std::nullopt;
-}
-
-std::vector<std::shared_ptr<EU5::SaveCulture>> EU5::CultureManager::getDynamicCultures() const
-{
-	std::vector<std::shared_ptr<SaveCulture>> dynamicCultures;
-	for (const auto& culture: cultures | std::views::values)
-		if (culture->isDynamic())
-			dynamicCultures.emplace_back(culture);
-	return dynamicCultures;
 }
