@@ -80,6 +80,7 @@ void V3::PopManager::convertDemographics(const ClayManager& clayManager,
 	// Imported and shoved ones may have taken in EU5 people of unowned land (Save population). Whatever's broken beyond repair gets
 	// the state's vanilla culture and religion.
 
+	SubState::DemographicFixes fixes;
 	for (const auto& [stateName, state]: clayManager.getStates())
 	{
 		if (state->isSea() || state->isLake())
@@ -94,8 +95,29 @@ void V3::PopManager::convertDemographics(const ClayManager& clayManager,
 			if (subState->isVanillaSubState() && subState->getSourceProvinceData().empty())
 				continue;
 			subState->convertDemographics(clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, defaultCulture, defaultReligion);
+			const auto& subStateFixes = subState->getDemographicFixes();
+			fixes.brokenSizes += subStateFixes.brokenSizes;
+			fixes.invalidCultures += subStateFixes.invalidCultures;
+			fixes.invalidReligions += subStateFixes.invalidReligions;
+			fixes.unknownCultures += subStateFixes.unknownCultures;
+			fixes.unknownReligions += subStateFixes.unknownReligions;
+			fixes.unmatchedCultures += subStateFixes.unmatchedCultures;
 		}
 	}
+
+	// Pops are counted one by one while sterilizing, and by culture/religion pair in each substate while mapping.
+	if (fixes.brokenSizes > 0)
+		Log(LogLevel::Warning) << fixes.brokenSizes << " EU5 pops have an impossible size. Dropped them.";
+	if (fixes.invalidCultures > 0)
+		Log(LogLevel::Warning) << fixes.invalidCultures << " EU5 pops have an invalid culture. They took their location's, their owner's or their state's.";
+	if (fixes.invalidReligions > 0)
+		Log(LogLevel::Warning) << fixes.invalidReligions << " EU5 pops have an invalid religion. They took their location's, their owner's or their state's.";
+	if (fixes.unknownCultures > 0)
+		Log(LogLevel::Warning) << fixes.unknownCultures << " groups of pops have a culture EU5 doesn't know. They took their state's vanilla culture.";
+	if (fixes.unknownReligions > 0)
+		Log(LogLevel::Warning) << fixes.unknownReligions << " groups of pops have a religion that maps to nothing. They took their state's vanilla religion.";
+	if (fixes.unmatchedCultures > 0)
+		Log(LogLevel::Warning) << fixes.unmatchedCultures << " groups of pops matched no culture. They took their state's vanilla culture.";
 }
 
 std::string V3::PopManager::getDefaultCulture(const std::string& stateName) const
@@ -234,6 +256,7 @@ void V3::PopManager::generatePops(const ClayManager& clayManager, const Configur
 	 * vanilla state population colored by its EU5 people (Vanilla).
 	 */
 
+	auto absurdPops = 0;
 	for (const auto& state: clayManager.getStates() | std::views::values)
 	{
 		if (state->isSea() || state->isLake())
@@ -242,10 +265,12 @@ void V3::PopManager::generatePops(const ClayManager& clayManager, const Configur
 		generateShovedPops(state);
 
 		if (population == Configuration::POPULATION::Save)
-			generatePopsForSaveSubStates(state, populationMultiplier);
+			absurdPops += generatePopsForSaveSubStates(state, populationMultiplier);
 		else
 			generateVanillaPops(state);
 	}
+	if (absurdPops > 0)
+		Log(LogLevel::Warning) << absurdPops << " Vic3 pops would be larger than anyone could count. Dropped them.";
 
 	const auto worldSum = std::accumulate(clayManager.getStates().begin(), clayManager.getStates().end(), 0, [](int sum, const auto& state) {
 		return sum + state.second->getStatePopCount();
@@ -360,9 +385,10 @@ void V3::PopManager::generateVanillaPops(const std::shared_ptr<State>& state) co
 		generatePopsForNormalSubStates(state, unassignedVanillaPopCount, unassignedVanillaSlavePopCount);
 }
 
-void V3::PopManager::generatePopsForSaveSubStates(const std::shared_ptr<State>& state, const double populationMultiplier) const
+int V3::PopManager::generatePopsForSaveSubStates(const std::shared_ptr<State>& state, const double populationMultiplier) const
 {
 	const auto& stateName = state->getName();
+	auto dropped = 0;
 
 	for (const auto& subState: state->getSubStates())
 	{
@@ -370,7 +396,7 @@ void V3::PopManager::generatePopsForSaveSubStates(const std::shared_ptr<State>& 
 			continue; // imported or shoved, already populated.
 
 		if (!subState->getSourcePops().empty())
-			subState->generatePopsFromSource(populationMultiplier);
+			dropped += subState->generatePopsFromSource(populationMultiplier);
 
 		// We know what vanilla would have here. Economy wants to know this.
 		if (vanillaStatePops.contains(stateName))
@@ -391,6 +417,7 @@ void V3::PopManager::generatePopsForSaveSubStates(const std::shared_ptr<State>& 
 									  << popCount << " vanilla ones.";
 		subState->addPop(Pop(getDefaultCulture(stateName), getDefaultReligion(stateName), "", popCount));
 	}
+	return dropped;
 }
 
 void V3::PopManager::filterVanillaMinorityStatePops()

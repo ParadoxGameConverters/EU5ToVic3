@@ -103,21 +103,17 @@ TEST(Mappers_CultureTraitMapperTests, languageGroupMatchMatches)
 	EXPECT_EQ("test_lang3", match->getLanguage());
 }
 
-TEST(Mappers_CultureTraitMapperTests, missingLanguageFallsBackToGreekWithWarning)
+TEST(Mappers_CultureTraitMapperTests, missingLanguageIsLeftEmpty)
 {
 	const auto mapper = prepMapper();
 
-	std::stringstream log;
-	std::streambuf* cout_buffer = std::cout.rdbuf();
-	std::cout.rdbuf(log.rdbuf());
 	const auto match = mapper.getTraitsForCulture("undefined", {"colonial_group"}, "unmapped_language");
-	std::cout.rdbuf(cout_buffer);
 
+	// The culture mapper decides what they speak instead.
 	ASSERT_TRUE(match);
 	EXPECT_EQ("testtrait8", match->getHeritage());
-	EXPECT_EQ("language_greek", match->getLanguage());
+	EXPECT_TRUE(match->getLanguage().empty());
 	EXPECT_TRUE(match->getTraditions().empty());
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] EU5 culture undefined (language: unmapped_language) has no language mapped)"));
 }
 
 TEST(Mappers_CultureTraitMapperTests, traditionMatchOverridesGroupMatch)

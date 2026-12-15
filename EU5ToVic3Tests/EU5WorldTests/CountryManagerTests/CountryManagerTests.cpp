@@ -113,7 +113,8 @@ TEST(EU5World_CountryManagerTests, culturesAndReligionsCanBeLinked)
 	EXPECT_EQ("catholic", countryManager.getCountry("SWE")->getReligion());
 	EXPECT_EQ("danish", countryManager.getCountry("DAN")->getPrimaryCulture());
 	EXPECT_TRUE(countryManager.getCountry("FIN")->getPrimaryCulture().empty());
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] FIN has primary culture 1047 which has no definition! Leaving it cultureless."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     FIN has primary culture 1047 which has no definition. Leaving it cultureless."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 country cultures (primary, accepted or tolerated) have no definition. Ignored them."));
 }
 
 TEST(EU5World_CountryManagerTests, locationsAndCapitalsCanBeLinked)

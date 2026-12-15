@@ -657,7 +657,8 @@ std::pair<std::string, std::string> V3::SubState::getOwnerDemographics() const
 
 std::vector<EU5::Pop> V3::SubState::sterilizeSourcePops(const SourceProvinceData& sourceData,
 	 const std::string& defaultCulture,
-	 const std::string& defaultReligion) const
+	 const std::string& defaultReligion,
+	 DemographicFixes& fixes) const
 {
 	// Every pop that comes in is suspect. Sizes must be sane, cultures and religions must look like something a game could use.
 	// When they don't, we go fishing for a replacement: first among the location's other pops, then the owner, then the default
@@ -683,8 +684,9 @@ std::vector<EU5::Pop> V3::SubState::sterilizeSourcePops(const SourceProvinceData
 	{
 		if (!std::isfinite(pop.getSize()) || pop.getSize() < 0)
 		{
-			Log(LogLevel::Warning) << "Location " << sourceData.name << " has a " << pop.getCulture() << "/" << pop.getReligion() << " pop of size "
-										  << pop.getSize() << ". Dropping it.";
+			Log(LogLevel::Debug) << "Location " << sourceData.name << " has a " << pop.getCulture() << "/" << pop.getReligion() << " pop of size " << pop.getSize()
+										<< ". Dropping it.";
+			++fixes.brokenSizes;
 			continue;
 		}
 		if (pop.getSize() == 0)
@@ -700,8 +702,9 @@ std::vector<EU5::Pop> V3::SubState::sterilizeSourcePops(const SourceProvinceData
 				replacement = ownerCulture;
 			else
 				replacement = defaultCulture;
-			Log(LogLevel::Warning) << "Location " << sourceData.name << " has a pop with invalid culture \"" << pop.getCulture() << "\", substituting "
-										  << replacement << ".";
+			Log(LogLevel::Debug) << "Location " << sourceData.name << " has a pop with invalid culture \"" << pop.getCulture() << "\", substituting "
+										<< replacement << ".";
+			++fixes.invalidCultures;
 			newPop.setCulture(replacement);
 		}
 		if (!isValidDemographicToken(pop.getReligion()))
@@ -713,8 +716,9 @@ std::vector<EU5::Pop> V3::SubState::sterilizeSourcePops(const SourceProvinceData
 				replacement = ownerReligion;
 			else
 				replacement = defaultReligion;
-			Log(LogLevel::Warning) << "Location " << sourceData.name << " has a pop with invalid religion \"" << pop.getReligion() << "\", substituting "
-										  << replacement << ".";
+			Log(LogLevel::Debug) << "Location " << sourceData.name << " has a pop with invalid religion \"" << pop.getReligion() << "\", substituting "
+										<< replacement << ".";
+			++fixes.invalidReligions;
 			newPop.setReligion(replacement);
 		}
 		sterilizedPops.emplace_back(newPop);
@@ -729,7 +733,8 @@ EU5::Pop V3::SubState::mapSourcePop(const EU5::Pop& pop,
 	 const EU5::CultureLoader& cultureLoader,
 	 const EU5::ReligionLoader& religionLoader,
 	 const std::string& defaultCulture,
-	 const std::string& defaultReligion) const
+	 const std::string& defaultReligion,
+	 DemographicFixes& fixes) const
 {
 	// The pop is sterilized, so its culture and religion at least look like something. They are EU5 names though - unless
 	// sterilization had to go all the way to the defaults, which are Vic3 names already and need no mapping.
@@ -746,8 +751,9 @@ EU5::Pop V3::SubState::mapSourcePop(const EU5::Pop& pop,
 		}
 		else
 		{
-			Log(LogLevel::Warning) << "Substate in " << stateName << " has a pop with unknown EU5 religion " << pop.getReligion() << ", substituting "
-										  << defaultReligion << ".";
+			Log(LogLevel::Debug) << "Substate in " << stateName << " has a pop with unknown EU5 religion " << pop.getReligion() << ", substituting "
+										<< defaultReligion << ".";
+			++fixes.unknownReligions;
 			mappedPop.setReligion(defaultReligion);
 		}
 	}
@@ -757,8 +763,9 @@ EU5::Pop V3::SubState::mapSourcePop(const EU5::Pop& pop,
 		if (!cultureLoader.containsCulture(pop.getCulture()))
 		{
 			// A culture EU5 doesn't know (a removed mod, a broken save). Passing it through would leave Vic3 with a culture nobody defined.
-			Log(LogLevel::Warning) << "Substate in " << stateName << " has a pop with unknown EU5 culture " << pop.getCulture() << ", substituting "
-										  << defaultCulture << ".";
+			Log(LogLevel::Debug) << "Substate in " << stateName << " has a pop with unknown EU5 culture " << pop.getCulture() << ", substituting "
+										<< defaultCulture << ".";
+			++fixes.unknownCultures;
 			mappedPop.setCulture(defaultCulture);
 		}
 		else
@@ -773,8 +780,9 @@ EU5::Pop V3::SubState::mapSourcePop(const EU5::Pop& pop,
 			else
 			{
 				// This should happen literally never unless there is a system error in one of the mapping rules.
-				Log(LogLevel::Warning) << "No culture match for: " << pop.getCulture() << "/" << pop.getReligion() << " in " << stateName << " for " << ownerTag
-											  << ", substituting " << defaultCulture << ".";
+				Log(LogLevel::Debug) << "No culture match for: " << pop.getCulture() << "/" << pop.getReligion() << " in " << stateName << " for " << ownerTag
+											<< ", substituting " << defaultCulture << ".";
+				++fixes.unmatchedCultures;
 				mappedPop.setCulture(defaultCulture);
 			}
 		}
@@ -803,6 +811,7 @@ void V3::SubState::convertDemographics(const ClayManager& clayManager,
 	// chunks), so all we need to do is clean them up, map them and sum them. Demographics are those same people, merged by culture and
 	// religion, for Vanilla population mode where we only borrow their colors.
 
+	demographicFixes = {};
 	std::vector<EU5::Pop> newSourcePops;
 	std::map<std::pair<std::string, std::string>, double> demoSizes; // culture/religion -> size
 
@@ -812,12 +821,13 @@ void V3::SubState::convertDemographics(const ClayManager& clayManager,
 
 	for (const auto& sourceData: weightedSourceProvinceData | std::views::keys)
 	{
-		for (const auto& pop: sterilizeSourcePops(sourceData, defaultCulture, defaultReligion))
+		for (const auto& pop: sterilizeSourcePops(sourceData, defaultCulture, defaultReligion, demographicFixes))
 		{
 			const auto eu5Pair = std::pair(pop.getCulture(), pop.getReligion());
 			if (!theCache.contains(eu5Pair))
 			{
-				const auto& match = mapSourcePop(pop, clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, defaultCulture, defaultReligion);
+				const auto& match =
+					 mapSourcePop(pop, clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, defaultCulture, defaultReligion, demographicFixes);
 				theCache.emplace(eu5Pair, std::pair(match.getCulture(), match.getReligion()));
 			}
 			auto mappedPop = pop;
@@ -888,13 +898,14 @@ void V3::SubState::generatePops(int totalAmount, const int slaveAmount)
 	}
 }
 
-void V3::SubState::generatePopsFromSource(const double populationMultiplier)
+int V3::SubState::generatePopsFromSource(const double populationMultiplier)
 {
 	// The people are already here, we just need to bring them over. Pops of the same culture, religion and type are merged into one,
 	// so a state that sums twenty locations of french catholic peasants ends up with one fat french catholic pop instead of twenty slim ones.
 	// Pop type stays blank as the game assigns jobs itself - except for slaves, which are a legal status, not a job.
 
 	std::map<std::tuple<std::string, std::string, std::string>, double> popSizes; // culture/religion/type -> size
+	auto dropped = 0;
 	for (const auto& pop: sourcePops)
 	{
 		std::string type;
@@ -912,12 +923,14 @@ void V3::SubState::generatePopsFromSource(const double populationMultiplier)
 		if (!std::isfinite(newSize) || newSize > INT_MAX)
 		{
 			// Every pop got through sterilization on its own, but together they add up to more people than ever lived. Garbage.
-			Log(LogLevel::Warning) << "Substate in " << getHomeStateName() << " has a " << culture << "/" << religion << " pop of " << newSize
-										  << " people. Dropping it.";
+			Log(LogLevel::Debug) << "Substate in " << getHomeStateName() << " has a " << culture << "/" << religion << " pop of " << newSize
+										<< " people. Dropping it.";
+			++dropped;
 			continue;
 		}
 		subStatePops.addPop(Pop(culture, religion, type, static_cast<int>(newSize)));
 	}
+	return dropped;
 }
 
 double V3::SubState::getJob(const std::string& job) const

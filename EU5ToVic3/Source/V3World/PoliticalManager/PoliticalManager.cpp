@@ -357,6 +357,12 @@ void V3::PoliticalManager::convertAllCountries(const ClayManager& clayManager,
 	auto decentralizedCounter = 0;
 	auto vanillaCounter = 0;
 	auto eu5Counter = 0;
+	auto colorless = 0;
+	auto nameless = 0;
+	auto religionFallbacks = 0;
+	auto religionless = 0;
+	auto cultureFallbacks = 0;
+	auto cultureless = 0;
 
 	for (const auto& [tag, country]: countries)
 	{
@@ -380,6 +386,13 @@ void V3::PoliticalManager::convertAllCountries(const ClayManager& clayManager,
 			country
 				 ->convertFromEU5Country(clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, ideaEffectMapper, countryTierMapper, downTiers);
 			++eu5Counter;
+			const auto& gaps = country->getConversionGaps();
+			colorless += gaps.colorless;
+			nameless += gaps.nameless;
+			religionFallbacks += gaps.religionFallback;
+			religionless += gaps.religionless;
+			cultureFallbacks += gaps.cultureFallback;
+			cultureless += gaps.cultureless;
 		}
 
 		else
@@ -388,6 +401,18 @@ void V3::PoliticalManager::convertAllCountries(const ClayManager& clayManager,
 
 	Log(LogLevel::Info) << "<> Converted " << eu5Counter << " EU5 countries, " << vanillaCounter << " vanilla-only countries and " << decentralizedCounter
 							  << " generated decentralized countries.";
+	if (colorless > 0)
+		Log(LogLevel::Warning) << colorless << " EU5 countries have no color. Painted them ourselves.";
+	if (nameless > 0)
+		Log(LogLevel::Warning) << nameless << " EU5 countries have no name in any language. They go by their tags.";
+	if (religionFallbacks > 0)
+		Log(LogLevel::Warning) << religionFallbacks << " countries have no religion that maps. They took their people's or vanilla's.";
+	if (religionless > 0)
+		Log(LogLevel::Warning) << religionless << " countries have no religion at all.";
+	if (cultureFallbacks > 0)
+		Log(LogLevel::Warning) << cultureFallbacks << " countries have no primary culture that maps. They took their people's or vanilla's.";
+	if (cultureless > 0)
+		Log(LogLevel::Warning) << cultureless << " countries have no culture at all.";
 }
 
 void V3::PoliticalManager::determineAndApplyWesternization(const mappers::CultureMapper& cultureMapper, const Configuration::EUROCENTRISM eurocentrism)

@@ -163,6 +163,17 @@ class Country: commonItems::parser
 		 const mappers::IdeaEffectsMapper& ideaEffectMapper,
 		 const mappers::CountryTierMapper& countryTierMapper,
 		 bool downTiers = false);
+	// What converting from EU5 had to make up. Each gap is a debug line, PoliticalManager adds them up into one warning each.
+	struct ConversionGaps
+	{
+		bool colorless = false;
+		bool nameless = false;
+		bool religionFallback = false; // EU5 religion missing or unmapped, borrowed one from pops or vanilla
+		bool religionless = false;
+		bool cultureFallback = false; // EU5 primary culture missing or unmapped, borrowed one from pops or vanilla
+		bool cultureless = false;
+	};
+	[[nodiscard]] const auto& getConversionGaps() const { return conversionGaps; }
 	void determineWesternizationWealthAndLiteracy(double topTech,
 		 double topInstitutions,
 		 const mappers::CultureMapper& cultureMapper,
@@ -310,6 +321,7 @@ class Country: commonItems::parser
 	std::string tag;
 	std::optional<VanillaCommonCountryData> vanillaData;
 	ProcessedData processedData;
+	ConversionGaps conversionGaps;
 	UnprocessedData unprocessedData;
 	bool dynamicCountry = false;
 	bool deleteRuler = false; // Don't convert rulers in PUs due to CTDs.

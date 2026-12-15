@@ -45,7 +45,8 @@ class ReligionMapper: commonItems::parser
 		 const ReligionGroupMapper& religionGroupMapper,
 		 const ReligionDefinitionLoader& religionDefinitionLoader,
 		 const EU5::Religion& eu5Religion,
-		 const EU5::EU5LocalizationLoader& eu5Locs) const;
+		 const EU5::EU5LocalizationLoader& eu5Locs,
+		 int& ungrouped) const;
 
 	std::map<std::string, std::string> eu5ToV3ReligionMap;
 	std::map<std::string, ReligionDef> vic3ReligionDefinitions;

@@ -138,12 +138,22 @@ class CultureMapper: commonItems::parser
 	[[nodiscard]] static commonItems::Color generateCultureColors(const std::string& cultureName, const std::string& saltName);
 	[[nodiscard]] std::string getClosestCultureGroup(const std::string& eu5culture) const;
 	[[nodiscard]] std::string getNeoCultureMatch(const std::string& eu5culture, const std::string& v3state, const V3::ClayManager& clayManager);
+	// What generated definitions had to go without. Each case is a debug line, each count one warning at the end.
+	struct DefinitionGaps
+	{
+		int traitless = 0;
+		int languageless = 0;
+		int brokenNamePools = 0;
+		int nameless = 0;
+		int unlocalized = 0;
+	};
 	[[nodiscard]] CultureDef generateCultureDefinition(const std::string& eu5CultureName,
 		 const CultureTraitMapper& cultureTraitMapper,
 		 const NameListMapper& nameListMapper,
 		 const NameListLoader& nameListLoader,
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::EU5LocalizationLoader& eu5Locs,
+		 DefinitionGaps& gaps,
 		 const std::string& seedName = {}) const;
 
 	void recordCultureMapping(const std::string& eu5Culture, const std::string& v3Culture);

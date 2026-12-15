@@ -342,7 +342,7 @@ std::optional<std::string> mappers::CultureMapper::cultureMatch(const V3::ClayMa
 	if (!neoCultureRequest)
 	{
 		if (!silent)
-			Log(LogLevel::Warning) << "! CultureMapper - Attempting to match culture " << eu5culture << " in state " << v3state << " failed.";
+			Log(LogLevel::Debug) << "Culture " << eu5culture << " in state " << v3state << " matches nothing. It passes through under its own name.";
 		unmappedCultures.emplace(eu5culture);
 		usedCultures.emplace(eu5culture);
 		recordCultureMapping(eu5culture, eu5culture);
@@ -556,6 +556,8 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 
 	// shove existing vanilla defs into the bin.
 	const auto& defCount = v3CultureDefinitions.size();
+	DefinitionGaps gaps;
+	auto unknownCultures = 0;
 
 	for (const auto& eu5CultureName: usedCultures)
 	{
@@ -587,7 +589,7 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 					}
 
 			auto newDef =
-				 generateCultureDefinition(actualEU5CultureName, cultureTraitMapper, nameListMapper, nameListLoader, cultureLoader, eu5Locs, eu5CultureName);
+				 generateCultureDefinition(actualEU5CultureName, cultureTraitMapper, nameListMapper, nameListLoader, cultureLoader, eu5Locs, gaps, eu5CultureName);
 			newDef.name = eu5CultureName;
 			// The people are named after their group, South Slavic, not after whoever happened to arrive first.
 			if (const auto& groupLocs = eu5Locs.getTextInEachLanguage(cultureGroup); groupLocs)
@@ -600,16 +602,40 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 
 		if (!cultureLoader.containsCulture(eu5CultureName))
 		{
-			Log(LogLevel::Warning) << "EU5 cultures don't contain " << eu5CultureName << "? What are we even doing?";
+			Log(LogLevel::Debug) << "EU5 cultures don't contain " << eu5CultureName << ". It gets no definition.";
+			++unknownCultures;
 			continue;
 		}
 
 		// generate a definition and file.
-		auto newDef = generateCultureDefinition(eu5CultureName, cultureTraitMapper, nameListMapper, nameListLoader, cultureLoader, eu5Locs);
+		auto newDef = generateCultureDefinition(eu5CultureName, cultureTraitMapper, nameListMapper, nameListLoader, cultureLoader, eu5Locs, gaps);
 		v3CultureDefinitions.emplace(eu5CultureName, newDef);
 	}
 
 	Log(LogLevel::Info) << "-> Generated " << v3CultureDefinitions.size() - defCount << " culture definitions.";
+	if (unknownCultures > 0)
+		Log(LogLevel::Warning) << unknownCultures << " cultures in use are unknown to EU5 and get no definition.";
+	if (gaps.traitless > 0)
+		Log(LogLevel::Warning) << gaps.traitless << " EU5 cultures have no traits in the culture_trait maps.";
+	if (gaps.languageless > 0)
+		Log(LogLevel::Warning) << gaps.languageless << " EU5 cultures have no language in culture_trait_language_map.txt. They speak Greek.";
+	if (gaps.brokenNamePools > 0)
+		Log(LogLevel::Warning) << gaps.brokenNamePools << " namepools named in name_list_map.txt don't exist. Their cultures use EU5 names.";
+	if (gaps.nameless > 0)
+		Log(LogLevel::Warning) << gaps.nameless << " EU5 cultures have no names, in EU5 or in name_list_map.txt. Their people are nameless.";
+	if (gaps.unlocalized > 0)
+		Log(LogLevel::Warning) << gaps.unlocalized << " EU5 cultures have no localization in EU5.";
+
+	auto unlinked = 0;
+	for (const auto& cultureName: usedCultures)
+		if (const auto& definitionItr = v3CultureDefinitions.find(cultureName);
+			 definitionItr != v3CultureDefinitions.end() && !westernizationMapper.isLinked(definitionItr->second))
+		{
+			Log(LogLevel::Debug) << "Culture " << cultureName << " has no traits in westernization.txt.";
+			++unlinked;
+		}
+	if (unlinked > 0)
+		Log(LogLevel::Warning) << unlinked << " cultures have no traits in westernization.txt. Their westernization, literacy and industry scores are 0.";
 }
 
 void mappers::CultureMapper::injectReligionsIntoCultureDefs(const V3::ClayManager& clayManager)
@@ -677,6 +703,7 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 	 const NameListLoader& nameListLoader,
 	 const EU5::CultureLoader& cultureLoader,
 	 const EU5::EU5LocalizationLoader& eu5Locs,
+	 DefinitionGaps& gaps,
 	 const std::string& seedName) const
 {
 	CultureDef newDef;
@@ -690,13 +717,21 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 	// TRAITS
 	if (const auto& traitsblock = cultureTraitMapper.getTraitsForCulture(eu5CultureName, groups, language, dialect); !traitsblock)
 	{
-		Log(LogLevel::Warning) << "EU5 culture " << eu5CultureName << " (language: " << language << ") has no mapped traits! Rectify!";
+		Log(LogLevel::Debug) << "EU5 culture " << eu5CultureName << " (language: " << language << ") has no mapped traits.";
+		++gaps.traitless;
 	}
 	else
 	{
 		newDef.traditions.insert(traitsblock->getTraditions().begin(), traitsblock->getTraditions().end());
 		newDef.heritage = traitsblock->getHeritage();
 		newDef.language = traitsblock->getLanguage();
+		if (newDef.language.empty())
+		{
+			Log(LogLevel::Debug) << "EU5 culture " << eu5CultureName << " (language: " << language
+										<< ") has no language in culture_trait_language_map.txt. Speaking Greek.";
+			newDef.language = "language_greek";
+			++gaps.languageless;
+		}
 		if (!traitsblock->getEthnicity().empty())
 			newDef.ethnicities.emplace(traitsblock->getEthnicity());
 		newDef.graphics = traitsblock->getGraphics();
@@ -716,13 +751,17 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 			}
 			else
 			{
-				Log(LogLevel::Warning) << "EU5 culture " << eu5CultureName << " has a namepool " << namePool << " which doesn't exist! Falling back to EU5 names.";
+				Log(LogLevel::Debug) << "EU5 culture " << eu5CultureName << " has a namepool " << namePool << " which doesn't exist. Falling back to EU5 names.";
+				++gaps.brokenNamePools;
 			}
 		}
 	}
 	if (!namesFound && !copyEU5Names(newDef, eu5CultureName, cultureLoader, eu5Locs))
-		Log(LogLevel::Warning) << "EU5 culture " << eu5CultureName << " has no names in EU5 (language: " << language
-									  << ") and none in name_list_map.txt. Its people will be nameless.";
+	{
+		Log(LogLevel::Debug) << "EU5 culture " << eu5CultureName << " has no names in EU5 (language: " << language
+									<< ") and none in name_list_map.txt. Its people will be nameless.";
+		++gaps.nameless;
+	}
 
 	// sanities
 	if (newDef.ethnicities.empty())
@@ -734,7 +773,10 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 
 	// locs
 	if (const auto& locMatch = eu5Locs.getTextInEachLanguage(eu5CultureName); !locMatch)
-		Log(LogLevel::Warning) << "WHY doesn't " << eu5CultureName << " have a localization in EU5?";
+	{
+		Log(LogLevel::Debug) << "EU5 culture " << eu5CultureName << " has no localization in EU5.";
+		++gaps.unlocalized;
+	}
 	else
 		newDef.locBlock = *locMatch;
 

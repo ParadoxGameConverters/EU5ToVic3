@@ -76,6 +76,7 @@ void mappers::ReligionMapper::generateReligionDefinitions(const commonItems::Mod
 	religionDefinitionLoader.loadDefinitions(modFS);
 	ReligionGroupMapper religionGroupMapper;
 	religionGroupMapper.loadMappingRules(groupMapPath);
+	auto ungrouped = 0;
 
 	for (const auto& [eu5ReligionName, v3ReligionName]: eu5ToV3ReligionMap)
 	{
@@ -98,7 +99,8 @@ void mappers::ReligionMapper::generateReligionDefinitions(const commonItems::Mod
 		}
 
 		// generate a definition and file.
-		auto newDef = generateReligionDefinition(v3ReligionName, religionGroupMapper, religionDefinitionLoader, eu5Religions.at(eu5ReligionName), eu5Locs);
+		auto newDef =
+			 generateReligionDefinition(v3ReligionName, religionGroupMapper, religionDefinitionLoader, eu5Religions.at(eu5ReligionName), eu5Locs, ungrouped);
 		vic3ReligionDefinitions.emplace(v3ReligionName, newDef);
 	}
 
@@ -110,13 +112,17 @@ void mappers::ReligionMapper::generateReligionDefinitions(const commonItems::Mod
 	}
 
 	Log(LogLevel::Info) << "-> Generated " << vic3ReligionDefinitions.size() << " Religion Definitions.";
+	if (ungrouped > 0)
+		Log(LogLevel::Warning) << ungrouped << " religions belong to EU5 religion groups that aren't in religion_group_map.txt. They got " << fallbackHeritage
+									  << ".";
 }
 
 mappers::ReligionDef mappers::ReligionMapper::generateReligionDefinition(const std::string& v3ReligionName,
 	 const ReligionGroupMapper& religionGroupMapper,
 	 const ReligionDefinitionLoader& religionDefinitionLoader,
 	 const EU5::Religion& eu5Religion,
-	 const EU5::EU5LocalizationLoader& eu5Locs) const
+	 const EU5::EU5LocalizationLoader& eu5Locs,
+	 int& ungrouped) const
 {
 	ReligionDef religionDef;
 	religionDef.name = v3ReligionName;
@@ -138,8 +144,9 @@ mappers::ReligionDef mappers::ReligionMapper::generateReligionDefinition(const s
 	}
 	else
 	{
-		Log(LogLevel::Warning) << "Religion " << v3ReligionName << " is using EU5 religion group \"" << eu5Religion.group << "\" which isn't mapped! Making it "
-									  << fallbackHeritage << ".";
+		Log(LogLevel::Debug) << "Religion " << v3ReligionName << " is using EU5 religion group \"" << eu5Religion.group << "\" which isn't mapped. Making it "
+									<< fallbackHeritage << ".";
+		++ungrouped;
 		religionDef.heritage = fallbackHeritage;
 		icon = fallbackIcon;
 	}

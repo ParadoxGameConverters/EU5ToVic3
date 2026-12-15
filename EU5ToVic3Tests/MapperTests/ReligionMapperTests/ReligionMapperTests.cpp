@@ -126,7 +126,9 @@ TEST(Mappers_ReligionMapperTests, BrokenReligionsGetFallbacksAndWarnings)
 	const auto& lost = mapper.getV3ReligionDefinitions().at("lost_heresy");
 	EXPECT_EQ("heritage_indigenous", lost.heritage);
 	EXPECT_EQ("gfx/interface/icons/religion_icons/animist.dds", lost.texture);
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Religion lost_heresy is using EU5 religion group "unmapped_group" which isn't mapped!)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     Religion lost_heresy is using EU5 religion group "unmapped_group" which isn't mapped.)"));
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr("[WARNING] 2 religions belong to EU5 religion groups that aren't in religion_group_map.txt. They got heritage_indigenous."));
 	const auto& groupless = mapper.getV3ReligionDefinitions().at("groupless_heresy");
 	EXPECT_EQ("heritage_indigenous", groupless.heritage);
 

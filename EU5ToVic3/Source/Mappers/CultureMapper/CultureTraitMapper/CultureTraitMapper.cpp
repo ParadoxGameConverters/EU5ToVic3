@@ -99,16 +99,9 @@ std::optional<mappers::CultureTraitMapping> mappers::CultureTraitMapper::getTrai
 		return std::nullopt;
 
 	// We found something, let's fill up the language and traditions (if any).
+	// No language leaves it empty. The caller decides what they speak instead.
 	if (const auto& languageMatch = findMapping(languageMappings, eu5Culture, eu5CultureGroups, eu5Language, eu5Dialect); languageMatch)
-	{
 		toReturn->setLanguage(languageMatch->getLanguage());
-	}
-	else
-	{
-		Log(LogLevel::Warning) << "EU5 culture " << eu5Culture << " (language: " << eu5Language
-									  << ") has no language mapped in culture_trait_language_map.txt! This is severely bad. Fix this asap! Assigning ... GREEK.";
-		toReturn->setLanguage("language_greek");
-	}
 
 	if (const auto& traditionMatch = findMapping(traditionMappings, eu5Culture, eu5CultureGroups, eu5Language, eu5Dialect); traditionMatch)
 		toReturn->setTraditions(traditionMatch->getTraditions());

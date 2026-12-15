@@ -52,9 +52,15 @@ void EU5::PopManager::linkCultures(const CultureManager& cultureManager) const
 	}
 
 	// One line per broken culture. A broken culture can easily be shared by thousands of pops and we don't need thousands of lines.
+	auto unculturedPops = 0;
 	for (const auto& [cultureID, popCount]: brokenCultures)
-		Log(LogLevel::Warning) << "Culture " << cultureID << " is referenced by " << popCount
-									  << " pops but has no definition! They'll get their location's culture instead.";
+	{
+		Log(LogLevel::Debug) << "Culture " << cultureID << " is referenced by " << popCount << " pops but has no definition.";
+		unculturedPops += popCount;
+	}
+	if (!brokenCultures.empty())
+		Log(LogLevel::Warning) << brokenCultures.size() << " cultures without a definition are referenced by " << unculturedPops
+									  << " pops. They'll get their location's culture instead.";
 
 	Log(LogLevel::Info) << "<> " << counter << " pops updated.";
 }
@@ -77,9 +83,15 @@ void EU5::PopManager::linkReligions(const ReligionManager& religionManager) cons
 			++brokenReligions[*pop->getReligionID()];
 	}
 
+	auto unbelievingPops = 0;
 	for (const auto& [religionID, popCount]: brokenReligions)
-		Log(LogLevel::Warning) << "Religion " << religionID << " is referenced by " << popCount
-									  << " pops but has no definition! They'll get their location's religion instead.";
+	{
+		Log(LogLevel::Debug) << "Religion " << religionID << " is referenced by " << popCount << " pops but has no definition.";
+		unbelievingPops += popCount;
+	}
+	if (!brokenReligions.empty())
+		Log(LogLevel::Warning) << brokenReligions.size() << " religions without a definition are referenced by " << unbelievingPops
+									  << " pops. They'll get their location's religion instead.";
 
 	Log(LogLevel::Info) << "<> " << counter << " pops updated.";
 }

@@ -314,8 +314,11 @@ TEST(V3World_PopManagerTests, saveGarbagePopsAreSterilized)
 	std::cout.rdbuf(cout_buffer);
 
 	// We see the complaints twice: loc02 is split between two states.
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location loc02_land has a pop with invalid culture "", substituting culture1.)"));
-	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Location loc02_land has a culture1/catholic pop of size -0.5. Dropping it.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     Location loc02_land has a pop with invalid culture "", substituting culture1.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([DEBUG]     Location loc02_land has a culture1/catholic pop of size -0.5. Dropping it.)"));
+	// And once more, counted, at the end.
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 2 EU5 pops have an invalid culture. They took their location's, their owner's or their state's."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 2 EU5 pops have an impossible size. Dropped them."));
 
 	// 8 + 2 culture1 people, halved.
 	const auto& land1 = getStatePops(clayManager, "STATE_TEST_LAND1");

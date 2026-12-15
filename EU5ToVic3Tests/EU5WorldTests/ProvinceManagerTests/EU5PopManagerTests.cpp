@@ -100,6 +100,10 @@ TEST(EU5World_PopManagerTests, brokenCulturesAndReligionsAreLeftEmptyWithWarning
 
 	EXPECT_TRUE(popManager.getPop(9)->getCulture().empty()); // Location will patch this up later.
 	EXPECT_TRUE(popManager.getPop(9)->getReligion().empty());
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture 666 is referenced by 1 pops but has no definition!"));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Religion 999 is referenced by 1 pops but has no definition!"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     Culture 666 is referenced by 1 pops but has no definition."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     Religion 999 is referenced by 1 pops but has no definition."));
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr("[WARNING] 1 cultures without a definition are referenced by 1 pops. They'll get their location's culture instead."));
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr("[WARNING] 1 religions without a definition are referenced by 1 pops. They'll get their location's religion instead."));
 }

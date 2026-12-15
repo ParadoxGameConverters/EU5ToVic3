@@ -779,9 +779,16 @@ TEST(V3World_CountryTests, EU5CountryWithNothingFallsBackOnItsPeople)
 	EXPECT_EQ("protestant", data.religion);										  // the dominant one
 	EXPECT_EQ("STATE_TEST_1", data.capitalStateName);
 	EXPECT_EQ("X01", country.getName("english"));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] EU5 ZZZ had no primary culture!"));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] X01 takes the culture of its people: culture1."));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] X01 takes the religion of its people: protestant."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     EU5 ZZZ had no primary culture."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     X01 takes the culture of its people: culture1."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     X01 takes the religion of its people: protestant."));
+	const auto& gaps = country.getConversionGaps();
+	EXPECT_TRUE(gaps.colorless);
+	EXPECT_TRUE(gaps.nameless);
+	EXPECT_TRUE(gaps.religionFallback);
+	EXPECT_FALSE(gaps.religionless);
+	EXPECT_TRUE(gaps.cultureFallback);
+	EXPECT_FALSE(gaps.cultureless);
 }
 
 TEST(V3World_CountryTests, EU5CountryIgnoresForcedDecentralizedVanillaData)

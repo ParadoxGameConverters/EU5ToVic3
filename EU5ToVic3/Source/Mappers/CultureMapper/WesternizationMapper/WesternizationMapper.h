@@ -18,6 +18,7 @@ class WesternizationMapper: commonItems::parser
 	[[nodiscard]] int getWesternizationForCulture(const CultureDef& culture) const;
 	[[nodiscard]] int getLiteracyForCulture(const CultureDef& culture) const;
 	[[nodiscard]] int getIndustryForCulture(const CultureDef& culture) const;
+	[[nodiscard]] bool isLinked(const CultureDef& culture) const; // does westernization.txt know any of its traits?
 
   private:
 	void registerKeys();

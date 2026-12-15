@@ -419,7 +419,8 @@ void V3::Country::convertColors()
 	if (!processedData.color)
 	{
 		// Left without a color the game paints the country black.
-		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " has no color. Painting " << tag << " ourselves.";
+		Log(LogLevel::Debug) << "EU5 " << sourceCountry->getTag() << " has no color. Painting " << tag << " ourselves.";
+		conversionGaps.colorless = true;
 		processedData.color = generateDecentralizedColors(tag);
 	}
 
@@ -445,7 +446,10 @@ void V3::Country::convertLocalizations()
 		sanitize(adjective);
 
 	if (processedData.namesByLanguage.empty())
-		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " has no name in any language. " << tag << " will go by its tag.";
+	{
+		Log(LogLevel::Debug) << "EU5 " << sourceCountry->getTag() << " has no name in any language. " << tag << " will go by its tag.";
+		conversionGaps.nameless = true;
+	}
 }
 
 void V3::Country::sanitize(std::string& text)
@@ -514,10 +518,10 @@ void V3::Country::convertReligion(const mappers::ReligionMapper& religionMapper)
 		if (const auto& religionMatch = religionMapper.getV3Religion(sourceCountry->getReligion()); religionMatch)
 			processedData.religion = *religionMatch;
 		else
-			Log(LogLevel::Warning) << "EU5 religion " << sourceCountry->getReligion() << " of " << sourceCountry->getTag() << " has no Vic3 match.";
+			Log(LogLevel::Debug) << "EU5 religion " << sourceCountry->getReligion() << " of " << sourceCountry->getTag() << " has no Vic3 match.";
 	}
 	else
-		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " had no religion!";
+		Log(LogLevel::Debug) << "EU5 " << sourceCountry->getTag() << " had no religion.";
 
 	if (!processedData.religion.empty())
 		return;
@@ -533,19 +537,22 @@ void V3::Country::convertReligion(const mappers::ReligionMapper& religionMapper)
 		processedData.religion = std::ranges::max_element(religionCensus, [](const auto& a, const auto& b) {
 			return a.second < b.second;
 		})->first;
-		Log(LogLevel::Warning) << tag << " takes the religion of its people: " << processedData.religion << ".";
+		Log(LogLevel::Debug) << tag << " takes the religion of its people: " << processedData.religion << ".";
+		conversionGaps.religionFallback = true;
 		return;
 	}
 
 	if (vanillaData && !vanillaData->religion.empty() && !isVanillaForcedDecentralized())
 	{
 		processedData.religion = vanillaData->religion;
-		Log(LogLevel::Warning) << tag << " takes vanilla religion " << processedData.religion << ".";
+		Log(LogLevel::Debug) << tag << " takes vanilla religion " << processedData.religion << ".";
+		conversionGaps.religionFallback = true;
 		return;
 	}
 
 	// The game will survive a country without a state religion, it just won't like it.
-	Log(LogLevel::Warning) << "Could not determine religion for country: " << tag;
+	Log(LogLevel::Debug) << "Could not determine religion for country: " << tag;
+	conversionGaps.religionless = true;
 }
 
 void V3::Country::convertCulture(const ClayManager& clayManager,
@@ -558,7 +565,7 @@ void V3::Country::convertCulture(const ClayManager& clayManager,
 	// EU5's accepted cultures are ignored completely.
 
 	if (sourceCountry->getPrimaryCulture().empty())
-		Log(LogLevel::Warning) << "EU5 " << sourceCountry->getTag() << " had no primary culture!";
+		Log(LogLevel::Debug) << "EU5 " << sourceCountry->getTag() << " had no primary culture.";
 	else if (processedData.capitalStateName.empty())
 	{
 		// We already resurrected dead capitals... Default.
@@ -575,7 +582,7 @@ void V3::Country::convertCulture(const ClayManager& clayManager,
 		if (cultureMatch)
 			processedData.cultures.emplace(*cultureMatch);
 		else
-			Log(LogLevel::Warning) << "Could not set primary culture for " << tag << "!";
+			Log(LogLevel::Debug) << "Could not set primary culture for " << tag << ".";
 	}
 	else
 	{
@@ -616,19 +623,22 @@ void V3::Country::convertCulture(const ClayManager& clayManager,
 			return a.second < b.second;
 		})->first;
 		processedData.cultures.emplace(dominant);
-		Log(LogLevel::Warning) << tag << " takes the culture of its people: " << dominant << ".";
+		Log(LogLevel::Debug) << tag << " takes the culture of its people: " << dominant << ".";
+		conversionGaps.cultureFallback = true;
 		return;
 	}
 
 	if (vanillaData && !vanillaData->cultures.empty() && !isVanillaForcedDecentralized())
 	{
 		processedData.cultures = vanillaData->cultures;
-		Log(LogLevel::Warning) << tag << " takes vanilla cultures.";
+		Log(LogLevel::Debug) << tag << " takes vanilla cultures.";
+		conversionGaps.cultureFallback = true;
 		return;
 	}
 
 	// if this fails... do nothing for now. Output will have to cope.
-	Log(LogLevel::Warning) << "Could not determine culture for country: " << tag;
+	Log(LogLevel::Debug) << "Could not determine culture for country: " << tag;
+	conversionGaps.cultureless = true;
 }
 
 void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMapper, const bool downTiers)
