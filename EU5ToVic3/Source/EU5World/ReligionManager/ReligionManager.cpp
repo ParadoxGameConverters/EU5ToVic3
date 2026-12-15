@@ -43,9 +43,11 @@ void EU5::ReligionManager::flagReligionsFromMissingMods(const ReligionLoader& re
 		if (!religionLoader.containsReligion(religion->getName()) && !religionLoader.containsReligion(religion->getDefinition()))
 		{
 			religion->setFromMissingMod();
+			Log(LogLevel::Debug) << "Religion " << religion->getName() << " (" << religion->getDefinition() << ") comes from a mod that is missing.";
 			++counter;
 		}
-	Log(LogLevel::Info) << "<> " << counter << " religions come from mods that are missing.";
+	if (counter > 0)
+		Log(LogLevel::Warning) << counter << " religions come from mods that are missing.";
 }
 
 std::shared_ptr<EU5::SaveReligion> EU5::ReligionManager::getReligion(const int theID) const

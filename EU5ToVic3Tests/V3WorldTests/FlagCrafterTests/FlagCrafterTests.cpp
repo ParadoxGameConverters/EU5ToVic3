@@ -163,8 +163,10 @@ TEST(V3World_FlagCrafterTests, eu5OnlyTexturesBecomeVic3StandIns)
 	// Nobody has a stand-in for pattern_eu5_only, so it's a plain field.
 	EXPECT_EQ("pattern_solid.tga", republic.pattern);
 	EXPECT_THAT(log.str(),
-		 testing::HasSubstr("[WARNING] EU5 coat of arms BJA_republic has pattern pattern_eu5_only.dds that neither Vic3 nor the EU5 installation has, "
+		 testing::HasSubstr("[DEBUG]     EU5 coat of arms BJA_republic has pattern pattern_eu5_only.dds that neither Vic3 nor the EU5 installation has, "
 								  "and coa_substitutions.txt doesn't know. Using pattern_solid.tga."));
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr(" EU5 textures are in neither Vic3, EU5 nor coa_substitutions.txt. Coats of arms that use them got plain stand-ins."));
 	// coa_substitutions.txt says Vic3's lion stands in for ce_eu5_only. It keeps its colors.
 	ASSERT_EQ(1, republic.coloredEmblems.size());
 	EXPECT_EQ("ce_lion.dds", republic.coloredEmblems[0].texture);
@@ -200,7 +202,7 @@ TEST(V3World_FlagCrafterTests, subParentsTravelAlongAndLostEmblemsBecomePlainCha
 		 testing::HasSubstr("[WARNING] coa_substitutions.txt swaps colored_emblems ce_missing_everywhere.dds for ce_vic3_lacks_this.dds, which "
 								  "Vic3 doesn't have. Check the file, ignoring that line."));
 	EXPECT_THAT(log.str(),
-		 testing::HasSubstr("[WARNING] EU5 coat of arms sub_quartered has emblem ce_missing_everywhere.dds that neither Vic3 nor the EU5 installation has, "
+		 testing::HasSubstr("[DEBUG]     EU5 coat of arms sub_quartered has emblem ce_missing_everywhere.dds that neither Vic3 nor the EU5 installation has, "
 								  "and coa_substitutions.txt doesn't know. Drawing ce_circle.dds instead."));
 }
 

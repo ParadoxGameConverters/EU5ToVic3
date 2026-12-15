@@ -165,6 +165,9 @@ void V3::FlagCrafter::distributeAvailableFlags(const std::map<std::string, std::
 							  << " are Vic3's own under another extension, " << copiedTextures << " come along from EU5, " << substitutedTextures
 							  << " got a stand-in from coa_substitutions.txt, " << fallbackTextures << " had none and fell back to a plain one. " << convertedColors
 							  << " colors spelled out as rgb.";
+	if (fallbackTextures > 0)
+		Log(LogLevel::Warning) << fallbackTextures
+									  << " EU5 textures are in neither Vic3, EU5 nor coa_substitutions.txt. Coats of arms that use them got plain stand-ins.";
 }
 
 void V3::FlagCrafter::loadSubstitutionRules(const std::filesystem::path& filePath)
@@ -512,9 +515,9 @@ V3::CoatOfArms V3::FlagCrafter::translateCoA(const EU5::CoatOfArms& eu5CoA,
 		}
 		else
 		{
-			Log(LogLevel::Warning) << "EU5 coat of arms " << eu5Key << " has pattern " << eu5CoA.getPattern()
-										  << " that neither Vic3 nor the EU5 installation has, and coa_substitutions.txt doesn't know. Using " << getFallbackPattern()
-										  << ".";
+			Log(LogLevel::Debug) << "EU5 coat of arms " << eu5Key << " has pattern " << eu5CoA.getPattern()
+										<< " that neither Vic3 nor the EU5 installation has, and coa_substitutions.txt doesn't know. Using " << getFallbackPattern()
+										<< ".";
 			coa.pattern = getFallbackPattern();
 		}
 	}
@@ -575,9 +578,9 @@ void V3::FlagCrafter::translateEmblem(const EU5::Emblem& eu5Emblem,
 	}
 	else if (const auto& fallbackEmblem = getFallbackEmblem(); fallbackEmblem)
 	{
-		Log(LogLevel::Warning) << "EU5 coat of arms " << eu5Key << " has emblem " << eu5Emblem.getTexture()
-									  << " that neither Vic3 nor the EU5 installation has, and coa_substitutions.txt doesn't know. Drawing " << *fallbackEmblem
-									  << " instead.";
+		Log(LogLevel::Debug) << "EU5 coat of arms " << eu5Key << " has emblem " << eu5Emblem.getTexture()
+									<< " that neither Vic3 nor the EU5 installation has, and coa_substitutions.txt doesn't know. Drawing " << *fallbackEmblem
+									<< " instead.";
 		emblem.texture = *fallbackEmblem;
 		if (folder == "textured_emblems")
 		{
@@ -593,8 +596,8 @@ void V3::FlagCrafter::translateEmblem(const EU5::Emblem& eu5Emblem,
 	}
 	else
 	{
-		Log(LogLevel::Warning) << "EU5 coat of arms " << eu5Key << " has emblem " << eu5Emblem.getTexture()
-									  << " that neither Vic3 nor the EU5 installation has, and Vic3 has no plain emblem to draw instead. Dropping it.";
+		Log(LogLevel::Debug) << "EU5 coat of arms " << eu5Key << " has emblem " << eu5Emblem.getTexture()
+									<< " that neither Vic3 nor the EU5 installation has, and Vic3 has no plain emblem to draw instead. Dropping it.";
 		return;
 	}
 	emblem.mask = eu5Emblem.getMask();

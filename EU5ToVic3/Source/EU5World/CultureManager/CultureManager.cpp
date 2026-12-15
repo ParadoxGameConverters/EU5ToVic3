@@ -44,9 +44,11 @@ void EU5::CultureManager::flagCulturesFromMissingMods(const CultureLoader& cultu
 		if (!cultureLoader.containsCulture(culture->getName()) && !cultureLoader.containsCulture(culture->getDefinition()))
 		{
 			culture->setFromMissingMod();
+			Log(LogLevel::Debug) << "Culture " << culture->getName() << " (" << culture->getDefinition() << ") comes from a mod that is missing.";
 			++counter;
 		}
-	Log(LogLevel::Info) << "<> " << counter << " cultures come from mods that are missing.";
+	if (counter > 0)
+		Log(LogLevel::Warning) << counter << " cultures come from mods that are missing.";
 }
 
 std::shared_ptr<EU5::SaveCulture> EU5::CultureManager::getCulture(const int theID) const

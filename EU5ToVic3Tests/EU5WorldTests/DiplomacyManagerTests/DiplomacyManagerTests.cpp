@@ -105,8 +105,10 @@ TEST(EU5World_DiplomacyManagerTests, countriesCanBeLinkedAndDanglingOnesDropped)
 	EXPECT_EQ("SWE", diplomacyManager.getAgreements()[0].getFirstTag());
 	EXPECT_EQ("FIN", diplomacyManager.getAgreements()[0].getSecondTag());
 	EXPECT_THAT(diplomacyManager.getRivals().at("SWE"), testing::UnorderedElementsAre("DAN"));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Agreement tributary between 4 and 99 points to a country that doesn't exist. Dropping it."));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] SWE is rivaling country 99 which doesn't exist. Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     Agreement tributary between 4 and 99 points to a country that doesn't exist. Dropping it."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     SWE is rivaling country 99 which doesn't exist. Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 agreements point to countries that don't exist. Dropped them."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 rivalries point to countries that don't exist. Dropped them."));
 }
 
 TEST(EU5World_DiplomacyManagerTests, trucesCanBeLoaded)

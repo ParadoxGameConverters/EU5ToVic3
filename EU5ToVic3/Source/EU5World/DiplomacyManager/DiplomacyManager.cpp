@@ -133,8 +133,8 @@ void EU5::DiplomacyManager::linkCountries(const CountryManager& countryManager)
 		const auto& second = countryManager.getCountry(*secondID);
 		if (!first || !second)
 		{
-			Log(LogLevel::Warning) << "Agreement " << agreement.getAgreementType() << " between " << *firstID << " and " << *secondID
-										  << " points to a country that doesn't exist. Dropping it.";
+			Log(LogLevel::Debug) << "Agreement " << agreement.getAgreementType() << " between " << *firstID << " and " << *secondID
+										<< " points to a country that doesn't exist. Dropping it.";
 			++brokenCounter;
 			continue;
 		}
@@ -146,12 +146,14 @@ void EU5::DiplomacyManager::linkCountries(const CountryManager& countryManager)
 	agreements.swap(linkedAgreements);
 
 	auto rivalCounter = 0;
+	auto brokenRivalCounter = 0;
 	for (const auto& [countryID, theRivalIDs]: rivalIDs)
 	{
 		const auto& country = countryManager.getCountry(countryID);
 		if (!country)
 		{
-			Log(LogLevel::Warning) << "Country " << countryID << " has rivals but doesn't exist itself. Ignoring.";
+			Log(LogLevel::Debug) << "Country " << countryID << " has rivals but doesn't exist itself. Ignoring.";
+			brokenRivalCounter += static_cast<int>(theRivalIDs.size());
 			continue;
 		}
 		for (const auto& rivalID: theRivalIDs)
@@ -162,7 +164,10 @@ void EU5::DiplomacyManager::linkCountries(const CountryManager& countryManager)
 				++rivalCounter;
 			}
 			else
-				Log(LogLevel::Warning) << country->getTag() << " is rivaling country " << rivalID << " which doesn't exist. Ignoring.";
+			{
+				Log(LogLevel::Debug) << country->getTag() << " is rivaling country " << rivalID << " which doesn't exist. Ignoring.";
+				++brokenRivalCounter;
+			}
 		}
 	}
 
@@ -180,8 +185,11 @@ void EU5::DiplomacyManager::linkCountries(const CountryManager& countryManager)
 			}
 	}
 
-	Log(LogLevel::Info) << "<> " << counter << " agreements, " << rivalCounter << " rivalries and " << truceCounter << " truces updated, " << brokenCounter
-							  << " agreements dropped.";
+	Log(LogLevel::Info) << "<> " << counter << " agreements, " << rivalCounter << " rivalries and " << truceCounter << " truces updated.";
+	if (brokenCounter > 0)
+		Log(LogLevel::Warning) << brokenCounter << " agreements point to countries that don't exist. Dropped them.";
+	if (brokenRivalCounter > 0)
+		Log(LogLevel::Warning) << brokenRivalCounter << " rivalries point to countries that don't exist. Dropped them.";
 }
 
 void EU5::DiplomacyManager::retagCountry(const std::string& oldTag, const std::string& newTag)

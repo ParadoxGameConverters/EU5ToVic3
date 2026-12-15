@@ -104,9 +104,15 @@ TEST(EU5World_CultureManagerTests, culturesStemmingFromNothingKnownComeFromMissi
 	EU5::CultureLoader cultureLoader;
 	cultureLoader.loadCultures(input, commonItems::Color::Factory());
 
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
 	cultureManager.flagCulturesFromMissingMods(cultureLoader);
+	std::cout.rdbuf(stdOutBuf);
 
 	EXPECT_FALSE(cultureManager.getCulture(1851)->isFromMissingMod());
 	EXPECT_FALSE(cultureManager.getCulture(2087)->isFromMissingMod()); // italian_group is unknown by name, but stems from a culture we know.
 	EXPECT_TRUE(cultureManager.getCulture(1904)->isFromMissingMod());
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     Culture modded (gone_with_the_mod) comes from a mod that is missing."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 cultures come from mods that are missing."));
 }

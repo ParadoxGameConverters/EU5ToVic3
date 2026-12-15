@@ -287,8 +287,8 @@ void V3::PopManager::generatePops(const ClayManager& clayManager, const Configur
 		Log(LogLevel::Info) << ">> World is at " << static_cast<double>(worldSum) / static_cast<double>(worldTotal)
 								  << " of vanilla population. This is EU5's doing, not ours.";
 	else if (std::abs(static_cast<double>(worldDelta) / static_cast<double>(worldTotal)) > 0.001)
-		Log(LogLevel::Info) << ">> World delta is over one permille (" << std::abs(static_cast<double>(worldDelta) / static_cast<double>(worldTotal))
-								  << "). This is troubling, but not unexpected.";
+		Log(LogLevel::Warning) << "World delta is over one permille (" << std::abs(static_cast<double>(worldDelta) / static_cast<double>(worldTotal))
+									  << "). Population got lost or made up along the way.";
 	else
 		Log(LogLevel::Info) << ">> World delta at " << std::abs(static_cast<double>(worldDelta) / static_cast<double>(worldTotal)) << ". Acceptable.";
 }

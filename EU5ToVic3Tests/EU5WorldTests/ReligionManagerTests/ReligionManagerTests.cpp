@@ -72,8 +72,14 @@ TEST(EU5World_ReligionManagerTests, religionsStemmingFromNothingKnownComeFromMis
 	EU5::ReligionLoader religionLoader;
 	religionLoader.loadReligions(input, commonItems::Color::Factory());
 
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
 	religionManager.flagReligionsFromMissingMods(religionLoader);
+	std::cout.rdbuf(stdOutBuf);
 
 	EXPECT_FALSE(religionManager.getReligion(12)->isFromMissingMod());
 	EXPECT_TRUE(religionManager.getReligion(13)->isFromMissingMod());
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     Religion kalevan_usko (kalevan_usko) comes from a mod that is missing."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 religions come from mods that are missing."));
 }
