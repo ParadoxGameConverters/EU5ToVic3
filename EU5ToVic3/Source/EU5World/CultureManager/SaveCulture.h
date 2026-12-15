@@ -14,11 +14,10 @@ namespace EU5
 class SaveCulture: commonItems::parser
 {
   public:
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
 	SaveCulture() = default;
 	SaveCulture(std::istream& theStream, int theID);
-
-	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
-	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
 
 	[[nodiscard]] auto getID() const { return cultureID; }
 	[[nodiscard]] const auto& getName() const { return name; }

@@ -10,11 +10,10 @@ namespace EU5
 class Building: commonItems::parser
 {
   public:
+	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::getScalar;
 	Building() = default;
 	Building(std::istream& theStream, long long theID);
-
-	[[nodiscard]] bool foundScalar() const { return commonItems::parser::foundScalar(); } // Was it a lone value (123=none) where the block should be?
-	[[nodiscard]] const auto& getScalar() const { return commonItems::parser::getScalar(); }
 
 	[[nodiscard]] auto getID() const { return buildingID; }
 	[[nodiscard]] const auto& getType() const { return type; }
