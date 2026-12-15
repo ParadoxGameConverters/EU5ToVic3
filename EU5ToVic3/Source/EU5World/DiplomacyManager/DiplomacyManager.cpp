@@ -54,7 +54,7 @@ void EU5::DiplomacyManager::registerKeys()
 	countryParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	rivalsParser.registerKeyword("list", [this](std::istream& theStream) {
-		// list={ { country=1141 date=1337.4.1 } { ... } } - anonymous blocks.
+		// list={ { country=1141 date=1337.4.1 } { ... } } - blobs.
 		for (const auto& blob: commonItems::blobList(theStream).getBlobs())
 		{
 			auto blobStream = std::stringstream(blob);
