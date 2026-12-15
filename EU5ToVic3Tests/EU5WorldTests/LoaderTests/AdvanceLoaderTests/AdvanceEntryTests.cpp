@@ -44,12 +44,21 @@ TEST(EU5World_AdvanceEntryTests, ageIsReadFromItsNumber)
 	std::stringstream ordinalInput;
 	ordinalInput << "= { age = age_3rd_discovery }";
 
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
 	EXPECT_EQ(2, EU5::AdvanceEntry(input, categoryMapper).getAge());
 	EXPECT_EQ(12, EU5::AdvanceEntry(modInput, categoryMapper).getAge());
 	EXPECT_EQ(1, EU5::AdvanceEntry(brokenInput, categoryMapper).getAge());
 	EXPECT_EQ(7, EU5::AdvanceEntry(bareInput, categoryMapper).getAge());
 	EXPECT_EQ(1, EU5::AdvanceEntry(zeroInput, categoryMapper).getAge());
 	EXPECT_EQ(1, EU5::AdvanceEntry(ordinalInput, categoryMapper).getAge());
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Advance age age_of_nothing is not age_<number>_<name>. Counting it as age 1."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Advance age age_3rd_discovery is not"));
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("age_2_renaissance")));
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("age_7")));
 }
 
 TEST(EU5World_AdvanceEntryTests, declaredCategoryBeatsVotes)

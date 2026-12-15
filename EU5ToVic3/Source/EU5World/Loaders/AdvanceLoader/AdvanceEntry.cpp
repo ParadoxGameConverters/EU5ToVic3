@@ -1,5 +1,6 @@
 #include "AdvanceEntry.h"
 #include "CommonRegexes.h"
+#include "Log.h"
 #include "ParserHelpers.h"
 #include <charconv>
 
@@ -14,7 +15,8 @@ int EU5::AdvanceEntry::parseAge(const std::string& ageName)
 			 error == std::errc() && end == ageName.data() + numberEnd && age >= 1)
 			return age;
 	}
-	return 1; // An advance of no particular age is as old as can be.
+	Log(LogLevel::Warning) << "Advance age " << ageName << " is not age_<number>_<name>. Counting it as age 1.";
+	return 1; // as old as can be
 }
 
 EU5::AdvanceEntry::AdvanceEntry(std::istream& theStream, const mappers::AdvanceCategoryMapper& categoryMapper)
