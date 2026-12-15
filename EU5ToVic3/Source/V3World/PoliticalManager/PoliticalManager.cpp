@@ -754,7 +754,7 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU5::Agreement>& e
 			// translate eu5 to vic3 agreement.
 			if (const auto& newType = diplomaticMapper.getAgreementType(agreement.getAgreementType()); newType)
 				newAgreement.type = *newType;
-			else
+			else if (!diplomaticMapper.isKnown(agreement.getAgreementType()))
 				unknownTypes.emplace(agreement.getAgreementType());
 
 			// boost relations.
@@ -836,8 +836,15 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU5::Agreement>& e
 				country2->second->setDeleteRulerFlag();
 		}
 
-	for (const auto& unknownType: unknownTypes)
-		Log(LogLevel::Info) << "<> EU5 " << unknownType << " means nothing to Vic3. It only warms relations.";
+	// diplomatic_map.txt lists every EU5 agreement there is, if only to ignore it. One it doesn't list comes with a patch or a mod.
+	if (!unknownTypes.empty())
+	{
+		for (const auto& unknownType: unknownTypes)
+			Log(LogLevel::Debug) << "EU5 agreement " << unknownType << " is not in diplomatic_map.txt.";
+		Log(LogLevel::Warning) << unknownTypes.size() << " EU5 agreement types are not in diplomatic_map.txt (" << *unknownTypes.begin()
+									  << " and others). Dropped them.";
+	}
+
 	// Vic3's states are coarser than EU5's locations. Small countries get swallowed by their neighbors' substates, and their agreements with them.
 	if (landlessAgreements > 0)
 		Log(LogLevel::Info) << "<> " << landlessAgreements << " EU5 agreements involve countries that came out of conversion without land. Dropped them.";
