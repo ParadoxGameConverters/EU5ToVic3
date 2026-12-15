@@ -43,7 +43,7 @@ class DiplomacyManager: commonItems::parser
 
   private:
 	void registerKeys();
-	void storeRelation(int targetID);
+	void storeTruce(int targetID);
 
 	parser countryParser;
 	parser rivalsParser;

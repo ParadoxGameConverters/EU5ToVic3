@@ -74,7 +74,7 @@ void EU5::DiplomacyManager::registerKeys()
 		currentLastWar.reset();
 		currentWarScore = 0;
 		relationParser.parseStream(theStream);
-		storeRelation(std::stoi(targetID));
+		storeTruce(std::stoi(targetID));
 	});
 	relationsParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
@@ -94,7 +94,7 @@ void EU5::DiplomacyManager::registerKeys()
 	relationParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-void EU5::DiplomacyManager::storeRelation(const int targetID)
+void EU5::DiplomacyManager::storeTruce(const int targetID)
 {
 	if (!currentTruce)
 		return;
