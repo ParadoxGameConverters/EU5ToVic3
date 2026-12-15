@@ -37,7 +37,8 @@ void EU5::CultureManager::registerKeys()
 
 void EU5::CultureManager::flagCulturesFromMissingMods(const CultureLoader& cultureLoader) const
 {
-	// A runtime culture has a name of its own, but stems from a definition we know. One from a missing mod has neither.
+	// A merged culture is named after the group it merged (italian_group) and stems from one of its members (acciaioli_bank_culture),
+	// so we know its definition. One from a missing mod stems from nothing we know, by name or by definition.
 	auto counter = 0;
 	for (const auto& culture: cultures | std::views::values)
 		if (!cultureLoader.containsCulture(culture->getName()) && !cultureLoader.containsCulture(culture->getDefinition()))

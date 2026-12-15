@@ -5,7 +5,10 @@
 
 /* A culture as the save knows it, in culture_manager={ database={ 1851={ name=swedish culture_definition=swedish ... } } }.
  * Everything in the save refers to cultures by this ID. Most mirror common/cultures one to one (name and culture_definition match).
- * Runtime ones, such as a merged italian_group, have a name of their own but stem from a culture_definition the installation knows.
+ * Runtime ones need not. When a whole culture group merges, the new culture is named after the group, and one of its members
+ * serves as its backbone, a definition the installation knows:
+ *   2087={ name="italian_group" key="italian_group_merge" culture_definition=acciaioli_bank_culture language=tuscan_dialect
+ *          merged_culture_group=italian_group ... }
  * Ones from mods that were removed mid-game stem from nothing we know; we flag those as coming from a missing mod.
  */
 

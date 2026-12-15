@@ -157,8 +157,8 @@ void EU5::CultureLoader::verifyCultures()
 
 void EU5::CultureLoader::injectSaveCultures(const std::map<int, std::shared_ptr<SaveCulture>>& saveCultures)
 {
-	// A save culture is its culture_definition (italian_group stems from some Tuscan one) with its own language and color. A merged one
-	// also belongs to the group it merged, first and foremost, so that the group rules catch it whatever its definition says.
+	// A save culture is its culture_definition (italian_group stems from acciaioli_bank_culture) with its own language and color. A merged
+	// one also belongs to the group it merged, first and foremost, so that the group rules catch it whatever its definition says.
 	auto counter = 0;
 	for (const auto& saveCulture: saveCultures | std::views::values)
 	{

@@ -20,7 +20,15 @@ EU5::CultureManager prepCultures()
 	input << "\t\tlanguage=swedish_dialect\n";
 	input << "\t\topinion_sparse={ 1854=positive 1853=enemy }\n";
 	input << "\t}\n";
-	input << "\t1900={ name=gothic_revival culture_definition=swedish language=swedish_dialect }\n";	// a runtime culture off a vanilla template.
+	input << "\t2087={\n"; // a whole culture group merged into one culture, with one of its members as the backbone.
+	input << "\t\tname=\"italian_group\"\n";
+	input << "\t\tkey=\"italian_group_merge\"\n";
+	input << "\t\tsize=8439.57884\n";
+	input << "\t\tculture_definition=acciaioli_bank_culture\n";
+	input << "\t\tcolor=rgb { 95 79 211 }\n";
+	input << "\t\tlanguage=tuscan_dialect\n";
+	input << "\t\tmerged_culture_group=italian_group\n";
+	input << "\t}\n";
 	input << "\t1901={ culture_definition=norwegian }\n";																// nameless, but has a definition.
 	input << "\t1902={ size=4 }\n";																							// nothing to call it by.
 	input << "\t1903=none\n";																									// deleted.
@@ -62,6 +70,19 @@ TEST(EU5World_CultureManagerTests, culturesCanBeLoaded)
 	EXPECT_EQ("dakelh_culture", *cultureManager.getCultureName(0)); // 0 is a culture too.
 }
 
+TEST(EU5World_CultureManagerTests, mergedCultureIsNamedAfterItsGroupAndStemsFromAMember)
+{
+	const auto cultureManager = prepCultures();
+
+	const auto& italian = cultureManager.getCulture(2087);
+	ASSERT_NE(nullptr, italian);
+	EXPECT_EQ("italian_group", italian->getName());
+	EXPECT_EQ("acciaioli_bank_culture", italian->getDefinition());
+	EXPECT_EQ("tuscan_dialect", italian->getLanguage());
+	EXPECT_EQ("italian_group", italian->getMergedCultureGroup());
+	EXPECT_EQ(commonItems::Color(std::array{95, 79, 211}), *italian->getColor());
+}
+
 TEST(EU5World_CultureManagerTests, namelessCulturesUseTheirDefinitionOrAreDropped)
 {
 	const auto cultureManager = prepCultures();
@@ -79,12 +100,13 @@ TEST(EU5World_CultureManagerTests, culturesStemmingFromNothingKnownComeFromMissi
 	input << "swedish = { language = swedish_dialect }\n";
 	input << "norwegian = { language = norwegian_dialect }\n";
 	input << "dakelh_culture = { language = nadene_language }\n";
+	input << "acciaioli_bank_culture = { language = tuscan_dialect }\n";
 	EU5::CultureLoader cultureLoader;
 	cultureLoader.loadCultures(input, commonItems::Color::Factory());
 
 	cultureManager.flagCulturesFromMissingMods(cultureLoader);
 
 	EXPECT_FALSE(cultureManager.getCulture(1851)->isFromMissingMod());
-	EXPECT_FALSE(cultureManager.getCulture(1900)->isFromMissingMod()); // runtime, but stems from swedish.
+	EXPECT_FALSE(cultureManager.getCulture(2087)->isFromMissingMod()); // italian_group is unknown by name, but stems from a culture we know.
 	EXPECT_TRUE(cultureManager.getCulture(1904)->isFromMissingMod());
 }
