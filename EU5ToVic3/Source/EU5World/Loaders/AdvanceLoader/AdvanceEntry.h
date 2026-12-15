@@ -29,7 +29,7 @@ class AdvanceEntry: commonItems::parser
 
 	int age = 1;
 	std::string declaredCategory;
-	std::map<std::string, int> votes; // mil or dip -> keys that speak for it
+	std::map<std::string, int> votes; // mil or dip -> how many of the advance's keys are military or economic (see categorizeKey)
 };
 } // namespace EU5
 
