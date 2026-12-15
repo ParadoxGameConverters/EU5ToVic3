@@ -169,3 +169,24 @@ TEST(EU5World_DiplomacyManagerTests, unionsWithoutASeniorAreDissolved)
 	EXPECT_TRUE(diplomacyManager.getAgreements().empty());
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Union 53 has no senior partner. Dissolving it."));
 }
+
+TEST(EU5World_DiplomacyManagerTests, unionsComeWithTagsAndSurviveLinking)
+{
+	std::stringstream input;
+	input << "database={ 54={ type=marriage_union all_members={ 3 4 } } }\n";
+	EU5::InternationalOrganizationManager organizationManager;
+	organizationManager.loadOrganizations(input);
+	const auto countryManager = prepCountries();
+	organizationManager.linkCountries(countryManager);
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.importUnions(organizationManager);
+
+	diplomacyManager.linkCountries(countryManager);
+
+	ASSERT_EQ(1, diplomacyManager.getAgreements().size());
+	const auto& marriageUnion = diplomacyManager.getAgreements()[0];
+	EXPECT_EQ("marriage_union", marriageUnion.getAgreementType());
+	EXPECT_FALSE(marriageUnion.getFirstID());
+	EXPECT_EQ("DAN", marriageUnion.getFirstTag()); // members go by tag.
+	EXPECT_EQ("SWE", marriageUnion.getSecondTag());
+}

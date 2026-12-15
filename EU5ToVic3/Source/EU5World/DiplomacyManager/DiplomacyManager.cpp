@@ -121,11 +121,19 @@ void EU5::DiplomacyManager::linkCountries(const CountryManager& countryManager)
 	std::vector<Agreement> linkedAgreements;
 	for (auto& agreement: agreements)
 	{
-		const auto& first = countryManager.getCountry(*agreement.getFirstID());
-		const auto& second = countryManager.getCountry(*agreement.getSecondID());
+		const auto& firstID = agreement.getFirstID();
+		const auto& secondID = agreement.getSecondID();
+		if (!firstID || !secondID)
+		{
+			// Made-up agreements, like unions, come with tags and no IDs. There's nothing to link.
+			linkedAgreements.emplace_back(agreement);
+			continue;
+		}
+		const auto& first = countryManager.getCountry(*firstID);
+		const auto& second = countryManager.getCountry(*secondID);
 		if (!first || !second)
 		{
-			Log(LogLevel::Warning) << "Agreement " << agreement.getAgreementType() << " between " << *agreement.getFirstID() << " and " << *agreement.getSecondID()
+			Log(LogLevel::Warning) << "Agreement " << agreement.getAgreementType() << " between " << *firstID << " and " << *secondID
 										  << " points to a country that doesn't exist. Dropping it.";
 			++brokenCounter;
 			continue;
