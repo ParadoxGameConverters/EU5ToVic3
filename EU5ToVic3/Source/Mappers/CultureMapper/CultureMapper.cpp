@@ -557,7 +557,6 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 	// shove existing vanilla defs into the bin.
 	const auto& defCount = v3CultureDefinitions.size();
 	DefinitionGaps gaps;
-	auto unknownCultures = 0;
 
 	for (const auto& eu5CultureName: usedCultures)
 	{
@@ -568,42 +567,15 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 		// neocultures need special treatment.
 		if (eu5CultureName.starts_with("neo-"))
 		{
-			const auto& parentsItr = neoCultureParents.find(eu5CultureName);
-			if (parentsItr == neoCultureParents.end())
-			{
-				Log(LogLevel::Warning) << "Neoculture " << eu5CultureName << " has no record of its parent culture. Not generating a definition.";
-				continue;
-			}
-			const auto& [cultureGroup, actualEU5CultureName] = parentsItr->second;
-
-			ColonialRegionMapping colony;
-			std::set<std::string> colonyNeoCultures;
-			for (const auto& [colonyName, cultureMap]: colonyNeoCultureTargets)
-				for (const auto& neoCultureName: cultureMap | std::views::values)
-					if (neoCultureName == eu5CultureName)
-					{
-						if (colonialRegionMapper.getColonialRegions().contains(colonyName))
-							colony = colonialRegionMapper.getColonialRegions().at(colonyName);
-						for (const auto& neoCulture: cultureMap | std::views::values)
-							colonyNeoCultures.emplace(neoCulture);
-					}
-
-			auto newDef =
-				 generateCultureDefinition(actualEU5CultureName, cultureTraitMapper, nameListMapper, nameListLoader, cultureLoader, eu5Locs, gaps, eu5CultureName);
-			newDef.name = eu5CultureName;
-			// The people are named after their group, South Slavic, not after whoever happened to arrive first.
-			if (const auto& groupLocs = eu5Locs.getTextInEachLanguage(cultureGroup); groupLocs)
-				for (const auto& [language, text]: *groupLocs)
-					newDef.locBlock[language] = text;
-			importLocalizationForNeoCulture(newDef, colony, static_cast<int>(colonyNeoCultures.size()));
-			v3CultureDefinitions.emplace(eu5CultureName, newDef);
+			if (auto newDef = generateNeoCultureDefinition(eu5CultureName, cultureTraitMapper, nameListMapper, nameListLoader, cultureLoader, eu5Locs, gaps))
+				v3CultureDefinitions.emplace(eu5CultureName, *newDef);
 			continue;
 		}
 
 		if (!cultureLoader.containsCulture(eu5CultureName))
 		{
 			Log(LogLevel::Debug) << "EU5 cultures don't contain " << eu5CultureName << ". It gets no definition.";
-			++unknownCultures;
+			++gaps.unknown;
 			continue;
 		}
 
@@ -613,8 +585,52 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 	}
 
 	Log(LogLevel::Info) << "-> Generated " << v3CultureDefinitions.size() - defCount << " culture definitions.";
-	if (unknownCultures > 0)
-		Log(LogLevel::Warning) << unknownCultures << " cultures in use are unknown to EU5 and get no definition.";
+	reportDefinitionGaps(gaps);
+}
+
+std::optional<mappers::CultureDef> mappers::CultureMapper::generateNeoCultureDefinition(const std::string& neoCultureName,
+	 const CultureTraitMapper& cultureTraitMapper,
+	 const NameListMapper& nameListMapper,
+	 const NameListLoader& nameListLoader,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::EU5LocalizationLoader& eu5Locs,
+	 DefinitionGaps& gaps) const
+{
+	const auto& parentsItr = neoCultureParents.find(neoCultureName);
+	if (parentsItr == neoCultureParents.end())
+	{
+		Log(LogLevel::Warning) << "Neoculture " << neoCultureName << " has no record of its parent culture. Not generating a definition.";
+		return std::nullopt;
+	}
+	const auto& [cultureGroup, actualEU5CultureName] = parentsItr->second;
+
+	ColonialRegionMapping colony;
+	std::set<std::string> colonyNeoCultures;
+	for (const auto& [colonyName, cultureMap]: colonyNeoCultureTargets)
+		for (const auto& targetName: cultureMap | std::views::values)
+			if (targetName == neoCultureName)
+			{
+				if (colonialRegionMapper.getColonialRegions().contains(colonyName))
+					colony = colonialRegionMapper.getColonialRegions().at(colonyName);
+				for (const auto& neoCulture: cultureMap | std::views::values)
+					colonyNeoCultures.emplace(neoCulture);
+			}
+
+	auto newDef =
+		 generateCultureDefinition(actualEU5CultureName, cultureTraitMapper, nameListMapper, nameListLoader, cultureLoader, eu5Locs, gaps, neoCultureName);
+	newDef.name = neoCultureName;
+	// The people are named after their group, South Slavic, not after whoever happened to arrive first.
+	if (const auto& groupLocs = eu5Locs.getTextInEachLanguage(cultureGroup); groupLocs)
+		for (const auto& [language, text]: *groupLocs)
+			newDef.locBlock[language] = text;
+	importLocalizationForNeoCulture(newDef, colony, static_cast<int>(colonyNeoCultures.size()));
+	return newDef;
+}
+
+void mappers::CultureMapper::reportDefinitionGaps(const DefinitionGaps& gaps) const
+{
+	if (gaps.unknown > 0)
+		Log(LogLevel::Warning) << gaps.unknown << " cultures in use are unknown to EU5 and get no definition.";
 	if (gaps.traitless > 0)
 		Log(LogLevel::Warning) << gaps.traitless << " EU5 cultures have no traits in the culture_trait maps.";
 	if (gaps.languageless > 0)

@@ -146,6 +146,7 @@ class CultureMapper: commonItems::parser
 		int brokenNamePools = 0;
 		int nameless = 0;
 		int unlocalized = 0;
+		int unknown = 0; // in use, but EU5 doesn't know them
 	};
 	[[nodiscard]] CultureDef generateCultureDefinition(const std::string& eu5CultureName,
 		 const CultureTraitMapper& cultureTraitMapper,
@@ -155,6 +156,14 @@ class CultureMapper: commonItems::parser
 		 const EU5::EU5LocalizationLoader& eu5Locs,
 		 DefinitionGaps& gaps,
 		 const std::string& seedName = {}) const;
+	[[nodiscard]] std::optional<CultureDef> generateNeoCultureDefinition(const std::string& neoCultureName,
+		 const CultureTraitMapper& cultureTraitMapper,
+		 const NameListMapper& nameListMapper,
+		 const NameListLoader& nameListLoader,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::EU5LocalizationLoader& eu5Locs,
+		 DefinitionGaps& gaps) const;
+	void reportDefinitionGaps(const DefinitionGaps& gaps) const; // one warning per kind, westernization links included
 
 	void recordCultureMapping(const std::string& eu5Culture, const std::string& v3Culture);
 	void markNeoCultureOverrides();

@@ -135,9 +135,20 @@ void V3::FlagCrafter::distributeAvailableFlags(const std::map<std::string, std::
 		}
 	}
 
-	// EU5 flies its colonies' flags with their overlord's in the canton. So do we, once every overlord has its own flag.
+	// Once every overlord has its own flag.
+	const auto cantonCounter = addOverlordCantons(countries, generatedColonies);
+
+	Log(LogLevel::Info) << "<> Distributed flags for " << countries.size() << " countries: " << vanillaCounter << " keep vanilla flags, " << flagCodeCounter
+							  << " via flag codes, " << eu5Counter << " carry their EU5 coat of arms (plus " << variantCounter << " government variants), "
+							  << generatedEU5Counter + generatedCounter << " got a generated one (" << generatedEU5Counter
+							  << " of them EU5 countries without a usable coat, " << cantonCounter << " colonies with their overlord's in the canton).";
+	reportTextures();
+}
+
+int V3::FlagCrafter::addOverlordCantons(const std::map<std::string, std::shared_ptr<Country>>& countries, const std::vector<std::shared_ptr<Country>>& colonies)
+{
 	auto cantonCounter = 0;
-	for (const auto& colony: generatedColonies)
+	for (const auto& colony: colonies)
 	{
 		const auto& overlordItr = countries.find(colony->getOverlord());
 		if (overlordItr == countries.end())
@@ -156,11 +167,11 @@ void V3::FlagCrafter::distributeAvailableFlags(const std::map<std::string, std::
 		coatsOfArms.at("converter_" + colony->getTag()).subs.emplace_back(canton);
 		++cantonCounter;
 	}
+	return cantonCounter;
+}
 
-	Log(LogLevel::Info) << "<> Distributed flags for " << countries.size() << " countries: " << vanillaCounter << " keep vanilla flags, " << flagCodeCounter
-							  << " via flag codes, " << eu5Counter << " carry their EU5 coat of arms (plus " << variantCounter << " government variants), "
-							  << generatedEU5Counter + generatedCounter << " got a generated one (" << generatedEU5Counter
-							  << " of them EU5 countries without a usable coat, " << cantonCounter << " colonies with their overlord's in the canton).";
+void V3::FlagCrafter::reportTextures() const
+{
 	Log(LogLevel::Info) << "<> Wrote up " << coatsOfArms.size() << " coats of arms. EU5 textures Vic3 lacks: " << renamedTextures
 							  << " are Vic3's own under another extension, " << copiedTextures << " come along from EU5, " << substitutedTextures
 							  << " got a stand-in from coa_substitutions.txt, " << fallbackTextures << " had none and fell back to a plain one. " << convertedColors
