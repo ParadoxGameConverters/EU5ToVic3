@@ -36,6 +36,10 @@ std::optional<std::string> EU5::readCoAColor(std::istream& theStream)
 			return std::nullopt;
 		}
 	}
+
+	// A name (color1 = "red") or a reference to the coat's own colors (color1 = color2). A reference means whatever that color is in the
+	// coat drawing it, which a sub can change: sub = { parent = "sub_border_roundelly" color1 = "red_mid" } turns the parent's red border
+	// red_mid. So we can't resolve it here; see Emblem.h.
 	return *token;
 }
 

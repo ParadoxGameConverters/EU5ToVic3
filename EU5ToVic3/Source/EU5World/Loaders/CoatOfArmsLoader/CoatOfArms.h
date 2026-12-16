@@ -17,6 +17,10 @@
  *		}
  *
  * A sub is itself a coat of arms, usually little more than a parent (another coat, by key) recolored and squeezed into its instances.
+ *
+ * Colors are text, not commonItems::Color: colorN references mean something only inside the coat that draws them, and V3::FlagCrafter
+ * resolves names against both games' palettes, keeping Vic3's own. Literals are parsed with commonItems::Color and written back as
+ * "rgb { r g b }" (see Emblem.h).
  */
 
 namespace EU5

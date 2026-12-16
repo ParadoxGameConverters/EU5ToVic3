@@ -21,7 +21,8 @@ class NamedColorLoader: commonItems::parser
 
 	[[nodiscard]] const auto& getColorFactory() const { return colorFactory; }
 
-	// Reads a color as the factory would, but clamps rgb components to 0-255 first, quietly.
+	// Reads a color as the factory would, but clamps rgb components to 0-255 first, quietly: vanilla's map_SKO = rgb { 201 19 700 }
+	// becomes rgb { 201 19 255 } without the factory's warning, as players can't fix EU5's files.
 	static commonItems::Color readColor(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
 
   private:
