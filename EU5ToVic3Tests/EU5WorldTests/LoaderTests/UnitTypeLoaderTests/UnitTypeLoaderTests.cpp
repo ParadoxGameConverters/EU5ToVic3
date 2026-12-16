@@ -39,3 +39,17 @@ TEST(EU5World_UnitTypeLoaderTests, CopyLoopsGiveNothing)
 
 	EXPECT_FALSE(loader.getCategory("a_one"));
 }
+
+TEST(EU5World_UnitTypeLoaderTests, CopiesFollowTheTypeTheyCopyWhenAModChangesIt)
+{
+	std::stringstream vanilla;
+	vanilla << "a_light_infantry = { category = army_light_infantry }\n";
+	vanilla << "a_hunters = { copy_from = a_light_infantry }\n";
+	std::stringstream mod;
+	mod << "a_light_infantry = { category = army_heavy_infantry }\n";
+	EU5::UnitTypeLoader loader;
+	loader.loadUnitTypes(vanilla);
+	loader.loadUnitTypes(mod);
+
+	EXPECT_EQ("army_heavy_infantry", loader.getCategory("a_hunters"));
+}

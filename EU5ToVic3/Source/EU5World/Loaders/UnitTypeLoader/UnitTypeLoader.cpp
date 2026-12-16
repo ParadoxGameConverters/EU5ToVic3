@@ -3,6 +3,7 @@
 #include "Log.h"
 #include "ParserHelpers.h"
 #include "UnitType.h"
+#include <ranges>
 #include <set>
 
 void EU5::UnitTypeLoader::loadUnitTypes(const commonItems::ModFilesystem& modFS)
@@ -12,6 +13,7 @@ void EU5::UnitTypeLoader::loadUnitTypes(const commonItems::ModFilesystem& modFS)
 		if (file.extension() == ".txt")
 			parseFile(file);
 	clearRegisteredKeywords();
+	resolveCategories();
 	Log(LogLevel::Info) << "<> " << copiedFrom.size() << " unit types loaded.";
 }
 
@@ -20,6 +22,7 @@ void EU5::UnitTypeLoader::loadUnitTypes(std::istream& theStream)
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
+	resolveCategories();
 }
 
 void EU5::UnitTypeLoader::registerKeys()
@@ -29,26 +32,38 @@ void EU5::UnitTypeLoader::registerKeys()
 		const UnitType theType(theStream);
 		copiedFrom[unitType] = theType.getCopyFrom();
 		if (!theType.getCategory().empty())
-			categories[unitType] = theType.getCategory();
+			ownCategories[unitType] = theType.getCategory();
 		else
-			categories.erase(unitType);
+			ownCategories.erase(unitType);
 	});
+}
+
+void EU5::UnitTypeLoader::resolveCategories()
+{
+	// Up each copy_from chain once, now that the mods have had their say. Loops in modded chains end where they started, with nothing.
+	categories.clear();
+	for (const auto& unitType: copiedFrom | std::views::keys)
+	{
+		std::set<std::string> seen;
+		auto current = unitType;
+		while (!current.empty() && seen.insert(current).second)
+		{
+			if (const auto& itr = ownCategories.find(current); itr != ownCategories.end())
+			{
+				categories.emplace(unitType, itr->second);
+				break;
+			}
+			const auto& copyItr = copiedFrom.find(current);
+			if (copyItr == copiedFrom.end())
+				break;
+			current = copyItr->second;
+		}
+	}
 }
 
 std::optional<std::string> EU5::UnitTypeLoader::getCategory(const std::string& unitType) const
 {
-	// Up the copy_from chain until someone says. Loops in modded chains end where they started.
-	std::set<std::string> seen;
-	auto current = unitType;
-	while (!current.empty() && !seen.contains(current))
-	{
-		if (const auto& itr = categories.find(current); itr != categories.end())
-			return itr->second;
-		seen.emplace(current);
-		const auto& copyItr = copiedFrom.find(current);
-		if (copyItr == copiedFrom.end())
-			break;
-		current = copyItr->second;
-	}
+	if (const auto& itr = categories.find(unitType); itr != categories.end())
+		return itr->second;
 	return std::nullopt;
 }
