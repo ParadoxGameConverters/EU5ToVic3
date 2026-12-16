@@ -66,7 +66,7 @@ TEST(EU5World_FlagDefinitionLoaderTests, simpleTriggersAreUnderstood)
 
 TEST(EU5World_FlagDefinitionLoaderTests, triggersWeCantEvaluateAreNeverValid)
 {
-	// We'd rather fly the plain flag than one meant for owning Paris.
+	// We'd rather use the plain flag than one meant for owning Paris.
 	std::stringstream input;
 	input << "FRA = {\n";
 	input << "\tflag_definition = { coa = FRA priority = 1 }\n";

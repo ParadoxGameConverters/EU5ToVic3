@@ -507,7 +507,7 @@ void EU5::CountryManager::flagCustomColors(const CountrySetupLoader& countrySetu
 		if (!country->getColor())
 			continue;
 
-		// Our own tag first, then whatever we fly or are defined as - those change on formations and such.
+		// Our own tag first, then the flag we use and what we're defined as - those change on formations and such.
 		bool known = false;
 		bool matched = false;
 		for (const auto& key: {country->getTag(), country->getFlagKey(), country->getDefinition()})

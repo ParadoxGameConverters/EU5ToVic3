@@ -70,7 +70,7 @@ std::shared_ptr<EU5::CoatOfArms> EU5::CoatOfArmsLoader::getCoatOfArms(const std:
 
 void EU5::CoatOfArmsLoader::registerKeys()
 {
-	registerKeyword("template", commonItems::ignoreItem); // Random generation templates. Not coats, and no country flies them.
+	registerKeyword("template", commonItems::ignoreItem); // Random generation templates. Not coats, and no country uses them.
 	registerRegex(commonItems::catchallRegex, [this](const std::string& key, std::istream& theStream) {
 		const auto coa = std::make_shared<CoatOfArms>(theStream);
 		if (coa->foundScalar())
@@ -93,7 +93,7 @@ void EU5::CoatOfArmsLoader::registerDynamicKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& ID, std::istream& theStream) {
-		// Coats nobody flies any more may be left as 123=none: a lone value where the block should be.
+		// Coats nobody uses any more may be left as 123=none: a lone value where the block should be.
 		const auto coa = std::make_shared<CoatOfArms>(theStream);
 		if (coa->foundScalar())
 			return;

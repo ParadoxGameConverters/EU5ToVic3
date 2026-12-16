@@ -231,7 +231,7 @@ bool V3::FlagCrafter::tryAssigningEU5Flag(const std::shared_ptr<Country>& countr
 		return false;
 	country->addFlag(Default, *coaKey);
 
-	// Would EU5 fly something else for another government? Then so will Vic3. What we fly now is what we'd fly under our own government.
+	// Would EU5 use another coat under another government? Then so will Vic3. The one we use now is the one for our own government.
 	for (const auto& [government, flagType]:
 		 std::vector<std::pair<std::string, FLAGTYPE>>{{"republic", Republic}, {"monarchy", Monarchy}, {"theocracy", Theocracy}})
 	{
@@ -250,7 +250,7 @@ bool V3::FlagCrafter::tryAssigningEU5Flag(const std::shared_ptr<Country>& countr
 			country->addFlag(flagType, *variantCoA);
 	}
 
-	// Vic3's four: a monarchy flies the coat as it is, the rest we craft from it if EU5 has nothing better.
+	// Vic3's four: a monarchy uses the coat as it is, the rest we craft from it if EU5 has nothing better.
 	country->addFlag(Monarchy, *coaKey);
 	for (const auto flagType: {Republic, Communist, Fascist})
 		if (!country->getFlags().contains(flagType))
