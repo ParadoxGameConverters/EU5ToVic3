@@ -101,6 +101,13 @@ class FlagCrafter
 		 const std::vector<double>& position,
 		 double scale) const;
 
+	[[nodiscard]] static EU5::CoAContext getVariantContext(const EU5::CoAContext& context, const std::string& government);
+	[[nodiscard]] std::optional<std::string> importVariantCoA(const std::string& flagKey,
+		 const std::string& eu5Key,
+		 const EU5::CoAContext& variantContext,
+		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
+		 const EU5::FlagDefinitionLoader& flagDefinitionLoader,
+		 const commonItems::Color::Factory& eu5ColorFactory);
 	[[nodiscard]] std::optional<std::string> importEU5CoA(const std::string& eu5Key,
 		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
 		 const commonItems::Color::Factory& eu5ColorFactory);
