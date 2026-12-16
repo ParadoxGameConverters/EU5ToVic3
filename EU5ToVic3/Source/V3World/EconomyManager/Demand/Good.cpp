@@ -1,4 +1,6 @@
 #include "Good.h"
+#include "CommonRegexes.h"
+#include "ParserHelpers.h"
 
 V3::Good::Good(std::istream& theStream)
 {
@@ -15,5 +17,5 @@ void V3::Good::registerKeys()
 	registerKeyword("local", [this](std::istream& theStream) {
 		local = "yes" == commonItems::getString(theStream);
 	});
-	IgnoreUnregisteredItems();
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

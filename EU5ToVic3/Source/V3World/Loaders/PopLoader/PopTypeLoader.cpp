@@ -1,4 +1,6 @@
 #include "PopTypeLoader.h"
+#include "CommonRegexes.h"
+#include "ParserHelpers.h"
 
 void V3::PopTypeLoader::loadPopTypes(const commonItems::ModFilesystem& modFS)
 {
@@ -34,5 +36,5 @@ void V3::PopTypeLoader::registerKeys()
 		popType.setType(type);
 		popTypes.emplace(type, popType);
 	});
-	IgnoreUnregisteredItems();
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

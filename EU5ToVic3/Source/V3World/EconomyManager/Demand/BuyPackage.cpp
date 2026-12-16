@@ -1,4 +1,6 @@
 #include "BuyPackage.h"
+#include "CommonRegexes.h"
+#include "ParserHelpers.h"
 
 V3::BuyPackage::BuyPackage(std::istream& theStream)
 {
@@ -12,10 +14,10 @@ void V3::BuyPackage::registerKeys()
 	goodsParser.registerRegex("popneed_.*", [this](const std::string& popneed, std::istream& theStream) {
 		popneedMap.emplace(popneed, commonItems::getInt(theStream));
 	});
-	goodsParser.IgnoreUnregisteredItems();
+	goodsParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	registerKeyword("goods", [this](std::istream& theStream) {
 		goodsParser.parseStream(theStream);
 	});
-	IgnoreUnregisteredItems();
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

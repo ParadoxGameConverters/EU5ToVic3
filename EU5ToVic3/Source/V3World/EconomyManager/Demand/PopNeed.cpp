@@ -1,4 +1,6 @@
 #include "PopNeed.h"
+#include "CommonRegexes.h"
+#include "ParserHelpers.h"
 
 V3::PopNeed::PopNeed(std::istream& theStream)
 {
@@ -21,7 +23,7 @@ void V3::PopNeed::registerKeys()
 	goodsParser.registerKeyword("min_supply_share", [this](std::istream& theStream) {
 		goodsFulfillmentBuilder.minShare = commonItems::getDouble(theStream);
 	});
-	goodsParser.IgnoreUnregisteredItems();
+	goodsParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	registerKeyword("default", [this](std::istream& theStream) {
 		defaultGood = commonItems::getString(theStream);
@@ -31,5 +33,5 @@ void V3::PopNeed::registerKeys()
 		goodsFulfillment.emplace(goodsFulfillmentBuilder.good, goodsFulfillmentBuilder);
 		goodsFulfillmentBuilder = {};
 	});
-	IgnoreUnregisteredItems();
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

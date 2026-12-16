@@ -1,4 +1,6 @@
 #include "Ownership.h"
+#include "CommonRegexes.h"
+#include "ParserHelpers.h"
 
 V3::Ownership::Ownership(std::istream& theStream)
 {
@@ -21,5 +23,5 @@ void V3::Ownership::registerKeys()
 	registerKeyword("recognized", [this](std::istream& theStream) {
 		ownership.recognized = commonItems::getString(theStream) == "yes";
 	});
-	IgnoreUnregisteredItems();
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

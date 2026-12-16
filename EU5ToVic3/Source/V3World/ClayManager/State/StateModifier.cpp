@@ -19,7 +19,7 @@ void V3::StateModifier::registerKeys()
 	modifierUnwrapper.registerKeyword("modifier", [this](std::istream& theStream) {
 		parseStream(theStream);
 	});
-	modifierUnwrapper.IgnoreUnregisteredItems();
+	modifierUnwrapper.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	registerRegex("state_building_[a-zA-Z_]+_max_level_add", [this](const std::string& modifier, std::istream& theStream) {
 		const std::regex pattern("state_building_([a-zA-Z_]+)_max_level_add");

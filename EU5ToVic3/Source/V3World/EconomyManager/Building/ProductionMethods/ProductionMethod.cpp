@@ -24,7 +24,7 @@ void V3::ProductionMethod::registerKeys()
 	scalingParser.registerRegex("building_employment_\\w+_add", [this](const std::string& employmentType, std::istream& theStream) {
 		employment.emplace(getType(employmentType), commonItems::getInt(theStream));
 	});
-	scalingParser.IgnoreUnregisteredItems();
+	scalingParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	modifiersParser.registerKeyword("workforce_scaled", [this](std::istream& theStream) {
 		scalingParser.parseStream(theStream);
@@ -32,7 +32,7 @@ void V3::ProductionMethod::registerKeys()
 	modifiersParser.registerKeyword("level_scaled", [this](std::istream& theStream) {
 		scalingParser.parseStream(theStream);
 	});
-	modifiersParser.IgnoreUnregisteredItems();
+	modifiersParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	registerKeyword("unlocking_technologies", [this](std::istream& theStream) {
 		for (const auto& tech: commonItems::getStrings(theStream))
