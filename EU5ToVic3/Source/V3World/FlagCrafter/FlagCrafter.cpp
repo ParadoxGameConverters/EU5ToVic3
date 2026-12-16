@@ -214,6 +214,7 @@ bool V3::FlagCrafter::tryAssigningEU5Flag(const std::shared_ptr<Country>& countr
 	auto context = baseContext;
 	context.governmentType = sourceCountry->getGovernmentType();
 	context.countryRank = sourceCountry->getCountryRank();
+	context.reforms = sourceCountry->getReforms();
 
 	// The game: valid definition from the list of that name, or the flag key itself as the coat. We add the tag, for broken saves.
 	std::optional<std::string> coaKey;
@@ -235,19 +236,11 @@ bool V3::FlagCrafter::tryAssigningEU5Flag(const std::shared_ptr<Country>& countr
 	for (const auto& [government, flagType]:
 		 std::vector<std::pair<std::string, FLAGTYPE>>{{"republic", Republic}, {"monarchy", Monarchy}, {"theocracy", Theocracy}})
 	{
-		if (government == context.governmentType)
-		{
-			if (flagType != Theocracy)
-				country->addFlag(flagType, *coaKey);
-			continue;
-		}
-		auto variantContext = context;
-		variantContext.governmentType = government;
-		const auto& variantKey = flagDefinitionLoader.getCoAKey(flagKey, variantContext);
-		if (!variantKey || *variantKey == eu5Key)
-			continue;
-		if (const auto& variantCoA = importEU5CoA(*variantKey, coatOfArmsLoader, eu5ColorFactory); variantCoA)
+		const auto& variantContext = getVariantContext(context, government);
+		if (const auto& variantCoA = importVariantCoA(flagKey, eu5Key, variantContext, coatOfArmsLoader, flagDefinitionLoader, eu5ColorFactory); variantCoA)
 			country->addFlag(flagType, *variantCoA);
+		else if (government == context.governmentType && flagType != Theocracy)
+			country->addFlag(flagType, *coaKey);
 	}
 
 	// Vic3's four: a monarchy uses the coat as it is, the rest we craft from it if EU5 has nothing better.
@@ -258,6 +251,34 @@ bool V3::FlagCrafter::tryAssigningEU5Flag(const std::shared_ptr<Country>& countr
 				country->addFlag(flagType, *variant);
 
 	return true;
+}
+
+EU5::CoAContext V3::FlagCrafter::getVariantContext(const EU5::CoAContext& context, const std::string& government)
+{
+	// Vic3 starts in 1836, and its republics look like EU5's revolutionary ones: a tricolor rather than a medieval civic flag. So the republic
+	// asks for the revolutionary_republic reform, and the others leave it out - a revolutionary republic turned monarchy or theocracy
+	// doesn't keep the tricolor. Coats with no revolutionary flag fall through to the plain republican one.
+	auto variantContext = context;
+	variantContext.governmentType = government;
+	if (government == "republic")
+		variantContext.reforms.emplace("revolutionary_republic");
+	else
+		variantContext.reforms.erase("revolutionary_republic");
+	return variantContext;
+}
+
+std::optional<std::string> V3::FlagCrafter::importVariantCoA(const std::string& flagKey,
+	 const std::string& eu5Key,
+	 const EU5::CoAContext& variantContext,
+	 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
+	 const EU5::FlagDefinitionLoader& flagDefinitionLoader,
+	 const commonItems::Color::Factory& eu5ColorFactory)
+{
+	// The coat EU5 would use there, unless it's the one we use already.
+	const auto& variantKey = flagDefinitionLoader.getCoAKey(flagKey, variantContext);
+	if (!variantKey || *variantKey == eu5Key)
+		return std::nullopt;
+	return importEU5CoA(*variantKey, coatOfArmsLoader, eu5ColorFactory);
 }
 
 std::optional<std::pair<V3::Emblem, bool>> V3::FlagCrafter::getMainCharge(const CoatOfArms& coa) const

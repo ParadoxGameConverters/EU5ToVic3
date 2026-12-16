@@ -19,9 +19,11 @@
  *  2. A flag_code from country_mappings.txt that names a Vic3 coat of arms gets used.
  *  3. The EU5 country's own coat of arms: the save's flag key, through EU5's flag definition lists as far as we can evaluate them, into a
  *     coat of arms that we translate to Vic3 (and its subs' parents with it). If EU5 would show a different coat for a monarchy, a republic
- *     or a theocracy, those become Vic3 flag variants with Vic3's own government triggers. Every carried coat gets the four Vic3 variants
- *     as well: monarchy and republic (EU5's own if it has one, otherwise a tricolor of the coat's colors with its main charge), and
- *     communist and fascist, crafted from the coat's colors and charge.
+ *     or a theocracy, those become Vic3 flag variants with Vic3's own government triggers. For the republic, EU5's revolutionary republic
+ *     flag (Alba's Napoleonic tricolor rather than its civic cross) comes first, as Vic3's republics are 19th century ones. A country that
+ *     is a revolutionary republic in the save uses that flag from the start anyway. Every carried coat gets the four Vic3 variants as
+ *     well: monarchy and republic (EU5's own if it has one, otherwise a tricolor of the coat's colors with its main charge), and communist
+ *     and fascist, crafted from the coat's colors and charge.
  *  4. Anyone still flagless (generated decentralized nations, broken saves) gets a plain coat made from their map color. Never nothing.
  *
  * Translating a coat: patterns and emblems Vic3 has by name stay. If Vic3 has it under another extension (pattern_solid.dds vs .tga) we
@@ -99,6 +101,13 @@ class FlagCrafter
 		 const std::vector<double>& position,
 		 double scale) const;
 
+	[[nodiscard]] static EU5::CoAContext getVariantContext(const EU5::CoAContext& context, const std::string& government);
+	[[nodiscard]] std::optional<std::string> importVariantCoA(const std::string& flagKey,
+		 const std::string& eu5Key,
+		 const EU5::CoAContext& variantContext,
+		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
+		 const EU5::FlagDefinitionLoader& flagDefinitionLoader,
+		 const commonItems::Color::Factory& eu5ColorFactory);
 	[[nodiscard]] std::optional<std::string> importEU5CoA(const std::string& eu5Key,
 		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
 		 const commonItems::Color::Factory& eu5ColorFactory);
