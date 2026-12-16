@@ -15,7 +15,7 @@ void V3::FlagNameLoader::loadKnownFlags(const commonItems::ModFilesystem& modFS,
 		std::ifstream fileStream(file);
 		std::stringstream script;
 		script << fileStream.rdbuf();
-		std::stringstream resolvedStream(EU5::resolveScriptedVariables(script.str()));
+		std::stringstream resolvedStream(EU5::resolveScriptedVariables(script.str(), file.string()));
 		commonItems::absorbBOM(resolvedStream);
 		parseStream(resolvedStream);
 	}
@@ -26,7 +26,7 @@ void V3::FlagNameLoader::loadKnownFlags(std::istream& theStream)
 {
 	std::stringstream script;
 	script << theStream.rdbuf();
-	std::stringstream resolvedStream(EU5::resolveScriptedVariables(script.str()));
+	std::stringstream resolvedStream(EU5::resolveScriptedVariables(script.str(), "flag name stream"));
 	registerKeys();
 	parseStream(resolvedStream);
 	clearRegisteredKeywords();

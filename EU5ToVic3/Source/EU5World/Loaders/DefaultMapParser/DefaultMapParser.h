@@ -8,6 +8,16 @@
 /* in_game/map_data/default.map tells us which locations are water, which are impassable and which can never be owned, by name.
  * It also names the ports file (ports.csv), which lists every land location that has a port and the sea zone it opens to.
  * That's our "coastal".
+ *
+ * Nothing else in the game says this. location_templates.txt gives every location a topography (ocean, lakes, mountain_wasteland...),
+ * and the topography types in common/topography carry is_lake, but no flag for water, impassable or ownable. The two mostly agree, and
+ * where they don't, we take default.map's word, as it's the only one of the two that is about this at all:
+ *		nwetwe_salt_pan		salt_pans (is_lake) in the template, impassable_mountains here: dry land nobody crosses.
+ *		patos_lagoon			lakes in the template, sea_zones here: the lagoon opens to the Atlantic.
+ *		xonuu, ust_nera...	mountain_wasteland in the template, in no list here: land like any other.
+ * default.map also lists 47 locations as both sea_zones and impassable_mountains (ocean_wasteland in the template). They
+ * are both, and everyone downstream asks about water first. A few names appear twice in one list (sabine_lake under lakes); sets don't
+ * mind.
  */
 
 namespace EU5

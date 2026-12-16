@@ -33,7 +33,7 @@ void EU5::CultureLoader::loadCultures(const commonItems::ModFilesystem& modFS, c
 	verifyCultures();
 
 	Log(LogLevel::Info) << "<> " << cultures.size() << " cultures, " << cultureGroupNames.size() << " culture groups, " << languages.size() << " languages, "
-							  << dialectLanguages.size() << " dialects and " << languageFamilies.size() << " language families loaded.";
+							  << dialectLanguages.size() << " dialects and " << languageFamilyColors.size() << " language families loaded.";
 }
 
 void EU5::CultureLoader::loadCultures(std::istream& theStream, const commonItems::Color::Factory& colorFactory)
@@ -70,7 +70,7 @@ void EU5::CultureLoader::registerKeys(const commonItems::Color::Factory& colorFa
 	// Every entry in every one of these files is supposed to be a block. Modded files are not always what they're supposed to be,
 	// and a "culture = none" comes to us as a lone value, which we skip.
 	registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& cultureName, std::istream& theStream) {
-		const CultureParser newCulture(theStream, colorFactory);
+		const CultureParser newCulture(theStream, colorFactory, "Culture " + cultureName);
 		if (newCulture.foundScalar())
 		{
 			Log(LogLevel::Warning) << "Culture " << cultureName << " is not a block (" << *newCulture.getScalar() << "). Ignoring.";
@@ -92,7 +92,7 @@ void EU5::CultureLoader::registerKeys(const commonItems::Color::Factory& colorFa
 	});
 
 	languagesParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& languageName, std::istream& theStream) {
-		const LanguageParser newLanguage(theStream, colorFactory);
+		const LanguageParser newLanguage(theStream, colorFactory, "Language " + languageName);
 		if (newLanguage.foundScalar())
 		{
 			Log(LogLevel::Warning) << "Language " << languageName << " is not a block (" << *newLanguage.getScalar() << "). Ignoring.";
@@ -105,13 +105,13 @@ void EU5::CultureLoader::registerKeys(const commonItems::Color::Factory& colorFa
 
 	languageFamiliesParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& familyName, std::istream& theStream) {
 		// Families are a color and nothing else. A language parser will do just fine for a color.
-		const LanguageParser newFamily(theStream, colorFactory);
+		const LanguageParser newFamily(theStream, colorFactory, "Language family " + familyName);
 		if (newFamily.foundScalar())
 		{
 			Log(LogLevel::Warning) << "Language family " << familyName << " is not a block (" << *newFamily.getScalar() << "). Ignoring.";
 			return;
 		}
-		languageFamilies[familyName] = newFamily.getColor();
+		languageFamilyColors[familyName] = newFamily.getColor();
 	});
 }
 
@@ -151,14 +151,18 @@ void EU5::CultureLoader::verifyCultures()
 	}
 
 	for (const auto& [languageName, language]: languages)
-		if (!language.getFamily().empty() && !languageFamilies.contains(language.getFamily()))
+		if (!language.getFamily().empty() && !languageFamilyColors.contains(language.getFamily()))
 			Log(LogLevel::Warning) << "Language " << languageName << " belongs to an unknown language family " << language.getFamily() << ".";
 }
 
 void EU5::CultureLoader::injectSaveCultures(const std::map<int, std::shared_ptr<SaveCulture>>& saveCultures)
 {
-	// A save culture is its culture_definition (italian_group stems from acciaioli_bank_culture) with its own language and color. A merged
-	// one also belongs to the group it merged, first and foremost, so that the group rules catch it whatever its definition says.
+	// Cultures the game made at runtime aren't in the installation, so we build them from what the save says. Take the save's
+	//		2087={ name="italian_group" culture_definition=acciaioli_bank_culture language=tuscan_dialect merged_culture_group=italian_group }
+	// italian_group starts out as a copy of acciaioli_bank_culture, its culture_definition, and takes the save's language and color over
+	// that one's. Because it came from merging the whole italian_group, that group goes first in its list of culture groups, ahead of
+	// whatever groups acciaioli_bank_culture has. That way culture_map.txt rules with eu5group = italian_group catch it, and
+	// getClosestCultureGroup keeps it with italian_group on a tie.
 	auto counter = 0;
 	auto rootless = 0;
 	auto unknownGroups = 0;
@@ -230,7 +234,9 @@ std::string EU5::CultureLoader::getClosestCultureGroup(const std::string& cultur
 	if (cultureItr == cultures.end() || cultureItr->second.getCultureGroups().empty())
 		return culture;
 
-	// Fewest members wins, and on a tie the one listed first. A merged culture lists the group it merged first, so it stays with it.
+	// Fewest members wins, and on a tie the one listed first. In vanilla, breton is in celtic_group (6 cultures) and french_group (21), so
+	// it's a Celt. mongolian_culture is in mongolian_group and steppe_group, 12 each, and goes with mongolian_group, listed first. A merged
+	// culture lists the group it merged first, so it stays with it.
 	std::string closestGroup;
 	auto closestSize = std::numeric_limits<size_t>::max();
 	for (const auto& group: cultureItr->second.getCultureGroups())
@@ -258,7 +264,7 @@ void EU5::CultureLoader::loadNativeCultures(const commonItems::ModFilesystem& mo
 	}
 	loadNativeCultures(templatesStream);
 	templatesStream.close();
-	Log(LogLevel::Info) << "<> " << nativeCultures.size() << " locations know their natives.";
+	Log(LogLevel::Info) << "<> " << locationNativeCultures.size() << " locations know their natives.";
 }
 
 void EU5::CultureLoader::loadNativeCultures(std::istream& theStream)
@@ -266,7 +272,7 @@ void EU5::CultureLoader::loadNativeCultures(std::istream& theStream)
 	nativesParser.registerRegex(commonItems::catchallRegex, [this](const std::string& location, std::istream& theStream) {
 		const LocationTemplate locationTemplate(theStream);
 		if (!locationTemplate.getCulture().empty()) // Lakes, seas and wastelands have nobody.
-			nativeCultures[location] = locationTemplate.getCulture();
+			locationNativeCultures[location] = locationTemplate.getCulture();
 	});
 	commonItems::absorbBOM(theStream); // Otherwise the first location carries the BOM in its name and nobody finds its natives.
 	nativesParser.parseStream(theStream);
@@ -285,7 +291,8 @@ std::optional<std::string> EU5::CultureLoader::getLanguage(const std::string& cu
 	if (const auto& dialectItr = dialectLanguages.find(language); dialectItr != dialectLanguages.end())
 		return dialectItr->second;
 
-	// A language we've never heard of. We could return it as is, but nothing downstream would know what to do with it.
+	// A language we've never heard of, so a broken or missing mod (verifyCultures already warned). The mapping files could still match it
+	// by name, but we survive broken mods, we don't cater to them: the culture gets by on its culture groups.
 	return std::nullopt;
 }
 

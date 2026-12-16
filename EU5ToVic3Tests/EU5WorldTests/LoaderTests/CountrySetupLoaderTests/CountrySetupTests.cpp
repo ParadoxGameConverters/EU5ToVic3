@@ -5,7 +5,7 @@
 TEST(EU5World_CountrySetupTests, primitivesDefaultToBlank)
 {
 	std::stringstream input;
-	const EU5::CountrySetup setup(input, commonItems::Color::Factory());
+	const EU5::CountrySetup setup(input, commonItems::Color::Factory(), "Country FRA");
 
 	EXPECT_FALSE(setup.getColor());
 	EXPECT_FALSE(setup.getSecondaryColor());
@@ -25,7 +25,7 @@ TEST(EU5World_CountrySetupTests, setupCanBeLoaded)
 	input << "difficulty = 3\n";
 	commonItems::Color::Factory colorFactory;
 	colorFactory.addNamedColor("map_FRA", commonItems::Color(std::array{20, 50, 210}));
-	const EU5::CountrySetup setup(input, colorFactory);
+	const EU5::CountrySetup setup(input, colorFactory, "Country FRA");
 
 	ASSERT_TRUE(setup.getColor());
 	EXPECT_EQ("= rgb { 20 50 210 }", setup.getColor()->outputRgb());
@@ -45,14 +45,14 @@ TEST(EU5World_CountrySetupTests, brokenColorsAreDroppedWithWarnings)
 	std::stringstream log;
 	auto* coutBuffer = std::cout.rdbuf();
 	std::cout.rdbuf(log.rdbuf());
-	const EU5::CountrySetup setup(input, commonItems::Color::Factory());
+	const EU5::CountrySetup setup(input, commonItems::Color::Factory(), "Country FRA");
 	std::cout.rdbuf(coutBuffer);
 
 	EXPECT_FALSE(setup.getColor());
 	EXPECT_FALSE(setup.getSecondaryColor());
 	EXPECT_EQ("french", setup.getCulture());
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country color is broken: map_nonexistent was not a cached color"));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country secondary color is broken: Color has wrong number of components"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country FRA color is broken: map_nonexistent was not a cached color"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country FRA secondary color is broken: Color has wrong number of components"));
 }
 
 TEST(EU5World_CountrySetupTests, outOfRangeColorsAreClampedQuietly)
@@ -66,7 +66,7 @@ TEST(EU5World_CountrySetupTests, outOfRangeColorsAreClampedQuietly)
 	std::stringstream log;
 	auto* coutBuffer = std::cout.rdbuf();
 	std::cout.rdbuf(log.rdbuf());
-	const EU5::CountrySetup setup(input, commonItems::Color::Factory());
+	const EU5::CountrySetup setup(input, commonItems::Color::Factory(), "Country FRA");
 	std::cout.rdbuf(coutBuffer);
 
 	ASSERT_TRUE(setup.getColor());

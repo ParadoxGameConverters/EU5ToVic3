@@ -5,7 +5,7 @@
 TEST(EU5World_CoatOfArmsTests, primitivesDefaultToBlank)
 {
 	std::stringstream input;
-	const EU5::CoatOfArms coa(input);
+	const EU5::CoatOfArms coa(input, "Coat of arms SWE");
 
 	EXPECT_TRUE(coa.getPattern().empty());
 	EXPECT_TRUE(coa.getColors().empty());
@@ -31,7 +31,7 @@ TEST(EU5World_CoatOfArmsTests, coatOfArmsCanBeLoaded)
 	input << "\tinstance = { position = { 0.75 0.5 } }\n";
 	input << "}\n";
 	input << "textured_emblem = { texture = \"te_seal.dds\" }\n";
-	const EU5::CoatOfArms coa(input);
+	const EU5::CoatOfArms coa(input, "Coat of arms SWE");
 
 	EXPECT_EQ("pattern_solid.dds", coa.getPattern());
 	EXPECT_THAT(coa.getColors(),
@@ -64,7 +64,7 @@ TEST(EU5World_CoatOfArmsTests, subsAreCoatsOfArmsWithParents)
 	input << "\tinstance = { offset = { 0.0 0.5 } scale = { 0.5 0.5 } }\n";
 	input << "\tsub = { parent = \"sub_border\" }\n"; // A bit of recursion.
 	input << "}\n";
-	const EU5::CoatOfArms coa(input);
+	const EU5::CoatOfArms coa(input, "Coat of arms SWE");
 
 	ASSERT_EQ(1, coa.getSubs().size());
 	const auto& sub = *coa.getSubs()[0];
@@ -84,7 +84,7 @@ TEST(EU5World_CoatOfArmsTests, literalColorsAreSpelledOutAsRgb)
 	input << "color2 = hsv360 { 0 0 100 }\n";
 	input << "color3 = hsv { 0.333333 1.0 1.0 }\n";
 	input << "colored_emblem = { texture = \"ce_lion.dds\" color1 = rgb { 0 0 255 } }\n";
-	const EU5::CoatOfArms coa(input);
+	const EU5::CoatOfArms coa(input, "Coat of arms SWE");
 
 	EXPECT_THAT(coa.getColors(),
 		 testing::UnorderedElementsAre(testing::Pair("color1", "rgb { 255 0 0 }"),
@@ -107,7 +107,7 @@ TEST(EU5World_CoatOfArmsTests, templateListsAndBrokenColorsAreIgnored)
 	input << "color3 = \"white\"\n";		 // still read after all that.
 	input << "colored_emblem = { texture = list \"charge\" color1 = \"red\" }\n";
 	input << "pancakes = { 1 2 3 }\n"; // whatever this is.
-	const EU5::CoatOfArms coa(input);
+	const EU5::CoatOfArms coa(input, "Coat of arms SWE");
 	std::cout.rdbuf(stdOutBuf);
 
 	EXPECT_TRUE(coa.getPattern().empty());
@@ -115,5 +115,5 @@ TEST(EU5World_CoatOfArmsTests, templateListsAndBrokenColorsAreIgnored)
 	ASSERT_EQ(1, coa.getColoredEmblems().size());
 	EXPECT_TRUE(coa.getColoredEmblems()[0].getTexture().empty());
 	EXPECT_THAT(coa.getColoredEmblems()[0].getColors(), testing::ElementsAre(testing::Pair("color1", "red")));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Coat of arms color rgb { 255 0 } is broken"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Coat of arms SWE color rgb { 255 0 } is broken"));
 }

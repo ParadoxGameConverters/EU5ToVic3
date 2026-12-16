@@ -49,7 +49,6 @@ TEST(EU5World_ReligionLoaderTests, religionsCanBeLoadedFromStreams)
 	EXPECT_EQ("catholic", catholic->name);
 	EXPECT_EQ("christian", catholic->group);
 	EXPECT_EQ("= rgb { 204 204 0 }", catholic->color->outputRgb());
-	EXPECT_THAT(catholic->tags, testing::UnorderedElementsAre("christian_gfx"));
 
 	EXPECT_EQ("= rgb { 200 200 10 }", loader.getReligionGroups().at("christian").color->outputRgb());
 	EXPECT_FALSE(loader.getReligionGroups().at("muslim").color);
@@ -116,8 +115,6 @@ TEST(EU5World_ReligionLoaderTests, religionsCanBeLoadedFromInstallation)
 	EXPECT_EQ(2, loader.getReligionGroups().size());
 	EXPECT_EQ("christian", loader.getGroupForReligion("catholic"));
 	EXPECT_EQ("= rgb { 204 204 0 }", loader.getReligion("catholic")->color->outputRgb());
-	EXPECT_THAT(loader.getReligion("catholic")->tags, testing::UnorderedElementsAre("catholic_gfx", "western_christian_gfx", "christian_gfx", "abrahamic_gfx"));
-	EXPECT_EQ("church_slavonic_language", loader.getReligion("bogomilism")->language);
 }
 
 TEST(EU5World_ReligionLoaderTests, installationIsVerifiedAndPatchedUp)
@@ -139,6 +136,7 @@ TEST(EU5World_ReligionLoaderTests, installationIsVerifiedAndPatchedUp)
 
 	// sunni has no color, and muslim's color is broken.
 	EXPECT_FALSE(loader.getReligion("sunni")->color);
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Religion group muslim color is broken"));
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Religion sunni has no color, and neither does its group."));
 
 	// pastafarian points to a group that doesn't exist.

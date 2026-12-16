@@ -29,7 +29,7 @@ class CoatOfArms: commonItems::parser
 {
   public:
 	CoatOfArms() = default;
-	explicit CoatOfArms(std::istream& theStream);
+	CoatOfArms(std::istream& theStream, const std::string& description); // "Coat of arms FRA", for warnings
 
 	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
 	using commonItems::parser::getScalar;
@@ -43,7 +43,7 @@ class CoatOfArms: commonItems::parser
 	[[nodiscard]] const auto& getParent() const { return parent; }
 
   private:
-	void registerKeys();
+	void registerKeys(const std::string& description);
 
 	std::string pattern;								 // pattern_solid.dds. Empty if missing or a template list.
 	std::map<std::string, std::string> colors; // color1 -> "red". Up to color5.

@@ -18,7 +18,7 @@ void EU5::FlagDefinitionLoader::loadFlagDefinitions(const commonItems::ModFilesy
 			std::ifstream fileStream(file);
 			std::stringstream script;
 			script << fileStream.rdbuf();
-			std::stringstream resolvedStream(resolveScriptedVariables(script.str()));
+			std::stringstream resolvedStream(resolveScriptedVariables(script.str(), file.string()));
 			commonItems::absorbBOM(resolvedStream);
 			parseStream(resolvedStream);
 		}
@@ -31,7 +31,7 @@ void EU5::FlagDefinitionLoader::loadFlagDefinitions(std::istream& theStream)
 {
 	std::stringstream script;
 	script << theStream.rdbuf();
-	std::stringstream resolvedStream(resolveScriptedVariables(script.str()));
+	std::stringstream resolvedStream(resolveScriptedVariables(script.str(), "flag definition stream"));
 	registerKeys();
 	parseStream(resolvedStream);
 	clearRegisteredKeywords();

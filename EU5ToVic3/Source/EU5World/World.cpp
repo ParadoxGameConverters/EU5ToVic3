@@ -309,6 +309,18 @@ void EU5::World::locateUsedMods(std::istream& theStream, const Configuration& th
 			incomingMods.emplace_back(Mod(modName, ""));
 		Log(LogLevel::Info) << "---> " << modName << " (" << modVersion << ")";
 	}
+	// Only for debugging: a mod dropped mid-game may have brought definitions the save still points to, and they're gone now.
+	if (!modNames.getDroppedMods().empty())
+	{
+		Log(LogLevel::Debug) << "<> Savegame dropped " << modNames.getDroppedMods().size() << " mods along the way:";
+		for (const auto& [modName, modVersions]: modNames.getDroppedMods())
+		{
+			std::string versions;
+			for (const auto& modVersion: modVersions)
+				versions += (versions.empty() ? "" : ", ") + modVersion;
+			Log(LogLevel::Debug) << "---> " << modName << " [" << versions << "]";
+		}
+	}
 	if (incomingMods.empty())
 		return;
 

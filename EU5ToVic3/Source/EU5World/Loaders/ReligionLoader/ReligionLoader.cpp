@@ -44,7 +44,7 @@ void EU5::ReligionLoader::registerKeys(const commonItems::Color::Factory& colorF
 {
 	// A "catholic = none" comes to us as a lone value, which we skip.
 	registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& religionName, std::istream& theStream) {
-		const ReligionEntry religionEntry(theStream, colorFactory);
+		const ReligionEntry religionEntry(theStream, colorFactory, "Religion " + religionName);
 		if (religionEntry.foundScalar())
 		{
 			Log(LogLevel::Warning) << "Religion " << religionName << " is not a block (" << *religionEntry.getScalar() << "). Ignoring.";
@@ -53,14 +53,12 @@ void EU5::ReligionLoader::registerKeys(const commonItems::Color::Factory& colorF
 
 		Religion religion(religionName, religionEntry.getGroup());
 		religion.color = religionEntry.getColor();
-		religion.tags = religionEntry.getTags();
-		religion.language = religionEntry.getLanguage();
 		religions[religionName] = religion; // Mods override.
 	});
 
 	religionGroupsParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& groupName, std::istream& theStream) {
 		// A group block is a religion block without the group, more or less.
-		const ReligionEntry groupEntry(theStream, colorFactory);
+		const ReligionEntry groupEntry(theStream, colorFactory, "Religion group " + groupName);
 		if (groupEntry.foundScalar())
 		{
 			Log(LogLevel::Warning) << "Religion group " << groupName << " is not a block (" << *groupEntry.getScalar() << "). Ignoring.";

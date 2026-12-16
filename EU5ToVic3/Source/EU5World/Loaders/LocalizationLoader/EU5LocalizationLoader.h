@@ -19,6 +19,8 @@ class EU5LocalizationLoader
 	EU5LocalizationLoader() = default;
 
 	void loadLocalizations(const commonItems::ModFilesystem& modFS);
+
+	// For tests: one stream as one file, an ordinary one or one from a replace folder.
 	void loadLocalizations(std::istream& theStream);
 	void loadLocalizationsWithReplace(std::istream& theStream);
 
@@ -32,9 +34,7 @@ class EU5LocalizationLoader
 
 	[[nodiscard]] static std::optional<std::string> determineLanguageForFile(const std::string& text);
 	[[nodiscard]] static std::pair<std::string, std::string> determineKeyLocalisationPair(const std::string& text);
-	[[nodiscard]] static std::string removeUTF8BOM(const std::string& text);
 	[[nodiscard]] static bool isReplaceFile(const std::filesystem::path& fileName);
-	[[nodiscard]] static bool isUselessFile(const std::filesystem::path& fileName);
 
 	std::map<std::string, std::map<std::string, std::string>> localizations; // key, map<language, value>
 };

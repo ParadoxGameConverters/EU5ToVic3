@@ -3,8 +3,11 @@
 #include "Parser.h"
 #include <vector>
 
-/* A name list of a language: male_names = { name_john Hans "Jean Paul" weight = { value = 8 } trigger = { ... } }.
- * The same list can appear several times with different weights and triggers. We don't care for either, and they certainly aren't names.
+/* A name list of a language. Names come bare or quoted, even in one list - abenakian_language in 00_canada.txt has
+ *		female_names = { Kisos Maliazonis Azonis Malgelit "O'zalik" "O'nias" Sallot Sopi ... }
+ * and we take both, without the quotes. A name with a space would need them; vanilla has none.
+ * The same list can appear several times with different weights and triggers (weight = { value = 8 } trigger = { ... }). We don't care
+ * for either, and they certainly aren't names.
  */
 
 namespace EU5

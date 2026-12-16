@@ -15,7 +15,9 @@ class LanguageParser: commonItems::parser
 {
   public:
 	LanguageParser() = default;
-	LanguageParser(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
+	LanguageParser(std::istream& theStream,
+		 const commonItems::Color::Factory& colorFactory,
+		 const std::string& description); // "Language french_language", for warnings
 
 	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
 	using commonItems::parser::getScalar;
@@ -29,7 +31,7 @@ class LanguageParser: commonItems::parser
 	[[nodiscard]] const auto& getDialects() const { return dialects; }
 
   private:
-	void registerKeys(const commonItems::Color::Factory& colorFactory);
+	void registerKeys(const commonItems::Color::Factory& colorFactory, const std::string& description);
 
 	parser dialectsParser;
 

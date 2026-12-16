@@ -3,34 +3,27 @@
 #include "Log.h"
 #include "ParserHelpers.h"
 
-EU5::ReligionEntry::ReligionEntry(std::istream& theStream, const commonItems::Color::Factory& colorFactory)
+EU5::ReligionEntry::ReligionEntry(std::istream& theStream, const commonItems::Color::Factory& colorFactory, const std::string& description)
 {
-	registerKeys(colorFactory);
+	registerKeys(colorFactory, description);
 	parseStream(theStream);
 	clearRegisteredKeywords();
 }
 
-void EU5::ReligionEntry::registerKeys(const commonItems::Color::Factory& colorFactory)
+void EU5::ReligionEntry::registerKeys(const commonItems::Color::Factory& colorFactory, const std::string& description)
 {
 	registerKeyword("group", [this](std::istream& theStream) {
 		group = commonItems::getString(theStream);
 	});
-	registerKeyword("color", [this, &colorFactory](std::istream& theStream) {
+	registerKeyword("color", [this, &colorFactory, &description](std::istream& theStream) {
 		try
 		{
 			color = colorFactory.getColor(theStream);
 		}
 		catch (const std::exception& e)
 		{
-			Log(LogLevel::Warning) << "Religion color is broken: " << e.what();
+			Log(LogLevel::Warning) << description << " color is broken: " << e.what();
 		}
-	});
-	registerKeyword("tags", [this](std::istream& theStream) {
-		const auto& theTags = commonItems::getStrings(theStream);
-		tags.insert(theTags.begin(), theTags.end());
-	});
-	registerKeyword("language", [this](std::istream& theStream) {
-		language = commonItems::getString(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

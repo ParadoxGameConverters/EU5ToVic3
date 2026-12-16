@@ -1,4 +1,6 @@
 #include "DemandLoader.h"
+#include "CommonRegexes.h"
+#include "ParserHelpers.h"
 #include <ranges>
 
 void V3::DemandLoader::loadGoods(const commonItems::ModFilesystem& modFS)
@@ -82,7 +84,7 @@ void V3::DemandLoader::registerKeys()
 			Log(LogLevel::Warning) << "Bad stoi in common/buy_packages/. wealth_(##)";
 		}
 	});
-	IgnoreUnregisteredItems();
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
 void V3::DemandLoader::cacheGoodsNeedsMap()

@@ -1,4 +1,6 @@
 #include "PopType.h"
+#include "CommonRegexes.h"
+#include "ParserHelpers.h"
 
 V3::PopType::PopType(std::istream& theStream)
 {
@@ -21,5 +23,5 @@ void V3::PopType::registerKeys()
 	registerKeyword("consumption_mult", [this](std::istream& theStream) {
 		consumptionRate = commonItems::getDouble(theStream);
 	});
-	IgnoreUnregisteredItems();
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

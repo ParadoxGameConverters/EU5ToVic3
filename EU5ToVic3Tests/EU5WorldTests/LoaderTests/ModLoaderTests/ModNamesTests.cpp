@@ -43,7 +43,7 @@ TEST(EU5World_ModNamesTests, modsMissingWhenSavingAreKnownByTheirPath)
 	EXPECT_EQ(expected, modNames.getUsedMods());
 }
 
-TEST(EU5World_ModNamesTests, historyOfModsIsIgnored)
+TEST(EU5World_ModNamesTests, modsDroppedAlongTheWayAreKnownOnceEach)
 {
 	std::stringstream input;
 	input << "latest_mods_used={\n";
@@ -52,10 +52,21 @@ TEST(EU5World_ModNamesTests, historyOfModsIsIgnored)
 	input << "history_mods_used={\n";
 	input << "\t{\n";
 	input << "\t\t\"Dynasty Protection X Dynastieschutz\"=\"1.6.2\"\n";
+	input << "\t\t\"Urban Limit Reworked\"=\"1.2.1\"\n";
+	input << "\t}\n";
+	input << "\t{\n";
+	input << "\t\t\"Dynasty Protection X Dynastieschutz\"=\"1.6.3\"\n";
+	input << "\t\t\"C:/Program Files (x86)/Steam/steamapps/workshop/content/3450310/3600623918/\"=\"0.0.0\"\n";
 	input << "\t}\n";
 	input << "}\n";
 	const EU5::ModNames modNames(input);
 
 	const std::vector<std::pair<std::string, std::string>> expected{{"Urban Limit Reworked", "1.2.2"}};
 	EXPECT_EQ(expected, modNames.getUsedMods());
+
+	// Urban Limit Reworked is still on, Dynasty Protection is gone, in both versions it had.
+	const std::map<std::string, std::set<std::string>> expectedDropped{
+		 {"C:/Program Files (x86)/Steam/steamapps/workshop/content/3450310/3600623918/", {"0.0.0"}},
+		 {"Dynasty Protection X Dynastieschutz", {"1.6.2", "1.6.3"}}};
+	EXPECT_EQ(expectedDropped, modNames.getDroppedMods());
 }

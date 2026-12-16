@@ -4,7 +4,7 @@
 #include "Parser.h"
 #include <map>
 
-/* in_game/common/unit_types: 70-odd regiment and ship types, nearly all copied from age templates (a_hunters copies
+/* in_game/common/unit_types: 400-odd regiment and ship types, nearly all copied from age templates (a_hunters copies
  * a_age_5_absolutism_light_infantry, which copies a_light_infantry, which has the category). We only want the category:
  * army_light_infantry, army_heavy_cavalry, navy_heavy_ship and such.
  */
@@ -24,9 +24,11 @@ class UnitTypeLoader: commonItems::parser
 
   private:
 	void registerKeys();
+	void resolveCategories();
 
-	std::map<std::string, std::string> categories; // only those that say it themselves.
+	std::map<std::string, std::string> ownCategories; // only those that say it themselves
 	std::map<std::string, std::string> copiedFrom;
+	std::map<std::string, std::string> categories; // every type that has one, its own or copied
 };
 } // namespace EU5
 

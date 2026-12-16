@@ -60,7 +60,7 @@ TEST(EU5World_CultureLoaderTests, loaderDefaultsToEmpty)
 	EXPECT_TRUE(loader.getCultures().empty());
 	EXPECT_TRUE(loader.getCultureGroupNames().empty());
 	EXPECT_TRUE(loader.getLanguages().empty());
-	EXPECT_TRUE(loader.getLanguageFamilies().empty());
+	EXPECT_TRUE(loader.getLanguageFamilyColors().empty());
 	EXPECT_FALSE(loader.containsCulture("french"));
 	EXPECT_FALSE(loader.getCultureGroups("french"));
 	EXPECT_FALSE(loader.getLanguage("french"));
@@ -75,7 +75,7 @@ TEST(EU5World_CultureLoaderTests, culturesCanBeLoadedFromStreams)
 	EXPECT_TRUE(loader.containsLanguage("french_language"));
 	EXPECT_TRUE(loader.containsDialect("francien_dialect"));
 	EXPECT_TRUE(loader.containsDialect("norman_dialect"));
-	EXPECT_TRUE(loader.getLanguageFamilies().contains("romance_language_family"));
+	EXPECT_TRUE(loader.getLanguageFamilyColors().contains("romance_language_family"));
 }
 
 TEST(EU5World_CultureLoaderTests, cultureValidityCanBeQueried)
@@ -182,7 +182,7 @@ TEST(EU5World_CultureLoaderTests, culturesCanBeLoadedFromInstallation)
 	EXPECT_THAT(getKeys(loader.getCultures()), testing::UnorderedElementsAre("french", "norman", "breton", "dalmatian", "english", "mute"));
 	EXPECT_THAT(loader.getCultureGroupNames(), testing::UnorderedElementsAre("french_group", "latin_group", "british_group"));
 	EXPECT_THAT(getKeys(loader.getLanguages()), testing::UnorderedElementsAre("french_language", "english_language", "martian_language"));
-	EXPECT_THAT(getKeys(loader.getLanguageFamilies()), testing::UnorderedElementsAre("romance_language_family", "germanic_language_family"));
+	EXPECT_THAT(getKeys(loader.getLanguageFamilyColors()), testing::UnorderedElementsAre("romance_language_family", "germanic_language_family"));
 
 	EXPECT_EQ("french_language", loader.getLanguage("french"));
 	EXPECT_EQ("francien_dialect", loader.getDialect("french"));
@@ -222,7 +222,7 @@ TEST(EU5World_CultureLoaderTests, installationIsVerifiedAndPatchedUp)
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture breton has no color. Borrowing one from french_language."));
 
 	// families
-	EXPECT_FALSE(loader.getLanguageFamilies().at("germanic_language_family")); // broken color
+	EXPECT_FALSE(loader.getLanguageFamilyColors().at("germanic_language_family")); // broken color
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Language martian_language belongs to an unknown language family martian_language_family."));
 
 	EXPECT_THAT(log.str(), testing::HasSubstr("<> 6 cultures, 3 culture groups, 3 languages, 2 dialects and 2 language families loaded."));
@@ -261,7 +261,7 @@ TEST(EU5World_CultureLoaderTests, locationsKnowTheirNativesAndEmptyOnesHaveNone)
 	EU5::CultureLoader loader;
 	loader.loadNativeCultures(templates);
 
-	EXPECT_THAT(loader.getNativeCultures(), testing::UnorderedElementsAre(testing::Pair("stockholm", "swedish")));
+	EXPECT_THAT(loader.getLocationNativeCultures(), testing::UnorderedElementsAre(testing::Pair("stockholm", "swedish")));
 }
 
 TEST(EU5World_CultureLoaderTests, templatesFileWithBOMKeepsItsFirstLocation)
@@ -272,5 +272,5 @@ TEST(EU5World_CultureLoaderTests, templatesFileWithBOMKeepsItsFirstLocation)
 	EU5::CultureLoader loader;
 	loader.loadNativeCultures(templates);
 
-	EXPECT_THAT(loader.getNativeCultures(), testing::UnorderedElementsAre(testing::Pair("stockholm", "swedish"), testing::Pair("uppsala", "swedish")));
+	EXPECT_THAT(loader.getLocationNativeCultures(), testing::UnorderedElementsAre(testing::Pair("stockholm", "swedish"), testing::Pair("uppsala", "swedish")));
 }

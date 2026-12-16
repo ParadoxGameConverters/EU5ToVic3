@@ -1,4 +1,6 @@
 #include "Vic3DefinesLoader.h"
+#include "CommonRegexes.h"
+#include "ParserHelpers.h"
 
 void V3::Vic3DefinesLoader::loadDefines(const commonItems::ModFilesystem& modFS)
 {
@@ -17,7 +19,7 @@ void V3::Vic3DefinesLoader::registerKeys()
 	nCountryParser.registerKeyword("SPLIT_STATE_PRIME_LAND_WEIGHT", [this](std::istream& theStream) {
 		splitStatePrimeLandWeight = commonItems::getDouble(theStream);
 	});
-	nCountryParser.IgnoreUnregisteredItems();
+	nCountryParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	nPoliticsParser.registerKeyword("STATE_BUREAUCRACY_BASE_COST", [this](std::istream& theStream) {
 		stateBureaucracyBaseCost = commonItems::getInt(theStream);
@@ -31,7 +33,7 @@ void V3::Vic3DefinesLoader::registerKeys()
 	nPoliticsParser.registerKeyword("MINIMUM_INVESTMENT_COST", [this](std::istream& theStream) {
 		minimumInvestmentCost = commonItems::getDouble(theStream);
 	});
-	nPoliticsParser.IgnoreUnregisteredItems();
+	nPoliticsParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	nPopsParser.registerKeyword("WORKING_ADULT_RATIO_BASE", [this](std::istream& theStream) {
 		workingAdultRatioBase = commonItems::getDouble(theStream);
@@ -42,7 +44,7 @@ void V3::Vic3DefinesLoader::registerKeys()
 	nPopsParser.registerKeyword("INDIVIDUALS_PER_POP_INFRASTRUCTURE", [this](std::istream& theStream) {
 		individualsPerPopInfrastructure = commonItems::getInt(theStream);
 	});
-	nPopsParser.IgnoreUnregisteredItems();
+	nPopsParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	registerKeyword("NCountry", [this](std::istream& theStream) {
 		nCountryParser.parseStream(theStream);
@@ -54,5 +56,5 @@ void V3::Vic3DefinesLoader::registerKeys()
 		nPopsParser.parseStream(theStream);
 	});
 
-	IgnoreUnregisteredItems();
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
