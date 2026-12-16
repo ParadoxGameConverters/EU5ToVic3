@@ -15,7 +15,7 @@
 
 namespace EU5
 {
-[[nodiscard]] std::string resolveScriptedVariables(const std::string& script);
+[[nodiscard]] std::string resolveScriptedVariables(const std::string& script, const std::string& source); // source: the file, for warnings
 } // namespace EU5
 
 #endif // EU5_SCRIPTED_VARIABLES_H

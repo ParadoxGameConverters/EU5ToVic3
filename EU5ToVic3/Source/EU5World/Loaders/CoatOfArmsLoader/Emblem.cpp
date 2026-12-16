@@ -6,7 +6,7 @@
 #include "StringUtils.h"
 #include <sstream>
 
-std::optional<std::string> EU5::readCoAColor(std::istream& theStream)
+std::optional<std::string> EU5::readCoAColor(std::istream& theStream, const std::string& description)
 {
 	commonItems::parser::getNextTokenWithoutMatching(theStream); // equals sign
 	auto token = commonItems::parser::getNextTokenWithoutMatching(theStream);
@@ -35,7 +35,7 @@ std::optional<std::string> EU5::readCoAColor(std::istream& theStream)
 		}
 		catch (const std::exception& e)
 		{
-			Log(LogLevel::Warning) << "Coat of arms color " << *token << " " << components << " is broken: " << e.what();
+			Log(LogLevel::Warning) << description << " color " << *token << " " << components << " is broken: " << e.what();
 			return std::nullopt;
 		}
 	}
@@ -46,14 +46,14 @@ std::optional<std::string> EU5::readCoAColor(std::istream& theStream)
 	return *token;
 }
 
-EU5::Emblem::Emblem(std::istream& theStream)
+EU5::Emblem::Emblem(std::istream& theStream, const std::string& description)
 {
-	registerKeys();
+	registerKeys(description);
 	parseStream(theStream);
 	clearRegisteredKeywords();
 }
 
-void EU5::Emblem::registerKeys()
+void EU5::Emblem::registerKeys(const std::string& description)
 {
 	registerKeyword("texture", [this](std::istream& theStream) {
 		const auto value = commonItems::getString(theStream);
@@ -65,8 +65,8 @@ void EU5::Emblem::registerKeys()
 		else
 			texture = value;
 	});
-	registerRegex(R"(color\d)", [this](const std::string& colorKey, std::istream& theStream) {
-		if (const auto& color = readCoAColor(theStream); color)
+	registerRegex(R"(color\d)", [this, &description](const std::string& colorKey, std::istream& theStream) {
+		if (const auto& color = readCoAColor(theStream, description); color)
 			colors[colorKey] = *color;
 	});
 	registerKeyword("mask", [this](std::istream& theStream) {

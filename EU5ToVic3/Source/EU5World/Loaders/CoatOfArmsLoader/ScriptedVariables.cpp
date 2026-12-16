@@ -183,7 +183,10 @@ struct Definition
 }
 
 // Files the variable a definition defines, and tells us where the script goes on. A broken definition is dropped, line and all.
-[[nodiscard]] std::size_t readDefinition(const std::string& script, const Definition& definition, std::map<std::string, double>& variables)
+[[nodiscard]] std::size_t readDefinition(const std::string& script,
+	 const Definition& definition,
+	 std::map<std::string, double>& variables,
+	 const std::string& source)
 {
 	auto valueStart = definition.valueStart;
 	try
@@ -201,14 +204,17 @@ struct Definition
 	}
 	catch (const std::exception& e)
 	{
-		Log(LogLevel::Warning) << "Script variable @" << definition.name << " is broken (" << e.what() << "). Dropping it.";
+		Log(LogLevel::Warning) << "Script variable @" << definition.name << " in " << source << " is broken (" << e.what() << "). Dropping it.";
 		const auto end = script.find('\n', valueStart);
 		return end == std::string::npos ? script.size() : end;
 	}
 }
 
 // What to write in place of the @name or @[ math ] starting here. Moves past it.
-[[nodiscard]] std::string resolveUse(const std::string& script, std::size_t& position, const std::map<std::string, double>& variables)
+[[nodiscard]] std::string resolveUse(const std::string& script,
+	 std::size_t& position,
+	 const std::map<std::string, double>& variables,
+	 const std::string& source)
 {
 	try
 	{
@@ -217,7 +223,7 @@ struct Definition
 	catch (const std::exception& e)
 	{
 		// Whatever it was, a zero won't trip the parser downstream.
-		Log(LogLevel::Warning) << "Script variable use is broken (" << e.what() << "). Substituting 0.";
+		Log(LogLevel::Warning) << "Script variable use in " << source << " is broken (" << e.what() << "). Substituting 0.";
 		while (position < script.size() && !isSpace(script[position]) && script[position] != '}')
 			++position;
 		return "0";
@@ -225,7 +231,7 @@ struct Definition
 }
 } // namespace
 
-std::string EU5::resolveScriptedVariables(const std::string& script)
+std::string EU5::resolveScriptedVariables(const std::string& script, const std::string& source)
 {
 	std::map<std::string, double> variables;
 	std::string resolved;
@@ -249,11 +255,11 @@ std::string EU5::resolveScriptedVariables(const std::string& script)
 		}
 		else if (const auto& definition = findDefinition(script, position); definition)
 		{
-			position = readDefinition(script, *definition, variables);
+			position = readDefinition(script, *definition, variables, source);
 		}
 		else
 		{
-			resolved += resolveUse(script, position, variables);
+			resolved += resolveUse(script, position, variables, source);
 		}
 	}
 

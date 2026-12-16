@@ -17,7 +17,7 @@ void EU5::CoatOfArmsLoader::loadCoatsOfArms(const commonItems::ModFilesystem& mo
 			std::ifstream fileStream(file);
 			std::stringstream script;
 			script << fileStream.rdbuf();
-			std::stringstream resolvedStream(resolveScriptedVariables(script.str()));
+			std::stringstream resolvedStream(resolveScriptedVariables(script.str(), file.string()));
 			commonItems::absorbBOM(resolvedStream);
 			parseStream(resolvedStream);
 		}
@@ -31,7 +31,7 @@ void EU5::CoatOfArmsLoader::loadCoatsOfArms(std::istream& theStream)
 {
 	std::stringstream script;
 	script << theStream.rdbuf();
-	std::stringstream resolvedStream(resolveScriptedVariables(script.str()));
+	std::stringstream resolvedStream(resolveScriptedVariables(script.str(), "coat of arms stream"));
 	registerKeys();
 	parseStream(resolvedStream);
 	clearRegisteredKeywords();
@@ -72,7 +72,7 @@ void EU5::CoatOfArmsLoader::registerKeys()
 {
 	registerKeyword("template", commonItems::ignoreItem); // Random generation templates. Not coats, and no country uses them.
 	registerRegex(commonItems::catchallRegex, [this](const std::string& key, std::istream& theStream) {
-		const auto coa = std::make_shared<CoatOfArms>(theStream);
+		const auto coa = std::make_shared<CoatOfArms>(theStream, "Coat of arms " + key);
 		if (coa->foundScalar())
 		{
 			Log(LogLevel::Warning) << "Coat of arms " << key << " is not a block (" << *coa->getScalar() << "). Ignoring.";
@@ -94,7 +94,7 @@ void EU5::CoatOfArmsLoader::registerDynamicKeys()
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& ID, std::istream& theStream) {
 		// Coats nobody uses any more may be left as 123=none: a lone value where the block should be.
-		const auto coa = std::make_shared<CoatOfArms>(theStream);
+		const auto coa = std::make_shared<CoatOfArms>(theStream, "Save's coat of arms " + ID);
 		if (coa->foundScalar())
 			return;
 		dynamicCoatsOfArms[std::stoll(ID)] = coa;

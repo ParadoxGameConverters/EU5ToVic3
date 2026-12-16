@@ -2,14 +2,14 @@
 #include "CommonRegexes.h"
 #include "ParserHelpers.h"
 
-EU5::CoatOfArms::CoatOfArms(std::istream& theStream)
+EU5::CoatOfArms::CoatOfArms(std::istream& theStream, const std::string& description)
 {
-	registerKeys();
+	registerKeys(description);
 	parseStream(theStream);
 	clearRegisteredKeywords();
 }
 
-void EU5::CoatOfArms::registerKeys()
+void EU5::CoatOfArms::registerKeys(const std::string& description)
 {
 	registerKeyword("pattern", [this](std::istream& theStream) {
 		const auto value = commonItems::getString(theStream);
@@ -21,18 +21,18 @@ void EU5::CoatOfArms::registerKeys()
 		else
 			pattern = value;
 	});
-	registerRegex(R"(color\d)", [this](const std::string& colorKey, std::istream& theStream) {
-		if (const auto& color = readCoAColor(theStream); color)
+	registerRegex(R"(color\d)", [this, &description](const std::string& colorKey, std::istream& theStream) {
+		if (const auto& color = readCoAColor(theStream, description); color)
 			colors[colorKey] = *color;
 	});
-	registerKeyword("textured_emblem", [this](std::istream& theStream) {
-		texturedEmblems.emplace_back(Emblem(theStream));
+	registerKeyword("textured_emblem", [this, &description](std::istream& theStream) {
+		texturedEmblems.emplace_back(Emblem(theStream, description));
 	});
-	registerKeyword("colored_emblem", [this](std::istream& theStream) {
-		coloredEmblems.emplace_back(Emblem(theStream));
+	registerKeyword("colored_emblem", [this, &description](std::istream& theStream) {
+		coloredEmblems.emplace_back(Emblem(theStream, description));
 	});
-	registerKeyword("sub", [this](std::istream& theStream) {
-		subs.emplace_back(std::make_shared<CoatOfArms>(theStream)); // A bit of recursion is good for the soul.
+	registerKeyword("sub", [this, &description](std::istream& theStream) {
+		subs.emplace_back(std::make_shared<CoatOfArms>(theStream, description)); // A bit of recursion is good for the soul.
 	});
 	registerKeyword("instance", [this](std::istream& theStream) {
 		instances.emplace_back(EmblemInstance(theStream));

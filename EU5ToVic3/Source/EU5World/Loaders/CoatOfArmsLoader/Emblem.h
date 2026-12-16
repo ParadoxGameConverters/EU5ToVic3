@@ -32,13 +32,13 @@ namespace EU5
 {
 // Reads one CoA color value: a name, a colorN reference, or a literal color (rgb/hsv/hsv360/hex) as "rgb { r g b }".
 // Template lists (list "normal_colors") and broken literals come back empty, as there's nothing for us to carry over.
-[[nodiscard]] std::optional<std::string> readCoAColor(std::istream& theStream);
+[[nodiscard]] std::optional<std::string> readCoAColor(std::istream& theStream, const std::string& description); // description: whose color, for warnings
 
 class Emblem: commonItems::parser
 {
   public:
 	Emblem() = default;
-	explicit Emblem(std::istream& theStream);
+	Emblem(std::istream& theStream, const std::string& description); // "Coat of arms FRA", for warnings
 
 	[[nodiscard]] const auto& getTexture() const { return texture; }
 	[[nodiscard]] const auto& getColors() const { return colors; }
@@ -46,7 +46,7 @@ class Emblem: commonItems::parser
 	[[nodiscard]] const auto& getInstances() const { return instances; }
 
   private:
-	void registerKeys();
+	void registerKeys(const std::string& description);
 
 	std::string texture;								 // ce_lion.dds. Empty if it was a template list.
 	std::map<std::string, std::string> colors; // color1 -> "red"
