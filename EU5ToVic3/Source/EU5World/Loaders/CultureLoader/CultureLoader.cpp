@@ -157,8 +157,12 @@ void EU5::CultureLoader::verifyCultures()
 
 void EU5::CultureLoader::injectSaveCultures(const std::map<int, std::shared_ptr<SaveCulture>>& saveCultures)
 {
-	// A save culture is its culture_definition (italian_group stems from acciaioli_bank_culture) with its own language and color. A merged
-	// one also belongs to the group it merged, first and foremost, so that the group rules catch it whatever its definition says.
+	// Cultures the game made at runtime aren't in the installation, so we build them from what the save says. Take the save's
+	//		2087={ name="italian_group" culture_definition=acciaioli_bank_culture language=tuscan_dialect merged_culture_group=italian_group }
+	// italian_group starts out as a copy of acciaioli_bank_culture, its culture_definition, and takes the save's language and color over
+	// that one's. Because it came from merging the whole italian_group, that group goes first in its list of culture groups, ahead of
+	// whatever groups acciaioli_bank_culture has. That way culture_map.txt rules with eu5group = italian_group catch it, and
+	// getClosestCultureGroup keeps it with italian_group on a tie.
 	auto counter = 0;
 	auto rootless = 0;
 	auto unknownGroups = 0;
@@ -230,7 +234,9 @@ std::string EU5::CultureLoader::getClosestCultureGroup(const std::string& cultur
 	if (cultureItr == cultures.end() || cultureItr->second.getCultureGroups().empty())
 		return culture;
 
-	// Fewest members wins, and on a tie the one listed first. A merged culture lists the group it merged first, so it stays with it.
+	// Fewest members wins, and on a tie the one listed first. In vanilla, breton is in celtic_group (6 cultures) and french_group (21), so
+	// it's a Celt. mongolian_culture is in mongolian_group and steppe_group, 12 each, and goes with mongolian_group, listed first. A merged
+	// culture lists the group it merged first, so it stays with it.
 	std::string closestGroup;
 	auto closestSize = std::numeric_limits<size_t>::max();
 	for (const auto& group: cultureItr->second.getCultureGroups())
@@ -285,7 +291,8 @@ std::optional<std::string> EU5::CultureLoader::getLanguage(const std::string& cu
 	if (const auto& dialectItr = dialectLanguages.find(language); dialectItr != dialectLanguages.end())
 		return dialectItr->second;
 
-	// A language we've never heard of. We could return it as is, but nothing downstream would know what to do with it.
+	// A language we've never heard of, so a broken or missing mod (verifyCultures already warned). The mapping files could still match it
+	// by name, but we survive broken mods, we don't cater to them: the culture gets by on its culture groups.
 	return std::nullopt;
 }
 

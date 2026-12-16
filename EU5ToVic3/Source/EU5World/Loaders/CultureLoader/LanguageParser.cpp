@@ -50,7 +50,17 @@ void EU5::LanguageParser::registerKeys(const commonItems::Color::Factory& colorF
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	dialectsParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& dialectName, std::istream& theStream) {
-		// A bit of recursion is good for the soul.
+		// A dialect is a language block of its own, so it gets a LanguageParser of its own. From 00_france.txt:
+		//		french_language = {
+		//			color = map_FRA
+		//			male_names = { name_adam name_alan ... }
+		//			dialects = {
+		//				french_language = { default = yes }
+		//				norman_dialect = { patronym_prefix_son = "patronym_prefix_norman_son" ... }
+		//				burgundian_dialect = {}
+		//			}
+		//		}
+		// Most are empty, and take their names from the language (see CultureMapper::copyEU5Names).
 		const auto dialect = std::make_shared<LanguageParser>(theStream, colorFactory);
 		if (dialect->foundScalar())
 		{
