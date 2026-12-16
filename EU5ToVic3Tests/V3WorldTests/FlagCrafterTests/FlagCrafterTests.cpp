@@ -42,7 +42,7 @@ std::shared_ptr<V3::Country> country(const std::string& tag, const std::optional
 }
 
 // SWE and NOR are vanilla Vic3 flags (a flag definition list and a bare coat), BJA has an EU5 coat with a republican variant, FLC has a
-// flag code naming a Vic3 coat, BJR flies BJA_republic with no variants of its own, XXX flies a flag EU5 never heard of, and DWT is a made up tribe with
+// flag code naming a Vic3 coat, BJR uses BJA_republic with no variants of its own, XXX uses a flag EU5 never heard of, and DWT is a made up tribe with
 // nothing but a map color.
 std::tuple<V3::FlagCrafter, std::map<std::string, std::shared_ptr<V3::Country>>> distributeFlags(const bool withEU5Textures = false)
 {
@@ -123,7 +123,7 @@ TEST(V3World_FlagCrafterTests, eu5CoatsAreCarriedOverWithGovernmentVariants)
 {
 	const auto [flagCrafter, countries] = distributeFlags();
 
-	// BJA is a monarchy, so it flies BJA as one. EU5 would fly BJA_republic if it were a republic, so Vic3 will too. The rest we craft.
+	// BJA is a monarchy, so it uses BJA as one. EU5 would use BJA_republic if it were a republic, so Vic3 will too. The rest we craft.
 	EXPECT_THAT(countries.at("BJA")->getFlags(),
 		 testing::UnorderedElementsAre(testing::Pair(V3::FlagCrafter::Default, "eu5_BJA"),
 			  testing::Pair(V3::FlagCrafter::Monarchy, "eu5_BJA"),
@@ -281,7 +281,7 @@ TEST(V3World_FlagCrafterTests, coatsWithoutVariantsGetAllFourCrafted)
 {
 	const auto [flagCrafter, countries] = distributeFlags(true);
 
-	// BJR flies BJA_republic, which has no variants in EU5. It flies it as a monarchy, and we craft the rest around its main charge.
+	// BJR uses BJA_republic, which has no variants in EU5. It uses it as a monarchy, and we craft the rest around its main charge.
 	EXPECT_THAT(countries.at("BJR")->getFlags(),
 		 testing::UnorderedElementsAre(testing::Pair(V3::FlagCrafter::Default, "eu5_BJA_republic"),
 			  testing::Pair(V3::FlagCrafter::Monarchy, "eu5_BJA_republic"),

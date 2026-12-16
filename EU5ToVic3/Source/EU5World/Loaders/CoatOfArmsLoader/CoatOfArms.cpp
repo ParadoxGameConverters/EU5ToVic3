@@ -13,8 +13,11 @@ void EU5::CoatOfArms::registerKeys()
 {
 	registerKeyword("pattern", [this](std::istream& theStream) {
 		const auto value = commonItems::getString(theStream);
+		// Random coats (00_random_countries.txt, 00_random_dynasties.txt) don't name a pattern but a template list to draw one from:
+		// pattern = list "simple", where "simple" is a weighted list of patterns in template_lists/pattern_lists.txt. The game rolls it at
+		// runtime; we don't do templates, so the coat stays without a pattern, and FlagCrafter gives a top-level one its fallback.
 		if (value == "list")
-			commonItems::parser::getNextTokenWithoutMatching(theStream); // pattern = list "simple". A template, not a pattern.
+			commonItems::parser::getNextTokenWithoutMatching(theStream); // the list name
 		else
 			pattern = value;
 	});

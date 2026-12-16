@@ -16,7 +16,7 @@
  *		type=middle_kingdom	the Celestial Empire, leader = whoever holds the mandate.
  * and catholic_church, sect, autocephalous_patriarchate, hindu_branch, shinto, high_kingship, lordship_of_ireland, japanese_shogunate,
  * guelphs_io, ghibellines_io, ilkhanate, tatar_yoke, swiss_confederation, tribal_confederation, jurchen_confederation... which we parse
- * just the same and mostly ignore.
+ * just the same and promptly ignore aside for actually relevant ones.
  *
  * Countries are IDs, as everywhere in the save. The linker files the tags.
  */

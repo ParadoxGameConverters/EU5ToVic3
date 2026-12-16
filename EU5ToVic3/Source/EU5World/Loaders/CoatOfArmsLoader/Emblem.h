@@ -4,8 +4,28 @@
 #include "Parser.h"
 #include <map>
 
-/* A colored or textured emblem of a coat of arms. Colors stay as written, as they can be a named color ("red"), a reference to the coat's own
- * colors ("color2"), or a literal we normalize to "rgb { r g b }". It's Vic3 side's job to figure out what each means over there.
+/* A colored or textured emblem of a coat of arms. Colors stay as written: a named color ("red"), a reference to the coat's own colors
+ * ("color2"), or a literal we normalize to "rgb { r g b }". V3::FlagCrafter sorts them out when it translates the coat.
+ *
+ * We don't store them as commonItems::Color. A colorN reference is a Jomini coat of arms thing commonItems knows nothing about, and it
+ * means something only inside the coat that draws it. From EU5's 00_subs.txt and pre_scripted_countries.txt:
+ *
+ *		sub_border_roundelly = {
+ *			color1 = "red"
+ *			color2 = "white"
+ *			colored_emblem = { texture = "ce_border.dds" color1 = color1 color2 = color1 }
+ *			colored_emblem = { texture = "ce_roundel.dds" color1 = color2 color2 = color2 instance = { ... } }
+ *		}
+ *		ALE = {
+ *			...
+ *			sub = { parent = "sub_border_roundelly" color1 = "red_mid" color2 = "white" }
+ *		}
+ *
+ * On its own sub_border_roundelly has a red border; in Alencon's (ALE) the same border is red_mid. Resolve color1 to "red" while loading
+ * and every coat that recolors the parent loses its colors. So references stay as written, and Vic3, which has the same parent/sub
+ * mechanism, resolves them per coat. Names we could resolve here against EU5's named colors, but FlagCrafter keeps the ones Vic3 also
+ * has ("red" stays Vic3's red, to sit right with Vic3's own flags), and only it knows Vic3's palette. Literals do go through
+ * commonItems::Color, to parse rgb/hsv/hsv360/hex, and come back out as an rgb string.
  */
 
 namespace EU5

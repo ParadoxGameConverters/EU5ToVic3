@@ -87,7 +87,7 @@ class FlagCrafter
 		 const commonItems::Color::Factory& eu5ColorFactory,
 		 const EU5::CoAContext& baseContext);
 	void craftCustomFlag(const std::shared_ptr<Country>& country);
-	// EU5 flies its colonies' flags with their overlord's in the canton. Returns how many got one.
+	// EU5's colonies use their own flag with their overlord's in the canton. Returns how many got one.
 	int addOverlordCantons(const std::map<std::string, std::shared_ptr<Country>>& countries, const std::vector<std::shared_ptr<Country>>& colonies);
 	void reportTextures() const;
 	[[nodiscard]] std::optional<std::string> craftVariant(FLAGTYPE flagType, const std::string& baseCoAKey);

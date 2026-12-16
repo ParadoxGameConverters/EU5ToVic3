@@ -53,8 +53,11 @@ void EU5::NamedColorLoader::registerKeys()
 
 commonItems::Color EU5::NamedColorLoader::readColor(std::istream& theStream, const commonItems::Color::Factory& colorFactory)
 {
-	// Vanilla ships a dozen rgb colors with components above 255. commonItems clamps them but warns about each one, and players can
-	// do nothing about it. So we clamp them ourselves before the factory gets to see them.
+	// Vanilla ships a dozen rgb colors with components above 255, all in main_menu/common/named_colors/02_map.txt:
+	//		map_SKO = rgb { 201 19 700 }
+	//		color_nestorianism = rgb { 288 108 180 } #same as in CK3
+	// commonItems clamps them but warns about each one, and players can do nothing about it. So we clamp them ourselves, the same way,
+	// before the factory gets to see them.
 	auto colorString = commonItems::stringOfItem(theStream).getString(); // "= rgb", "= map_FRA", "= { 20 50 210 }"
 	if (!colorString.ends_with('}'))
 	{
