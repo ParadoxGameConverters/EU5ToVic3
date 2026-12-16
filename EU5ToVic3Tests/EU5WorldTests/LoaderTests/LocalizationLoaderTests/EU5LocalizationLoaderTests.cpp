@@ -151,12 +151,13 @@ TEST(EU5World_EU5LocalizationLoaderTests, localizationsCanBeLoadedFromInstallati
 	EXPECT_FALSE(locs.getTextForKey("broken_line", "english"));
 }
 
-TEST(EU5World_EU5LocalizationLoaderTests, installationReplaceFoldersOverrideAndEventsAreSkipped)
+TEST(EU5World_EU5LocalizationLoaderTests, installationReplaceFoldersOverrideAndEventsAreRead)
 {
 	EU5::EU5LocalizationLoader locs;
 	locs.loadLocalizations(modFS);
 
 	// main_menu says France, in_game/jomini says Not France (and loses as it's late), replace says Kingdom of France and wins.
 	EXPECT_EQ("Kingdom of France", locs.getTextForKey("FRA", "english"));
-	EXPECT_FALSE(locs.getTextForKey("event_title", "english"));
+	// Events rename countries, and the names they give (DAI_NGU) are only in their files.
+	EXPECT_EQ("Dai Ngu", locs.getTextForKey("DAI_NGU", "english"));
 }
