@@ -10,9 +10,11 @@
 /* EU5's coats of arms come from two places:
  *  - the installation and mods: the .txt files in main_menu/common/coat_of_arms/coat_of_arms (countries, subs, dynasties, random templates), keyed by
  *    name. The textures they draw with (main_menu/gfx/coat_of_arms/...) aren't loaded here: FlagCrafter looks up the ones our coats need.
- *  - the save, for coats the game made up on the spot (create_country_coa and friends). The token table knows coat_of_arms_manager with a
- *    name map and a database, same as CK3's, so that's what we read. The 1337 observer save has none, so this is unverified until a save
- *    with a dynamic coat shows up. A save-made coat overrides an installation one of the same name.
+ *  - the save, for coats the game made up on the spot (create_country_coa and friends). We have yet to see one: every save we've
+ *    looked at (1337, 1828, the forum's 1807) has only an empty coat_of_arms_manager={ next_id=0 }. But binary saves write their keys
+ *    as numbers, and the token table librakaly melts them with - the list of keys the game can write - has coat_of_arms_manager_database
+ *    and coat_of_arms_manager_name_map, the same pair CK3 fills with its dynamic coats. So that's what we read, unverified until a
+ *    save with a dynamic coat shows up. A save-made coat overrides an installation one of the same name.
  * Mods may drop any of this into in_game/ just as well, so we look there too.
  */
 

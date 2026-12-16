@@ -26,7 +26,7 @@ class EmblemInstance: commonItems::parser
 	std::vector<double> scale;		  // Relative to image size. Negative flips. Defaults to "across entire image".
 	std::vector<double> offset;	  // Used in sub-coat instances. UPPER LEFT corner targets UPPER LEFT corner of subcoat.
 	std::optional<double> rotation; // Degrees, clockwise.
-	std::optional<double> depth;	  // Do. Not. Ask. Go to wiki and complain there.
+	std::optional<double> depth;	  // Drawing order: higher is further back, default 0 in front, equal depths keep file order.
 };
 } // namespace EU5
 

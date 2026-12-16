@@ -14,9 +14,12 @@ std::optional<std::string> EU5::readCoAColor(std::istream& theStream)
 		return std::nullopt;
 	token = commonItems::remQuotes(*token);
 
+	// Random coats (00_random_countries.txt, 00_random_dynasties.txt) don't name a color but a template list to draw one from:
+	// color1 = list "normal_colors", where "normal_colors" is a weighted list of colors in template_lists/color_lists.txt. The game rolls
+	// it at runtime; we don't do templates, so the color stays unset.
 	if (*token == "list")
 	{
-		commonItems::parser::getNextTokenWithoutMatching(theStream); // the list name. We don't do templates.
+		commonItems::parser::getNextTokenWithoutMatching(theStream); // the list name
 		return std::nullopt;
 	}
 	if (*token == "rgb" || *token == "hsv" || *token == "HSV" || *token == "hsv360" || *token == "hex")
@@ -54,8 +57,11 @@ void EU5::Emblem::registerKeys()
 {
 	registerKeyword("texture", [this](std::istream& theStream) {
 		const auto value = commonItems::getString(theStream);
+		// Random coats (00_random_countries.txt, 00_random_dynasties.txt) don't name a texture but a template list to draw one from:
+		// texture = list "charge", where "charge" is a weighted list of emblems in template_lists/colored_emblem_lists.txt. The game rolls
+		// it at runtime; we don't do templates, so the emblem stays without a texture and is dropped.
 		if (value == "list")
-			commonItems::parser::getNextTokenWithoutMatching(theStream); // texture = list "charge". A template, not a texture.
+			commonItems::parser::getNextTokenWithoutMatching(theStream); // the list name
 		else
 			texture = value;
 	});
