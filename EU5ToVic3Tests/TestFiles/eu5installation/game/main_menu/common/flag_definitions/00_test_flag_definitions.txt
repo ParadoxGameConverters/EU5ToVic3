@@ -21,3 +21,17 @@ BJA = {
 		trigger = { coa_def_republic_trigger = yes }
 	}
 }
+
+ABA = { # Alba, as vanilla has it: a civic flag, and a tricolor for the revolutionary republic.
+	flag_definition = {
+		coa = ABA
+		priority = 1
+	}
+	flag_definition = {
+		coa = ABA_revolutionary_republic
+		priority = 200
+		trigger = {
+			coa_def_revolutionary_republic_trigger = yes
+		}
+	}
+}

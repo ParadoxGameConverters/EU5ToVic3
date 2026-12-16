@@ -64,6 +64,26 @@ TEST(EU5World_FlagDefinitionLoaderTests, simpleTriggersAreUnderstood)
 	EXPECT_EQ("small", loader.getCoAKey("TST", context(1, "monarchy", "rank_county", "1650.1.1")));
 }
 
+TEST(EU5World_FlagDefinitionLoaderTests, revolutionaryRepublicsAreKnownByTheirReform)
+{
+	std::stringstream input;
+	input << "ABA = {\n";
+	input << "\tflag_definition = { coa = ABA priority = 1 }\n";
+	input << "\tflag_definition = { coa = ABA_revolutionary_republic priority = 200 trigger = { coa_def_revolutionary_republic_trigger = yes } }\n";
+	input << "}\n";
+	EU5::FlagDefinitionLoader loader;
+	loader.loadFlagDefinitions(input);
+
+	auto revolutionary = context(6, "republic");
+	revolutionary.reforms = {"privy_council", "revolutionary_republic"};
+	auto revolutionaryMonarchy = context(6, "monarchy"); // EU5's trigger asks for the reform, not the government type.
+	revolutionaryMonarchy.reforms = {"revolutionary_republic"};
+
+	EXPECT_EQ("ABA", loader.getCoAKey("ABA", context(6, "republic")));
+	EXPECT_EQ("ABA_revolutionary_republic", loader.getCoAKey("ABA", revolutionary));
+	EXPECT_EQ("ABA_revolutionary_republic", loader.getCoAKey("ABA", revolutionaryMonarchy));
+}
+
 TEST(EU5World_FlagDefinitionLoaderTests, triggersWeCantEvaluateAreNeverValid)
 {
 	// We'd rather use the plain flag than one meant for owning Paris.
@@ -100,7 +120,7 @@ TEST(EU5World_FlagDefinitionLoaderTests, flagDefinitionsCanBeLoadedFromInstallat
 	EU5::FlagDefinitionLoader loader;
 	loader.loadFlagDefinitions(modFS);
 
-	EXPECT_THAT(loader.getFlagDefinitionLists(), testing::UnorderedElementsAre(testing::Key("DEFAULT"), testing::Key("BJA")));
+	EXPECT_THAT(loader.getFlagDefinitionLists(), testing::UnorderedElementsAre(testing::Key("DEFAULT"), testing::Key("BJA"), testing::Key("ABA")));
 	EXPECT_EQ("BJA", loader.getCoAKey("BJA", context(1, "monarchy")));
 	EXPECT_EQ("BJA_republic", loader.getCoAKey("BJA", context(1, "republic")));
 }

@@ -67,7 +67,12 @@ TEST(EU5World_CoatOfArmsLoaderTests, coatsCanBeLoadedFromInstallation)
 	EU5::CoatOfArmsLoader loader;
 	loader.loadCoatsOfArms(modFS);
 
-	EXPECT_THAT(loader.getCoatsOfArms(), testing::UnorderedElementsAre(testing::Key("BJA"), testing::Key("BJA_republic"), testing::Key("sub_quartered")));
+	EXPECT_THAT(loader.getCoatsOfArms(),
+		 testing::UnorderedElementsAre(testing::Key("BJA"),
+			  testing::Key("BJA_republic"),
+			  testing::Key("ABA"),
+			  testing::Key("ABA_revolutionary_republic"),
+			  testing::Key("sub_quartered")));
 	ASSERT_EQ(1, loader.getCoatOfArms("BJA")->getColoredEmblems().size());
 	ASSERT_EQ(1, loader.getCoatOfArms("BJA")->getColoredEmblems()[0].getInstances().size());
 	EXPECT_THAT(loader.getCoatOfArms("BJA")->getColoredEmblems()[0].getInstances()[0].getPosition(), testing::ElementsAre(0.5, 0.25));

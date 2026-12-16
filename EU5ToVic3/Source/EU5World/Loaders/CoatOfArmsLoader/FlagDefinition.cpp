@@ -68,6 +68,8 @@ std::optional<bool> EU5::FlagDefinition::evaluateCondition(const std::string& co
 		return context.governmentType == "republic";
 	if (condition == "coa_def_theocracy_trigger")
 		return context.governmentType == "theocracy";
+	if (condition == "coa_def_revolutionary_republic_trigger") // The reform alone, whatever the government type says.
+		return context.reforms.contains("revolutionary_republic");
 	if (condition == "coa_def_empire_trigger")
 		return context.countryRank == "rank_empire";
 	if (condition == "coa_def_kingdom_or_higher_trigger")

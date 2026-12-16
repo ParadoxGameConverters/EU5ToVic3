@@ -43,7 +43,7 @@ std::shared_ptr<V3::Country> country(const std::string& tag, const std::optional
 
 // SWE and NOR are vanilla Vic3 flags (a flag definition list and a bare coat), BJA has an EU5 coat with a republican variant, FLC has a
 // flag code naming a Vic3 coat, BJR uses BJA_republic with no variants of its own, XXX uses a flag EU5 never heard of, and DWT is a made up tribe with
-// nothing but a map color.
+// nothing but a map color. ABA and ABR both use Alba's flags; ABA is a plain republic, ABR a revolutionary one.
 std::tuple<V3::FlagCrafter, std::map<std::string, std::shared_ptr<V3::Country>>> distributeFlags(const bool withEU5Textures = false)
 {
 	const auto eu5Colors = prepEU5Colors();
@@ -77,6 +77,8 @@ std::tuple<V3::FlagCrafter, std::map<std::string, std::shared_ptr<V3::Country>>>
 		 {"BJR", country("BJR", "flag = BJA_republic government = { type = monarchy }")},
 		 {"FLC", country("FLC", "flag = FLC")},
 		 {"XXX", country("XXX", "flag = NOPE")},
+		 {"ABA", country("ABA", "flag = ABA government = { type = republic }")},
+		 {"ABR", country("ABR", "flag = ABA government = { type = republic implemented_reforms = { { date = 1821.1.1 object = revolutionary_republic } } }")},
 		 {"DWT", dwt},
 		 {"YYY", yyy}};
 
@@ -149,6 +151,28 @@ TEST(V3World_FlagCrafterTests, eu5CoatsAreCarriedOverWithGovernmentVariants)
 	EXPECT_THAT(coa.coloredEmblems[1].instances[0].position, testing::ElementsAre(0.5, 0.25));
 	EXPECT_THAT(coa.coloredEmblems[1].instances[0].scale, testing::ElementsAre(0.5, -0.5));
 	EXPECT_EQ(45, coa.coloredEmblems[1].instances[0].rotation);
+}
+
+TEST(V3World_FlagCrafterTests, vic3RepublicsUseEU5sRevolutionaryFlags)
+{
+	const auto [flagCrafter, countries] = distributeFlags();
+
+	// A plain republic keeps its civic flag for now, but a Vic3 republic looks like EU5's revolutionary ones.
+	EXPECT_THAT(countries.at("ABA")->getFlags(),
+		 testing::UnorderedElementsAre(testing::Pair(V3::FlagCrafter::Default, "eu5_ABA"),
+			  testing::Pair(V3::FlagCrafter::Monarchy, "eu5_ABA"),
+			  testing::Pair(V3::FlagCrafter::Republic, "eu5_ABA_revolutionary_republic"),
+			  testing::Pair(V3::FlagCrafter::Communist, "eu5_ABA_crafted_communist"),
+			  testing::Pair(V3::FlagCrafter::Fascist, "eu5_ABA_crafted_fascist")));
+
+	// A revolutionary republic uses the tricolor from the start. Should it crown a king or a pope, it goes back to the civic flag.
+	EXPECT_THAT(countries.at("ABR")->getFlags(),
+		 testing::UnorderedElementsAre(testing::Pair(V3::FlagCrafter::Default, "eu5_ABA_revolutionary_republic"),
+			  testing::Pair(V3::FlagCrafter::Monarchy, "eu5_ABA"),
+			  testing::Pair(V3::FlagCrafter::Theocracy, "eu5_ABA"),
+			  testing::Pair(V3::FlagCrafter::Republic, "eu5_ABA_revolutionary_republic"),
+			  testing::Pair(V3::FlagCrafter::Communist, "eu5_ABA_revolutionary_republic_crafted_communist"),
+			  testing::Pair(V3::FlagCrafter::Fascist, "eu5_ABA_revolutionary_republic_crafted_fascist")));
 }
 
 TEST(V3World_FlagCrafterTests, eu5OnlyTexturesBecomeVic3StandIns)
