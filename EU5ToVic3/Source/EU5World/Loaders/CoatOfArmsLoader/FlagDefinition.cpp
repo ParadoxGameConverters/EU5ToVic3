@@ -29,7 +29,9 @@ void EU5::FlagDefinition::registerKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	triggerParser.registerRegex(commonItems::catchallRegex, [this](const std::string& condition, std::istream& theStream) {
-		// coa_def_republic_flag_trigger = yes is a lone value. A block is a condition we don't speak.
+		// All we can evaluate is a coa_def_ scripted trigger with yes or no: coa_def_republic_flag_trigger = yes. Anything else is script we
+		// can't run, and the whole definition counts as invalid. From 00_flag_definitions.txt: CAT_sitges wants
+		// scope:actor ?= { capital = location:sitges }, and the colonial cantons OR = { coa_def_GBR_ensign_trigger = yes ... }.
 		const commonItems::stringOfItem item(theStream);
 		const auto& value = item.getScalar();
 		if (condition.starts_with("coa_def_") && (value == "yes" || value == "no"))
