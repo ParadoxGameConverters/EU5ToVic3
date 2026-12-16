@@ -415,7 +415,7 @@ TEST(Mappers_CultureMapperTests, nativeCulturesAreReadFromLocationTemplates)
 	templates << "lake_vattern = { topography = lakes }\n";
 	cultureLoader.loadNativeCultures(templates);
 
-	EXPECT_THAT(cultureLoader.getNativeCultures(), testing::UnorderedElementsAre(std::pair<const std::string, std::string>{"stockholm", "swedish"}));
+	EXPECT_THAT(cultureLoader.getLocationNativeCultures(), testing::UnorderedElementsAre(std::pair<const std::string, std::string>{"stockholm", "swedish"}));
 }
 
 TEST(Mappers_CultureMapperTests, closestCultureGroupIsTheSmallestOne)

@@ -36,12 +36,12 @@ class CultureLoader: commonItems::parser
 	// in_game/map_data/location_templates.txt says who lived where when the world was made. Those are the natives, everyone else came later.
 	void loadNativeCultures(const commonItems::ModFilesystem& modFS);
 	void loadNativeCultures(std::istream& theStream);
-	[[nodiscard]] const auto& getNativeCultures() const { return nativeCultures; } // location -> culture
+	[[nodiscard]] const auto& getLocationNativeCultures() const { return locationNativeCultures; } // location -> culture
 
 	[[nodiscard]] const auto& getCultures() const { return cultures; }
 	[[nodiscard]] const auto& getCultureGroupNames() const { return cultureGroupNames; }
 	[[nodiscard]] const auto& getLanguages() const { return languages; }
-	[[nodiscard]] const auto& getLanguageFamilies() const { return languageFamilies; }
+	[[nodiscard]] const auto& getLanguageFamilyColors() const { return languageFamilyColors; }
 
 	[[nodiscard]] bool containsCulture(const std::string& culture) const { return cultures.contains(culture); }
 	[[nodiscard]] bool containsCultureGroup(const std::string& cultureGroup) const { return cultureGroupNames.contains(cultureGroup); }
@@ -71,9 +71,9 @@ class CultureLoader: commonItems::parser
 	std::map<std::string, CultureParser> cultures;
 	std::set<std::string> cultureGroupNames;
 	std::map<std::string, LanguageParser> languages;
-	std::map<std::string, std::string> dialectLanguages;								// dialect -> language
-	std::map<std::string, std::optional<commonItems::Color>> languageFamilies; // family -> color, if any
-	std::map<std::string, std::string> nativeCultures;									// location -> culture living there at game start
+	std::map<std::string, std::string> dialectLanguages;									 // dialect -> language
+	std::map<std::string, std::optional<commonItems::Color>> languageFamilyColors; // family -> color, if any
+	std::map<std::string, std::string> locationNativeCultures;							 // location -> culture living there at game start
 };
 } // namespace EU5
 

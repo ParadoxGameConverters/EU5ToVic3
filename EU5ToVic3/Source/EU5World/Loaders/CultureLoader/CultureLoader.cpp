@@ -33,7 +33,7 @@ void EU5::CultureLoader::loadCultures(const commonItems::ModFilesystem& modFS, c
 	verifyCultures();
 
 	Log(LogLevel::Info) << "<> " << cultures.size() << " cultures, " << cultureGroupNames.size() << " culture groups, " << languages.size() << " languages, "
-							  << dialectLanguages.size() << " dialects and " << languageFamilies.size() << " language families loaded.";
+							  << dialectLanguages.size() << " dialects and " << languageFamilyColors.size() << " language families loaded.";
 }
 
 void EU5::CultureLoader::loadCultures(std::istream& theStream, const commonItems::Color::Factory& colorFactory)
@@ -111,7 +111,7 @@ void EU5::CultureLoader::registerKeys(const commonItems::Color::Factory& colorFa
 			Log(LogLevel::Warning) << "Language family " << familyName << " is not a block (" << *newFamily.getScalar() << "). Ignoring.";
 			return;
 		}
-		languageFamilies[familyName] = newFamily.getColor();
+		languageFamilyColors[familyName] = newFamily.getColor();
 	});
 }
 
@@ -151,7 +151,7 @@ void EU5::CultureLoader::verifyCultures()
 	}
 
 	for (const auto& [languageName, language]: languages)
-		if (!language.getFamily().empty() && !languageFamilies.contains(language.getFamily()))
+		if (!language.getFamily().empty() && !languageFamilyColors.contains(language.getFamily()))
 			Log(LogLevel::Warning) << "Language " << languageName << " belongs to an unknown language family " << language.getFamily() << ".";
 }
 
@@ -258,7 +258,7 @@ void EU5::CultureLoader::loadNativeCultures(const commonItems::ModFilesystem& mo
 	}
 	loadNativeCultures(templatesStream);
 	templatesStream.close();
-	Log(LogLevel::Info) << "<> " << nativeCultures.size() << " locations know their natives.";
+	Log(LogLevel::Info) << "<> " << locationNativeCultures.size() << " locations know their natives.";
 }
 
 void EU5::CultureLoader::loadNativeCultures(std::istream& theStream)
@@ -266,7 +266,7 @@ void EU5::CultureLoader::loadNativeCultures(std::istream& theStream)
 	nativesParser.registerRegex(commonItems::catchallRegex, [this](const std::string& location, std::istream& theStream) {
 		const LocationTemplate locationTemplate(theStream);
 		if (!locationTemplate.getCulture().empty()) // Lakes, seas and wastelands have nobody.
-			nativeCultures[location] = locationTemplate.getCulture();
+			locationNativeCultures[location] = locationTemplate.getCulture();
 	});
 	commonItems::absorbBOM(theStream); // Otherwise the first location carries the BOM in its name and nobody finds its natives.
 	nativesParser.parseStream(theStream);

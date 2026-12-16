@@ -425,7 +425,7 @@ void mappers::CultureMapper::catalogueNativeCultures(const EU5::CultureLoader& c
 	 const ProvinceMapper& provinceMapper,
 	 const V3::ClayManager& clayManager)
 {
-	for (const auto& [location, culture]: cultureLoader.getNativeCultures())
+	for (const auto& [location, culture]: cultureLoader.getLocationNativeCultures())
 		for (const auto& v3Province: provinceMapper.getV3Provinces(location))
 			if (const auto& stateName = clayManager.getProvinceStateName(v3Province); stateName)
 				if (const auto& superRegion = clayManager.getParentSuperRegion(*stateName); superRegion)
