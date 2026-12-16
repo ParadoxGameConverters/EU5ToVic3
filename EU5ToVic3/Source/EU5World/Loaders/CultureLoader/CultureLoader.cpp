@@ -70,7 +70,7 @@ void EU5::CultureLoader::registerKeys(const commonItems::Color::Factory& colorFa
 	// Every entry in every one of these files is supposed to be a block. Modded files are not always what they're supposed to be,
 	// and a "culture = none" comes to us as a lone value, which we skip.
 	registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& cultureName, std::istream& theStream) {
-		const CultureParser newCulture(theStream, colorFactory);
+		const CultureParser newCulture(theStream, colorFactory, "Culture " + cultureName);
 		if (newCulture.foundScalar())
 		{
 			Log(LogLevel::Warning) << "Culture " << cultureName << " is not a block (" << *newCulture.getScalar() << "). Ignoring.";
@@ -92,7 +92,7 @@ void EU5::CultureLoader::registerKeys(const commonItems::Color::Factory& colorFa
 	});
 
 	languagesParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& languageName, std::istream& theStream) {
-		const LanguageParser newLanguage(theStream, colorFactory);
+		const LanguageParser newLanguage(theStream, colorFactory, "Language " + languageName);
 		if (newLanguage.foundScalar())
 		{
 			Log(LogLevel::Warning) << "Language " << languageName << " is not a block (" << *newLanguage.getScalar() << "). Ignoring.";
@@ -105,7 +105,7 @@ void EU5::CultureLoader::registerKeys(const commonItems::Color::Factory& colorFa
 
 	languageFamiliesParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& familyName, std::istream& theStream) {
 		// Families are a color and nothing else. A language parser will do just fine for a color.
-		const LanguageParser newFamily(theStream, colorFactory);
+		const LanguageParser newFamily(theStream, colorFactory, "Language family " + familyName);
 		if (newFamily.foundScalar())
 		{
 			Log(LogLevel::Warning) << "Language family " << familyName << " is not a block (" << *newFamily.getScalar() << "). Ignoring.";

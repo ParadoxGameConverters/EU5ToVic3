@@ -5,7 +5,7 @@
 TEST(EU5World_LanguageParserTests, primitivesDefaultToBlank)
 {
 	std::stringstream input;
-	const EU5::LanguageParser language(input, commonItems::Color::Factory());
+	const EU5::LanguageParser language(input, commonItems::Color::Factory(), "Language french_language");
 
 	EXPECT_FALSE(language.getColor());
 	EXPECT_TRUE(language.getFamily().empty());
@@ -26,7 +26,7 @@ TEST(EU5World_LanguageParserTests, languageCanBeLoaded)
 	input << "dynasty_names = { dyn_valois }\n";
 	input << "lowborn = { Dupont }\n";
 	input << "patronym_suffix = \"patronym_suffix_french\"\n";
-	const EU5::LanguageParser language(input, commonItems::Color::Factory());
+	const EU5::LanguageParser language(input, commonItems::Color::Factory(), "Language french_language");
 
 	ASSERT_TRUE(language.getColor());
 	EXPECT_EQ("= rgb { 10 20 30 }", language.getColor()->outputRgb());
@@ -52,7 +52,7 @@ TEST(EU5World_LanguageParserTests, weightedNameListsAddUpAndLoseTheirWeightsAndT
 	input << "\tweight = { value = 100 }\n";
 	input << "\tname_john\n";
 	input << "}\n";
-	const EU5::LanguageParser language(input, commonItems::Color::Factory());
+	const EU5::LanguageParser language(input, commonItems::Color::Factory(), "Language french_language");
 
 	EXPECT_THAT(language.getMaleNames(), testing::ElementsAre("name_john", "name_constantine", "name_basil", "name_leon", "name_john"));
 }
@@ -67,7 +67,7 @@ TEST(EU5World_LanguageParserTests, dialectsAreLanguagesToo)
 	input << "\t\tmale_names = { Aly Aman }\n";
 	input << "\t}\n";
 	input << "}\n";
-	const EU5::LanguageParser language(input, commonItems::Color::Factory());
+	const EU5::LanguageParser language(input, commonItems::Color::Factory(), "Language french_language");
 
 	ASSERT_EQ(2, language.getDialects().size());
 	EXPECT_TRUE(language.getDialects().at("turkish_dialect")->getMaleNames().empty());
@@ -85,7 +85,7 @@ TEST(EU5World_LanguageParserTests, brokenDialectsAreSkippedWithWarning)
 	std::stringstream log;
 	auto* coutBuffer = std::cout.rdbuf();
 	std::cout.rdbuf(log.rdbuf());
-	const EU5::LanguageParser language(input, commonItems::Color::Factory());
+	const EU5::LanguageParser language(input, commonItems::Color::Factory(), "Language french_language");
 	std::cout.rdbuf(coutBuffer);
 
 	ASSERT_EQ(1, language.getDialects().size());

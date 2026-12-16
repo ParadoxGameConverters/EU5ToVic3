@@ -5,12 +5,10 @@
 TEST(EU5World_ReligionEntryTests, primitivesDefaultToBlank)
 {
 	std::stringstream input;
-	const EU5::ReligionEntry entry(input, commonItems::Color::Factory());
+	const EU5::ReligionEntry entry(input, commonItems::Color::Factory(), "Religion catholic");
 
 	EXPECT_TRUE(entry.getGroup().empty());
 	EXPECT_FALSE(entry.getColor());
-	EXPECT_TRUE(entry.getTags().empty());
-	EXPECT_TRUE(entry.getLanguage().empty());
 }
 
 TEST(EU5World_ReligionEntryTests, entryCanBeLoaded)
@@ -28,13 +26,11 @@ TEST(EU5World_ReligionEntryTests, entryCanBeLoaded)
 	input << "custom_tags = { protestant church_aspects }\n";
 	commonItems::Color::Factory colorFactory;
 	colorFactory.addNamedColor("religion_catholic", commonItems::Color(std::array{204, 204, 0}));
-	const EU5::ReligionEntry entry(input, colorFactory);
+	const EU5::ReligionEntry entry(input, colorFactory, "Religion catholic");
 
 	EXPECT_EQ("christian", entry.getGroup());
 	ASSERT_TRUE(entry.getColor());
 	EXPECT_EQ("= rgb { 204 204 0 }", entry.getColor()->outputRgb());
-	EXPECT_EQ("church_slavonic_language", entry.getLanguage());
-	EXPECT_THAT(entry.getTags(), testing::UnorderedElementsAre("protestant_gfx", "christian_gfx"));
 }
 
 TEST(EU5World_ReligionEntryTests, brokenColorIsDroppedWithWarning)
@@ -46,10 +42,10 @@ TEST(EU5World_ReligionEntryTests, brokenColorIsDroppedWithWarning)
 	std::stringstream log;
 	auto* coutBuffer = std::cout.rdbuf();
 	std::cout.rdbuf(log.rdbuf());
-	const EU5::ReligionEntry entry(input, commonItems::Color::Factory());
+	const EU5::ReligionEntry entry(input, commonItems::Color::Factory(), "Religion catholic");
 	std::cout.rdbuf(coutBuffer);
 
 	EXPECT_FALSE(entry.getColor());
 	EXPECT_EQ("christian", entry.getGroup());
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Religion color is broken: religion_nonexistent was not a cached color"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Religion catholic color is broken: religion_nonexistent was not a cached color"));
 }

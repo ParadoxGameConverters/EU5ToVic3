@@ -9,7 +9,7 @@ class CountrySetup: commonItems::parser
 {
   public:
 	CountrySetup() = default;
-	CountrySetup(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
+	CountrySetup(std::istream& theStream, const commonItems::Color::Factory& colorFactory, const std::string& description); // "Country FRA", for warnings
 
 	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
 	using commonItems::parser::getScalar;
@@ -21,7 +21,7 @@ class CountrySetup: commonItems::parser
 	[[nodiscard]] const auto& getTag() const { return tag; } // only formables say whose they are.
 
   private:
-	void registerKeys(const commonItems::Color::Factory& colorFactory);
+	void registerKeys(const commonItems::Color::Factory& colorFactory, const std::string& description);
 
 	std::optional<commonItems::Color> color;
 	std::optional<commonItems::Color> secondaryColor; // color2, used for flags and such

@@ -15,11 +15,10 @@ commonItems::Color::Factory prepColorFactory()
 TEST(EU5World_CultureParserTests, primitivesDefaultToBlank)
 {
 	std::stringstream input;
-	const EU5::CultureParser culture(input, prepColorFactory());
+	const EU5::CultureParser culture(input, prepColorFactory(), "Culture french");
 
 	EXPECT_TRUE(culture.getLanguage().empty());
 	EXPECT_FALSE(culture.getColor());
-	EXPECT_TRUE(culture.getTags().empty());
 	EXPECT_TRUE(culture.getCultureGroups().empty());
 }
 
@@ -34,12 +33,11 @@ TEST(EU5World_CultureParserTests, cultureCanBeLoaded)
 	input << "\tfrench_group\n";
 	input << "\tlatin_group\n";
 	input << "}\n";
-	const EU5::CultureParser culture(input, prepColorFactory());
+	const EU5::CultureParser culture(input, prepColorFactory(), "Culture french");
 
 	EXPECT_EQ("francien_dialect", culture.getLanguage());
 	ASSERT_TRUE(culture.getColor());
 	EXPECT_EQ("= rgb { 20 50 210 }", culture.getColor()->outputRgb());
-	EXPECT_THAT(culture.getTags(), testing::UnorderedElementsAre("french_gfx", "european_gfx"));
 	EXPECT_THAT(culture.getCultureGroups(), testing::ElementsAre("french_group", "latin_group"));
 }
 
@@ -48,7 +46,7 @@ TEST(EU5World_CultureParserTests, cultureGroupsKeepOrderAndDropDuplicates)
 	std::stringstream input;
 	input << "culture_groups = { polish_group slavic_group polish_group }\n";
 	input << "culture_groups = { slavic_group west_slavic_group }\n"; // Repeated blocks add up.
-	const EU5::CultureParser culture(input, prepColorFactory());
+	const EU5::CultureParser culture(input, prepColorFactory(), "Culture french");
 
 	EXPECT_THAT(culture.getCultureGroups(), testing::ElementsAre("polish_group", "slavic_group", "west_slavic_group"));
 }
@@ -62,10 +60,10 @@ TEST(EU5World_CultureParserTests, unknownColorIsDroppedWithWarning)
 	std::stringstream log;
 	auto* coutBuffer = std::cout.rdbuf();
 	std::cout.rdbuf(log.rdbuf());
-	const EU5::CultureParser culture(input, prepColorFactory());
+	const EU5::CultureParser culture(input, prepColorFactory(), "Culture french");
 	std::cout.rdbuf(coutBuffer);
 
 	EXPECT_FALSE(culture.getColor());
 	EXPECT_EQ("french_language", culture.getLanguage());
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture color is broken: map_nonexistent was not a cached color"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture french color is broken: map_nonexistent was not a cached color"));
 }

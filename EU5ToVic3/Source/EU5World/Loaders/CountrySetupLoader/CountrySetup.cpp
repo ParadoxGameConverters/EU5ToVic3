@@ -4,33 +4,33 @@
 #include "NamedColorLoader/NamedColorLoader.h"
 #include "ParserHelpers.h"
 
-EU5::CountrySetup::CountrySetup(std::istream& theStream, const commonItems::Color::Factory& colorFactory)
+EU5::CountrySetup::CountrySetup(std::istream& theStream, const commonItems::Color::Factory& colorFactory, const std::string& description)
 {
-	registerKeys(colorFactory);
+	registerKeys(colorFactory, description);
 	parseStream(theStream);
 	clearRegisteredKeywords();
 }
 
-void EU5::CountrySetup::registerKeys(const commonItems::Color::Factory& colorFactory)
+void EU5::CountrySetup::registerKeys(const commonItems::Color::Factory& colorFactory, const std::string& description)
 {
-	registerKeyword("color", [this, &colorFactory](std::istream& theStream) {
+	registerKeyword("color", [this, &colorFactory, &description](std::istream& theStream) {
 		try
 		{
 			color = NamedColorLoader::readColor(theStream, colorFactory);
 		}
 		catch (const std::exception& e)
 		{
-			Log(LogLevel::Warning) << "Country color is broken: " << e.what();
+			Log(LogLevel::Warning) << description << " color is broken: " << e.what();
 		}
 	});
-	registerKeyword("color2", [this, &colorFactory](std::istream& theStream) {
+	registerKeyword("color2", [this, &colorFactory, &description](std::istream& theStream) {
 		try
 		{
 			secondaryColor = NamedColorLoader::readColor(theStream, colorFactory);
 		}
 		catch (const std::exception& e)
 		{
-			Log(LogLevel::Warning) << "Country secondary color is broken: " << e.what();
+			Log(LogLevel::Warning) << description << " secondary color is broken: " << e.what();
 		}
 	});
 	registerKeyword("culture_definition", [this](std::istream& theStream) {

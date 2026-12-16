@@ -50,7 +50,7 @@ void EU5::CountrySetupLoader::loadFormables(std::istream& theStream, const commo
 void EU5::CountrySetupLoader::registerKeys(const commonItems::Color::Factory& colorFactory)
 {
 	registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& tag, std::istream& theStream) {
-		const CountrySetup newSetup(theStream, colorFactory);
+		const CountrySetup newSetup(theStream, colorFactory, "Country " + tag);
 		if (newSetup.foundScalar())
 		{
 			Log(LogLevel::Warning) << "Country setup for " << tag << " is not a block (" << *newSetup.getScalar() << "). Ignoring.";
@@ -64,11 +64,11 @@ void EU5::CountrySetupLoader::registerKeys(const commonItems::Color::Factory& co
 
 void EU5::CountrySetupLoader::registerFormableKeys(const commonItems::Color::Factory& colorFactory)
 {
-	formablesParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& unused, std::istream& theStream) {
+	formablesParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& formableKey, std::istream& theStream) {
 		// A formable is filed under the tag it forms, not under its own key: in 00_formable_countries.txt
 		//		GBR_f = { ... tag = GBR color = map_GBR ... }
 		// goes in as GBR. So one without a tag is of no use. Neither is an entry that is a lone value (x = none) instead of a block.
-		const CountrySetup formable(theStream, colorFactory);
+		const CountrySetup formable(theStream, colorFactory, "Formable " + formableKey);
 		if (formable.foundScalar() || formable.getTag().empty())
 			return;
 		formables[formable.getTag()] = formable; // Mods override.

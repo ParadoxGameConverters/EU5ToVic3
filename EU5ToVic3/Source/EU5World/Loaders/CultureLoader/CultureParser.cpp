@@ -4,31 +4,27 @@
 #include "ParserHelpers.h"
 #include <algorithm>
 
-EU5::CultureParser::CultureParser(std::istream& theStream, const commonItems::Color::Factory& colorFactory)
+EU5::CultureParser::CultureParser(std::istream& theStream, const commonItems::Color::Factory& colorFactory, const std::string& description)
 {
-	registerKeys(colorFactory);
+	registerKeys(colorFactory, description);
 	parseStream(theStream);
 	clearRegisteredKeywords();
 }
 
-void EU5::CultureParser::registerKeys(const commonItems::Color::Factory& colorFactory)
+void EU5::CultureParser::registerKeys(const commonItems::Color::Factory& colorFactory, const std::string& description)
 {
 	registerKeyword("language", [this](std::istream& theStream) {
 		language = commonItems::getString(theStream);
 	});
-	registerKeyword("color", [this, &colorFactory](std::istream& theStream) {
+	registerKeyword("color", [this, &colorFactory, &description](std::istream& theStream) {
 		try
 		{
 			color = colorFactory.getColor(theStream);
 		}
 		catch (const std::exception& e)
 		{
-			Log(LogLevel::Warning) << "Culture color is broken: " << e.what();
+			Log(LogLevel::Warning) << description << " color is broken: " << e.what();
 		}
-	});
-	registerKeyword("tags", [this](std::istream& theStream) {
-		const auto& theTags = commonItems::getStrings(theStream);
-		tags.insert(theTags.begin(), theTags.end());
 	});
 	registerKeyword("culture_groups", [this](std::istream& theStream) {
 		for (const auto& group: commonItems::getStrings(theStream))

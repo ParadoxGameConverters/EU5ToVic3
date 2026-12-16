@@ -5,24 +5,24 @@
 #include "ParserHelpers.h"
 #include <sstream>
 
-EU5::LanguageParser::LanguageParser(std::istream& theStream, const commonItems::Color::Factory& colorFactory)
+EU5::LanguageParser::LanguageParser(std::istream& theStream, const commonItems::Color::Factory& colorFactory, const std::string& description)
 {
-	registerKeys(colorFactory);
+	registerKeys(colorFactory, description);
 	parseStream(theStream);
 	clearRegisteredKeywords();
 	dialectsParser.clearRegisteredKeywords();
 }
 
-void EU5::LanguageParser::registerKeys(const commonItems::Color::Factory& colorFactory)
+void EU5::LanguageParser::registerKeys(const commonItems::Color::Factory& colorFactory, const std::string& description)
 {
-	registerKeyword("color", [this, &colorFactory](std::istream& theStream) {
+	registerKeyword("color", [this, &colorFactory, &description](std::istream& theStream) {
 		try
 		{
 			color = colorFactory.getColor(theStream);
 		}
 		catch (const std::exception& e)
 		{
-			Log(LogLevel::Warning) << "Language color is broken: " << e.what();
+			Log(LogLevel::Warning) << description << " color is broken: " << e.what();
 		}
 	});
 	registerKeyword("family", [this](std::istream& theStream) {
@@ -61,7 +61,7 @@ void EU5::LanguageParser::registerKeys(const commonItems::Color::Factory& colorF
 		//			}
 		//		}
 		// Most are empty, and take their names from the language (see CultureMapper::copyEU5Names).
-		const auto dialect = std::make_shared<LanguageParser>(theStream, colorFactory);
+		const auto dialect = std::make_shared<LanguageParser>(theStream, colorFactory, "Dialect " + dialectName);
 		if (dialect->foundScalar())
 		{
 			Log(LogLevel::Warning) << "Dialect " << dialectName << " is not a block (" << *dialect->getScalar() << "). Ignoring.";
