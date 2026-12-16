@@ -52,26 +52,24 @@ void V3::LocalizationLoader::scrapeStream(std::istream& theStream, const std::st
 
 std::pair<std::string, std::string> V3::LocalizationLoader::determineKeyLocalizationPair(const std::string& text)
 {
-	std::pair<std::string, std::string> blankReturn;
-
 	if (text.size() > 2 && (text[0] == '#' || text[1] == '#'))
-		return blankReturn;
+		return {};
 
 	const auto keyBeginPos = text.find_first_not_of(' ');
 	if (keyBeginPos == std::string::npos)
-		return blankReturn;
+		return {};
 
 	const auto keyEndPos = text.find_first_of(':', keyBeginPos + 1);
 	const auto quotePos = text.find_first_of('"', keyEndPos);
 	if (quotePos == std::string::npos)
-		return blankReturn;
+		return {};
 
 	const auto localizationBeginPos = quotePos + 1;
 	const auto localizationEndPos = text.find_last_of('"', text.size());
 	if (localizationEndPos == quotePos)
-		return blankReturn; // A single quote: the value never ends, and the line can't be trusted.
+		return {}; // A single quote: the value never ends, and the line can't be trusted.
 
-	return std::make_pair(text.substr(keyBeginPos, keyEndPos - keyBeginPos), text.substr(localizationBeginPos, localizationEndPos - localizationBeginPos));
+	return {text.substr(keyBeginPos, keyEndPos - keyBeginPos), text.substr(localizationBeginPos, localizationEndPos - localizationBeginPos)};
 }
 
 std::optional<V3::LocMap> V3::LocalizationLoader::getLocMapForKey(const std::string& key) const
