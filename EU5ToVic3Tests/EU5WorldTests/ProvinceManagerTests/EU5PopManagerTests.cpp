@@ -15,6 +15,7 @@ EU5::PopManager prepPops()
 	input << "\t5={ type=peasants estate=peasants_estate culture=1851 status=Primary religion=12 size=17.13552 }\n";
 	input << "\t7=none\n";															  // dead pop.
 	input << "\t9={ type=peasants culture=666 religion=999 size=1 }\n"; // culture and religion from a mod that's no longer here.
+	input << "\t11={ type=laborers culture=1851 religion=12 }\n";		  // no size, nobody home.
 	input << "}\n";
 	input << "needed={ { demand=pop_demand wine=0.02046 }={ 22633 102314 } }\n"; // pop demands, which we don't want.
 
@@ -65,15 +66,25 @@ TEST(EU5World_PopManagerTests, popsCanBeLoadedAndDeadOnesAreSkipped)
 	EXPECT_NEAR(18.70808, popManager.getTotalSize(), 0.00001);
 }
 
+TEST(EU5World_PopManagerTests, popsWithoutSizeAreDroppedButRemembered)
+{
+	const auto popManager = prepPops();
+
+	EXPECT_EQ(nullptr, popManager.getPop(11));
+	EXPECT_TRUE(popManager.isEmptyPop(11));
+	EXPECT_FALSE(popManager.isEmptyPop(7)); // dead is not empty.
+	EXPECT_FALSE(popManager.isEmptyPop(5)); // nor is a live one.
+}
+
 TEST(EU5World_PopManagerTests, popIDsLargerThanIntAreFine)
 {
 	std::stringstream input;
-	input << "database={ 2315255808={ type=peasants size=1 } }\n"; // Generation 0x8A in the high byte. Seen in the wild.
+	input << "database={ 4278327701={ type=peasants size=1 } }\n"; // Above 2,147,483,647. A real pop ID from an 1826 save.
 	EU5::PopManager popManager;
 	popManager.loadPops(input);
 
-	ASSERT_NE(nullptr, popManager.getPop(2315255808));
-	EXPECT_EQ("peasants", popManager.getPop(2315255808)->getType());
+	ASSERT_NE(nullptr, popManager.getPop(4278327701));
+	EXPECT_EQ("peasants", popManager.getPop(4278327701)->getType());
 }
 
 TEST(EU5World_PopManagerTests, culturesAndReligionsCanBeLinked)

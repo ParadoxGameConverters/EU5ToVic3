@@ -20,7 +20,6 @@ void EU5::PopManager::registerKeys()
 	registerKeyword("database", [this](std::istream& theStream) {
 		databaseParser.parseStream(theStream);
 	});
-	// "needed" holds pop demands, and we don't care.
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& popID, std::istream& theStream) {
@@ -28,6 +27,12 @@ void EU5::PopManager::registerKeys()
 		const auto newPop = std::make_shared<Pop>(theStream);
 		if (newPop->foundScalar())
 			return;
+		// Some pops have no size at all. They hold nobody, so they go, but locations still list them, so we remember them.
+		if (newPop->getSize() == 0)
+		{
+			emptyPopIDs.emplace(std::stoll(popID));
+			return;
+		}
 		pops.emplace(std::stoll(popID), newPop);
 	});
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);

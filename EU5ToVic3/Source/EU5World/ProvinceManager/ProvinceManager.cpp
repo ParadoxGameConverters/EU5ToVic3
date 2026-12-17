@@ -28,7 +28,8 @@ void EU5::ProvinceManager::registerKeys()
 
 void EU5::ProvinceManager::parseLocation(const std::string& numberString, std::istream& theStream)
 {
-	// The metadata registered every location under its ID before we got here. The data goes to the one registered under this ID.
+	// The metadata already registered every location under its ID: compatibility={ locations={ stockholm norrtalje ... } } made
+	// stockholm 1 and norrtalje 2. So when the save gets here with 2={ owner=3 ... }, that block is norrtalje's data.
 	int locationID = 0;
 	try
 	{
@@ -235,7 +236,8 @@ void EU5::ProvinceManager::linkPops(const PopManager& popManager, const CountryM
 			const auto& sourcePop = popManager.getPop(popID);
 			if (!sourcePop)
 			{
-				++missingPops;
+				if (!popManager.isEmptyPop(popID))
+					++missingPops;
 				continue;
 			}
 			auto pop = *sourcePop;
