@@ -17,7 +17,6 @@ EU5::Province::Province(const std::vector<std::string>& theLocations)
 
 void EU5::Province::registerKeys()
 {
-	// Locations are a plain list, but the odd province hides a naming flag among them.
 	registerKeyword("not_eligible_for_dynamic_country_name", commonItems::ignoreItem);
 	registerRegex(commonItems::stringRegex, [this](const std::string& location, std::istream& unused) {
 		locations.emplace(location);

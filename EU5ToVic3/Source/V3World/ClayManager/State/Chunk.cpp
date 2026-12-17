@@ -10,7 +10,7 @@ void V3::Chunk::addSourceProvinceData(const EU5::Location& sourceLocation, doubl
 	SourceProvinceData data;
 	data.name = sourceLocation.getName();
 	data.owner = sourceLocation.getOwnerTag();
-	data.weight = sourceLocation.getLocationWeight();
+	data.weight = sourceLocation.getPopulation();
 	data.pops = sourceLocation.getPops();
 	data.buildingLevels = sourceLocation.getBuildingLevels();
 	data.rawMaterial = sourceLocation.getRawMaterial();
@@ -36,7 +36,7 @@ std::map<std::string, double> V3::Chunk::calcOwnerWeights() const
 		if (sourceTag.empty())
 			continue; // not relevant source - wasteland etc.
 		if (ownerWeights.contains(sourceTag))
-			ownerWeights.at(sourceTag) += weight; // this is RAW location weight - population (or development).
+			ownerWeights.at(sourceTag) += weight; // the location's share of the chunk's population.
 		else
 			ownerWeights.emplace(sourceTag, weight);
 	}

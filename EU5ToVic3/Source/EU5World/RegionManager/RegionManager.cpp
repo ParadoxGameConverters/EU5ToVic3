@@ -19,9 +19,6 @@ void EU5::RegionManager::loadRegions(const commonItems::ModFilesystem& modsFS)
 	parseStream(defStream);
 	clearRegisteredKeywords();
 	defStream.close();
-
-	superGroupMapper.loadSuperGroups("configurables/world_supergroups.txt");
-	applySuperGroups();
 }
 
 void EU5::RegionManager::loadRegions(std::istream& theStream)
@@ -30,7 +27,6 @@ void EU5::RegionManager::loadRegions(std::istream& theStream)
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
-	// load supergroups manually with loadSuperGroups() and then applySuperGroups() when testing.
 }
 
 void EU5::RegionManager::registerKeys()
@@ -44,10 +40,10 @@ void EU5::RegionManager::registerContinent(const std::string& continentName, con
 {
 	// Everything below the continent is filed by name as well, so that a region of any size is one lookup away.
 	continents.emplace(continentName, continent);
-	for (const auto& [superRegionName, superRegion]: continent->getSuperRegions())
+	for (const auto& [subContinentName, subContinent]: continent->getSubContinents())
 	{
-		superRegions.emplace(superRegionName, superRegion);
-		for (const auto& [regionName, region]: superRegion->getRegions())
+		subContinents.emplace(subContinentName, subContinent);
+		for (const auto& [regionName, region]: subContinent->getRegions())
 		{
 			regions.emplace(regionName, region);
 			for (const auto& [areaName, area]: region->getAreas())
@@ -66,8 +62,8 @@ bool EU5::RegionManager::locationIsInRegion(const std::string& location, const s
 		return regionItr->second->regionContainsLocation(location);
 
 	// "Regions" are such a fluid term.
-	if (const auto& superRegionItr = superRegions.find(regionName); superRegionItr != superRegions.end())
-		return superRegionItr->second->superRegionContainsLocation(location);
+	if (const auto& subContinentItr = subContinents.find(regionName); subContinentItr != subContinents.end())
+		return subContinentItr->second->subContinentContainsLocation(location);
 
 	// And sometimes they don't mean what people think they mean at all.
 	if (const auto& areaItr = areas.find(regionName); areaItr != areas.end())
@@ -113,13 +109,13 @@ std::optional<std::string> EU5::RegionManager::getParentRegionName(const std::st
 	return std::nullopt;
 }
 
-std::optional<std::string> EU5::RegionManager::getParentSuperRegionName(const std::string& location) const
+std::optional<std::string> EU5::RegionManager::getParentSubContinentName(const std::string& location) const
 {
-	for (const auto& [superRegionName, superRegion]: superRegions)
-		if (superRegion->superRegionContainsLocation(location))
-			return superRegionName;
+	for (const auto& [subContinentName, subContinent]: subContinents)
+		if (subContinent->subContinentContainsLocation(location))
+			return subContinentName;
 
-	Log(LogLevel::Warning) << "Location " << location << " has no parent superregion name!";
+	Log(LogLevel::Warning) << "Location " << location << " has no parent subcontinent name!";
 	return std::nullopt;
 }
 
@@ -133,16 +129,6 @@ std::optional<std::string> EU5::RegionManager::getParentContinentName(const std:
 	return std::nullopt;
 }
 
-std::optional<std::string> EU5::RegionManager::getParentSuperGroupName(const std::string& location) const
-{
-	for (const auto& continent: continents | std::views::values)
-		if (continent->continentContainsLocation(location))
-			return continent->getSuperGroup();
-
-	Log(LogLevel::Warning) << "Location " << location << " has no parent supergroup name!";
-	return std::nullopt;
-}
-
 bool EU5::RegionManager::regionNameIsValid(const std::string& regionName) const
 {
 	const auto& regionItr = regions.find(regionName);
@@ -150,8 +136,8 @@ bool EU5::RegionManager::regionNameIsValid(const std::string& regionName) const
 		return true;
 
 	// Who knows what the mapper needs. All kinds of stuff.
-	const auto& superRegionItr = superRegions.find(regionName);
-	if (superRegionItr != superRegions.end())
+	const auto& subContinentItr = subContinents.find(regionName);
+	if (subContinentItr != subContinents.end())
 		return true;
 
 	// And more stuff, what's the worst that could happen?
@@ -176,20 +162,4 @@ bool EU5::RegionManager::locationIsValid(const std::string& location) const
 		if (area->areaContainsLocation(location))
 			return true;
 	return false;
-}
-
-void EU5::RegionManager::applySuperGroups()
-{
-	for (const auto& [continentName, continent]: continents)
-	{
-		if (const auto& superGroup = superGroupMapper.getGroupForContinent(continentName); superGroup)
-		{
-			continent->setSuperGroup(*superGroup);
-		}
-		else
-		{
-			Log(LogLevel::Warning) << "Continent " << continentName << " doesn't have a supergroup in world_supergroups.txt!";
-			continent->setSuperGroup("this_is_ignored"); // defaulting to the safe choice.
-		}
-	}
 }

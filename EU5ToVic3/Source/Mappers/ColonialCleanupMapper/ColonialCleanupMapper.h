@@ -3,7 +3,7 @@
 #include "Parser.h"
 #include <set>
 
-/* colonial_cleanup.txt names the EU5 regions (of any size, usually sub_continents) where colonial powers give up their direct
+/* colonial_cleanup.txt names the EU5 regions (of any size, usually subcontinents) where colonial powers give up their direct
  * holdings to their own colonies. Each region is a "continent" of its own: a colony only takes land on the one it sits on.
  */
 

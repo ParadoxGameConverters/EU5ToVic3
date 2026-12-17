@@ -3,6 +3,7 @@
 #include "Parser.h"
 #include "ProvinceManager/EU5Pop.h"
 #include <map>
+#include <set>
 
 /* EU5 pops live in population={ database={ 0={...} 1={...} } }, a few hundred thousand of them in a running game. Locations know
  * which pops are theirs; pops don't know where they live. So this is just a warehouse the linker pulls from, after we teach the pops
@@ -24,6 +25,7 @@ class PopManager: commonItems::parser
 
 	[[nodiscard]] const auto& getPops() const { return pops; }
 	[[nodiscard]] std::shared_ptr<Pop> getPop(long long theID) const;
+	[[nodiscard]] bool isEmptyPop(long long theID) const { return emptyPopIDs.contains(theID); } // existed, but with size 0.
 	[[nodiscard]] double getTotalSize() const;
 
   private:
@@ -31,7 +33,9 @@ class PopManager: commonItems::parser
 
 	parser databaseParser;
 
-	std::map<long long, std::shared_ptr<Pop>> pops; // Pop IDs carry a generation in their high byte and outgrow int in long games.
+	// Keyed by pop ID, a 32-bit unsigned number (up to 4,294,967,295) that can be too big for an int, hence long long.
+	std::map<long long, std::shared_ptr<Pop>> pops;
+	std::set<long long> emptyPopIDs;
 };
 } // namespace EU5
 

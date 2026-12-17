@@ -17,7 +17,7 @@ struct SourceProvinceData
 {
 	std::string name;	 // eu5 location name, for warnings.
 	std::string owner; // eu5 tag
-	double weight = 0; // absolute location weight - population, or development if there are no people.
+	double weight = 0; // absolute location weight - its population, in thousands.
 	std::vector<EU5::Pop> pops;
 	std::map<std::string, int> buildingLevels; // eu5 building type -> levels, for the economy.
 	std::string rawMaterial;						 // the location's RGO good: wheat, iron, fish...

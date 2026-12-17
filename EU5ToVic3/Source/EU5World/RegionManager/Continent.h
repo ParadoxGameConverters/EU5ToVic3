@@ -1,6 +1,6 @@
 #ifndef EU5_CONTINENT_H
 #define EU5_CONTINENT_H
-#include "SuperRegion.h"
+#include "SubContinent.h"
 
 namespace EU5
 {
@@ -10,17 +10,13 @@ class Continent: commonItems::parser
 	Continent() = default;
 	explicit Continent(std::istream& theStream);
 
-	[[nodiscard]] const auto& getSuperRegions() const { return superRegions; }
-	[[nodiscard]] const auto& getSuperGroup() const { return superGroup; }
+	[[nodiscard]] const auto& getSubContinents() const { return subContinents; }
 	[[nodiscard]] bool continentContainsLocation(const std::string& location) const;
-
-	void setSuperGroup(const std::string& superGroupName) { superGroup = superGroupName; }
 
   private:
 	void registerKeys();
 
-	std::map<std::string, std::shared_ptr<SuperRegion>> superRegions;
-	std::string superGroup;
+	std::map<std::string, std::shared_ptr<SubContinent>> subContinents;
 };
 } // namespace EU5
 

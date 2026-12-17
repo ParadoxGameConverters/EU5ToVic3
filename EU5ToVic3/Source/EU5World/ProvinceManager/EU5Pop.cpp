@@ -5,6 +5,10 @@
 
 namespace
 {
+// Reads a save field that should hold a numeric ID (culture, religion) and says whether it really does.
+// The whole string must be a number: "12" gives 12, while "", "abc" and "12abc" give nullopt. Unlike std::stoi it never
+// throws and never accepts a number with junk after it.
+// A garbled value thus becomes "none" (no culture, no religion) rather than some wrong culture or religion.
 std::optional<int> parseID(const std::string& theString)
 {
 	int theID = 0;
@@ -42,17 +46,10 @@ void EU5::Pop::registerKeys()
 		status = commonItems::getString(theStream);
 	});
 	registerKeyword("culture", [this](std::istream& theStream) {
-		// Save gives us an ID. Anything else is a name, and we'll take it as such.
-		const auto theCulture = commonItems::getString(theStream);
-		cultureID = parseID(theCulture);
-		if (!cultureID)
-			culture = theCulture;
+		cultureID = parseID(commonItems::getString(theStream));
 	});
 	registerKeyword("religion", [this](std::istream& theStream) {
-		const auto theReligion = commonItems::getString(theStream);
-		religionID = parseID(theReligion);
-		if (!religionID)
-			religion = theReligion;
+		religionID = parseID(commonItems::getString(theStream));
 	});
 	registerKeyword("size", [this](std::istream& theStream) {
 		size = commonItems::getDouble(theStream);

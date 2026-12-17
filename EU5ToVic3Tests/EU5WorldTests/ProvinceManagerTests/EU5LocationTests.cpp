@@ -61,7 +61,6 @@ TEST(EU5World_LocationTests, linkedDataDefaultsToBlank)
 	EXPECT_TRUE(theLocation.getCapitals().empty());
 	EXPECT_FALSE(theLocation.isSea());
 	EXPECT_DOUBLE_EQ(0, theLocation.getPopulation());
-	EXPECT_DOUBLE_EQ(0, theLocation.getLocationWeight());
 }
 
 TEST(EU5World_LocationTests, populationSumsPopSizes)
@@ -83,23 +82,6 @@ TEST(EU5World_LocationTests, populationIgnoresGarbageSizes)
 	theLocation.addPop(EU5::Pop("peasants", "swedish", "catholic", std::numeric_limits<double>::infinity())); // nor infinite ones.
 
 	EXPECT_DOUBLE_EQ(10, theLocation.getPopulation());
-}
-
-TEST(EU5World_LocationTests, weightIsPopulation)
-{
-	EU5::Location theLocation(1, "stockholm");
-	theLocation.setDevelopment(50);
-	theLocation.addPop(EU5::Pop("peasants", "swedish", "catholic", 10));
-
-	EXPECT_DOUBLE_EQ(10, theLocation.getLocationWeight()); // people trump development.
-}
-
-TEST(EU5World_LocationTests, weightFallsBackToDevelopmentForEmptyLocations)
-{
-	EU5::Location theLocation(1, "stockholm");
-	theLocation.setDevelopment(50);
-
-	EXPECT_DOUBLE_EQ(50, theLocation.getLocationWeight());
 }
 
 TEST(EU5World_LocationTests, saveLocationCanBeParsed)
@@ -168,9 +150,9 @@ TEST(EU5World_LocationTests, garbageOwnerIsNoOwner)
 	EXPECT_FALSE(theLocation.getControllerID());
 }
 
-TEST(EU5World_LocationTests, namedCultureAndReligionAreTakenAsNames)
+TEST(EU5World_LocationTests, garbageCultureAndReligionAreNone)
 {
-	// Should anyone hand us a save with names instead of IDs, we take those directly.
+	// A save holds IDs only. A name in their place is garbage, not a culture.
 	EU5::Location theLocation(1, "stockholm");
 	std::stringstream input;
 	input << "culture=swedish\n";
@@ -179,8 +161,8 @@ TEST(EU5World_LocationTests, namedCultureAndReligionAreTakenAsNames)
 
 	EXPECT_FALSE(theLocation.getCultureID());
 	EXPECT_FALSE(theLocation.getReligionID());
-	EXPECT_EQ("swedish", theLocation.getCulture());
-	EXPECT_EQ("catholic", theLocation.getReligion());
+	EXPECT_TRUE(theLocation.getCulture().empty());
+	EXPECT_TRUE(theLocation.getReligion().empty());
 }
 
 TEST(EU5World_LocationTests, buildingLevelsAddUp)

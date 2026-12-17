@@ -2,11 +2,10 @@
 #define EU5_REGIONMANAGER_H
 #include "Area.h"
 #include "Continent.h"
-#include "Mappers/SuperGroupMapper/SuperGroupMapper.h"
 #include "Parser.h"
 #include "Province.h"
 #include "Region.h"
-#include "SuperRegion.h"
+#include "SubContinent.h"
 
 namespace EU5
 {
@@ -24,12 +23,8 @@ class RegionManager: commonItems::parser
 	[[nodiscard]] std::optional<std::string> getParentAreaName(const std::string& location) const;
 	[[nodiscard]] std::optional<std::string> getParentProvinceName(const std::string& location) const;
 	[[nodiscard]] std::optional<std::string> getParentRegionName(const std::string& location) const;
-	[[nodiscard]] std::optional<std::string> getParentSuperRegionName(const std::string& location) const;
+	[[nodiscard]] std::optional<std::string> getParentSubContinentName(const std::string& location) const;
 	[[nodiscard]] std::optional<std::string> getParentContinentName(const std::string& location) const;
-	[[nodiscard]] std::optional<std::string> getParentSuperGroupName(const std::string& location) const;
-
-	void loadSuperGroups(const mappers::SuperGroupMapper& sgMapper) { superGroupMapper = sgMapper; }
-	void applySuperGroups();
 
   private:
 	void registerKeys();
@@ -38,10 +33,8 @@ class RegionManager: commonItems::parser
 	std::map<std::string, std::shared_ptr<Province>> provinces;
 	std::map<std::string, std::shared_ptr<Area>> areas;
 	std::map<std::string, std::shared_ptr<Region>> regions;
-	std::map<std::string, std::shared_ptr<SuperRegion>> superRegions;
+	std::map<std::string, std::shared_ptr<SubContinent>> subContinents;
 	std::map<std::string, std::shared_ptr<Continent>> continents;
-
-	mappers::SuperGroupMapper superGroupMapper;
 };
 } // namespace EU5
 

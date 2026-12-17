@@ -20,16 +20,29 @@ TEST(EU5World_PopTests, popCanBeParsed)
 {
 	std::stringstream input;
 	input << "type = peasants\n";
-	input << "culture = swedish\n";
-	input << "religion = catholic\n";
+	input << "culture = 1851\n";
+	input << "religion = 12\n";
 	input << "size = 12.345\n";
 	input << "satisfaction = 0.5\n"; // we don't care for this, yet.
 	const EU5::Pop pop(input);
 
 	EXPECT_EQ("peasants", pop.getType());
-	EXPECT_EQ("swedish", pop.getCulture());
-	EXPECT_EQ("catholic", pop.getReligion());
+	EXPECT_EQ(1851, *pop.getCultureID());
+	EXPECT_EQ(12, *pop.getReligionID());
 	EXPECT_DOUBLE_EQ(12.345, pop.getSize());
+}
+
+TEST(EU5World_PopTests, garbageCultureAndReligionAreNone)
+{
+	// A save holds IDs only. A name in their place is garbage, not a culture.
+	std::stringstream input;
+	input << "culture=swedish religion=catholic\n";
+	const EU5::Pop pop(input);
+
+	EXPECT_FALSE(pop.getCultureID());
+	EXPECT_FALSE(pop.getReligionID());
+	EXPECT_TRUE(pop.getCulture().empty());
+	EXPECT_TRUE(pop.getReligion().empty());
 }
 
 TEST(EU5World_PopTests, savePopCanBeParsed)

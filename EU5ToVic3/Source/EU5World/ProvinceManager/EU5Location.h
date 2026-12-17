@@ -7,12 +7,21 @@
 #include <string>
 #include <vector>
 
-/* A Location is EU5's smallest piece of clay. The save lists them under locations={ locations={ 1={...} } }, keyed by an ID that is
- * the 1-based position of the location's name in metadata compatibility.locations. Everything inside refers to other things by ID:
- * owner, controller and cores are country IDs, culture and religion are culture_manager and religion_manager IDs, and pops are
- * population database IDs. We keep those as parsed, and the World's linker files the actual tags, names and pops later.
+/* A Location is the smallest unit of land in EU5.
  *
- * Seas, lakes and wastelands have no owner at all, and ID 0 is a real country (DUMMY), so a missing owner is a missing owner.
+ * Where it comes from: the save stores locations as locations={ locations={ 1={...} 2={...} } }. The number is the location's ID,
+ * and it is not written next to a name. To get the name, look it up in metadata compatibility.locations, a plain list of names,
+ * counting from 1: the first name there is ID 1, the second is ID 2, and so on.
+ *
+ * What it holds: references to other things, all as numeric IDs, never as names:
+ *   - owner, controller and cores: country IDs
+ *   - culture: an ID in culture_manager
+ *   - religion: an ID in religion_manager
+ *   - pops: IDs in the population database
+ * We store these IDs unchanged. The World's linker later resolves them to the actual tags, names and pops.
+ *
+ * Owner and controller are optional. Seas, lakes and wastelands have no owner, and the save simply leaves the field out. Do not
+ * use 0 to mean "no owner": ID 0 is a real country (DUMMY). An empty optional is the only way to say "nobody owns this".
  */
 
 namespace EU5
@@ -55,7 +64,6 @@ class Location: commonItems::parser
 	[[nodiscard]] auto isNonOwnable() const { return nonOwnable; }
 	[[nodiscard]] auto isCoastal() const { return coastal; }
 	[[nodiscard]] double getPopulation() const;
-	[[nodiscard]] double getLocationWeight() const;
 
 	void setOwnerTag(const std::string& theTag) { ownerTag = theTag; }
 	void setControllerTag(const std::string& theTag) { controllerTag = theTag; }

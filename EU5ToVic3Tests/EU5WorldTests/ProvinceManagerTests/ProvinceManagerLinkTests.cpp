@@ -167,6 +167,31 @@ TEST(EU5World_ProvinceManagerLinkTests, popsWithNoFallbackGetNoculture)
 	EXPECT_EQ("noreligion", pops[0].getReligion());
 }
 
+TEST(EU5World_ProvinceManagerLinkTests, popsWithoutSizeAreQuietlySkipped)
+{
+	EU5::ProvinceManager theProvinceManager;
+	theProvinceManager.registerLocation(1, "stockholm");
+	std::stringstream input;
+	input << "locations={ 1={ population={ pops={ 0 1 } } } }\n";
+	theProvinceManager.loadProvinces(input);
+
+	std::stringstream popInput;
+	popInput << "database={ 0={ type=peasants size=1 } 1={ type=laborers } }\n"; // 1 has no size.
+	EU5::PopManager popManager;
+	popManager.loadPops(popInput);
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	theProvinceManager.linkPops(popManager, EU5::CountryManager());
+	std::cout.rdbuf(stdOutBuf);
+
+	const auto& pops = theProvinceManager.getSeenLocationByID(1)->getPops();
+	ASSERT_EQ(1, pops.size());
+	EXPECT_EQ("peasants", pops[0].getType());
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("don't exist")));
+}
+
 TEST(EU5World_ProvinceManagerLinkTests, buildingsCanBeLinked)
 {
 	const auto theProvinceManager = prepLocations();
