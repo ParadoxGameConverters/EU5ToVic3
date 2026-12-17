@@ -7,8 +7,8 @@
  * up to ~625, its recorded population being 624.72) and we keep it as such until we're done splitting locations across states.
  *
  * Pops live in their own database in the save (population={ database={ 0={...} 1={...} } }), and locations refer to them by ID
- * (location population={ pops={ 0 1 2 } }). Culture and religion are save IDs into culture_manager and religion_manager, so we keep
- * the IDs as parsed and have the linker file the actual names later. Should a save (or a test) give us names directly, we take those.
+ * (location population={ pops={ 0 1 2 } }). Culture and religion are always IDs into culture_manager and religion_manager, so we keep
+ * the IDs as parsed and have the linker file the actual names later.
  */
 
 namespace EU5

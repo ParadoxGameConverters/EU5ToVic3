@@ -288,11 +288,11 @@ void V3::ClayManager::generateChunks(const mappers::ProvinceMapper& provinceMapp
 			continue;
 		auto chunk = std::make_shared<Chunk>();
 
-		// sum the total weight of incoming locations.
+		// Sum the total weight of incoming locations. A location weighs as much as its people; one without people weighs nothing.
 		double totalWeight = 0;
 		for (const auto& eu5LocationName: *eu5LocationNames)
 			if (const auto sourceLocation = allLocations.find(eu5LocationName); sourceLocation != allLocations.end() && sourceLocation->second)
-				totalWeight += sourceLocation->second->getLocationWeight();
+				totalWeight += sourceLocation->second->getPopulation();
 
 		// If all incoming locations were wastelands, which is ok, sum is 0, and outgoing factors will also be 0,
 		// which is again ok as wastelands don't carry ANY data.
@@ -304,7 +304,7 @@ void V3::ClayManager::generateChunks(const mappers::ProvinceMapper& provinceMapp
 		{
 			if (const auto sourceLocation = allLocations.find(eu5LocationName); sourceLocation != allLocations.end() && sourceLocation->second)
 			{
-				const auto sourceWeight = sourceLocation->second->getLocationWeight();
+				const auto sourceWeight = sourceLocation->second->getPopulation();
 				chunk->addSourceProvinceData(*sourceLocation->second, sourceWeight / totalWeight);
 			}
 			else if (!provinceManager.getSeenLocations().contains(eu5LocationName))

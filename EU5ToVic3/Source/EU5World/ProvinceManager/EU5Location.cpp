@@ -7,6 +7,10 @@
 
 namespace
 {
+// Reads a save field that should hold a numeric ID (owner, controller, culture, religion) and says whether it really does.
+// The whole string must be a number: "12" gives 12, while "", "abc" and "12abc" give nullopt. Unlike std::stoi it never
+// throws and never accepts a number with junk after it.
+// A garbled value thus becomes "none" (no owner, no culture...) rather than some wrong country or culture.
 std::optional<int> parseID(const std::string& theString)
 {
 	int theID = 0;
@@ -60,17 +64,10 @@ void EU5::Location::registerKeys()
 		coreIDs.insert(coreList.begin(), coreList.end());
 	});
 	registerKeyword("culture", [this](std::istream& theStream) {
-		// An ID in a save. Should someone hand us a name instead, we'll take it.
-		const auto theCulture = commonItems::getString(theStream);
-		cultureID = parseID(theCulture);
-		if (!cultureID)
-			culture = theCulture;
+		cultureID = parseID(commonItems::getString(theStream));
 	});
 	registerKeyword("religion", [this](std::istream& theStream) {
-		const auto theReligion = commonItems::getString(theStream);
-		religionID = parseID(theReligion);
-		if (!religionID)
-			religion = theReligion;
+		religionID = parseID(commonItems::getString(theStream));
 	});
 	registerKeyword("population", [this](std::istream& theStream) {
 		// population={ pop_stats={...} last_culture={...} pops={ 0 1 2 } } - we only want the IDs, the stats are derived from pops.
@@ -110,15 +107,4 @@ double EU5::Location::getPopulation() const
 			return sum + pop.getSize();
 		return sum;
 	});
-}
-
-double EU5::Location::getLocationWeight() const
-{
-	// Location weight is used to determine chunk ownership and substate weights. EU5 has actual people, so we're using them.
-	// Should a location be empty (wasteland, or a save without pops), we fall back to development.
-	if (const auto population = getPopulation(); population > 0)
-		return population;
-	if (std::isfinite(development) && development > 0)
-		return development;
-	return 0;
 }

@@ -332,7 +332,6 @@ TEST(V3World_PopManagerTests, saveSubstatesWithoutPeopleGetDWPops)
 	// loc02 is an empty wasteland now. LAND1 and LAND2 still get loc03 people, so we empty loc03 too and see what happens.
 	auto provinceManager = prepLocations({});
 	provinceManager.getAllLocations().at("loc03_land")->setPops({});
-	provinceManager.getAllLocations().at("loc02_land")->setDevelopment(10); // So TA2 still has the weight to win.
 	auto [popManager, politicalManager, clayManager] = prepPopManager(provinceManager);
 
 	popManager.generatePops(clayManager, Configuration::POPULATION::Save, 1.0);

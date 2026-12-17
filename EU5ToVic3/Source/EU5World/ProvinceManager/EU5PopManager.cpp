@@ -41,7 +41,7 @@ void EU5::PopManager::linkCultures(const CultureManager& cultureManager) const
 	for (const auto& pop: pops | std::views::values)
 	{
 		if (!pop->getCultureID())
-			continue; // Either we already have a name, or there's nothing to link. Location will sort it out.
+			continue; // Nothing to link. Location will sort it out.
 		if (const auto& cultureName = cultureManager.getCultureName(*pop->getCultureID()); cultureName)
 		{
 			pop->setCulture(*cultureName);
