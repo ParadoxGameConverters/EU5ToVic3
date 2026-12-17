@@ -90,7 +90,7 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\RegionManager\Province.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\RegionManager\Region.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\RegionManager\RegionManager.cpp" />
-    <ClCompile Include="..\EU5ToVic3\Source\EU5World\RegionManager\SuperRegion.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\RegionManager\SubContinent.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\World.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodEntry.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodMapping.cpp" />
@@ -117,8 +117,6 @@
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\NationMergeMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialCleanupMapper\ColonialCleanupMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\AdvanceCategoryMapper\AdvanceCategoryMapper.cpp" />
-    <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupMapper.cpp" />
-    <ClCompile Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupParser.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outMetadataFile\outMetadataFile.cpp" />
@@ -333,7 +331,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\RegionManager\Province.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\RegionManager\Region.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\RegionManager\RegionManager.h" />
-    <ClInclude Include="..\EU5ToVic3\Source\EU5World\RegionManager\SuperRegion.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\RegionManager\SubContinent.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\World.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\rakaly.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\PMRule.h" />
@@ -363,8 +361,6 @@
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\NationMergeMapper\NationMergeMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialCleanupMapper\ColonialCleanupMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\AdvanceCategoryMapper\AdvanceCategoryMapper.h" />
-    <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupMapper.h" />
-    <ClInclude Include="..\EU5ToVic3\Source\Mappers\SuperGroupMapper\SuperGroupParser.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outMetadataFile\outMetadataFile.h" />

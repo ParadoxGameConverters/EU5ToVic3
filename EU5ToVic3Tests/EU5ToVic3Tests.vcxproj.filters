@@ -175,12 +175,6 @@
     <ClCompile Include="EU5WorldTests\LoaderTests\NamedColorLoaderTests\NamedColorLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\NamedColorLoaderTests</Filter>
     </ClCompile>
-    <ClCompile Include="MapperTests\SuperGroupMapperTests\SuperGroupMapperTests.cpp">
-      <Filter>MapperTests\SuperGroupMapperTests</Filter>
-    </ClCompile>
-    <ClCompile Include="MapperTests\SuperGroupMapperTests\SuperGroupParserTests.cpp">
-      <Filter>MapperTests\SuperGroupMapperTests</Filter>
-    </ClCompile>
     <ClCompile Include="EU5WorldTests\RegionManagerTests\AreaTests.cpp">
       <Filter>EU5WorldTests\RegionManagerTests</Filter>
     </ClCompile>
@@ -190,7 +184,7 @@
     <ClCompile Include="EU5WorldTests\RegionManagerTests\RegionTests.cpp">
       <Filter>EU5WorldTests\RegionManagerTests</Filter>
     </ClCompile>
-    <ClCompile Include="EU5WorldTests\RegionManagerTests\SuperRegionTests.cpp">
+    <ClCompile Include="EU5WorldTests\RegionManagerTests\SubContinentTests.cpp">
       <Filter>EU5WorldTests\RegionManagerTests</Filter>
     </ClCompile>
     <ClCompile Include="EU5WorldTests\RegionManagerTests\ContinentTests.cpp">
@@ -981,9 +975,6 @@
     <Filter Include="TestFiles\eu5installation\game\in_game\map_data">
       <UniqueIdentifier>{8cf20e20-876b-4147-aeb2-375818fafcdc}</UniqueIdentifier>
     </Filter>
-    <Filter Include="MapperTests\SuperGroupMapperTests">
-      <UniqueIdentifier>{d02ac9c1-1da4-43f1-a20a-56fe9ddcd7c8}</UniqueIdentifier>
-    </Filter>
     <Filter Include="EU5WorldTests\RegionManagerTests">
       <UniqueIdentifier>{205ccac8-49df-49f3-bd03-e1d264dcb6fa}</UniqueIdentifier>
     </Filter>
@@ -1588,9 +1579,6 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\common\cultures\british.txt">
       <Filter>TestFiles\eu5installation\game\in_game\common\cultures</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\configurables\world_supergroups.txt">
-      <Filter>TestFiles\configurables</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\culture_trait_heritage_map.txt">
       <Filter>TestFiles\configurables</Filter>

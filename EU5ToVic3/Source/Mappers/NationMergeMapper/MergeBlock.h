@@ -22,7 +22,7 @@ class MergeBlock: commonItems::parser
 
 	std::vector<std::string> masters; // Partitions and renames: Bavaria may well be Upper Bavaria by now.
 	std::set<std::string> slaves;
-	std::set<std::string> regions; // EU5 locations, provinces, areas, regions... whoever has a capital in there.
+	std::set<std::string> regions; // EU5 provinces, areas, regions, subcontinents or continents: whoever has a capital in there.
 	bool merge = false;
 };
 } // namespace mappers

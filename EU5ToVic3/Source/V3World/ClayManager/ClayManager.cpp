@@ -716,7 +716,7 @@ bool V3::ClayManager::regionIsValid(const std::string& region) const
 
 bool V3::ClayManager::stateIsInRegion(const std::string& state, const std::string& region) const
 {
-	// "region" can be anything - state, region, geographic region, a legacy name or even supergroup. A state is in itself.
+	// "region" can be anything - state, region, geographic region, a legacy name or superregion. A state is in itself.
 	const auto& canonicalName = resolveRegionName(region);
 	if (!canonicalName || !regionStateNames.contains(*canonicalName))
 		return false;

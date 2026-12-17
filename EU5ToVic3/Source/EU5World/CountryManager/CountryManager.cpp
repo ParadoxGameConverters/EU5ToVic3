@@ -800,7 +800,7 @@ void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& 
 	 const bool absorb) const
 {
 	ColonialCleanupTally tally;
-	// Each colonial continent from colonial_cleanup.txt (an EU5 sub-continent such as north_asia), one after another.
+	// Each colonial continent from colonial_cleanup.txt (an EU5 subcontinent such as north_asia), one after another.
 	for (const auto& region: colonialCleanupMapper.getRegions())
 		for (const auto& country: countries | std::views::values)
 		{
