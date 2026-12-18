@@ -43,6 +43,8 @@ class CountryManager: commonItems::parser
 	[[nodiscard]] const auto& getCountriesByID() const { return countriesByID; }
 	[[nodiscard]] std::shared_ptr<Country> getCountry(int theID) const;
 	[[nodiscard]] std::shared_ptr<Country> getCountry(const std::string& theTag) const;
+	// The country, or whoever ate it in merges and colonial cleanup, even if it was disposed of as dead since.
+	[[nodiscard]] std::shared_ptr<Country> getSurvivor(int theID) const;
 
 	// the weave
 	void linkCultures(const CultureManager& cultureManager) const;
@@ -134,13 +136,13 @@ class CountryManager: commonItems::parser
 	// Step 2, extreme only: one colony per colonizer and region.
 	void uniteRegionalSubjects(const Country& country, ColonialSubjects& subjects, const ProvinceManager& provinceManager, ColonialCleanupTally& tally) const;
 	// Step 3: the colonizer's land on this continent goes to its colonies.
-	void handOverColonialLand(Country& country,
+	static void handOverColonialLand(Country& country,
 		 const std::string& region,
 		 const ColonialSubjects& subjects,
 		 const RegionManager& regionManager,
 		 const mappers::CoastalMapper& locationAdjacencies,
 		 bool extreme,
-		 ColonialCleanupTally& tally) const;
+		 ColonialCleanupTally& tally);
 	// Which colony reaches which of the colonizer's locations first, growing overland a location at a time.
 	[[nodiscard]] static std::map<std::string, std::shared_ptr<Country>> spreadColonies(const std::map<std::string, std::shared_ptr<Location>>& holdings,
 		 const std::vector<std::shared_ptr<Country>>& colonies,
@@ -185,6 +187,7 @@ class CountryManager: commonItems::parser
 
 	std::map<int, std::string> tags;
 	std::map<int, std::shared_ptr<Country>> countriesByID;
+	std::map<int, int> assimilatorIDs; // eaten country -> who ate it
 	std::map<std::string, std::shared_ptr<Country>> countries;
 	std::map<int, double> debtsByCountryID;	// from loadLoans, until linkLoans hands them out.
 	std::map<int, double> creditsByCountryID; // the same loans, owed to the bank houses that lent them.

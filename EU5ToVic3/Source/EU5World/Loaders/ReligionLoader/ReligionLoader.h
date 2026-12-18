@@ -4,6 +4,7 @@
 #include "Parser.h"
 #include "Religion.h"
 #include <map>
+#include <memory>
 
 /* Unlike EU4, EU5 religions aren't nested in their groups. Religions live flat in in_game/common/religions and point to a group
  * with group = christian, and groups live separately in in_game/common/religion_groups.
@@ -11,12 +12,14 @@
 
 namespace EU5
 {
+class SaveReligion;
 class ReligionLoader: commonItems::parser
 {
   public:
 	ReligionLoader() = default;
 
 	void loadReligions(const commonItems::ModFilesystem& modFS, const commonItems::Color::Factory& colorFactory);
+	void injectSaveReligions(const std::map<int, std::shared_ptr<SaveReligion>>& saveReligions);
 
 	// These are for testing, they don't cross-verify anything.
 	void loadReligions(std::istream& theStream, const commonItems::Color::Factory& colorFactory);

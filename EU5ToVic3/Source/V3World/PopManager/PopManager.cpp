@@ -138,7 +138,7 @@ std::string V3::PopManager::getDefaultReligion(const std::string& stateName) con
 	return "noreligion";
 }
 
-void V3::PopManager::applyHomeLands(const ClayManager& clayManager) const
+void V3::PopManager::applyHomeLands(const ClayManager& clayManager)
 {
 	Log(LogLevel::Info) << "-> Applying Homelands.";
 	auto counter = 0;
@@ -567,7 +567,7 @@ std::vector<V3::Pop> V3::PopManager::generateMinorityPops(const std::string& sta
 	return toReturn;
 }
 
-int V3::PopManager::generatePopCountForNormalSubState(const std::shared_ptr<SubState>& subState, int unassignedPopCount) const
+int V3::PopManager::generatePopCountForNormalSubState(const std::shared_ptr<SubState>& subState, int unassignedPopCount)
 {
 	const auto& state = subState->getHomeState();
 	const auto totalWeight = state->getTotalSubStateWeight();
@@ -582,7 +582,7 @@ int V3::PopManager::generatePopCountForNormalSubState(const std::shared_ptr<SubS
 	return static_cast<int>(round(subStateWeightRatio * static_cast<double>(unassignedPopCount)));
 }
 
-int V3::PopManager::generatePopCountForShovedSubState(const std::shared_ptr<SubState>& subState, int unassignedPopCount, int unassignedProvinces) const
+int V3::PopManager::generatePopCountForShovedSubState(const std::shared_ptr<SubState>& subState, int unassignedPopCount, int unassignedProvinces)
 {
 	// TODO: Use a better method. Any method is better than this:
 
@@ -636,7 +636,7 @@ std::map<std::string, V3::StatePops> V3::PopManager::injectReligionsIntoPops(con
 	return newVanillaPops;
 }
 
-void V3::PopManager::liberateSlaves(const PoliticalManager& politicalManager) const
+void V3::PopManager::liberateSlaves(const PoliticalManager& politicalManager)
 {
 	Log(LogLevel::Info) << "-> Liberating slaves where it is banned.";
 	auto counter = 0;

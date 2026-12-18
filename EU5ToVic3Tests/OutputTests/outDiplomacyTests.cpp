@@ -247,3 +247,60 @@ TEST(Output_OutDiplomacyTests, PowerBlocsAreNamedInEveryLanguageTheyKnow)
 	OUT::outPowerBlocLocs(french, "french", {bloc});
 	EXPECT_TRUE(french.str().empty());
 }
+
+TEST(Output_OutDiplomacyTests, DiplomaticPlaysGoToWarWithTheirBackers)
+{
+	const V3::DiplomaticPlay conquest{.initiator = "SWE",
+		 .target = "DAN",
+		 .type = "dp_conquer_state",
+		 .initiatorBackers = {"FIN"},
+		 .targetBackers = {"NOR", "LUB"}};
+	const V3::DiplomaticPlay humiliation{.initiator = "NOV", .target = "TVE", .type = "dp_humiliation"};
+
+	std::stringstream output;
+	OUT::outDiplomaticPlays(output, {conquest, humiliation});
+
+	std::stringstream expected;
+	expected << "DIPLOMATIC_PLAYS = {\n";
+	expected << "\tc:SWE ?= {\n";
+	expected << "\t\tcreate_diplomatic_play = {\n";
+	expected << "\t\t\ttarget_state = c:DAN.capital\n";
+	expected << "\t\t\twar = yes\n";
+	expected << "\t\t\ttype = dp_conquer_state\n";
+	expected << "\t\t}\n";
+	expected << "\t\trandom_diplomatic_play = {\n";
+	expected << "\t\t\tlimit = { initiator = c:SWE target = c:DAN }\n";
+	expected << "\t\t\tadd_initiator_backers = { c:FIN }\n";
+	expected << "\t\t\tadd_target_backers = { c:NOR }\n";
+	expected << "\t\t\tadd_target_backers = { c:LUB }\n";
+	expected << "\t\t}\n";
+	expected << "\t}\n";
+	expected << "\tc:NOV ?= {\n";
+	expected << "\t\tcreate_diplomatic_play = {\n";
+	expected << "\t\t\ttarget_country = c:TVE\n";
+	expected << "\t\t\twar = yes\n";
+	expected << "\t\t\ttype = dp_humiliation\n";
+	expected << "\t\t}\n";
+	expected << "\t}\n";
+	expected << "}\n";
+	EXPECT_EQ(expected.str(), output.str());
+}
+
+TEST(Output_OutDiplomacyTests, RevolutionsAreCivilWarsOverTheCapital)
+{
+	std::stringstream output;
+	OUT::outDiplomaticPlays(output, {{.initiator = "REB", .target = "SWE", .type = "dp_revolution"}});
+
+	std::stringstream expected;
+	expected << "DIPLOMATIC_PLAYS = {\n";
+	expected << "\tc:REB ?= {\n";
+	expected << "\t\tcreate_diplomatic_play = {\n";
+	expected << "\t\t\ttarget_state = c:SWE.capital\n";
+	expected << "\t\t\twar = yes\n";
+	expected << "\t\t\tannex_as_civil_war = yes\n";
+	expected << "\t\t\ttype = dp_revolution\n";
+	expected << "\t\t}\n";
+	expected << "\t}\n";
+	expected << "}\n";
+	EXPECT_EQ(expected.str(), output.str());
+}

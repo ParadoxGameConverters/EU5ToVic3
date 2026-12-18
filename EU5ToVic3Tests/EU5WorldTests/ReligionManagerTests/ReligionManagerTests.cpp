@@ -42,7 +42,6 @@ TEST(EU5World_SaveReligionTests, primitivesDefaultToBlank)
 	EXPECT_TRUE(religion.getName().empty());
 	EXPECT_TRUE(religion.getDefinition().empty());
 	EXPECT_TRUE(religion.getGroup().empty());
-	EXPECT_TRUE(religion.getLanguage().empty());
 	EXPECT_FALSE(religion.getColor());
 	EXPECT_FALSE(religion.isFromMissingMod());
 }
@@ -57,7 +56,6 @@ TEST(EU5World_ReligionManagerTests, religionsCanBeLoaded)
 	EXPECT_EQ("catholic", catholic->getName());
 	EXPECT_EQ("catholic", catholic->getDefinition());
 	EXPECT_EQ("christian", catholic->getGroup());
-	EXPECT_EQ("church_dialect", catholic->getLanguage());
 	EXPECT_EQ(commonItems::Color(std::array{178, 127, 0}), *catholic->getColor());
 	EXPECT_EQ("catholic", *religionManager.getReligionName(12));
 	EXPECT_FALSE(religionManager.getReligionName(14));

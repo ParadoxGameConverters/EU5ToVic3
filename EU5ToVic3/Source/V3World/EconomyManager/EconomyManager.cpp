@@ -1210,7 +1210,7 @@ void V3::EconomyManager::investCapital(const std::map<std::string, std::shared_p
 
 std::map<std::string, int> V3::EconomyManager::apportionInvestors(const int levels,
 	 const std::map<std::string, double>& investorWeights,
-	 std::map<std::string, double>& investorIOUs) const
+	 std::map<std::string, double>& investorIOUs)
 {
 	int apportionedLevels = 0;
 	std::priority_queue<std::tuple<double, std::string>> hamiltonQueue;

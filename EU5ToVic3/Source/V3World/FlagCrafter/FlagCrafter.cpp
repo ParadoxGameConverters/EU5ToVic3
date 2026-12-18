@@ -281,7 +281,7 @@ std::optional<std::string> V3::FlagCrafter::importVariantCoA(const std::string& 
 	return importEU5CoA(*variantKey, coatOfArmsLoader, eu5ColorFactory);
 }
 
-std::optional<std::pair<V3::Emblem, bool>> V3::FlagCrafter::getMainCharge(const CoatOfArms& coa) const
+std::optional<std::pair<V3::Emblem, bool>> V3::FlagCrafter::getMainCharge(const CoatOfArms& coa)
 {
 	// The biggest thing drawn on the coat is what people know it by: a lion, an eagle, a crescent. Bands, crosses and borders divide the field,
 	// they're no charges, and there's no telling them apart but by name.
@@ -306,7 +306,7 @@ std::optional<std::pair<V3::Emblem, bool>> V3::FlagCrafter::getMainCharge(const 
 	return charge;
 }
 
-std::string V3::FlagCrafter::namedColor(const std::string& name, const commonItems::Color& fallback) const
+std::string V3::FlagCrafter::namedColor(const std::string& name, const commonItems::Color& fallback)
 {
 	if (laFabricaDeColor.getRegisteredColors().contains(name))
 		return "\"" + name + "\"";

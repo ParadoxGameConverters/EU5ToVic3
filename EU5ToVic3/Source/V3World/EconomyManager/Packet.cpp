@@ -20,7 +20,7 @@ V3::Packet::Packet(const Building& building,
 	size = std::max(std::min({sectorPacket, subStatePacket, capacityPacket, clusterPacket}), 1);
 }
 
-int V3::Packet::getClusterPacket(const int baseCost, const double factor, const std::vector<std::shared_ptr<SubState>>& subStates) const
+int V3::Packet::getClusterPacket(const int baseCost, const double factor, const std::vector<std::shared_ptr<SubState>>& subStates)
 {
 	if (subStates.empty())
 		return 1;

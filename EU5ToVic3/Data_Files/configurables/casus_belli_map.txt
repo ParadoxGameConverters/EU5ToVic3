@@ -1,0 +1,73 @@
+# EU5 casus belli map onto Vic3 diplomatic plays.
+#
+# link = { vic3 = diplomatic_play eu5 = casus_belli eu5 = another_casus_belli }
+#
+# EU5 sources: in_game/common/casus_belli and dlc/*/in_game/common/casus_belli. A war's casus belli sits in its war goal:
+#	take_province={ type=parliament_conquer_province casus_belli=cb_parliament_conquer_province ... }
+# We go by the casus belli, not the war goal: the same casus belli can come with different war goals (cb_nationalist with
+# take_province_nationalist in the game files, with take_country_nationalist in an 1826 save).
+#
+# Plays must be vanilla Vic3 1.15. Only plays any country can start are used; those tied to journal entries or regions
+# (dp_unify_china, dp_restore_union...) are left out, even where an EU5 casus belli has the same aim. So are plays whose 'possible'
+# asks for what only the running game knows: country_rank (dp_annex_war, dp_regime_change, dp_contain_threat) or infamy
+# (dp_contain_threat). The converter checks the rest:
+#	dp_conquer_state becomes dp_return_state when the initiator claims the target's capital, which is the state both are about;
+#	dp_make_tributary and dp_make_protectorate follow the initiator: unrecognized countries make tributaries, recognized ones protectorates;
+#	dp_independence needs the target to be the initiator's overlord, dp_reduce_autonomy the other way round;
+#	making a subject needs a target without an overlord;
+#	any other play needs neither side to be the other's subject.
+# A play that fails these, or a casus belli not listed here, becomes the fallback.
+# Every EU5 1.4 casus belli (base game and D009) is listed once. First link mentioning a casus belli wins.
+
+fallback = dp_humiliation
+
+# Taking land.
+link = { vic3 = dp_conquer_state eu5 = cb_conquer_province eu5 = cb_fabricated_conquer_province eu5 = cb_following_through_on_threat eu5 = cb_parliament_conquer_province }
+link = { vic3 = dp_conquer_state eu5 = cb_crusade eu5 = cb_deus_vult eu5 = cb_jihad eu5 = cb_imperial_ban eu5 = cb_excommunication }
+link = { vic3 = dp_conquer_state eu5 = cb_nationalist eu5 = cb_tribal_feud eu5 = cb_border_war eu5 = cb_colony_war eu5 = cb_imperialism }
+link = { vic3 = dp_conquer_state eu5 = cb_horde_vs_civ eu5 = cb_force_migration eu5 = cb_expansion_into_the_steppes eu5 = cb_timurs_conquests }
+link = { vic3 = dp_conquer_state eu5 = cb_partition eu5 = cb_lodi_claims eu5 = cb_secure_italy eu5 = cb_livonian_wars eu5 = great_northern_conflict }
+link = { vic3 = dp_conquer_state eu5 = cb_hundred_years_war eu5 = cb_hundred_years_war_fra eu5 = cb_sco_invade_england }
+link = { vic3 = dp_conquer_state eu5 = cb_high_kingship_reclamation eu5 = cb_restore_roman_borders }
+link = { vic3 = dp_conquer_state eu5 = cb_exploration eu5 = cb_push_back_colonizers }
+link = { vic3 = dp_conquer_state eu5 = cb_reconquer_iberia eu5 = cb_reclaim_andalucia eu5 = cb_lat_reconquest eu5 = cb_free_the_mudejar }
+
+# Taking the whole country. dp_annex_war wants an insignificant target, so we take its capital.
+link = { vic3 = dp_conquer_state eu5 = cb_annex eu5 = cb_iw_annexation eu5 = cb_claim_timurids eu5 = cb_restore_ummayad_caliphate eu5 = cb_unify_ilkahante }
+link = { vic3 = dp_conquer_state eu5 = cb_chinese_unification eu5 = cb_jurchen_unification eu5 = cb_claim_mandate_of_heaven eu5 = cb_dlh_invasion_of_china }
+
+# Making it a subject; dp_make_protectorate may become dp_make_tributary. cb_subject_broke_free is the overlord's, against a subject that got away.
+link = { vic3 = dp_make_tributary eu5 = cb_make_tributary }
+link = { vic3 = dp_make_protectorate eu5 = cb_subjugation eu5 = cb_high_kingship_subjugate eu5 = cb_native_subjugation eu5 = cb_subject_broke_free }
+link = { vic3 = dp_make_protectorate eu5 = cb_demand_andalusi_submission eu5 = cb_gag_force_country_into_faction }
+
+# An overlord against its own subject.
+link = { vic3 = dp_reduce_autonomy eu5 = cb_disloyal_subject }
+
+# Breaking free.
+link = { vic3 = dp_independence eu5 = cb_independence_war eu5 = cb_resist_annexation eu5 = cb_union_independence }
+link = { vic3 = dp_independence eu5 = cb_break_free_tatar_yoke eu5 = cb_shed_shackles_of_the_ilkahante }
+
+# Trade.
+link = { vic3 = dp_open_market eu5 = cb_tariff_dispute eu5 = cb_trade_war_triggered eu5 = cb_trade_conflict eu5 = cb_disrupting_trade }
+
+# Everything else is about superiority, insults and grudges. Here too: freeing someone else's subjects (dp_liberate_subject targets
+# the subject, with its overlord a second party), thrones, claimants and revolutions (dp_regime_change), coalitions (dp_contain_threat) and
+# the Sound toll (dp_demand_toll_exemption takes aim at a toll article, and we write none).
+link = { vic3 = dp_humiliation eu5 = cb_liberate_hre_member eu5 = cb_sound_toll_exemptions_broken }
+link = { vic3 = dp_humiliation eu5 = cb_claim_throne eu5 = cb_claim_throne_of_naples eu5 = cb_union_war_for_seniority eu5 = cb_hafsid_civil_war }
+link = { vic3 = dp_humiliation eu5 = cb_false_ilkhan_claimant eu5 = cb_take_shogunate eu5 = cb_high_kingship_overthrow eu5 = cb_religious_conformance }
+link = { vic3 = dp_humiliation eu5 = cb_red_turban_rebellions eu5 = cb_red_turban_rebellions_rein_in_rebels }
+link = { vic3 = dp_humiliation eu5 = crush_the_revolution_cb eu5 = spread_the_revolution_cb }
+link = { vic3 = dp_humiliation eu5 = attack_threat eu5 = cb_coalition eu5 = cb_grand_alliance eu5 = cb_scaligeri_war }
+link = { vic3 = dp_humiliation eu5 = cb_cut_down_in_size eu5 = cb_prevent_annexation }
+link = { vic3 = dp_humiliation eu5 = cb_none eu5 = cb_war_from_event eu5 = cb_humiliate eu5 = cb_humiliate_rival eu5 = cb_insulted_us eu5 = cb_conquer_enemy }
+link = { vic3 = dp_humiliation eu5 = cb_declined_call_to_arms eu5 = cb_destroyed_building eu5 = cb_destabilized_our_state eu5 = cb_rebel_support }
+link = { vic3 = dp_humiliation eu5 = cb_denied_military_access eu5 = cb_hegemon eu5 = cb_hegemon_ultimatum eu5 = cb_recover_defaulted_debt }
+link = { vic3 = dp_humiliation eu5 = cb_anti_piracy eu5 = cb_colonial_conflict eu5 = cb_maritime_dominance }
+link = { vic3 = dp_humiliation eu5 = cb_beaver_wars eu5 = cb_flower_wars eu5 = cb_raiding_retaliation eu5 = cb_slave_raiding }
+link = { vic3 = dp_humiliation eu5 = cb_heretic eu5 = cb_crush_hussitism eu5 = cb_religious_superiority }
+link = { vic3 = dp_humiliation eu5 = cb_iw_challenge_league_leadership eu5 = cb_league_of_public_weal eu5 = cb_dissolve_tatar_yoke }
+link = { vic3 = dp_humiliation eu5 = cb_red_turban_rebellions_against_other_rebels }
+link = { vic3 = dp_humiliation eu5 = cb_sengoku eu5 = cb_nanbokuchou eu5 = cb_japanese_clan_expand_authority eu5 = cb_japanese_clan_rebel_against_shogunate_authority }
+link = { vic3 = dp_humiliation eu5 = cb_shogunate_reassert_authority }

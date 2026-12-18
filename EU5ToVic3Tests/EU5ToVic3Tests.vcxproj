@@ -90,6 +90,7 @@
     <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterRoleTests.cpp" />
     <ClCompile Include="EU5WorldTests\DiplomacyManagerTests\DiplomacyManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\UnitManagerTests\SubunitManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\LoaderTests\UnitTypeLoaderTests\UnitCategoryTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\UnitTypeLoaderTests\UnitTypeLoaderTests.cpp" />
     <ClCompile Include="MapperTests\UnitTypeMapperTests\UnitTypeMapperTests.cpp" />
     <ClCompile Include="V3WorldTests\MilitaryManagerTests\MilitaryManagerTests.cpp" />
@@ -158,6 +159,8 @@
     <ClCompile Include="MapperTests\CoastalMapperTests\CoastalMapperTests.cpp" />
     <ClCompile Include="MapperTests\NamedColorsTests\NamedColorsTests.cpp" />
     <ClCompile Include="MapperTests\ColonialRegionMapperTests\ColonialRegionMappingTests.cpp" />
+    <ClCompile Include="MapperTests\CasusBelliMapperTests\CasusBelliMapperTests.cpp" />
+    <ClCompile Include="MapperTests\CasusBelliMapperTests\CasusBelliMappingTests.cpp" />
     <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMapperTests.cpp" />
     <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMappingTests.cpp" />
     <ClCompile Include="MapperTests\CoASubstitutionMapperTests\CoASubstitutionMapperTests.cpp" />
@@ -216,6 +219,7 @@
     <ClCompile Include="V3WorldTests\LoaderTests\SuperRegionLoaderTests\V3SuperRegionTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\TechLoaderTests\TechEntryTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\TechLoaderTests\TechLoaderTests.cpp" />
+    <ClCompile Include="V3WorldTests\LoaderTests\HarborLoaderTests\HarborLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\TerrainLoaderTests\TerrainLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\TerrainLoaderTests\TerrainModifierLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\VanillaCharacterLoaderTests\VanillaCharacterEntriesTests.cpp" />
@@ -935,6 +939,9 @@
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economytest/configurables/economy</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\economytest\port_adjacencies.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economytest</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\harbor_adjacencies.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/economytest</DestinationFolders>
     </CopyFileToFolders>
   </ItemGroup>

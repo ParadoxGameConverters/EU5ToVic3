@@ -2,6 +2,7 @@
 #define CLAY_MANAGER_H
 #include "ClayMapTypedefs.h"
 #include "CoastalMapper/CoastalMapper.h"
+#include "Loaders/HarborLoader/HarborLoader.h"
 #include "ModLoader/ModFilesystem.h"
 #include <set>
 #include <string>
@@ -53,6 +54,11 @@ class ClayManager
 	void addSubState(const std::shared_ptr<SubState>& subState) { substates.emplace_back(subState); }
 	void loadAdjacencies(const std::filesystem::path& filePath);
 	void designatePortSites(const std::map<std::string, std::shared_ptr<Country>>& countries) const;
+	void loadHarbors(const commonItems::ModFilesystem& modFS) { harborLoader.loadHarbors(modFS); }
+	void loadHarbors(std::istream& theStream) { harborLoader.loadHarbors(theStream); }
+	// Vic3 sends a country's armies in a strategic region to sea from a harbor there (common/travel_network/naval_network.txt). Countries
+	// holding coast in a strategic region but no harbor take one from a neighbor in the same state, who keeps another.
+	void shareHarbors(const std::map<std::string, std::shared_ptr<Country>>& countries) const;
 
 	[[nodiscard]] const auto& getStates() const { return states; }
 	[[nodiscard]] const auto& getSuperRegions() const { return superRegions; }
@@ -95,11 +101,11 @@ class ClayManager
 		 const PopManager& popManager,
 		 bool fromDW);
 	void makeSubStateFromProvinces(const std::string& stateName, const ProvinceMap& unassignedProvinces);
-	[[nodiscard]] SubStatePops prepareInjectedSubStatePops(const std::shared_ptr<SubState>& subState,
+	[[nodiscard]] static SubStatePops prepareInjectedSubStatePops(const std::shared_ptr<SubState>& subState,
 		 double subStateRatio,
 		 const PopManager& popManager,
-		 bool fromDW) const;
-	[[nodiscard]] std::shared_ptr<SubState> squashSubStates(const std::vector<std::shared_ptr<SubState>>& subStates) const;
+		 bool fromDW);
+	[[nodiscard]] static std::shared_ptr<SubState> squashSubStates(const std::vector<std::shared_ptr<SubState>>& subStates);
 	[[nodiscard]] static bool hasPeople(const SubState& subState);
 	static double takeInPeople(const SubState& parkedSubState, SubState& subState, double share);
 	void loadStatesIntoGeographicRegions();
@@ -108,6 +114,9 @@ class ClayManager
 	[[nodiscard]] static std::set<std::string> getStateNames(const std::map<std::string, std::shared_ptr<State>>& theStates);
 	[[nodiscard]] static std::optional<std::string> stripPrefix(const std::string& name, const std::string& prefix);
 	void catalogueParentRegions();
+	[[nodiscard]] bool holdsHarbor(const SubState& subState) const;
+	[[nodiscard]] static bool holdsCoast(const SubState& subState);
+	[[nodiscard]] bool takeHarborFromNeighbor(const std::vector<std::shared_ptr<SubState>>& holdings) const;
 
 	std::map<std::string, std::shared_ptr<State>> states;								 // geographical entities
 	std::map<std::string, std::shared_ptr<SuperRegion>> superRegions;				 // geographical entities
@@ -125,6 +134,7 @@ class ClayManager
 	std::vector<std::shared_ptr<SubState>> unownedSubStates; // EU5 land nobody owned, parked with its people until someone takes it in.
 
 	mappers::CoastalMapper coastalMapper;
+	HarborLoader harborLoader;
 };
 } // namespace V3
 #endif // CLAY_MANAGER_H

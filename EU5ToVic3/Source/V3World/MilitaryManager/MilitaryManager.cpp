@@ -183,7 +183,7 @@ void V3::MilitaryManager::convertForces(const EU5::World& sourceWorld,
 			continue;
 		const auto& tag = countriesBySource.at(owner->getTag())->getTag();
 		const auto stateName = findHomeState(subunit->getHomeID());
-		if (subunit->isShip())
+		if (sourceWorld.getUnitTypeLoader().isNavalCategory(*category))
 			addShips(tag, stateName, *category, 1);
 		else
 			addRegiments(tag, stateName, *category, subunit->isLevy(), 1);

@@ -116,6 +116,32 @@ void outPowerBloc(std::ostream& output, const V3::PowerBloc& bloc)
 	output << "\t}\n\n";
 }
 
+void outDiplomaticPlay(std::ostream& output, const V3::DiplomaticPlay& play)
+{
+	output << "\tc:" << play.initiator << " ?= {\n";
+	output << "\t\tcreate_diplomatic_play = {\n";
+	if (play.isOverState())
+		output << "\t\t\ttarget_state = c:" << play.target << ".capital\n";
+	else
+		output << "\t\t\ttarget_country = c:" << play.target << "\n";
+	output << "\t\t\twar = yes\n";
+	if (play.isRevolution())
+		output << "\t\t\tannex_as_civil_war = yes\n";
+	output << "\t\t\ttype = " << play.type << "\n";
+	output << "\t\t}\n";
+	if (!play.initiatorBackers.empty() || !play.targetBackers.empty())
+	{
+		output << "\t\trandom_diplomatic_play = {\n";
+		output << "\t\t\tlimit = { initiator = c:" << play.initiator << " target = c:" << play.target << " }\n";
+		for (const auto& backer: play.initiatorBackers)
+			output << "\t\t\tadd_initiator_backers = { c:" << backer << " }\n";
+		for (const auto& backer: play.targetBackers)
+			output << "\t\t\tadd_target_backers = { c:" << backer << " }\n";
+		output << "\t\t}\n";
+	}
+	output << "\t}\n";
+}
+
 std::ofstream openHistoryFile(const std::filesystem::path& outputName, const std::string& folder, const std::string& fileName)
 {
 	std::filesystem::create_directories("output" / outputName / "common/history" / folder);
@@ -206,6 +232,14 @@ void OUT::outPowerBlocs(std::ostream& output, const std::vector<V3::PowerBloc>& 
 	output << "}\n";
 }
 
+void OUT::outDiplomaticPlays(std::ostream& output, const std::vector<V3::DiplomaticPlay>& diplomaticPlays)
+{
+	output << "DIPLOMATIC_PLAYS = {\n";
+	for (const auto& play: diplomaticPlays)
+		outDiplomaticPlay(output, play);
+	output << "}\n";
+}
+
 void OUT::exportDiplomacy(const std::filesystem::path& outputName, const V3::PoliticalManager& politicalManager)
 {
 	auto subjects = openHistoryFile(outputName, "diplomacy", "00_subject_relationships.txt");
@@ -235,4 +269,8 @@ void OUT::exportDiplomacy(const std::filesystem::path& outputName, const V3::Pol
 	auto blocs = openHistoryFile(outputName, "power_blocs", "00_power_blocs.txt");
 	outPowerBlocs(blocs, politicalManager.getPowerBlocs());
 	blocs.close();
+
+	auto plays = openHistoryFile(outputName, "diplomatic_plays", "00_diplomatic_plays.txt");
+	outDiplomaticPlays(plays, politicalManager.getDiplomaticPlays());
+	plays.close();
 }

@@ -1,5 +1,6 @@
 #include "NamedColorLoader/NamedColorLoader.h"
 #include "ReligionLoader/ReligionLoader.h"
+#include "ReligionManager/SaveReligion.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
 
@@ -65,6 +66,41 @@ TEST(EU5World_ReligionLoaderTests, groupsCanBeQueried)
 
 	EXPECT_THAT(loader.getReligionsInGroup("christian"), testing::UnorderedElementsAre("catholic", "orthodox"));
 	EXPECT_TRUE(loader.getReligionsInGroup("nonsense").empty());
+}
+
+TEST(EU5World_ReligionLoaderTests, saveReligionsFromMissingModsJoinWithTheirGroupAndColor)
+{
+	// A religion from a removed mod is known only from the save, so its group and color are all we build it from. A group the
+	// removed mod brought along is unknown and gets dropped. Religions the installation knows aren't flagged and stay as they are.
+	auto loader = prepStreamLoader();
+	std::stringstream moddedInput("name=\"kalevan_usko\" definition=kalevan_usko color=rgb { 10 20 30 } group=christian");
+	std::stringstream strayInput("name=\"ukon_usko\" definition=ukon_usko group=finnic_pagan");
+	std::stringstream knownInput("name=\"catholic\" definition=catholic color=rgb { 1 2 3 } group=muslim");
+	const auto modded = std::make_shared<EU5::SaveReligion>(moddedInput, 13);
+	const auto stray = std::make_shared<EU5::SaveReligion>(strayInput, 14);
+	const auto known = std::make_shared<EU5::SaveReligion>(knownInput, 12);
+	modded->setFromMissingMod();
+	stray->setFromMissingMod();
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	loader.injectSaveReligions({{13, modded}, {14, stray}, {12, known}});
+	std::cout.rdbuf(stdOutBuf);
+
+	const auto& kalevanUsko = loader.getReligion("kalevan_usko");
+	ASSERT_TRUE(kalevanUsko);
+	EXPECT_EQ("christian", kalevanUsko->group);
+	EXPECT_EQ("= rgb { 10 20 30 }", kalevanUsko->color->outputRgb());
+	ASSERT_TRUE(loader.containsReligion("ukon_usko"));
+	EXPECT_FALSE(loader.getGroupForReligion("ukon_usko"));
+	EXPECT_FALSE(loader.getReligion("ukon_usko")->color);
+	EXPECT_EQ("christian", loader.getGroupForReligion("catholic"));
+	EXPECT_EQ("= rgb { 204 204 0 }", loader.getReligion("catholic")->color->outputRgb());
+
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     Save religion ukon_usko belongs to an unknown religion group finnic_pagan."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[INFO] <> 2 save religions from missing mods joined the installation's."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] 1 save religions from missing mods belong to religion groups we don't know."));
 }
 
 TEST(EU5World_ReligionLoaderTests, laterDefinitionsReplaceEarlierOnes)

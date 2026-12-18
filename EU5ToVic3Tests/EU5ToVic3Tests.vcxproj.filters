@@ -229,6 +229,9 @@
     <ClCompile Include="EU5WorldTests\UnitManagerTests\SubunitManagerTests.cpp">
       <Filter>EU5WorldTests\UnitManagerTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\UnitTypeLoaderTests\UnitCategoryTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\UnitTypeLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="EU5WorldTests\LoaderTests\UnitTypeLoaderTests\UnitTypeLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\UnitTypeLoaderTests</Filter>
     </ClCompile>
@@ -337,6 +340,9 @@
     <ClCompile Include="V3WorldTests\LoaderTests\TechLoaderTests\TechLoaderTests.cpp">
       <Filter>V3WorldTests\LoaderTests\TechLoaderTests</Filter>
     </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\HarborLoaderTests\HarborLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\HarborLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="V3WorldTests\LoaderTests\TerrainLoaderTests\TerrainLoaderTests.cpp">
       <Filter>V3WorldTests\LoaderTests\TerrainLoaderTests</Filter>
     </ClCompile>
@@ -441,6 +447,12 @@
     </ClCompile>
     <ClCompile Include="MapperTests\BuildingMapperTests\ProductionMethodMappingTests.cpp">
       <Filter>MapperTests\BuildingMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CasusBelliMapperTests\CasusBelliMapperTests.cpp">
+      <Filter>MapperTests\CasusBelliMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CasusBelliMapperTests\CasusBelliMappingTests.cpp">
+      <Filter>MapperTests\CasusBelliMapperTests</Filter>
     </ClCompile>
     <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMapperTests.cpp">
       <Filter>MapperTests\CountryTierMapperTests</Filter>
@@ -1008,6 +1020,9 @@
     <Filter Include="MapperTests\ColonialTagMapperTests">
       <UniqueIdentifier>{a4c19e7d-2b5f-4f83-8d6e-71e0b3c95f2a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests\CasusBelliMapperTests">
+      <UniqueIdentifier>{478f2011-903f-47ba-8fca-e87480c76fa8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="MapperTests\CountryTierMapperTests">
       <UniqueIdentifier>{915497d0-8091-40ed-b17f-73c31d97b30f}</UniqueIdentifier>
     </Filter>
@@ -1106,6 +1121,9 @@
     </Filter>
     <Filter Include="V3WorldTests\LoaderTests\TechLoaderTests">
       <UniqueIdentifier>{91baf2ed-9328-49d5-8e36-1cfb17af0ce1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\HarborLoaderTests">
+      <UniqueIdentifier>{78c6af8a-0c9b-47e6-93fa-0c2ee444bb0d}</UniqueIdentifier>
     </Filter>
     <Filter Include="V3WorldTests\LoaderTests\TerrainLoaderTests">
       <UniqueIdentifier>{475425c1-7aa3-4657-8c22-8ba591a8cc9d}</UniqueIdentifier>
@@ -1650,6 +1668,9 @@
       <Filter>TestFiles\economytest\configurables\economy</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\economytest\port_adjacencies.txt">
+      <Filter>TestFiles\economytest</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\harbor_adjacencies.txt">
       <Filter>TestFiles\economytest</Filter>
     </CopyFileToFolders>
   </ItemGroup>

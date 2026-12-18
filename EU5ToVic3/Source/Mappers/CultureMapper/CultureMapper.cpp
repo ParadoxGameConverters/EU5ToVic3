@@ -720,7 +720,7 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 	 const EU5::CultureLoader& cultureLoader,
 	 const EU5::EU5LocalizationLoader& eu5Locs,
 	 DefinitionGaps& gaps,
-	 const std::string& seedName) const
+	 const std::string& seedName)
 {
 	CultureDef newDef;
 	newDef.name = eu5CultureName;

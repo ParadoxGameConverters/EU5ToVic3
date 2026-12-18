@@ -41,12 +41,12 @@ class ReligionMapper: commonItems::parser
   private:
 	void registerKeys();
 
-	[[nodiscard]] ReligionDef generateReligionDefinition(const std::string& v3ReligionName,
+	[[nodiscard]] static ReligionDef generateReligionDefinition(const std::string& v3ReligionName,
 		 const ReligionGroupMapper& religionGroupMapper,
 		 const ReligionDefinitionLoader& religionDefinitionLoader,
 		 const EU5::Religion& eu5Religion,
 		 const EU5::EU5LocalizationLoader& eu5Locs,
-		 int& ungrouped) const;
+		 int& ungrouped);
 
 	std::map<std::string, std::string> eu5ToV3ReligionMap;
 	std::map<std::string, ReligionDef> vic3ReligionDefinitions;

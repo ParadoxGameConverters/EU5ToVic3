@@ -12,6 +12,7 @@
  *	common/history/diplomacy	subjects (with liberty desire), embargoes, relations, rivalries and truces (create_bidirectional_truce)
  *	common/history/treaties		alliances, defensive pacts, guarantees, military access
  *	common/history/power_blocs	power blocs, the HRE among them
+ *	common/history/diplomatic_plays	wars
  * Everyone named in here has land, PoliticalManager saw to that. We still guard the scopes, as having land today doesn't mean being alive at
  * game start.
  */
@@ -25,6 +26,7 @@ void outRivals(std::ostream& output, const std::map<std::string, std::shared_ptr
 void outTruces(std::ostream& output, const std::map<std::string, std::shared_ptr<V3::Country>>& countries);
 void outTreaties(std::ostream& output, const std::vector<V3::Treaty>& treaties);
 void outPowerBlocs(std::ostream& output, const std::vector<V3::PowerBloc>& powerBlocs);
+void outDiplomaticPlays(std::ostream& output, const std::vector<V3::DiplomaticPlay>& diplomaticPlays);
 
 void exportDiplomacy(const std::filesystem::path& outputName, const V3::PoliticalManager& politicalManager);
 } // namespace OUT

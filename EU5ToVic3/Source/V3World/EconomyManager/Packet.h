@@ -30,7 +30,7 @@ class Packet
 	[[nodiscard]] const auto& getSize() const { return size; }
 
   private:
-	int getClusterPacket(int baseCost, double factor, const std::vector<std::shared_ptr<SubState>>& subStates) const;
+	static int getClusterPacket(int baseCost, double factor, const std::vector<std::shared_ptr<SubState>>& subStates);
 
 	int size = 1;
 };

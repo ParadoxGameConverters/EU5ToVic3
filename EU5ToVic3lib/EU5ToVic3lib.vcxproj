@@ -96,6 +96,8 @@
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CoastalMapper\CoastalMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapping.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CasusBelliMapper\CasusBelliMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CasusBelliMapper\CasusBelliMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapper.cpp" />
@@ -162,6 +164,7 @@
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\SuperRegionLoader\V3SuperRegion.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TechLoader\TechEntry.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TechLoader\TechLoader.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\HarborLoader\HarborLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainModifierLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCharacterLoader\VanillaCharacterEntries.cpp" />
@@ -214,6 +217,7 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\UnitManager\SubunitManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitTypeLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitType.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitCategory.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\MilitaryManager\MilitaryManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outMilitary\outMilitary.cpp" />
@@ -339,6 +343,8 @@
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CoastalMapper\CoastalMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapping.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CasusBelliMapper\CasusBelliMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CasusBelliMapper\CasusBelliMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapper.h" />
@@ -412,6 +418,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TechLoader\Tech.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TechLoader\TechEntry.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TechLoader\TechLoader.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\HarborLoader\HarborLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainModifierLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\VanillaCharacterLoader\VanillaCharacterEntries.h" />
@@ -465,6 +472,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\UnitManager\SubunitManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitTypeLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitType.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitCategory.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\MilitaryManager\MilitaryManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outMilitary\outMilitary.h" />
@@ -474,6 +482,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\InternationalOrganizationManager\InternationalOrganizationManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\DiplomaticMapper\DiplomaticMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Agreement.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\DiplomaticPlay.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\PowerBloc.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Relation.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Treaty.h" />

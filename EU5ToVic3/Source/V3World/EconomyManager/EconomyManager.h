@@ -161,9 +161,9 @@ class EconomyManager
 		 const std::vector<std::shared_ptr<SubState>>::iterator& subState,
 		 const std::map<std::string, Law>& lawsMap) const;
 
-	[[nodiscard]] std::map<std::string, int> apportionInvestors(int levels,
+	[[nodiscard]] static std::map<std::string, int> apportionInvestors(int levels,
 		 const std::map<std::string, double>& investorWeights,
-		 std::map<std::string, double>& investorIOUs) const;
+		 std::map<std::string, double>& investorIOUs);
 	[[nodiscard]] std::map<std::string, std::map<std::string, double>> estimateInvestorBuildings(const Country& country) const;
 
 	void loadTerrainModifierMatrices(const std::filesystem::path& filePath = "");

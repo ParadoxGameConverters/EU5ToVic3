@@ -53,3 +53,24 @@ TEST(EU5World_UnitTypeLoaderTests, CopiesFollowTheTypeTheyCopyWhenAModChangesIt)
 
 	EXPECT_EQ("army_heavy_infantry", loader.getCategory("a_hunters"));
 }
+
+TEST(EU5World_UnitTypeLoaderTests, NavalCategoriesAreThoseThatAreNoArmy)
+{
+	// What the category is called doesn't matter, only what it says. A mod can turn a category around.
+	std::stringstream vanilla;
+	vanilla << "army_light_infantry = { is_army = yes }\n";
+	vanilla << "navy_heavy_ship = { is_army = no }\n";
+	vanilla << "navy_transport = { is_army = no }\n";
+	vanilla << "riverboats = { is_army = no }\n";
+	std::stringstream mod;
+	mod << "navy_transport = { is_army = yes }\n";
+	EU5::UnitTypeLoader loader;
+	loader.loadUnitCategories(vanilla);
+	loader.loadUnitCategories(mod);
+
+	EXPECT_FALSE(loader.isNavalCategory("army_light_infantry"));
+	EXPECT_TRUE(loader.isNavalCategory("navy_heavy_ship"));
+	EXPECT_TRUE(loader.isNavalCategory("riverboats"));
+	EXPECT_FALSE(loader.isNavalCategory("navy_transport"));
+	EXPECT_FALSE(loader.isNavalCategory("nonsense"));
+}

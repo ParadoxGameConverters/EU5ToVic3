@@ -21,11 +21,10 @@ TEST(EU5World_SubunitManagerTests, RegimentsAndShipsAreReadWithOwnerHomeAndType)
 	EXPECT_EQ("a_musketeers", musketeers->getType());
 	EXPECT_FALSE(musketeers->isLevy());
 	EXPECT_FALSE(musketeers->isMercenary());
-	EXPECT_FALSE(musketeers->isShip());
 
 	EXPECT_TRUE(manager.getSubunits().at(2)->isLevy());
 	EXPECT_TRUE(manager.getSubunits().at(3)->isMercenary());
-	EXPECT_TRUE(manager.getSubunits().at(4)->isShip());
+	EXPECT_EQ("n_galleon", manager.getSubunits().at(4)->getType());
 }
 
 TEST(EU5World_SubunitManagerTests, LeftoversAndOwnerlessSubunitsAreDropped)

@@ -5,7 +5,8 @@
 
 /* A country in a war's all={ } list:
  *		{ country=234 all_history={ { request={ side=Attacker ... } joined={...} } ... } status=Active }
- * The side is in the request that brought the country in, which is the first one. A status other than Active is a country that left.
+ * The side is in the request that brought the country in, which is the first one. The 1826 and 1828 saves know four statuses:
+ * Active, Left, Potential and Declined. Only Active ones, or ones with no status, count as fighting.
  */
 
 namespace EU5
