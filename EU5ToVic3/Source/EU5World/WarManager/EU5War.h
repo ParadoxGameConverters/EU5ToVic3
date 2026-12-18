@@ -10,7 +10,9 @@
  *		take_province={ type=crusade_conquest casus_belli=cb_crusade target={...} }
  *		war_name={ name=CRUSADE_WAR_NAME ordinal=1 bases={ Second=LIT } }	(or just war_name=SCALIGER_WAR_NAME)
  *		start_date=1283.1.1
- * Countries are IDs. We keep the sides (attackers and defenders, primaries first) and the casus belli, which is all Vic3 can use.
+ *		revolt=yes		(civil wars, which have no casus belli)
+ * Countries are IDs. We keep the sides (attackers and defenders, primaries first), the casus belli and whether it's a revolt, which is all
+ * Vic3 can use.
  */
 
 namespace EU5
@@ -26,6 +28,7 @@ class War: commonItems::parser
 	[[nodiscard]] auto getID() const { return warID; }
 	[[nodiscard]] const auto& getName() const { return name; }
 	[[nodiscard]] const auto& getCasusBelli() const { return casusBelli; }
+	[[nodiscard]] auto isRevolt() const { return revolt; }
 	[[nodiscard]] const auto& getStartDate() const { return startDate; }
 	[[nodiscard]] const auto& getAttackerIDs() const { return attackerIDs; } // order matters! first is primary attacker.
 	[[nodiscard]] const auto& getDefenderIDs() const { return defenderIDs; } // order matters! first is primary defender.
@@ -49,6 +52,7 @@ class War: commonItems::parser
 	long long warID = 0; // generational: EU5 counts up in the high bits, well past int.
 	std::string name;
 	std::string casusBelli;
+	bool revolt = false;
 	date startDate;
 	std::optional<int> originalAttacker;
 	std::optional<int> originalDefender;

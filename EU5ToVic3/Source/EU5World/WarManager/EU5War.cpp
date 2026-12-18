@@ -4,6 +4,13 @@
 #include "WarParticipant.h"
 #include <algorithm>
 
+namespace
+{
+// A war goal is keyed by its type: those in in_game/common/wargoals/readme.txt, and destroy_army, which the Japanese war goals use
+// (sengoku_wargoal in an 1826 save).
+constexpr auto warGoalTypes = R"(take_\w+|defend_capital|\w*superiority|enforce_military_access|independence|destroy_army)";
+} // namespace
+
 EU5::War::War(std::istream& theStream, const long long theID): warID(theID)
 {
 	registerKeys();
@@ -42,7 +49,10 @@ void EU5::War::registerKeys()
 	registerKeyword("start_date", [this](std::istream& theStream) {
 		startDate = date(commonItems::getString(theStream));
 	});
-	registerRegex(R"(take_\w+|defend_\w+|\w*superiority|blockade_\w+)", [this](const std::string& unused, std::istream& theStream) {
+	registerKeyword("revolt", [this](std::istream& theStream) {
+		revolt = commonItems::getString(theStream) == "yes";
+	});
+	registerRegex(warGoalTypes, [this](const std::string& unused, std::istream& theStream) {
 		goalParser.parseStream(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);

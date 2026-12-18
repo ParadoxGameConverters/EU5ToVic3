@@ -2,11 +2,13 @@
 #define POLITICAL_MANAGER_H
 #include "AISecretGoalMapper/AISecretGoalMapper.h"
 #include "AIStrategyMapper/AIStrategyMapper.h"
+#include "CasusBelliMapper/CasusBelliMapper.h"
 #include "CharacterTraitMapper/CharacterTraitMapper.h"
 #include "ColonialTagMapper/ColonialTagMapper.h"
 #include "Configuration.h"
 #include "CountryTierMapper/CountryTierMapper.h"
 #include "Diplomacy/Agreement.h"
+#include "Diplomacy/DiplomaticPlay.h"
 #include "Diplomacy/PowerBloc.h"
 #include "Diplomacy/Treaty.h"
 #include "DiplomaticMapper/DiplomaticMapper.h"
@@ -24,13 +26,14 @@
 #include "TechSetupMapper/TechSetupMapper.h"
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
 /* PoliticalManager: the country container, vanilla countries, EU5 country import, decentralized countries for
  * leftover clay, conversion of all three kinds of countries, westernization, tech, laws, and diplomacy: subjects, treaties, power blocs
- * (the HRE among them), rivals and truces.
+ * (the HRE among them), rivals, truces and wars.
  *
  * Releasables are dead countries with cores: they get whole states where they hold most of one, and the faith of their people there.
  *
@@ -41,6 +44,10 @@
  * they're someone's homeland the citizenship law accepts, lone port provinces far from home become treaty ports, and colonial nations
  * claim the decentralized land around them.
  *
+ * Wars become diplomatic plays gone to war. A country may be in several, as vanilla's Brazil starts in two (00_south_american_wars.txt),
+ * but two countries fight each other in one only: the first, by EU5's war IDs. The casus belli picks the play, which must suit who's whose
+ * subject (see casus_belli_map.txt), and civil wars are revolutions. Allies on either side come along as backers.
+ *
  * Colonial tag replacement: colonial_tags.txt speaks only Vic3 (capital states and colonial regions). EU5 colonial nations come with
  * dynamic tags (AAA56) and are mapped to generated ones (X12), which is what gets replaced.
  */
@@ -49,6 +56,7 @@ namespace EU5
 {
 class Country;
 class Agreement;
+class War;
 class CultureLoader;
 class ReligionLoader;
 class EU5LocalizationLoader;
@@ -88,6 +96,8 @@ class PoliticalManager
 	void loadCharacterTraitMapperRules(const std::filesystem::path& filePath);
 	void loadDiplomaticMapperRules(const std::filesystem::path& filePath);
 	void loadDiplomaticMapperRules(std::istream& theStream);
+	void loadCasusBelliMapperRules(const std::filesystem::path& filePath);
+	void loadCasusBelliMapperRules(std::istream& theStream);
 	void loadCountryMapper(const std::shared_ptr<mappers::CountryMapper>& theCountryMapper);
 	void importEU5Countries(const std::map<std::string, std::shared_ptr<EU5::Country>>& eu5Countries);
 	void generateDecentralizedCountries(const ClayManager& clayManager, const PopManager& popManager);
@@ -113,6 +123,8 @@ class PoliticalManager
 	[[nodiscard]] const auto& getPowerBlocs() const { return powerBlocs; }
 	void convertRivals();
 	void convertTruces(const date& lastEU5Date);
+	void convertWars(const std::map<long long, std::shared_ptr<EU5::War>>& eu5Wars);
+	[[nodiscard]] const auto& getDiplomaticPlays() const { return diplomaticPlays; }
 
 	void expandReleasablesFootprint(const ClayManager& clayManager);
 	void alterReleasablesReligion();
@@ -163,6 +175,12 @@ class PoliticalManager
 	[[nodiscard]] bool addTreatyArticle(const Agreement& agreement);
 	[[nodiscard]] static int getArticleStrength(const std::string& article);
 	[[nodiscard]] bool isEU5CountryConvertedAndLanded(const std::string& eu5Tag) const;
+	[[nodiscard]] std::optional<std::string> getWarringTag(const std::string& eu5Tag) const;
+	[[nodiscard]] std::optional<std::string> fitDiplomaticPlay(const std::string& play,
+		 const Country& initiator,
+		 const Country& target,
+		 const std::map<std::string, std::string>& subjectTypeBySubject) const;
+	[[nodiscard]] static bool claimsCapital(const std::string& claimant, const Country& country);
 	[[nodiscard]] bool isValidForColonialReplacement(const std::string& tag) const;
 	void changeTag(const std::string& replacement, const std::string& tag);
 	[[nodiscard]] static std::string generatePowerBlockSuffix(const std::string& tag, const std::string& identity);
@@ -171,6 +189,7 @@ class PoliticalManager
 	std::vector<Agreement> agreements;
 	std::vector<Treaty> treaties;
 	std::vector<PowerBloc> powerBlocs;
+	std::vector<DiplomaticPlay> diplomaticPlays;
 
 	std::set<std::string> dynamicTags; // vanilla's D00..D99, reserved for countries spawned mid-game.
 
@@ -187,6 +206,7 @@ class PoliticalManager
 	mappers::AISecretGoalMapper aiSecretGoalMapper;
 	mappers::CharacterTraitMapper characterTraitMapper;
 	mappers::DiplomaticMapper diplomaticMapper;
+	mappers::CasusBelliMapper casusBelliMapper;
 	VanillaDiplomacyLoader vanillaDiplomacyLoader;
 	VanillaCountryHistoryLoader vanillaCountryHistoryLoader;
 	VanillaPopulationHistoryLoader vanillaPopulationHistoryLoader;

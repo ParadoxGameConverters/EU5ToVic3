@@ -445,6 +445,12 @@
     <ClCompile Include="MapperTests\BuildingMapperTests\ProductionMethodMappingTests.cpp">
       <Filter>MapperTests\BuildingMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\CasusBelliMapperTests\CasusBelliMapperTests.cpp">
+      <Filter>MapperTests\CasusBelliMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CasusBelliMapperTests\CasusBelliMappingTests.cpp">
+      <Filter>MapperTests\CasusBelliMapperTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMapperTests.cpp">
       <Filter>MapperTests\CountryTierMapperTests</Filter>
     </ClCompile>
@@ -1010,6 +1016,9 @@
     </Filter>
     <Filter Include="MapperTests\ColonialTagMapperTests">
       <UniqueIdentifier>{a4c19e7d-2b5f-4f83-8d6e-71e0b3c95f2a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\CasusBelliMapperTests">
+      <UniqueIdentifier>{478f2011-903f-47ba-8fca-e87480c76fa8}</UniqueIdentifier>
     </Filter>
     <Filter Include="MapperTests\CountryTierMapperTests">
       <UniqueIdentifier>{915497d0-8091-40ed-b17f-73c31d97b30f}</UniqueIdentifier>

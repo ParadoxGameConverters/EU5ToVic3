@@ -136,6 +136,8 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 
 	Log(LogLevel::Info) << "-> Dropping Dead, Empty and/or Coreless Nations";
 	countryManager.filterDeadNations(theConfiguration->configBlock.removeType, provinceManager);
+	Log(LogLevel::Info) << "-> Loading Countries into Wars."; // once merges and colonial cleanup have said who ate whom.
+	warManager.linkCountries(countryManager);
 	Log(LogLevel::Progress) << "29 %";
 
 	Log(LogLevel::Info) << "-> Counting Heads";
@@ -412,8 +414,6 @@ void EU5::World::crosslinkDatabases()
 	countryManager.linkDiplomacy(diplomacyManager);
 	Log(LogLevel::Info) << "-> Loading International Organizations into Countries.";
 	countryManager.linkInternationalOrganizations(organizationManager);
-	Log(LogLevel::Info) << "-> Loading Countries into Wars.";
-	warManager.linkCountries(countryManager);
 	Log(LogLevel::Info) << "-> Loading Advances into Countries.";
 	countryManager.linkAdvances(advanceLoader);
 	Log(LogLevel::Info) << "-> Loading Loans into Countries.";

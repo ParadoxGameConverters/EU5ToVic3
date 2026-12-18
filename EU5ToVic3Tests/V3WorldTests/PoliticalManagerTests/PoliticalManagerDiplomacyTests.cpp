@@ -5,6 +5,7 @@
 #include "DiplomacyManager/EU5Agreement.h"
 #include "PoliticalManager/Country/Country.h"
 #include "PoliticalManager/PoliticalManager.h"
+#include "WarManager/EU5War.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
 #include <ranges>
@@ -75,6 +76,26 @@ void setType(const V3::PoliticalManager& politicalManager, const std::string& ta
 	auto data = politicalManager.getCountry(tag)->getProcessedData();
 	data.type = type;
 	politicalManager.getCountry(tag)->setProcessedData(data);
+}
+
+std::shared_ptr<EU5::War> war(const std::string& casusBelli, const std::vector<std::string>& attackers, const std::vector<std::string>& defenders)
+{
+	std::stringstream input("take_province={ casus_belli=" + casusBelli + " }");
+	auto war = std::make_shared<EU5::War>(input, 1);
+	war->setAttackers(attackers);
+	war->setDefenders(defenders);
+	return war;
+}
+
+void loadCasusBelli(V3::PoliticalManager& politicalManager)
+{
+	std::stringstream rules;
+	rules << "fallback = dp_humiliation\n";
+	rules << "link = { vic3 = dp_conquer_state eu5 = cb_conquer_province }\n";
+	rules << "link = { vic3 = dp_make_protectorate eu5 = cb_subjugation }\n";
+	rules << "link = { vic3 = dp_independence eu5 = cb_independence_war }\n";
+	rules << "link = { vic3 = dp_reduce_autonomy eu5 = cb_disloyal_subject }\n";
+	politicalManager.loadCasusBelliMapperRules(rules);
 }
 } // namespace
 
@@ -452,4 +473,146 @@ TEST(V3World_PoliticalManagerTests, DecentralizedNationsDoNoDiplomacy)
 	EXPECT_TRUE(politicalManager.getCountry("SWE")->getRivals().empty());
 	EXPECT_TRUE(politicalManager.getCountry("SWE")->getTruces().empty());
 	EXPECT_THAT(log.str(), testing::HasSubstr("    [INFO] <> 2 EU5 agreements involve countries that are decentralized in Vic3. Dropped them."));
+}
+
+TEST(V3World_PoliticalManagerTests, WarsBecomePlaysWithAlliesAsBackers)
+{
+	auto politicalManager = prepPoliticalManager({{"SWE", eu5Country("SWE", "")},
+																	 {"FIN", eu5Country("FIN", "")},
+																	 {"DAN", eu5Country("DAN", "")},
+																	 {"NOR", eu5Country("NOR", "")},
+																	 {"KAR", eu5Country("KAR", "")}},
+		 {"KAR"});
+	loadCasusBelli(politicalManager);
+
+	politicalManager.convertWars({{1, war("cb_conquer_province", {"SWE", "FIN", "KAR"}, {"DAN", "NOR"})}}); // Karelia has no land.
+
+	ASSERT_EQ(1, politicalManager.getDiplomaticPlays().size());
+	const auto& play = politicalManager.getDiplomaticPlays()[0];
+	EXPECT_EQ("SWE", play.initiator);
+	EXPECT_EQ("DAN", play.target);
+	EXPECT_EQ("dp_conquer_state", play.type);
+	EXPECT_THAT(play.initiatorBackers, testing::ElementsAre("FIN"));
+	EXPECT_THAT(play.targetBackers, testing::ElementsAre("NOR"));
+}
+
+TEST(V3World_PoliticalManagerTests, ClaimedCapitalsAreReturnedNotConquered)
+{
+	auto politicalManager = prepPoliticalManager({{"SWE", eu5Country("SWE", "")}, {"DAN", eu5Country("DAN", "")}});
+	loadCasusBelli(politicalManager);
+	const auto skane = std::make_shared<V3::State>();
+	skane->setStateName("STATE_SKANE");
+	const auto subState = std::make_shared<V3::SubState>(skane, V3::ProvinceMap{});
+	subState->addClaim("SWE");
+	skane->addSubState(subState);
+	const auto& denmark = politicalManager.getCountry("DAN");
+	denmark->addSubState(subState);
+	auto data = denmark->getProcessedData();
+	data.capitalStateName = "STATE_SKANE";
+	denmark->setProcessedData(data);
+
+	politicalManager.convertWars({{1, war("cb_conquer_province", {"SWE"}, {"DAN"})}});
+
+	ASSERT_EQ(1, politicalManager.getDiplomaticPlays().size());
+	EXPECT_EQ("dp_return_state", politicalManager.getDiplomaticPlays()[0].type);
+}
+
+TEST(V3World_PoliticalManagerTests, PlaysSuitWhoIsWhoseSubject)
+{
+	auto politicalManager = prepPoliticalManager({{"SWE", eu5Country("SWE", "")},
+		 {"FIN", eu5Country("FIN", "")},
+		 {"DAN", eu5Country("DAN", "")},
+		 {"ICE", eu5Country("ICE", "")},
+		 {"YUA", eu5Country("YUA", "")},
+		 {"KOR", eu5Country("KOR", "")},
+		 {"MOS", eu5Country("MOS", "")},
+		 {"NOV", eu5Country("NOV", "")}});
+	loadCasusBelli(politicalManager);
+	setType(politicalManager, "YUA", "unrecognized");
+	politicalManager.getCountry("FIN")->setOverlord("SWE");
+	politicalManager.getCountry("ICE")->setOverlord("DAN");
+
+	politicalManager.convertWars({{1, war("cb_independence_war", {"FIN"}, {"SWE"})}, // Finland is Sweden's.
+		 {2, war("cb_independence_war", {"MOS"}, {"NOV"})},									// Moscow is nobody's.
+		 {3, war("cb_subjugation", {"YUA"}, {"KOR"})},											// unrecognized overlords make tributaries.
+		 {4, war("cb_subjugation", {"DAN"}, {"ICE"})}});										// Iceland is Denmark's already.
+
+	const auto& plays = politicalManager.getDiplomaticPlays();
+	ASSERT_EQ(3, plays.size());
+	EXPECT_EQ("dp_independence", plays[0].type);
+	EXPECT_EQ("dp_humiliation", plays[1].type);
+	EXPECT_EQ("dp_make_tributary", plays[2].type);
+}
+
+TEST(V3World_PoliticalManagerTests, SubjectsFightTheirOverlordsOnlyOverAutonomy)
+{
+	auto politicalManager = prepPoliticalManager({{"SWE", eu5Country("SWE", "")},
+		 {"FIN", eu5Country("FIN", "")},
+		 {"KAR", eu5Country("KAR", "")},
+		 {"DAN", eu5Country("DAN", "")},
+		 {"ICE", eu5Country("ICE", "")},
+		 {"NOR", eu5Country("NOR", "")}});
+	loadCasusBelli(politicalManager);
+	politicalManager.convertDiplomacy({agreement("vassal", "SWE", "FIN"), agreement("appanage", "SWE", "KAR"), agreement("tributary", "DAN", "ICE")},
+		 conversionDate);
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	politicalManager.convertWars({{1, war("cb_conquer_province", {"SWE"}, {"FIN"})}, // an overlord's play against its subject.
+		 {2, war("cb_conquer_province", {"KAR"}, {"NOR"})},									// puppets start no plays of their own.
+		 {3, war("cb_disloyal_subject", {"SWE"}, {"FIN"})},
+		 {4, war("cb_conquer_province", {"ICE"}, {"KAR"})}}); // Iceland is a protectorate, which may.
+	std::cout.rdbuf(stdOutBuf);
+
+	const auto& plays = politicalManager.getDiplomaticPlays();
+	ASSERT_EQ(2, plays.size());
+	EXPECT_EQ("dp_reduce_autonomy", plays[0].type);
+	EXPECT_EQ("ICE", plays[1].initiator);
+	EXPECT_THAT(log.str(), testing::HasSubstr("[INFO] <> 2 wars are between a subject and someone it may start no play against. Dropped them."));
+}
+
+TEST(V3World_PoliticalManagerTests, CountriesFightEachOtherInTheirFirstWarOnly)
+{
+	auto politicalManager = prepPoliticalManager({{"SWE", eu5Country("SWE", "")},
+		 {"DAN", eu5Country("DAN", "")},
+		 {"NOR", eu5Country("NOR", "")},
+		 {"MOS", eu5Country("MOS", "")},
+		 {"LUB", eu5Country("LUB", "")}});
+	loadCasusBelli(politicalManager);
+
+	std::stringstream log;
+	auto* stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	politicalManager.convertWars({{1, war("cb_conquer_province", {"SWE"}, {"DAN", "LUB"})},
+		 {2, war("cb_conquer_province", {"SWE", "LUB"}, {"NOR"})}, // Sweden and Lübeck may fight a second war,
+		 {3, war("cb_subjugation", {"DAN"}, {"SWE"})},				  // but Denmark and Sweden are at war already.
+		 {4, war("cb_mod_grudge", {"MOS"}, {"DAN", "MOS"})}});	  // casus_belli_map.txt doesn't know the casus belli.
+	std::cout.rdbuf(stdOutBuf);
+
+	const auto& plays = politicalManager.getDiplomaticPlays();
+	ASSERT_EQ(3, plays.size());
+	EXPECT_EQ("SWE", plays[1].initiator);
+	EXPECT_EQ("NOR", plays[1].target);
+	EXPECT_THAT(plays[1].initiatorBackers, testing::ElementsAre("LUB"));
+	EXPECT_EQ("MOS", plays[2].initiator);
+	EXPECT_EQ("dp_humiliation", plays[2].type);
+	EXPECT_TRUE(plays[2].targetBackers.empty()); // Moscow is on one side only.
+	EXPECT_THAT(log.str(), testing::HasSubstr("[INFO] <> 1 wars are between countries fighting an earlier war. Dropped them."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("has casus belli cb_mod_grudge, which casus_belli_map.txt doesn't know. It will be a dp_humiliation."));
+}
+
+TEST(V3World_PoliticalManagerTests, RevoltsBecomeRevolutions)
+{
+	auto politicalManager = prepPoliticalManager({{"SWE", eu5Country("SWE", "")}, {"REB", eu5Country("REB", "")}});
+	loadCasusBelli(politicalManager);
+	std::stringstream input("revolt=yes");
+	const auto revolt = std::make_shared<EU5::War>(input, 1);
+	revolt->setAttackers({"REB"});
+	revolt->setDefenders({"SWE"});
+
+	politicalManager.convertWars({{1, revolt}});
+
+	ASSERT_EQ(1, politicalManager.getDiplomaticPlays().size());
+	EXPECT_EQ("dp_revolution", politicalManager.getDiplomaticPlays()[0].type);
 }

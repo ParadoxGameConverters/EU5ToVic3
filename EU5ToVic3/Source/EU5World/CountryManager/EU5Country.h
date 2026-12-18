@@ -160,6 +160,8 @@ class Country: commonItems::parser
 	// Takes the target's locations, cores and subjects, and averages techs by land. The target is left an empty husk for
 	// filterDeadNations. Locations, their cores and the subjects' own overlord are the country manager's to fix.
 	void eatCountry(Country& target);
+	void setAssimilatorID(const int theID) { assimilatorID = theID; }
+	[[nodiscard]] const auto& getAssimilatorID() const { return assimilatorID; } // who ate us.
 	// Hands one of our locations over to the receiver, with its people and our core on it.
 	void giveLocation(const std::shared_ptr<Location>& location, Country& receiver);
 	void clearOverlord()
@@ -193,6 +195,7 @@ class Country: commonItems::parser
 
 	std::string tag;
 	int countryID = 0;
+	std::optional<int> assimilatorID;
 
 	std::string nameKey;		  // country_name, a loc key
 	std::string adjectiveKey; // only formed and renamed countries carry one, others use nameKey_ADJ

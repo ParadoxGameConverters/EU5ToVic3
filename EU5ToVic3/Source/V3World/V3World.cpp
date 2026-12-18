@@ -56,6 +56,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.loadAISecretGoals("configurables/ai_secret_goal_map.txt");
 	politicalManager.loadCharacterTraitMapperRules("configurables/character_traits.txt");
 	politicalManager.loadDiplomaticMapperRules("configurables/diplomatic_map.txt");
+	politicalManager.loadCasusBelliMapperRules("configurables/casus_belli_map.txt");
 	politicalManager.loadMajorFormables(allFS);
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
 	popManager.loadMinorityPopRules("configurables/minority_pops.txt");
@@ -228,6 +229,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.incorporateStates(cultureMapper, clayManager);
 	politicalManager.designateTreatyPorts(clayManager);
 	politicalManager.distributeColonialClaims(clayManager);
+	politicalManager.convertWars(sourceWorld.getWarManager().getWars()); // after the claims, as a claimed capital changes the play.
 	clayManager.designatePortSites(politicalManager.getCountries());
 
 	// Place starting buildings for all centralized countries

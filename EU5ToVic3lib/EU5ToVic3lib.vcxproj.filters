@@ -139,6 +139,9 @@
     <Filter Include="Mappers\ColonialTagMapper">
       <UniqueIdentifier>{3b8e2f4a-6d1c-4e7a-9f25-c0a4d81e5b63}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\CasusBelliMapper">
+      <UniqueIdentifier>{d5204b86-fa4c-4c7b-9e87-a2cc3edf65e9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\CountryTierMapper">
       <UniqueIdentifier>{f8033d95-0ad7-4b36-a78d-388cc93246c1}</UniqueIdentifier>
     </Filter>
@@ -831,6 +834,12 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodMapping.cpp">
       <Filter>Mappers\BuildingMapper\ProductionMethodMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CasusBelliMapper\CasusBelliMapper.cpp">
+      <Filter>Mappers\CasusBelliMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CasusBelliMapper\CasusBelliMapping.cpp">
+      <Filter>Mappers\CasusBelliMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapper.cpp">
       <Filter>Mappers\CountryTierMapper</Filter>
@@ -1582,6 +1591,12 @@
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureDefinitionLoader\CultureDef.h">
       <Filter>Mappers\CultureMapper\CultureDefinitionLoader</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CasusBelliMapper\CasusBelliMapper.h">
+      <Filter>Mappers\CasusBelliMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CasusBelliMapper\CasusBelliMapping.h">
+      <Filter>Mappers\CasusBelliMapper</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapper.h">
       <Filter>Mappers\CountryTierMapper</Filter>
     </ClInclude>
@@ -1760,6 +1775,9 @@
       <Filter>Mappers\DiplomaticMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Agreement.h">
+      <Filter>Vic3World\PoliticalManager\Diplomacy</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\DiplomaticPlay.h">
       <Filter>Vic3World\PoliticalManager\Diplomacy</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\PowerBloc.h">

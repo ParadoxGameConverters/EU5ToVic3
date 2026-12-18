@@ -54,6 +54,39 @@ TEST(EU5World_WarTests, plainWarNameAndSuperiorityCanBeParsed)
 	EXPECT_THAT(war.getDefenderIDs(), testing::ElementsAre(1530));
 }
 
+TEST(EU5World_WarTests, casusBelliIsReadFromEveryWarGoalType)
+{
+	// War goal types and casus belli as an 1826 save has them.
+	for (const auto& [goal, casusBelli]: std::vector<std::pair<std::string, std::string>>{{"independence", "cb_independence_war"},
+				{"destroy_army", "cb_sengoku"},
+				{"take_capital", "cb_coalition"},
+				{"take_country", "cb_imperialism"}})
+	{
+		std::stringstream input;
+		input << goal << "={ type=whatever casus_belli=" << casusBelli << " }\n";
+		const EU5::War war(input, 1);
+
+		EXPECT_EQ(casusBelli, war.getCasusBelli()) << goal;
+	}
+}
+
+TEST(EU5World_WarTests, revoltsCanBeParsed)
+{
+	// A civil war in an 1828 save, trimmed. It has no war goal.
+	std::stringstream input;
+	input << "all={ " << participant(50334385, "Attacker") << " " << participant(83887829, "Defender") << " }\n";
+	input << "has_civil_war=yes\n";
+	input << "revolt=yes\n";
+	input << "war_name={ name=CIVIL_WAR_NAME }\n";
+	const EU5::War revolt(input, 2298478660);
+	std::stringstream plainInput("superiority={ casus_belli=cb_none }");
+	const EU5::War plain(plainInput, 4);
+
+	EXPECT_TRUE(revolt.isRevolt());
+	EXPECT_TRUE(revolt.getCasusBelli().empty());
+	EXPECT_FALSE(plain.isRevolt());
+}
+
 TEST(EU5World_WarManagerTests, warsCanBeLoadedAndLinked)
 {
 	std::stringstream input;
@@ -81,8 +114,9 @@ TEST(EU5World_WarManagerTests, warsCanBeLoadedAndLinked)
 	ASSERT_EQ(1, warManager.getWars().size());
 	EXPECT_THAT(warManager.getWars().at(0)->getAttackers(), testing::ElementsAre("SWE"));
 	EXPECT_THAT(warManager.getWars().at(0)->getDefenders(), testing::ElementsAre("DAN"));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] War 0 has defender 99 who doesn't exist. Ignoring."));
-	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] War 1 (LOST_WAR) is missing a side. Calling it off."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     War 0 has defender 99, who doesn't exist or died. Ignoring."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     War 1 (LOST_WAR) is missing a side. Calling it off."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[INFO] <> 1 wars updated, 1 called off for want of a side."));
 }
 
 TEST(EU5World_WarManagerTests, lateGameWarIDsPastIntAreLoaded)

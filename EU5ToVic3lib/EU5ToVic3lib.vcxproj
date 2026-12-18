@@ -96,6 +96,8 @@
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CoastalMapper\CoastalMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapping.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CasusBelliMapper\CasusBelliMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CasusBelliMapper\CasusBelliMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapper.cpp" />
@@ -340,6 +342,8 @@
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CoastalMapper\CoastalMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapping.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CasusBelliMapper\CasusBelliMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CasusBelliMapper\CasusBelliMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapper.h" />
@@ -476,6 +480,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\InternationalOrganizationManager\InternationalOrganizationManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\DiplomaticMapper\DiplomaticMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Agreement.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\DiplomaticPlay.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\PowerBloc.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Relation.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\Diplomacy\Treaty.h" />

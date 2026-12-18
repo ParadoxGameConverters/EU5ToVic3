@@ -159,6 +159,8 @@
     <ClCompile Include="MapperTests\CoastalMapperTests\CoastalMapperTests.cpp" />
     <ClCompile Include="MapperTests\NamedColorsTests\NamedColorsTests.cpp" />
     <ClCompile Include="MapperTests\ColonialRegionMapperTests\ColonialRegionMappingTests.cpp" />
+    <ClCompile Include="MapperTests\CasusBelliMapperTests\CasusBelliMapperTests.cpp" />
+    <ClCompile Include="MapperTests\CasusBelliMapperTests\CasusBelliMappingTests.cpp" />
     <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMapperTests.cpp" />
     <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMappingTests.cpp" />
     <ClCompile Include="MapperTests\CoASubstitutionMapperTests\CoASubstitutionMapperTests.cpp" />

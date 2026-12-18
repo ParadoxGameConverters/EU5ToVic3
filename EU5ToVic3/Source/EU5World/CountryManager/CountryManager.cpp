@@ -172,6 +172,21 @@ std::shared_ptr<EU5::Country> EU5::CountryManager::getCountry(const int theID) c
 	return nullptr;
 }
 
+std::shared_ptr<EU5::Country> EU5::CountryManager::getSurvivor(int theID) const
+{
+	// An eater may have been eaten in turn.
+	for (auto hops = assimilatorIDs.size() + countriesByID.size(); hops > 0; --hops)
+	{
+		if (const auto& itr = assimilatorIDs.find(theID); itr != assimilatorIDs.end())
+			theID = itr->second;
+		else if (const auto& country = getCountry(theID); country && country->getAssimilatorID())
+			theID = *country->getAssimilatorID();
+		else
+			break;
+	}
+	return getCountry(theID);
+}
+
 std::shared_ptr<EU5::Country> EU5::CountryManager::getCountry(const std::string& theTag) const
 {
 	if (const auto& countryItr = countries.find(theTag); countryItr != countries.end())
@@ -748,6 +763,7 @@ void EU5::CountryManager::retagCountry(const std::shared_ptr<Country>& country,
 	if (const auto& predecessor = getCountry(newTag); predecessor)
 	{
 		eatCountry(*country, *predecessor, provinceManager);
+		assimilatorIDs.emplace(predecessor->getID(), country->getID()); // gone before filterDeadNations gets to see it.
 		countries.erase(newTag);
 		countriesByID.erase(predecessor->getID());
 		tags.erase(predecessor->getID());
@@ -790,6 +806,7 @@ void EU5::CountryManager::eatCountry(Country& master, Country& target, const Pro
 		overlord->removeSubject(target.getTag());
 
 	master.eatCountry(target);
+	target.setAssimilatorID(master.getID());
 }
 
 void EU5::CountryManager::cleanUpColonies(const mappers::ColonialCleanupMapper& colonialCleanupMapper,
@@ -1226,7 +1243,10 @@ std::shared_ptr<EU5::Country> EU5::CountryManager::pickFragmentHost(const Countr
 void EU5::CountryManager::filterDeadNations(const Configuration::DEADCORES removeType, const ProvinceManager& provinceManager)
 {
 	// Nations without locations or cores are dead by definition as they can't be resurrected. DUMMY, pirates and mercenaries
-	// go the same way.
+	// go the same way. Those eaten are remembered, for those who still speak of them.
+	for (const auto& country: countries | std::views::values)
+		if (country->getAssimilatorID())
+			assimilatorIDs.emplace(country->getID(), *country->getAssimilatorID());
 	auto counter = countries.size();
 	std::map<std::string, std::shared_ptr<Country>> survivingCountries;
 	for (const auto& [tag, country]: countries)

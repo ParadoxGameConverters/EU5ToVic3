@@ -39,20 +39,21 @@ void EU5::WarManager::linkCountries(const CountryManager& countryManager)
 	{
 		std::vector<std::string> attackers;
 		std::vector<std::string> defenders;
+		// Those eaten in merges and colonial cleanup fight on in whoever ate them.
 		for (const auto& attackerID: war->getAttackerIDs())
-			if (const auto& country = countryManager.getCountry(attackerID); country)
+			if (const auto& country = countryManager.getSurvivor(attackerID); country)
 				attackers.emplace_back(country->getTag());
 			else
-				Log(LogLevel::Warning) << "War " << warID << " has attacker " << attackerID << " who doesn't exist. Ignoring.";
+				Log(LogLevel::Debug) << "War " << warID << " has attacker " << attackerID << ", who doesn't exist or died. Ignoring.";
 		for (const auto& defenderID: war->getDefenderIDs())
-			if (const auto& country = countryManager.getCountry(defenderID); country)
+			if (const auto& country = countryManager.getSurvivor(defenderID); country)
 				defenders.emplace_back(country->getTag());
 			else
-				Log(LogLevel::Warning) << "War " << warID << " has defender " << defenderID << " who doesn't exist. Ignoring.";
+				Log(LogLevel::Debug) << "War " << warID << " has defender " << defenderID << ", who doesn't exist or died. Ignoring.";
 
 		if (attackers.empty() || defenders.empty())
 		{
-			Log(LogLevel::Warning) << "War " << warID << " (" << war->getName() << ") is missing a side. Calling it off.";
+			Log(LogLevel::Debug) << "War " << warID << " (" << war->getName() << ") is missing a side. Calling it off.";
 			continue;
 		}
 		war->setAttackers(attackers);
@@ -61,6 +62,6 @@ void EU5::WarManager::linkCountries(const CountryManager& countryManager)
 		++counter;
 	}
 
+	Log(LogLevel::Info) << "<> " << counter << " wars updated, " << wars.size() - counter << " called off for want of a side.";
 	wars.swap(survivingWars);
-	Log(LogLevel::Info) << "<> " << counter << " wars updated.";
 }

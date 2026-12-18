@@ -401,6 +401,9 @@ TEST(EU5World_CountryManagerTests, nationsCanBeMerged)
 	EXPECT_FALSE(countryManager.getCountry("KMT"));
 	EXPECT_FALSE(countryManager.getCountry("SOU"));
 	EXPECT_FALSE(countryManager.getCountry("ASK"));
+	EXPECT_EQ("BAV", countryManager.getSurvivor(11)->getTag()); // Nürnberg was eaten, and disposed of as dead since.
+	EXPECT_EQ("JAP", countryManager.getSurvivor(16)->getTag());
+	EXPECT_EQ("ANS", countryManager.getSurvivor(12)->getTag()); // nobody's meal.
 }
 
 TEST(EU5World_CountryManagerTests, aShogunUnitingJapanWithoutJapanBecomesJapan)
@@ -444,7 +447,9 @@ TEST(EU5World_CountryManagerTests, aShogunUnitingJapanWithoutJapanBecomesJapan)
 	countryManager.mergeNations(nationMergeMapper, provinceManager, EU5::RegionManager{}, organizationManager, diplomacyManager);
 
 	EXPECT_FALSE(countryManager.getCountry("ASK"));
-	EXPECT_FALSE(countryManager.getCountry(3)); // the old Japan is gone
+	EXPECT_FALSE(countryManager.getCountry(3));				// the old Japan is gone
+	EXPECT_EQ(1, countryManager.getSurvivor(3)->getID()); // into the shogun that took its tag,
+	EXPECT_EQ(1, countryManager.getSurvivor(2)->getID()); // as did Kumamoto, before any dead were disposed of.
 	const auto& japan = countryManager.getCountry("JAP");
 	ASSERT_TRUE(japan);
 	EXPECT_EQ(1, japan->getID());
