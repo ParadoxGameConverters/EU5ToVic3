@@ -175,11 +175,16 @@ class PoliticalManager
 	[[nodiscard]] bool addTreatyArticle(const Agreement& agreement);
 	[[nodiscard]] static int getArticleStrength(const std::string& article);
 	[[nodiscard]] bool isEU5CountryConvertedAndLanded(const std::string& eu5Tag) const;
+	[[nodiscard]] std::map<std::string, std::string> getSubjectTypeBySubject() const;
 	[[nodiscard]] std::optional<std::string> getWarringTag(const std::string& eu5Tag) const;
+	[[nodiscard]] std::string pickDiplomaticPlay(long long warID, const EU5::War& war) const;
+	void enlistBackers(const std::vector<std::string>& eu5Tags, std::set<std::string>& inPlay, std::vector<std::string>& backers) const;
 	[[nodiscard]] std::optional<std::string> fitDiplomaticPlay(const std::string& play,
 		 const Country& initiator,
 		 const Country& target,
 		 const std::map<std::string, std::string>& subjectTypeBySubject) const;
+	[[nodiscard]] static bool mayStartPlays(const Country& country, const std::map<std::string, std::string>& subjectTypeBySubject);
+	[[nodiscard]] std::string adjustDiplomaticPlay(const std::string& play, const Country& initiator, const Country& target) const;
 	[[nodiscard]] static bool claimsCapital(const std::string& claimant, const Country& country);
 	[[nodiscard]] bool isValidForColonialReplacement(const std::string& tag) const;
 	void changeTag(const std::string& replacement, const std::string& tag);

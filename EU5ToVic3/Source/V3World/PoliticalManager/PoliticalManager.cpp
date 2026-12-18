@@ -1285,11 +1285,7 @@ void V3::PoliticalManager::convertWars(const std::map<long long, std::shared_ptr
 {
 	Log(LogLevel::Info) << "-> Transcribing wars.";
 
-	std::map<std::string, std::string> subjectTypeBySubject;
-	for (const auto& agreement: agreements)
-		if (subjectTypes.contains(agreement.type))
-			subjectTypeBySubject.emplace(agreement.second, agreement.type);
-
+	const auto& subjectTypeBySubject = getSubjectTypeBySubject();
 	std::set<std::pair<std::string, std::string>> enemies; // primaries of plays so far, in alphabetical order.
 	auto headless = 0;
 	auto repeated = 0;
@@ -1313,34 +1309,19 @@ void V3::PoliticalManager::convertWars(const std::map<long long, std::shared_ptr
 			++repeated;
 			continue;
 		}
-
-		auto play = casusBelliMapper.getDiplomaticPlay(war->getCasusBelli());
-		if (war->isRevolt())
-			play = "dp_revolution";
-		else if (!play)
-		{
-			Log(LogLevel::Warning) << "War " << warID << " (" << war->getName() << ") has casus belli " << war->getCasusBelli()
-										  << ", which casus_belli_map.txt doesn't know. It will be a " << casusBelliMapper.getFallback() << ".";
-			play = casusBelliMapper.getFallback();
-		}
-		const auto& fittingPlay = fitDiplomaticPlay(*play, *countries.at(*initiatorTag), *countries.at(*targetTag), subjectTypeBySubject);
-		if (!fittingPlay)
+		const auto& play = fitDiplomaticPlay(pickDiplomaticPlay(warID, *war), *countries.at(*initiatorTag), *countries.at(*targetTag), subjectTypeBySubject);
+		if (!play)
 		{
 			Log(LogLevel::Debug) << "War " << warID << " (" << war->getName() << ") has no play " << *initiatorTag << " may start against " << *targetTag << ".";
 			++unfitting;
 			continue;
 		}
 
-		DiplomaticPlay diplomaticPlay{.initiator = *initiatorTag, .target = *targetTag, .type = *fittingPlay};
 		enemies.emplace(enemyPair);
+		DiplomaticPlay diplomaticPlay{.initiator = *initiatorTag, .target = *targetTag, .type = *play};
 		std::set<std::string> inPlay{*initiatorTag, *targetTag}; // merges can leave someone on both sides.
-		const auto enlistBackers = [this, &inPlay](const std::vector<std::string>& eu5Tags, std::vector<std::string>& backers) {
-			for (const auto& eu5Tag: eu5Tags)
-				if (const auto& tag = getWarringTag(eu5Tag); tag && inPlay.emplace(*tag).second)
-					backers.emplace_back(*tag);
-		};
-		enlistBackers(war->getAttackers(), diplomaticPlay.initiatorBackers);
-		enlistBackers(war->getDefenders(), diplomaticPlay.targetBackers);
+		enlistBackers(war->getAttackers(), inPlay, diplomaticPlay.initiatorBackers);
+		enlistBackers(war->getDefenders(), inPlay, diplomaticPlay.targetBackers);
 		diplomaticPlays.emplace_back(diplomaticPlay);
 	}
 
@@ -1353,6 +1334,15 @@ void V3::PoliticalManager::convertWars(const std::map<long long, std::shared_ptr
 	Log(LogLevel::Info) << "<> Transcribed " << diplomaticPlays.size() << " wars.";
 }
 
+std::map<std::string, std::string> V3::PoliticalManager::getSubjectTypeBySubject() const
+{
+	std::map<std::string, std::string> subjectTypeBySubject;
+	for (const auto& agreement: agreements)
+		if (subjectTypes.contains(agreement.type))
+			subjectTypeBySubject.emplace(agreement.second, agreement.type);
+	return subjectTypeBySubject;
+}
+
 std::optional<std::string> V3::PoliticalManager::getWarringTag(const std::string& eu5Tag) const
 {
 	if (!isEU5CountryConvertedAndLanded(eu5Tag))
@@ -1361,6 +1351,24 @@ std::optional<std::string> V3::PoliticalManager::getWarringTag(const std::string
 	if (countries.at(*tag)->getProcessedData().type == "decentralized")
 		return std::nullopt;
 	return tag;
+}
+
+std::string V3::PoliticalManager::pickDiplomaticPlay(const long long warID, const EU5::War& war) const
+{
+	if (war.isRevolt())
+		return "dp_revolution";
+	if (const auto& play = casusBelliMapper.getDiplomaticPlay(war.getCasusBelli()); play)
+		return *play;
+	Log(LogLevel::Warning) << "War " << warID << " (" << war.getName() << ") has casus belli " << war.getCasusBelli()
+								  << ", which casus_belli_map.txt doesn't know. It will be a " << casusBelliMapper.getFallback() << ".";
+	return casusBelliMapper.getFallback();
+}
+
+void V3::PoliticalManager::enlistBackers(const std::vector<std::string>& eu5Tags, std::set<std::string>& inPlay, std::vector<std::string>& backers) const
+{
+	for (const auto& eu5Tag: eu5Tags)
+		if (const auto& tag = getWarringTag(eu5Tag); tag && inPlay.emplace(*tag).second)
+			backers.emplace_back(*tag);
 }
 
 std::optional<std::string> V3::PoliticalManager::fitDiplomaticPlay(const std::string& play,
@@ -1372,29 +1380,32 @@ std::optional<std::string> V3::PoliticalManager::fitDiplomaticPlay(const std::st
 	const auto targetIsInitiatorsSubject = target.getOverlord() == initiator.getTag();
 
 	// We let every subject fight for its independence.
-	if (play == "dp_independence" && initiatorIsTargetsSubject)
-		return play;
-	if (play == "dp_reduce_autonomy" && targetIsInitiatorsSubject)
+	if ((play == "dp_independence" && initiatorIsTargetsSubject) || (play == "dp_reduce_autonomy" && targetIsInitiatorsSubject))
 		return play;
 	// Other plays we use, the fallback among them, rule out a subject and its overlord in their 'possible', and making a subject of one's
 	// own subject is no aim.
-	if (initiatorIsTargetsSubject || targetIsInitiatorsSubject)
+	if (initiatorIsTargetsSubject || targetIsInitiatorsSubject || !mayStartPlays(initiator, subjectTypeBySubject))
 		return std::nullopt;
-	if (const auto& subjectType = subjectTypeBySubject.find(initiator.getTag());
-		 subjectType != subjectTypeBySubject.end() && !subjectTypesStartingPlays.contains(subjectType->second))
-		return std::nullopt;
+	return adjustDiplomaticPlay(play, initiator, target);
+}
 
+bool V3::PoliticalManager::mayStartPlays(const Country& country, const std::map<std::string, std::string>& subjectTypeBySubject)
+{
+	const auto& subjectType = subjectTypeBySubject.find(country.getTag());
+	return subjectType == subjectTypeBySubject.end() || subjectTypesStartingPlays.contains(subjectType->second);
+}
+
+std::string V3::PoliticalManager::adjustDiplomaticPlay(const std::string& play, const Country& initiator, const Country& target) const
+{
 	if (play == "dp_make_tributary" || play == "dp_make_protectorate")
 	{
 		if (!target.getOverlord().empty())
 			return casusBelliMapper.getFallback();
 		// As with subjects in convertDiplomacy: unrecognized overlords have no protectorates, recognized ones no tributaries.
-		if (initiator.getProcessedData().type == "unrecognized")
-			return "dp_make_tributary";
-		return "dp_make_protectorate";
+		return initiator.getProcessedData().type == "unrecognized" ? "dp_make_tributary" : "dp_make_protectorate";
 	}
 	if (play == "dp_independence" || play == "dp_reduce_autonomy")
-		return casusBelliMapper.getFallback();
+		return casusBelliMapper.getFallback(); // Not against one's overlord or subject.
 	if (play == "dp_conquer_state" && claimsCapital(initiator.getTag(), target))
 		return "dp_return_state"; // dp_conquer_state's war goal is invalid on a claimed state, dp_return_state's needs the claim.
 	return play;
