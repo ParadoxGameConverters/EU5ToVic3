@@ -244,6 +244,9 @@
     <Filter Include="Vic3World\Loaders\TechLoader">
       <UniqueIdentifier>{bff91238-e352-4ca1-92c9-c4ad17a0c318}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Vic3World\Loaders\HarborLoader">
+      <UniqueIdentifier>{02149e75-7082-41cd-95a2-9c2f28afdab9}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Vic3World\Loaders\TerrainLoader">
       <UniqueIdentifier>{8f1cf2e6-cae8-4a78-aa6c-655a313efa36}</UniqueIdentifier>
     </Filter>
@@ -726,6 +729,9 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TechLoader\TechLoader.cpp">
       <Filter>Vic3World\Loaders\TechLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\HarborLoader\HarborLoader.cpp">
+      <Filter>Vic3World\Loaders\HarborLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainLoader.cpp">
       <Filter>Vic3World\Loaders\TerrainLoader</Filter>
@@ -1461,6 +1467,9 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TechLoader\TechLoader.h">
       <Filter>Vic3World\Loaders\TechLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\HarborLoader\HarborLoader.h">
+      <Filter>Vic3World\Loaders\HarborLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TerrainLoader\TerrainLoader.h">
       <Filter>Vic3World\Loaders\TerrainLoader</Filter>

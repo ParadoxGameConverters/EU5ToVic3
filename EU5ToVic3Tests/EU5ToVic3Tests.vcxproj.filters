@@ -340,6 +340,9 @@
     <ClCompile Include="V3WorldTests\LoaderTests\TechLoaderTests\TechLoaderTests.cpp">
       <Filter>V3WorldTests\LoaderTests\TechLoaderTests</Filter>
     </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\HarborLoaderTests\HarborLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\HarborLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="V3WorldTests\LoaderTests\TerrainLoaderTests\TerrainLoaderTests.cpp">
       <Filter>V3WorldTests\LoaderTests\TerrainLoaderTests</Filter>
     </ClCompile>
@@ -1119,6 +1122,9 @@
     <Filter Include="V3WorldTests\LoaderTests\TechLoaderTests">
       <UniqueIdentifier>{91baf2ed-9328-49d5-8e36-1cfb17af0ce1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\HarborLoaderTests">
+      <UniqueIdentifier>{78c6af8a-0c9b-47e6-93fa-0c2ee444bb0d}</UniqueIdentifier>
+    </Filter>
     <Filter Include="V3WorldTests\LoaderTests\TerrainLoaderTests">
       <UniqueIdentifier>{475425c1-7aa3-4657-8c22-8ba591a8cc9d}</UniqueIdentifier>
     </Filter>
@@ -1662,6 +1668,9 @@
       <Filter>TestFiles\economytest\configurables\economy</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\economytest\port_adjacencies.txt">
+      <Filter>TestFiles\economytest</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\economytest\harbor_adjacencies.txt">
       <Filter>TestFiles\economytest</Filter>
     </CopyFileToFolders>
   </ItemGroup>

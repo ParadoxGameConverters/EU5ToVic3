@@ -29,6 +29,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	Log(LogLevel::Info) << "* Soaking up the shine *";
 	primeLaFabricaDeColor(configuration);
 	clayManager.loadAdjacencies("configurables/province_adjacencies.txt");
+	clayManager.loadHarbors(dwFS);
 	clayManager.initializeVanillaStates(dwFS);
 	clayManager.loadTerrainsIntoProvinces(dwFS);
 	clayManager.initializeSuperRegions(dwFS);
@@ -230,6 +231,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.designateTreatyPorts(clayManager);
 	politicalManager.distributeColonialClaims(clayManager);
 	politicalManager.convertWars(sourceWorld.getWarManager().getWars()); // after the claims, as a claimed capital changes the play.
+	clayManager.shareHarbors(politicalManager.getCountries());
 	clayManager.designatePortSites(politicalManager.getCountries());
 
 	// Place starting buildings for all centralized countries
