@@ -87,7 +87,7 @@ void EU5::War::parseParticipant(std::istream& theStream)
 		enlist(defenderIDs, *participant.getCountryID(), false);
 }
 
-void EU5::War::enlist(std::vector<int>& theSide, const int countryID, const bool primary) const
+void EU5::War::enlist(std::vector<int>& theSide, const int countryID, const bool primary)
 {
 	if (const auto& itr = std::ranges::find(theSide, countryID); itr != theSide.end())
 	{

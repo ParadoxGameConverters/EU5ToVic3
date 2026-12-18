@@ -44,7 +44,7 @@ class War: commonItems::parser
 	void registerKeys();
 	void parseParticipant(std::istream& theStream);
 	void clearAllRegisteredKeywords();
-	void enlist(std::vector<int>& theSide, int countryID, bool primary) const;
+	static void enlist(std::vector<int>& theSide, int countryID, bool primary);
 
 	parser nameParser;
 	parser goalParser;

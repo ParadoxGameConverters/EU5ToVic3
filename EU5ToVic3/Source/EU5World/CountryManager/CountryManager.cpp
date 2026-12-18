@@ -926,7 +926,7 @@ void EU5::CountryManager::handOverColonialLand(Country& country,
 	 const RegionManager& regionManager,
 	 const mappers::CoastalMapper& locationAdjacencies,
 	 const bool extreme,
-	 ColonialCleanupTally& tally) const
+	 ColonialCleanupTally& tally)
 {
 	// Our land on this continent, the only land we hand over.
 	std::map<std::string, std::shared_ptr<Location>> holdings;

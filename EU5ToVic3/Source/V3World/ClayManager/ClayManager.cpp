@@ -839,7 +839,7 @@ int V3::ClayManager::importVanillaSubStates(const std::string& stateName,
 V3::SubStatePops V3::ClayManager::prepareInjectedSubStatePops(const std::shared_ptr<SubState>& subState,
 	 double subStateRatio,
 	 const PopManager& popManager,
-	 const bool fromDW) const
+	 const bool fromDW)
 {
 	// get its existing pops from wherever the substate came from.
 	auto subStatePops = fromDW ? popManager.getDWSubStatePops(subState->getHomeStateName(), *subState->getOwnerTag())
@@ -969,7 +969,7 @@ void V3::ClayManager::squashAllSubStates(const PoliticalManager& politicalManage
 	Log(LogLevel::Info) << "<> Substates squashed, " << substates.size() << " remain, " << subCount - substates.size() << " ditched.";
 }
 
-std::shared_ptr<V3::SubState> V3::ClayManager::squashSubStates(const std::vector<std::shared_ptr<SubState>>& subStates) const
+std::shared_ptr<V3::SubState> V3::ClayManager::squashSubStates(const std::vector<std::shared_ptr<SubState>>& subStates)
 {
 	ProvinceMap provinces;
 	std::set<std::string> subStateTypes;

@@ -136,13 +136,13 @@ class CountryManager: commonItems::parser
 	// Step 2, extreme only: one colony per colonizer and region.
 	void uniteRegionalSubjects(const Country& country, ColonialSubjects& subjects, const ProvinceManager& provinceManager, ColonialCleanupTally& tally) const;
 	// Step 3: the colonizer's land on this continent goes to its colonies.
-	void handOverColonialLand(Country& country,
+	static void handOverColonialLand(Country& country,
 		 const std::string& region,
 		 const ColonialSubjects& subjects,
 		 const RegionManager& regionManager,
 		 const mappers::CoastalMapper& locationAdjacencies,
 		 bool extreme,
-		 ColonialCleanupTally& tally) const;
+		 ColonialCleanupTally& tally);
 	// Which colony reaches which of the colonizer's locations first, growing overland a location at a time.
 	[[nodiscard]] static std::map<std::string, std::shared_ptr<Country>> spreadColonies(const std::map<std::string, std::shared_ptr<Location>>& holdings,
 		 const std::vector<std::shared_ptr<Country>>& colonies,

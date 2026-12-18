@@ -148,14 +148,14 @@ class CultureMapper: commonItems::parser
 		int unlocalized = 0;
 		int unknown = 0; // in use, but EU5 doesn't know them
 	};
-	[[nodiscard]] CultureDef generateCultureDefinition(const std::string& eu5CultureName,
+	[[nodiscard]] static CultureDef generateCultureDefinition(const std::string& eu5CultureName,
 		 const CultureTraitMapper& cultureTraitMapper,
 		 const NameListMapper& nameListMapper,
 		 const NameListLoader& nameListLoader,
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::EU5LocalizationLoader& eu5Locs,
 		 DefinitionGaps& gaps,
-		 const std::string& seedName = {}) const;
+		 const std::string& seedName = {});
 	[[nodiscard]] std::optional<CultureDef> generateNeoCultureDefinition(const std::string& neoCultureName,
 		 const CultureTraitMapper& cultureTraitMapper,
 		 const NameListMapper& nameListMapper,

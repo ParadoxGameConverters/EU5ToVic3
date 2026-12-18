@@ -101,11 +101,11 @@ class ClayManager
 		 const PopManager& popManager,
 		 bool fromDW);
 	void makeSubStateFromProvinces(const std::string& stateName, const ProvinceMap& unassignedProvinces);
-	[[nodiscard]] SubStatePops prepareInjectedSubStatePops(const std::shared_ptr<SubState>& subState,
+	[[nodiscard]] static SubStatePops prepareInjectedSubStatePops(const std::shared_ptr<SubState>& subState,
 		 double subStateRatio,
 		 const PopManager& popManager,
-		 bool fromDW) const;
-	[[nodiscard]] std::shared_ptr<SubState> squashSubStates(const std::vector<std::shared_ptr<SubState>>& subStates) const;
+		 bool fromDW);
+	[[nodiscard]] static std::shared_ptr<SubState> squashSubStates(const std::vector<std::shared_ptr<SubState>>& subStates);
 	[[nodiscard]] static bool hasPeople(const SubState& subState);
 	static double takeInPeople(const SubState& parkedSubState, SubState& subState, double share);
 	void loadStatesIntoGeographicRegions();

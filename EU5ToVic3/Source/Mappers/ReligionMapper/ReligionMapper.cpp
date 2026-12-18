@@ -122,7 +122,7 @@ mappers::ReligionDef mappers::ReligionMapper::generateReligionDefinition(const s
 	 const ReligionDefinitionLoader& religionDefinitionLoader,
 	 const EU5::Religion& eu5Religion,
 	 const EU5::EU5LocalizationLoader& eu5Locs,
-	 int& ungrouped) const
+	 int& ungrouped)
 {
 	ReligionDef religionDef;
 	religionDef.name = v3ReligionName;

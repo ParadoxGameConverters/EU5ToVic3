@@ -47,11 +47,11 @@ class PopManager
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::ReligionLoader& religionLoader) const;
 	void generatePops(const ClayManager& clayManager, Configuration::POPULATION population, double populationMultiplier);
-	void applyHomeLands(const ClayManager& clayManager) const;
+	static void applyHomeLands(const ClayManager& clayManager);
 	void loadMinorityPopRules(const std::filesystem::path& filePath);
 	void injectReligionsIntoVanillaPops(const std::map<std::string, mappers::CultureDef>& cultureDefs);
 	void injectReligionsIntoDWPops(const std::map<std::string, mappers::CultureDef>& cultureDefs);
-	void liberateSlaves(const PoliticalManager& politicalManager) const;
+	static void liberateSlaves(const PoliticalManager& politicalManager);
 
 	[[nodiscard]] std::string getDominantVanillaCulture(const std::string& stateName) const;
 	[[nodiscard]] std::string getDominantVanillaReligion(const std::string& stateName) const;
@@ -64,8 +64,8 @@ class PopManager
 	void generatePopsForShovedSubStates(const std::shared_ptr<State>& state, int unassignedPopCount, int unassignedProvinceCount) const;
 	void generatePopsForNormalSubStates(const std::shared_ptr<State>& state, int unassignedPopCount, int unassignedSlavePopCount) const;
 	int generatePopsForSaveSubStates(const std::shared_ptr<State>& state, double populationMultiplier) const; // returns absurd pops dropped
-	[[nodiscard]] int generatePopCountForShovedSubState(const std::shared_ptr<SubState>& subState, int unassignedPopCount, int unassignedProvinces) const;
-	[[nodiscard]] int generatePopCountForNormalSubState(const std::shared_ptr<SubState>& subState, int unassignedPopCount) const;
+	[[nodiscard]] static int generatePopCountForShovedSubState(const std::shared_ptr<SubState>& subState, int unassignedPopCount, int unassignedProvinces);
+	[[nodiscard]] static int generatePopCountForNormalSubState(const std::shared_ptr<SubState>& subState, int unassignedPopCount);
 	void generateShovedPops(const std::shared_ptr<State>& state) const;
 	void generateVanillaPops(const std::shared_ptr<State>& state) const;
 	void filterVanillaMinorityStatePops();

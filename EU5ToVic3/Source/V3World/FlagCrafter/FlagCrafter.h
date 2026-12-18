@@ -93,8 +93,8 @@ class FlagCrafter
 	int addOverlordCantons(const std::map<std::string, std::shared_ptr<Country>>& countries, const std::vector<std::shared_ptr<Country>>& colonies);
 	void reportTextures() const;
 	[[nodiscard]] std::optional<std::string> craftVariant(FLAGTYPE flagType, const std::string& baseCoAKey);
-	[[nodiscard]] std::optional<std::pair<Emblem, bool>> getMainCharge(const CoatOfArms& coa) const; // the charge, and if it's textured
-	[[nodiscard]] std::string namedColor(const std::string& name, const commonItems::Color& fallback) const;
+	[[nodiscard]] static std::optional<std::pair<Emblem, bool>> getMainCharge(const CoatOfArms& coa); // the charge, and if it's textured
+	[[nodiscard]] static std::string namedColor(const std::string& name, const commonItems::Color& fallback);
 	[[nodiscard]] static std::string getBaseColor(const CoatOfArms& base, const std::string& colorKey, const std::string& fallback);
 	[[nodiscard]] std::optional<Emblem> placeCharge(const std::string& texture,
 		 const std::string& color,
