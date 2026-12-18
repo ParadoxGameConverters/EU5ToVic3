@@ -32,14 +32,15 @@ void V3::HarborLoader::registerKeys()
 	registerKeyword("nodes", [this](std::istream& theStream) {
 		for (const auto& blob: commonItems::blobList(theStream).getBlobs())
 		{
-			nodeProvince.clear();
-			nodeType.clear();
 			auto blobStream = std::stringstream(blob);
 			nodeParser.parseStream(blobStream);
-			if (nodeType != "harbor" || nodeProvince.size() != 7)
-				continue;
-			std::transform(nodeProvince.begin(), nodeProvince.end(), nodeProvince.begin(), ::toupper);
-			harborProvinces.emplace("x" + nodeProvince.substr(1));
+			if (nodeType == "harbor" && nodeProvince.size() == 7)
+			{
+				std::transform(nodeProvince.begin(), nodeProvince.end(), nodeProvince.begin(), ::toupper);
+				harborProvinces.emplace("x" + nodeProvince.substr(1));
+			}
+			nodeProvince.clear(); // for the next node, which may lack either.
+			nodeType.clear();
 		}
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
