@@ -3,6 +3,8 @@
 #include "Log.h"
 #include "ParserHelpers.h"
 #include "ReligionEntry.h"
+#include "ReligionManager/SaveReligion.h"
+#include <ranges>
 #include <sstream>
 
 void EU5::ReligionLoader::loadReligions(const commonItems::ModFilesystem& modFS, const commonItems::Color::Factory& colorFactory)
@@ -96,6 +98,35 @@ void EU5::ReligionLoader::verifyReligions()
 			}
 		}
 	}
+}
+
+void EU5::ReligionLoader::injectSaveReligions(const std::map<int, std::shared_ptr<SaveReligion>>& saveReligions)
+{
+	// A religion from a mod that is missing has no definition left to read, but the save still says which group it belongs to and
+	// what color it wears. That is enough for the Vic3 side to generate it with a heritage picked by its group, so its believers keep
+	// their faith instead of falling back to the default religion. A group from the missing mod is dropped as unknown.
+	auto counter = 0;
+	auto unknownGroups = 0;
+	for (const auto& saveReligion: saveReligions | std::views::values)
+	{
+		if (!saveReligion || !saveReligion->isFromMissingMod())
+			continue;
+
+		Religion religion(saveReligion->getName(), saveReligion->getGroup());
+		religion.color = saveReligion->getColor();
+		if (!religion.group.empty() && !religionGroups.contains(religion.group))
+		{
+			Log(LogLevel::Debug) << "Save religion " << religion.name << " belongs to an unknown religion group " << religion.group << ".";
+			religion.group.clear();
+			++unknownGroups;
+		}
+
+		religions.emplace(religion.name, religion);
+		++counter;
+	}
+	Log(LogLevel::Info) << "<> " << counter << " save religions from missing mods joined the installation's.";
+	if (unknownGroups > 0)
+		Log(LogLevel::Warning) << unknownGroups << " save religions from missing mods belong to religion groups we don't know.";
 }
 
 std::optional<EU5::Religion> EU5::ReligionLoader::getReligion(const std::string& religion) const

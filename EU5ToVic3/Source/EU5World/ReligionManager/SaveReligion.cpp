@@ -24,9 +24,6 @@ void EU5::SaveReligion::registerKeys()
 	registerKeyword("group", [this](std::istream& theStream) {
 		group = commonItems::getString(theStream);
 	});
-	registerKeyword("language", [this](std::istream& theStream) {
-		language = commonItems::getString(theStream);
-	});
 	registerKeyword("color", [this](std::istream& theStream) {
 		try
 		{

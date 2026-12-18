@@ -98,7 +98,8 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	Log(LogLevel::Info) << "-> Telling Natives From Newcomers";
 	cultureManager.flagCulturesFromMissingMods(cultureLoader); // Before the injection, after which we know every save culture by name.
 	cultureLoader.injectSaveCultures(cultureManager.getCultures());
-	religionManager.flagReligionsFromMissingMods(religionLoader);
+	religionManager.flagReligionsFromMissingMods(religionLoader); // Before the injection, which takes the flagged ones in.
+	religionLoader.injectSaveReligions(religionManager.getReligions());
 	Log(LogLevel::Progress) << "18 %";
 
 	Log(LogLevel::Info) << "-> Untangling the Ball of Yarn";
