@@ -18,7 +18,6 @@ void EU5::ReligionManager::registerKeys()
 	registerKeyword("database", [this](std::istream& theStream) {
 		databaseParser.parseStream(theStream);
 	});
-	// schools, map and unique_names live here too, and we have no use for them.
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& religionID, std::istream& theStream) {
