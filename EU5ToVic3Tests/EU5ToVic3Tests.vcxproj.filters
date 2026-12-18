@@ -229,6 +229,9 @@
     <ClCompile Include="EU5WorldTests\UnitManagerTests\SubunitManagerTests.cpp">
       <Filter>EU5WorldTests\UnitManagerTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\UnitTypeLoaderTests\UnitCategoryTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\UnitTypeLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="EU5WorldTests\LoaderTests\UnitTypeLoaderTests\UnitTypeLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\UnitTypeLoaderTests</Filter>
     </ClCompile>

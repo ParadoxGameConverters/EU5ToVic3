@@ -982,6 +982,9 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitType.cpp">
       <Filter>EU5World\Loaders\UnitTypeLoader</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitCategory.cpp">
+      <Filter>EU5World\Loaders\UnitTypeLoader</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.cpp">
       <Filter>Mappers\UnitTypeMapper</Filter>
     </ClCompile>
@@ -1727,6 +1730,9 @@
       <Filter>EU5World\Loaders\UnitTypeLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitType.h">
+      <Filter>EU5World\Loaders\UnitTypeLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitCategory.h">
       <Filter>EU5World\Loaders\UnitTypeLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.h">

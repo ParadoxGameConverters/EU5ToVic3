@@ -214,6 +214,7 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\UnitManager\SubunitManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitTypeLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitType.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitCategory.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\MilitaryManager\MilitaryManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outMilitary\outMilitary.cpp" />
@@ -465,6 +466,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\UnitManager\SubunitManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitTypeLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitType.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitCategory.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\MilitaryManager\MilitaryManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outMilitary\outMilitary.h" />

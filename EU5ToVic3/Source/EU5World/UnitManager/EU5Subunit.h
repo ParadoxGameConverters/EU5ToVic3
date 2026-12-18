@@ -22,7 +22,6 @@ class Subunit: commonItems::parser
 	[[nodiscard]] const auto& getType() const { return type; }
 	[[nodiscard]] auto isLevy() const { return levy; }
 	[[nodiscard]] auto isMercenary() const { return mercenary; }
-	[[nodiscard]] auto isShip() const { return type.starts_with("n_"); }
 
   private:
 	void registerKeys();

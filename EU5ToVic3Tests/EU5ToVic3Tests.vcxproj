@@ -90,6 +90,7 @@
     <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterRoleTests.cpp" />
     <ClCompile Include="EU5WorldTests\DiplomacyManagerTests\DiplomacyManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\UnitManagerTests\SubunitManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\LoaderTests\UnitTypeLoaderTests\UnitCategoryTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\UnitTypeLoaderTests\UnitTypeLoaderTests.cpp" />
     <ClCompile Include="MapperTests\UnitTypeMapperTests\UnitTypeMapperTests.cpp" />
     <ClCompile Include="V3WorldTests\MilitaryManagerTests\MilitaryManagerTests.cpp" />
