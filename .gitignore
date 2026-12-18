@@ -27,3 +27,4 @@ build/
 /log.txt
 /.claude/
 /.mcp.json
+__pycache__/
