@@ -1281,6 +1281,9 @@
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\rakaly.h">
       <Filter>Helpers</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Helpers\SortMap.h">
+      <Filter>Helpers</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Output\outWorld.h">
       <Filter>Output</Filter>
     </ClInclude>

@@ -136,6 +136,9 @@
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp">
       <Filter>ConfigurationTests</Filter>
     </ClCompile>
+    <ClCompile Include="HelperTests\SortMapTests.cpp">
+      <Filter>HelperTests</Filter>
+    </ClCompile>
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest_main.cc" />
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest-all.cc" />
     <ClCompile Include="..\commonItems\external\googletest\googlemock\src\gmock-all.cc" />
@@ -553,6 +556,9 @@
     <ClCompile Include="MapperTests\AIStrategyMapperTests\AIStrategyMapperTests.cpp">
       <Filter>MapperTests\AIStrategyMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\AIStrategyMapperTests\AIStrategyMappingTests.cpp">
+      <Filter>MapperTests\AIStrategyMapperTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\AISecretGoalMapperTests\AISecretGoalMapperTests.cpp">
       <Filter>MapperTests\AISecretGoalMapperTests</Filter>
     </ClCompile>
@@ -560,6 +566,9 @@
       <Filter>MapperTests\AISecretGoalMapperTests</Filter>
     </ClCompile>
     <ClCompile Include="MapperTests\IGIdeologiesMapperTests\IGIdeologiesMapperTests.cpp">
+      <Filter>MapperTests\IGIdeologiesMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\IGIdeologiesMapperTests\IGIdeologiesMappingTests.cpp">
       <Filter>MapperTests\IGIdeologiesMapperTests</Filter>
     </ClCompile>
     <ClCompile Include="MapperTests\CharacterTraitMapperTests\CharacterTraitMapperTests.cpp">
@@ -771,6 +780,9 @@
     <Filter Include="TestFiles\vic3installation\binaries">
       <UniqueIdentifier>{bb4c744f-0ceb-4396-824a-07eb7999a3e3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="HelperTests">
+      <UniqueIdentifier>{bced36cd-6faa-4dc3-9e28-f0b73511ec75}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ConfigurationTests">
       <UniqueIdentifier>{78e10c95-9667-48a4-9ed5-2143ad121ebe}</UniqueIdentifier>
     </Filter>
@@ -797,6 +809,57 @@
     </Filter>
     <Filter Include="TestFiles\vic3installation\game\common\geographic_regions">
       <UniqueIdentifier>{f4060f08-7bd1-4532-8ff5-9f613a9ab07f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\configurables\dw_fillorder">
+      <UniqueIdentifier>{28fc979a-aeda-4312-a3eb-ec7252b3ccf5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\configurables\dw_fillorder\common">
+      <UniqueIdentifier>{d4f2bfaa-430c-4079-b28d-6f68311d9cb0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\configurables\dw_fillorder\common\history">
+      <UniqueIdentifier>{eb26c454-6802-4979-8800-a13d15748a6f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\configurables\dw_fillorder\common\history\states">
+      <UniqueIdentifier>{00c0f1bc-927f-4ba5-90b6-8932df6658b8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\configurables\dw_fillorder\common\history\pops">
+      <UniqueIdentifier>{68677df1-555d-412c-9f17-008ccd4f197b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\configurables\dw_fillorder\common\country_definitions">
+      <UniqueIdentifier>{3dd7aa02-90c6-45a3-9c78-bdbe3e38bb65}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\configurables\laws_mod">
+      <UniqueIdentifier>{0f4881f9-0ac5-4f85-a5e1-4edbadf05625}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\configurables\laws_mod\common">
+      <UniqueIdentifier>{3e15606f-dece-4cde-8988-f98ce77ee82e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\configurables\laws_mod\common\laws">
+      <UniqueIdentifier>{659bdba1-7d8b-4791-87f2-91b4e53c0259}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\configurables\laws_mod\common\discrimination_traits">
+      <UniqueIdentifier>{e74c1722-ab73-47cb-8fa2-aa832634d5dd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\dlc">
+      <UniqueIdentifier>{29334e1f-763b-4caa-b08e-de3ccbafe4b6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\dlc\D001_test_dlc">
+      <UniqueIdentifier>{b335555d-9412-403d-8e6a-e1d5769ebdd0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\dlc\D001_test_dlc\in_game">
+      <UniqueIdentifier>{0a685760-cf6f-48ef-95d5-7701437d53d0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\dlc\D001_test_dlc\in_game\common">
+      <UniqueIdentifier>{e9e2fc50-6898-47e3-b54c-941ddc0ced87}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\dlc\D001_test_dlc\in_game\common\advances">
+      <UniqueIdentifier>{509291f1-4c4e-453d-ab6d-e4ce805fe4ed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\dlc\D002_music_only">
+      <UniqueIdentifier>{d95299bf-5208-4988-9e1a-218e0260a0f4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TestFiles\eu5installation\game\dlc\D002_music_only\music">
+      <UniqueIdentifier>{90d889ab-2dd1-489e-96a6-58d52e81f9d5}</UniqueIdentifier>
     </Filter>
     <Filter Include="TestFiles\configurables">
       <UniqueIdentifier>{c6468281-ce5e-4d89-b7f7-b9568d1bc471}</UniqueIdentifier>
@@ -1666,6 +1729,36 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\economytest\configurables\economy\terrain_econ_modifiers.txt">
       <Filter>TestFiles\economytest\configurables\economy</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\dw_fillorder\common\history\states\00_dw_states.txt">
+      <Filter>TestFiles\configurables\dw_fillorder\common\history\states</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\dw_fillorder\common\history\pops\00_dw_pops.txt">
+      <Filter>TestFiles\configurables\dw_fillorder\common\history\pops</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\dw_fillorder\common\country_definitions\99_dw_countries.txt">
+      <Filter>TestFiles\configurables\dw_fillorder\common\country_definitions</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\laws_mod\common\laws\00_test_laws.txt">
+      <Filter>TestFiles\configurables\laws_mod\common\laws</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\laws_mod\common\discrimination_traits\00_test_traits.txt">
+      <Filter>TestFiles\configurables\laws_mod\common\discrimination_traits</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\tech_setup.txt">
+      <Filter>TestFiles\configurables</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\population_setup.txt">
+      <Filter>TestFiles\configurables</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\idea_effects.txt">
+      <Filter>TestFiles\configurables</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\dlc\D001_test_dlc\in_game\common\advances\dlc_advances.txt">
+      <Filter>TestFiles\eu5installation\game\dlc\D001_test_dlc\in_game\common\advances</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\dlc\D002_music_only\music\readme.txt">
+      <Filter>TestFiles\eu5installation\game\dlc\D002_music_only\music</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\economytest\port_adjacencies.txt">
       <Filter>TestFiles\economytest</Filter>

@@ -10,6 +10,7 @@
 #include "Province.h"
 #include "ReligionLoader/ReligionLoader.h"
 #include "ReligionMapper/ReligionMapper.h"
+#include "SortMap.h"
 #include "State.h"
 #include "StateModifier.h"
 #include <algorithm>
@@ -19,27 +20,6 @@
 #include <iomanip>
 #include <numeric>
 #include <ranges>
-
-namespace
-{
-std::vector<std::string> sortMap(const std::map<std::string, int>& theMap)
-{
-	std::vector<std::string> sorted;
-
-	std::vector<std::pair<std::string, int>> pairs;
-	for (const auto& theElement: theMap)
-		pairs.emplace_back(theElement);
-
-	std::sort(pairs.begin(), pairs.end(), [=](const std::pair<std::string, int>& a, const std::pair<std::string, int>& b) {
-		return a.second > b.second;
-	});
-
-	for (const auto& tag: pairs | std::views::keys)
-		sorted.emplace_back(tag);
-
-	return sorted;
-}
-} // namespace
 
 bool V3::SubState::isValidDemographicToken(const std::string& token)
 {
@@ -955,7 +935,7 @@ std::optional<std::string> V3::SubState::getPrimaryCulture() const
 		Log(LogLevel::Error) << "State " << getHomeStateName() << " contains substate with blank culture pops!";
 		return std::nullopt;
 	}
-	auto sorted = sortMap(census);
+	auto sorted = helpers::sortMap(census);
 	return *sorted.begin();
 }
 

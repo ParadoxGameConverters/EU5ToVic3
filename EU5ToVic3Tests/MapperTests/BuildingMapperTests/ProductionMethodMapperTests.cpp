@@ -318,3 +318,20 @@ TEST(Mappers_ProductionMethodMapperTests, EstimatesWalkPMListLawMethod)
 	 * }
 	 */
 }
+
+TEST(Mappers_ProductionMethodMapperTests, GroupsNoRuleSpeaksForKeepTheirDefaultPM)
+{
+	mappers::ProductionMethodMapper mapper;
+	mapper.loadRules("TestFiles/configurables/economy/production_method_rules.txt");
+	V3::Country country;
+	country.addTech("steelworking");
+	country.addTech("electrical_generation");
+	V3::Building lumberCamp;
+	lumberCamp.setName("building_logging_camp");
+	lumberCamp.setPMGroups(lumberPmgs);
+	const std::map<std::string, V3::Building> buildingMap = {{"building_logging_camp", lumberCamp}};
+	const auto [PMs, PMGroups] = prepPMData();
+
+	// No logging camp rule names a PM of pmg_equipment, so its first PM it is, everywhere.
+	EXPECT_THAT(mapper.estimatePMs(country, PMs, PMGroups, buildingMap), testing::Contains(testing::Pair("pmg_equipment", std::make_tuple(0, 1.0))));
+}

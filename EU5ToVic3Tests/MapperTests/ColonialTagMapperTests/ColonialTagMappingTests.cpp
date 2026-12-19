@@ -99,3 +99,68 @@ TEST(Mappers_ColonialTagMappingTests, LandMatchFailsForHalfTheLand)
 
 	EXPECT_FALSE(mapping.matchColonialTagByLand(*country, {}));
 }
+
+namespace
+{
+V3::ClayManager prepClayManager()
+{
+	const auto modFS = commonItems::ModFilesystem("TestFiles/vic3installation/game", {});
+	V3::ClayManager clayManager;
+	clayManager.initializeVanillaStates(modFS);
+	clayManager.initializeSuperRegions(modFS);
+	clayManager.loadStatesIntoSuperRegions();
+	return clayManager;
+}
+
+mappers::ColonialRegionMapper prepColonialRegionMapper()
+{
+	// region_b holds STATE_TEST_3 and STATE_TEST_LAND3.
+	std::stringstream input("usa_south_colony = { region = region_b region = STATE_TEST_4 alone_name = Floridian }");
+	mappers::ColonialRegionMapper colonialRegionMapper;
+	colonialRegionMapper.loadMappingRules(input);
+	return colonialRegionMapper;
+}
+} // namespace
+
+TEST(Mappers_ColonialTagMappingTests, AloneNameGoesToAColonyPresentInEveryStateOfTheRegion)
+{
+	std::stringstream input("region = usa_south_colony alone = Floridian");
+	const mappers::ColonialTagMapping mapping(input);
+	const auto clayManager = prepClayManager();
+	const auto colonialRegionMapper = prepColonialRegionMapper();
+
+	V3::Country florida;
+	florida.addSubState(subStateIn("STATE_TEST_3"));
+	florida.addSubState(subStateIn("STATE_TEST_LAND3"));
+	florida.addSubState(subStateIn("STATE_TEST_4"));
+	V3::Country halfFlorida;
+	halfFlorida.addSubState(subStateIn("STATE_TEST_3"));
+	halfFlorida.addSubState(subStateIn("STATE_TEST_LAND3"));
+
+	const auto& match = mapping.matchColonialTag(florida, colonialRegionMapper, clayManager);
+	ASSERT_TRUE(match);
+	EXPECT_EQ("Floridian", *match);
+	EXPECT_FALSE(mapping.matchColonialTag(halfFlorida, colonialRegionMapper, clayManager));
+}
+
+TEST(Mappers_ColonialTagMappingTests, BrokenWholeRegionMappingsWarnAndFail)
+{
+	std::stringstream input("region = usa_south_colony");
+	const mappers::ColonialTagMapping aloneless(input);
+	std::stringstream input2("region = atlantis_colony alone = Atlantean");
+	const mappers::ColonialTagMapping undefined(input2);
+	const auto clayManager = prepClayManager();
+	const auto colonialRegionMapper = prepColonialRegionMapper();
+	V3::Country country;
+	country.addSubState(subStateIn("STATE_TEST_3"));
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	EXPECT_FALSE(aloneless.matchColonialTag(country, colonialRegionMapper, clayManager));
+	EXPECT_FALSE(undefined.matchColonialTag(country, colonialRegionMapper, clayManager));
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr("There is an error with usa_south_colony mapping in colonial_tags.txt. No alone entry."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("Attempting to colonial region match atlantis_colony which isn't defined in colonial_regions.txt!"));
+}

@@ -81,41 +81,45 @@ std::string mappers::CultureMapper::localizeName(const std::string& name, const 
 	std::string part;
 	while (std::getline(nameStream, part, '.'))
 	{
-		if (part.empty())
-			continue;
-
-		std::string text;
-		if (part.starts_with("name_"))
-		{
-			for (const auto& qualifier: qualifiers)
-			{
-				if (qualifier.empty())
-					continue;
-				if (const auto& loc = eu5Locs.getTextForKey(part + "." + qualifier, "english"); loc && !loc->empty())
-				{
-					text = *loc;
-					break;
-				}
-			}
-			if (text.empty())
-				if (const auto& loc = eu5Locs.getTextForKey(part, "english"); loc)
-					text = *loc;
-			text = resolveReferences(text, eu5Locs);
-			if (text.empty())
-				continue; // A key nobody localized is no name at all.
-		}
-		else
-		{
-			text = part;
-			if (text[0] >= 'a' && text[0] <= 'z') // lowborn names are sometimes lowercase.
-				text[0] = static_cast<char>(text[0] - 'a' + 'A');
-		}
-
+		const auto& text = localizeNamePart(part, qualifiers, eu5Locs);
+		if (text.empty())
+			continue; // A key nobody localized is no name at all.
 		if (!toReturn.empty())
 			toReturn += " ";
 		toReturn += text;
 	}
 	return toReturn;
+}
+
+std::string mappers::CultureMapper::localizeNamePart(const std::string& part,
+	 const std::vector<std::string>& qualifiers,
+	 const EU5::EU5LocalizationLoader& eu5Locs)
+{
+	if (part.empty())
+		return {};
+	if (part.starts_with("name_"))
+		return resolveReferences(localizeNameKey(part, qualifiers, eu5Locs), eu5Locs);
+
+	auto text = part;
+	if (text[0] >= 'a' && text[0] <= 'z') // lowborn names are sometimes lowercase.
+		text[0] = static_cast<char>(text[0] - 'a' + 'A');
+	return text;
+}
+
+std::string mappers::CultureMapper::localizeNameKey(const std::string& key,
+	 const std::vector<std::string>& qualifiers,
+	 const EU5::EU5LocalizationLoader& eu5Locs)
+{
+	for (const auto& qualifier: qualifiers)
+	{
+		if (qualifier.empty())
+			continue;
+		if (const auto& loc = eu5Locs.getTextForKey(key + "." + qualifier, "english"); loc && !loc->empty())
+			return *loc;
+	}
+	if (const auto& loc = eu5Locs.getTextForKey(key, "english"); loc)
+		return *loc;
+	return {};
 }
 
 void mappers::CultureMapper::addEU5Names(mappers::CultureDef& cultureDef,
@@ -149,14 +153,12 @@ bool mappers::CultureMapper::copyEU5Names(mappers::CultureDef& cultureDef,
 	const auto& languageParser = cultureLoader.getLanguages().at(*language);
 
 	const auto& dialect = cultureLoader.getDialect(eu5CultureName);
-	std::shared_ptr<EU5::LanguageParser> dialectParser;
-	if (dialect && languageParser.getDialects().contains(*dialect))
-		dialectParser = languageParser.getDialects().at(*dialect);
+	const auto& dialectParser = findDialectParser(languageParser, dialect);
 
-	const auto& maleNames = dialectParser && !dialectParser->getMaleNames().empty() ? dialectParser->getMaleNames() : languageParser.getMaleNames();
-	const auto& femaleNames = dialectParser && !dialectParser->getFemaleNames().empty() ? dialectParser->getFemaleNames() : languageParser.getFemaleNames();
-	const auto& dynastyNames = dialectParser && !dialectParser->getDynastyNames().empty() ? dialectParser->getDynastyNames() : languageParser.getDynastyNames();
-	const auto& lowbornNames = dialectParser && !dialectParser->getLowbornNames().empty() ? dialectParser->getLowbornNames() : languageParser.getLowbornNames();
+	const auto& maleNames = dialectFirst(dialectParser.getMaleNames(), languageParser.getMaleNames());
+	const auto& femaleNames = dialectFirst(dialectParser.getFemaleNames(), languageParser.getFemaleNames());
+	const auto& dynastyNames = dialectFirst(dialectParser.getDynastyNames(), languageParser.getDynastyNames());
+	const auto& lowbornNames = dialectFirst(dialectParser.getLowbornNames(), languageParser.getLowbornNames());
 
 	const std::vector<std::string> qualifiers{eu5CultureName, dialect.value_or(""), *language};
 
@@ -173,6 +175,23 @@ bool mappers::CultureMapper::copyEU5Names(mappers::CultureDef& cultureDef,
 		cultureDef.commonLastNames = cultureDef.nobleLastNames;
 
 	return !cultureDef.maleCommonFirstNames.empty() || !cultureDef.femaleCommonFirstNames.empty();
+}
+
+const EU5::LanguageParser& mappers::CultureMapper::findDialectParser(const EU5::LanguageParser& languageParser, const std::optional<std::string>& dialect)
+{
+	// A culture without a (known) dialect speaks the language itself.
+	if (!dialect)
+		return languageParser;
+	const auto& dialectItr = languageParser.getDialects().find(*dialect);
+	if (dialectItr == languageParser.getDialects().end())
+		return languageParser;
+	return *dialectItr->second;
+}
+
+const std::vector<std::string>& mappers::CultureMapper::dialectFirst(const std::vector<std::string>& dialectNames,
+	 const std::vector<std::string>& languageNames)
+{
+	return dialectNames.empty() ? languageNames : dialectNames;
 }
 
 void mappers::CultureMapper::importLocalizationForNeoCulture(mappers::CultureDef& newDef,
@@ -731,47 +750,18 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 	const auto& dialect = cultureLoader.getDialect(eu5CultureName).value_or("");
 
 	// TRAITS
-	if (const auto& traitsblock = cultureTraitMapper.getTraitsForCulture(eu5CultureName, groups, language, dialect); !traitsblock)
+	if (const auto& traitsblock = cultureTraitMapper.getTraitsForCulture(eu5CultureName, groups, language, dialect); traitsblock)
+		applyTraits(newDef, *traitsblock, language, gaps);
+	else
 	{
 		Log(LogLevel::Debug) << "EU5 culture " << eu5CultureName << " (language: " << language << ") has no mapped traits.";
 		++gaps.traitless;
 	}
-	else
-	{
-		newDef.traditions.insert(traitsblock->getTraditions().begin(), traitsblock->getTraditions().end());
-		newDef.heritage = traitsblock->getHeritage();
-		newDef.language = traitsblock->getLanguage();
-		if (newDef.language.empty())
-		{
-			Log(LogLevel::Debug) << "EU5 culture " << eu5CultureName << " (language: " << language
-										<< ") has no language in culture_trait_language_map.txt. Speaking Greek.";
-			newDef.language = "language_greek";
-			++gaps.languageless;
-		}
-		if (!traitsblock->getEthnicity().empty())
-			newDef.ethnicities.emplace(traitsblock->getEthnicity());
-		newDef.graphics = traitsblock->getGraphics();
-	}
 
 	// NAMEPOOLS
 	// name_list_map.txt is the exception list. If it has nothing to say, the EU5 language does the talking.
-	bool namesFound = false;
-	if (const auto& nameListMatch = nameListMapper.getNamesForCulture(eu5CultureName, groups, language, dialect); nameListMatch)
-	{
-		for (const auto& namePool: nameListMatch->getNamePools())
-		{
-			if (const auto& nameList = nameListLoader.getNameList(namePool); nameList)
-			{
-				copyNamePoolNames(newDef, *nameList);
-				namesFound = true;
-			}
-			else
-			{
-				Log(LogLevel::Debug) << "EU5 culture " << eu5CultureName << " has a namepool " << namePool << " which doesn't exist. Falling back to EU5 names.";
-				++gaps.brokenNamePools;
-			}
-		}
-	}
+	const auto& nameListMatch = nameListMapper.getNamesForCulture(eu5CultureName, groups, language, dialect);
+	const auto namesFound = nameListMatch && copyNameListNames(newDef, *nameListMatch, nameListLoader, gaps);
 	if (!namesFound && !copyEU5Names(newDef, eu5CultureName, cultureLoader, eu5Locs))
 	{
 		Log(LogLevel::Debug) << "EU5 culture " << eu5CultureName << " has no names in EU5 (language: " << language
@@ -796,15 +786,59 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 	else
 		newDef.locBlock = *locMatch;
 
-	// colors. Neocultures need their own, or the americans would look exactly like the english.
-	if (!seedName.empty())
-		newDef.color = generateCultureColors(eu5CultureName, seedName);
-	else if (const auto& eu5Color = cultureLoader.getColor(eu5CultureName); eu5Color)
-		newDef.color = *eu5Color;
-	else
-		newDef.color = generateCultureColors(eu5CultureName, eu5CultureName);
-
+	newDef.color = pickCultureColor(eu5CultureName, cultureLoader, seedName);
 	return newDef;
+}
+
+void mappers::CultureMapper::applyTraits(CultureDef& newDef, const CultureTraitMapping& traits, const std::string& eu5Language, DefinitionGaps& gaps)
+{
+	newDef.traditions.insert(traits.getTraditions().begin(), traits.getTraditions().end());
+	newDef.heritage = traits.getHeritage();
+	newDef.language = traits.getLanguage();
+	if (newDef.language.empty())
+	{
+		Log(LogLevel::Debug) << "EU5 culture " << newDef.name << " (language: " << eu5Language
+									<< ") has no language in culture_trait_language_map.txt. Speaking Greek.";
+		newDef.language = "language_greek";
+		++gaps.languageless;
+	}
+	if (!traits.getEthnicity().empty())
+		newDef.ethnicities.emplace(traits.getEthnicity());
+	newDef.graphics = traits.getGraphics();
+}
+
+bool mappers::CultureMapper::copyNameListNames(CultureDef& newDef,
+	 const NameListMapping& nameListMatch,
+	 const NameListLoader& nameListLoader,
+	 DefinitionGaps& gaps)
+{
+	bool namesFound = false;
+	for (const auto& namePool: nameListMatch.getNamePools())
+	{
+		if (const auto& nameList = nameListLoader.getNameList(namePool); nameList)
+		{
+			copyNamePoolNames(newDef, *nameList);
+			namesFound = true;
+		}
+		else
+		{
+			Log(LogLevel::Debug) << "EU5 culture " << newDef.name << " has a namepool " << namePool << " which doesn't exist. Falling back to EU5 names.";
+			++gaps.brokenNamePools;
+		}
+	}
+	return namesFound;
+}
+
+commonItems::Color mappers::CultureMapper::pickCultureColor(const std::string& eu5CultureName,
+	 const EU5::CultureLoader& cultureLoader,
+	 const std::string& seedName)
+{
+	// Neocultures need their own, or the americans would look exactly like the english.
+	if (!seedName.empty())
+		return generateCultureColors(eu5CultureName, seedName);
+	if (const auto& eu5Color = cultureLoader.getColor(eu5CultureName); eu5Color)
+		return *eu5Color;
+	return generateCultureColors(eu5CultureName, eu5CultureName);
 }
 
 bool mappers::CultureMapper::isCultureInHeritageGroup(const std::string& culture, const std::string& heritageGroup) const

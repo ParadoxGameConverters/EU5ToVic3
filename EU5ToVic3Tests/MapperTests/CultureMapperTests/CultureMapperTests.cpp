@@ -716,3 +716,24 @@ TEST(Mappers_CultureMapperTests, emptyMapperPassesEverythingThrough)
 	EXPECT_EQ("whatever", *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "whatever", "", "", "", false, true));
 	EXPECT_FALSE(culMapper.isNeoCultureCandidate(clayManager, cultureLoader, "whatever", "STATE_TEST_1"));
 }
+
+TEST(Mappers_CultureMapperTests, brokenNamePoolsFallBackToEU5Names)
+{
+	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
+	const commonItems::Color::Factory colorFactory;
+	// name_list_map.txt gives pooled_language a pool name_lists.txt doesn't have.
+	std::stringstream languages("pooled_language = { male_names = { Hans } }");
+	cultureLoader.loadLanguages(languages, colorFactory);
+	std::stringstream cultures("pooled_culture = { language = pooled_language }");
+	cultureLoader.loadCultures(cultures, colorFactory);
+	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	generateDefinitions(culMapper, clayManager, cultureLoader, religionLoader);
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr("EU5 culture pooled_culture has a namepool name_list_missing which doesn't exist. Falling back to EU5 names."));
+	EXPECT_THAT(culMapper.getV3CultureDefinitions().at("pooled_culture").maleCommonFirstNames, testing::UnorderedElementsAre("eu5_Hans"));
+}

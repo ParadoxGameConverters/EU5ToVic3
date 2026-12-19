@@ -24,6 +24,10 @@ class ColonialTagMapping: commonItems::parser
 
   private:
 	void registerKeys();
+	[[nodiscard]] std::optional<std::string> matchByCapital(const V3::Country& country, const V3::ClayManager& clayManager) const;
+	[[nodiscard]] std::optional<std::string> matchByWholeRegion(const V3::Country& country,
+		 const ColonialRegionMapper& colonialRegionMapper,
+		 const V3::ClayManager& clayManager) const;
 
 	std::string region;
 	std::string aloneName;

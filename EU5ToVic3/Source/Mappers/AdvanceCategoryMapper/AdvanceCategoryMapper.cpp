@@ -62,6 +62,7 @@ void mappers::AdvanceCategoryMapper::verifyAlternatives() const
 
 void mappers::AdvanceCategoryMapper::loadCategory(std::istream& theStream, const std::string& category)
 {
+	// The first listing of a key wins. Listing it again under another category warns; a repeat in the same one is harmless.
 	for (const auto& key: commonItems::getStrings(theStream))
 		if (const auto& [keyItr, inserted] = categories.emplace(key, category); !inserted && keyItr->second != category)
 			Log(LogLevel::Warning) << "Advance key " << key << " is listed as both " << keyItr->second << " and " << category << ". Keeping " << keyItr->second

@@ -29,7 +29,14 @@ class LawMapper: commonItems::parser
   private:
 	void registerKeys();
 
+	void scoreLaws(const Laws& groupLaws,
+		 const V3::Country& country,
+		 std::map<std::string, std::pair<double, double>>& lawScores,
+		 std::set<std::string>& nonBlockedLaws) const;
 	[[nodiscard]] bool isLawBlocked(const std::string& lawName, const std::set<std::string>& existingLaws, const std::set<std::string>& existingTechs) const;
+	[[nodiscard]] bool isBlockedByExistingLaws(const std::string& lawName, const V3::Law& law, const std::set<std::string>& existingLaws) const;
+	[[nodiscard]] bool requirementsMet(const V3::Law& law, const std::set<std::string>& existingLaws, const std::set<std::string>& existingTechs) const;
+	[[nodiscard]] static bool holdsAnyOf(const std::set<std::string>& held, const std::set<std::string>& required);
 	[[nodiscard]] static bool isLawVisible(const LawMapping& lawMapping, const V3::Country& country);
 	[[nodiscard]] std::optional<std::string> pickCheapestLaw(const std::set<std::string>& nonBlockedLaws) const;
 

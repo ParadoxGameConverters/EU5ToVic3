@@ -4,6 +4,7 @@
 #include "CultureLoader/CultureLoader.h"
 #include "ParserHelpers.h"
 #include "ReligionLoader/ReligionLoader.h"
+#include <algorithm>
 #include <sstream>
 
 void mappers::CultureMappingRule::loadMappingRules(std::istream& theStream)
@@ -90,52 +91,44 @@ std::optional<std::string> mappers::CultureMappingRule::cultureMatch(const V3::C
 	 const std::string& v3state,
 	 const std::string& v3ownerTag) const
 {
-	// We need at least a viable incoming EU5 culture
-	if (eu5culture.empty())
+	// We need at least a viable incoming EU5 culture, and then every condition the rule sets must hold.
+	if (eu5culture.empty() || !cultureFits(cultureLoader, eu5culture))
 		return std::nullopt;
-
-	// if we fail on culture, group, language and dialect, bail
-	if (!cultureFits(cultureLoader, eu5culture))
+	if (!ownerFits(v3ownerTag) || !religionFits(religionLoader, eu5religion) || !regionFits(clayManager, v3state))
 		return std::nullopt;
-
-	// if there's an owner requirement and we fail, bail
-	if (!owners.empty())
-		if (v3ownerTag.empty() || !owners.contains(v3ownerTag))
-			return std::nullopt;
-
-	// if there's a religion and we fail on both religions and groups, bail
-	if (!religions.empty() || !religionGroups.empty())
-	{
-		if (eu5religion.empty())
-			return std::nullopt;
-
-		// A religion without a group can still match by name.
-		const auto incReligiousGroup = religionLoader.getGroupForReligion(eu5religion);
-		if (!religions.contains(eu5religion) && (!incReligiousGroup || !religionGroups.contains(*incReligiousGroup)))
-			return std::nullopt;
-	}
-
-	// If there's a state given, don't fail on regions checks.
-	if (!regions.empty())
-	{
-		if (v3state.empty())
-			return std::nullopt;
-
-		auto regionMatch = false;
-		for (const auto& region: regions)
-		{
-			if (!clayManager.regionIsValid(region))
-			{
-				// Regions can change between versions so don't react to invalid region name.
-				continue;
-			}
-			if (clayManager.stateIsInRegion(v3state, region))
-				regionMatch = true;
-		}
-		if (!regionMatch)
-			return std::nullopt;
-	}
 	return v3culture;
+}
+
+bool mappers::CultureMappingRule::ownerFits(const std::string& v3ownerTag) const
+{
+	return owners.empty() || (!v3ownerTag.empty() && owners.contains(v3ownerTag));
+}
+
+bool mappers::CultureMappingRule::religionFits(const EU5::ReligionLoader& religionLoader, const std::string& eu5religion) const
+{
+	if (religions.empty() && religionGroups.empty())
+		return true;
+	if (eu5religion.empty())
+		return false;
+	// A religion without a group can still match by name.
+	if (religions.contains(eu5religion))
+		return true;
+
+	const auto& religionGroup = religionLoader.getGroupForReligion(eu5religion);
+	return religionGroup && religionGroups.contains(*religionGroup);
+}
+
+bool mappers::CultureMappingRule::regionFits(const V3::ClayManager& clayManager, const std::string& v3state) const
+{
+	if (regions.empty())
+		return true;
+	if (v3state.empty())
+		return false;
+
+	// Regions can change between versions, so an invalid region name is skipped, not reported.
+	return std::ranges::any_of(regions, [&clayManager, &v3state](const auto& region) {
+		return clayManager.regionIsValid(region) && clayManager.stateIsInRegion(v3state, region);
+	});
 }
 
 std::optional<std::string> mappers::CultureMappingRule::cultureRegionalMatch(const V3::ClayManager& clayManager,

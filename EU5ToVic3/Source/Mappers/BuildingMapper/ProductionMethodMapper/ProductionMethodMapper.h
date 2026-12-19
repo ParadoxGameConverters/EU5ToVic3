@@ -46,6 +46,11 @@ class ProductionMethodMapper: commonItems::parser
 		 const std::set<std::string>& buildingPMGroups,
 		 const std::map<std::string, V3::ProductionMethod>& PMs,
 		 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups);
+	[[nodiscard]] static std::tuple<PmIndex, PmFraction> estimateConfiguredPM(const std::string& PMGroup,
+		 const std::vector<PMRule>& rules,
+		 const V3::Country& country,
+		 const std::map<std::string, V3::ProductionMethod>& PMs,
+		 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups);
 	[[nodiscard]] static int walkPMsTechbound(const std::vector<std::string>& groupPMs,
 		 const V3::Country& country,
 		 const std::string& targetName,

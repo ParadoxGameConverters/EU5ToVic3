@@ -55,33 +55,57 @@ void mappers::AIStrategyMapping::registerKeys()
 
 int mappers::AIStrategyMapping::matchStrategy(const V3::Country& country, const V3::ClayManager& clayManager) const
 {
-	int toReturn = 0;
+	return lawScore(country) + capitalScore(country, clayManager) + standingScore(country) + societalValueScore(country);
+}
+
+int mappers::AIStrategyMapping::lawScore(const V3::Country& country) const
+{
+	int score = 0;
 	for (const auto& [law, value]: laws)
 		if (country.getProcessedData().laws.contains(law))
-			toReturn += value;
+			score += value;
+	return score;
+}
 
+int mappers::AIStrategyMapping::capitalScore(const V3::Country& country, const V3::ClayManager& clayManager) const
+{
+	// Only the first region (in key order) holding the capital counts.
+	const auto& capitalState = country.getProcessedData().capitalStateName;
+	if (capitalState.empty())
+		return 0;
 	for (const auto& [region, value]: capitalRegions)
-	{
-		if (country.getProcessedData().capitalStateName.empty())
-			break;
-		if (clayManager.stateIsInRegion(country.getProcessedData().capitalStateName, region))
-		{
-			toReturn += value;
-			break;
-		}
-	}
-	if (gp > 0 && country.getSourceCountry() && country.getSourceCountry()->isGP())
-		toReturn += gp;
-	if (notGP > 0 && country.getSourceCountry() && !country.getSourceCountry()->isGP())
-		toReturn += notGP;
-	if (!values.empty() && country.getSourceCountry())
-		for (const auto& leaning: country.getSourceCountry()->getSocietalValueLeanings())
-			if (values.contains(leaning))
-				toReturn += values.at(leaning);
-	if (hremperor > 0 && country.getSourceCountry() && country.getSourceCountry()->isHREmperor())
-		toReturn += hremperor;
-	if (cemperor > 0 && country.getSourceCountry() && country.getSourceCountry()->isCelestialEmperor())
-		toReturn += cemperor;
+		if (clayManager.stateIsInRegion(capitalState, region))
+			return value;
+	return 0;
+}
 
-	return toReturn;
+int mappers::AIStrategyMapping::standingScore(const V3::Country& country) const
+{
+	// Great power or not, and the two emperor titles.
+	const auto& sourceCountry = country.getSourceCountry();
+	if (!sourceCountry)
+		return 0;
+
+	int score = 0;
+	if (gp && sourceCountry->isGP())
+		score += *gp;
+	if (notGP && !sourceCountry->isGP())
+		score += *notGP;
+	if (hremperor && sourceCountry->isHREmperor())
+		score += *hremperor;
+	if (cemperor && sourceCountry->isCelestialEmperor())
+		score += *cemperor;
+	return score;
+}
+
+int mappers::AIStrategyMapping::societalValueScore(const V3::Country& country) const
+{
+	if (values.empty() || !country.getSourceCountry())
+		return 0;
+
+	int score = 0;
+	for (const auto& leaning: country.getSourceCountry()->getSocietalValueLeanings())
+		if (const auto& valueItr = values.find(leaning); valueItr != values.end())
+			score += valueItr->second;
+	return score;
 }

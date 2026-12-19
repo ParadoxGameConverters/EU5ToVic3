@@ -537,3 +537,17 @@ TEST(Mappers_CultureMappingRuleTests, nonRegionalNonReligionsMatchOnFailsForLoad
 
 	EXPECT_FALSE(theMapping.cultureNonRegionalNonReligiousMatch(clayManager, cultureLoader, religionLoader, "culture1", "religion1", "STATE_TEST_1", ""));
 }
+
+TEST(Mappers_CultureMappingRuleTests, religionMatchesByNameOrByGroup)
+{
+	V3::ClayManager clayManager;
+	const auto religionLoader = loadReligions("religion1 = { group = rgroup1 } religion2 = { group = rgroup2 } religion3 = { group = rgroup3 }");
+	EU5::CultureLoader cultureLoader;
+
+	mappers::CultureMappingRule theMapping;
+	theMapping.loadMappingRules("vic3 = vculture1 eu5 = culture1 eu5religion = religion1 eu5religiongroup = rgroup2");
+
+	EXPECT_TRUE(theMapping.cultureMatch(clayManager, cultureLoader, religionLoader, "culture1", "religion1", "", ""));
+	EXPECT_TRUE(theMapping.cultureMatch(clayManager, cultureLoader, religionLoader, "culture1", "religion2", "", ""));
+	EXPECT_FALSE(theMapping.cultureMatch(clayManager, cultureLoader, religionLoader, "culture1", "religion3", "", ""));
+}
