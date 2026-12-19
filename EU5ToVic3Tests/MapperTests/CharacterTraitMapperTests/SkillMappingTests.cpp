@@ -58,3 +58,26 @@ TEST(Mappers_SkillMappingTests, RulerTraitWillFailForGeneralSubCount)
 
 	EXPECT_FALSE(match);
 }
+
+TEST(Mappers_SkillMappingTests, PrimaryMustBeatBothOthersOutright)
+{
+	std::stringstream input;
+	input << "sum = 10 prim = dip trait = theTrait";
+	const mappers::SkillMapping mapping(input);
+
+	EXPECT_TRUE(mapping.matchTrait({4, 5, 4}));
+	EXPECT_FALSE(mapping.matchTrait({5, 5, 4})); // a tie with adm is no lead.
+}
+
+TEST(Mappers_SkillMappingTests, UnknownPrimaryOrSkillCountNeverMatches)
+{
+	std::stringstream input;
+	input << "sum = 10 prim = fir trait = theTrait";
+	const mappers::SkillMapping mapping(input);
+	std::stringstream input2;
+	input2 << "sum = 10 prim = adm trait = theTrait";
+	const mappers::SkillMapping mapping2(input2);
+
+	EXPECT_FALSE(mapping.matchTrait({9, 1, 1}));
+	EXPECT_FALSE(mapping2.matchTrait({9, 1, 1, 1})); // skills come as adm, dip, mil only.
+}

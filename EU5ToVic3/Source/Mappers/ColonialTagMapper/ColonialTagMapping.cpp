@@ -33,29 +33,34 @@ std::optional<std::string> mappers::ColonialTagMapping::matchColonialTag(const V
 	 const ColonialRegionMapper& colonialRegionMapper,
 	 const V3::ClayManager& clayManager) const
 {
-	const auto& subStates = country.getSubStates();
-	if (subStates.empty())
+	// A tag goes to the colony whose capital is in the region; an alone name to a colony present across the whole colonial region.
+	if (country.getSubStates().empty())
 		return std::nullopt;
-
-	const auto& capitalStateName = country.getProcessedData().capitalStateName;
-	if (capitalStateName.empty() && !tag.empty())
-		return std::nullopt;
-
-	// first the capital matches. The region can be a state, or anything larger that holds states (region_gran_colombia).
 	if (!tag.empty())
-	{
-		if (capitalStateName == region || clayManager.stateIsInRegion(capitalStateName, region))
-			return tag;
-		return std::nullopt;
-	}
+		return matchByCapital(country, clayManager);
+	return matchByWholeRegion(country, colonialRegionMapper, clayManager);
+}
 
+std::optional<std::string> mappers::ColonialTagMapping::matchByCapital(const V3::Country& country, const V3::ClayManager& clayManager) const
+{
+	// The region can be a state, or anything larger that holds states (region_gran_colombia).
+	const auto& capitalStateName = country.getProcessedData().capitalStateName;
+	if (capitalStateName.empty())
+		return std::nullopt;
+	if (capitalStateName == region || clayManager.stateIsInRegion(capitalStateName, region))
+		return tag;
+	return std::nullopt;
+}
+
+std::optional<std::string> mappers::ColonialTagMapping::matchByWholeRegion(const V3::Country& country,
+	 const ColonialRegionMapper& colonialRegionMapper,
+	 const V3::ClayManager& clayManager) const
+{
 	if (aloneName.empty())
 	{
 		Log(LogLevel::Warning) << "There is an error with " << region << " mapping in colonial_tags.txt. No alone entry.";
 		return std::nullopt;
 	}
-
-	// then the whole region match.
 	const auto& colonialRegions = colonialRegionMapper.getColonialRegions();
 	if (!colonialRegions.contains(region))
 	{
@@ -64,9 +69,8 @@ std::optional<std::string> mappers::ColonialTagMapping::matchColonialTag(const V
 	}
 
 	// what is required
-	const auto& requiredRegions = colonialRegions.at(region).getRegions();
 	std::set<std::string> requiredStates;
-	for (const auto& theRegion: requiredRegions)
+	for (const auto& theRegion: colonialRegions.at(region).getRegions())
 	{
 		auto states = clayManager.getStateNamesForRegion(theRegion);
 		requiredStates.insert(states.begin(), states.end());
@@ -78,11 +82,11 @@ std::optional<std::string> mappers::ColonialTagMapping::matchColonialTag(const V
 		ownedStates.emplace(state->getHomeStateName());
 
 	// do we have presence in each of the required states? No need to check for 100% ownership, presence is sufficient.
-	for (const auto& requiredState: requiredStates)
-		if (!ownedStates.contains(requiredState))
-			return std::nullopt;
-
-	return aloneName;
+	if (std::ranges::all_of(requiredStates, [&ownedStates](const auto& requiredState) {
+			 return ownedStates.contains(requiredState);
+		 }))
+		return aloneName;
+	return std::nullopt;
 }
 
 std::optional<std::string> mappers::ColonialTagMapping::matchColonialTagByLand(const V3::Country& country, const V3::ClayManager& clayManager) const

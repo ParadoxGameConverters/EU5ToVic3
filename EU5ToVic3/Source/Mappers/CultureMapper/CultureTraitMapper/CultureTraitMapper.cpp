@@ -11,26 +11,28 @@ std::optional<mappers::CultureTraitMapping> mappers::CultureTraitMapper::findMap
 {
 	// From the most specific to the least. A culture beats its dialect, a dialect beats its language, and the language beats
 	// whatever groups the culture is in. Groups go in the order the culture lists them, which is most unique first.
-	if (!eu5Culture.empty())
-		for (const auto& mapping: mappings)
-			if (mapping.getCultures().contains(eu5Culture))
-				return mapping;
-	if (!eu5Dialect.empty())
-		for (const auto& mapping: mappings)
-			if (mapping.getDialects().contains(eu5Dialect))
-				return mapping;
-	if (!eu5Language.empty())
-		for (const auto& mapping: mappings)
-			if (mapping.getLanguages().contains(eu5Language))
-				return mapping;
+	if (const auto& match = findListing(mappings, eu5Culture, &CultureTraitMapping::getCultures); match)
+		return match;
+	if (const auto& match = findListing(mappings, eu5Dialect, &CultureTraitMapping::getDialects); match)
+		return match;
+	if (const auto& match = findListing(mappings, eu5Language, &CultureTraitMapping::getLanguages); match)
+		return match;
 	for (const auto& group: eu5CultureGroups)
-	{
-		if (group.empty())
-			continue;
-		for (const auto& mapping: mappings)
-			if (mapping.getCultureGroups().contains(group))
-				return mapping;
-	}
+		if (const auto& match = findListing(mappings, group, &CultureTraitMapping::getCultureGroups); match)
+			return match;
+	return std::nullopt;
+}
+
+std::optional<mappers::CultureTraitMapping> mappers::CultureTraitMapper::findListing(const std::vector<CultureTraitMapping>& mappings,
+	 const std::string& key,
+	 const Listing listing)
+{
+	// The first mapping whose listing (cultures, dialects...) holds the key. An empty key matches nothing.
+	if (key.empty())
+		return std::nullopt;
+	for (const auto& mapping: mappings)
+		if ((mapping.*listing)().contains(key))
+			return mapping;
 	return std::nullopt;
 }
 

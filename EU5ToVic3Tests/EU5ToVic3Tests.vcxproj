@@ -259,6 +259,7 @@
     <ClCompile Include="MapperTests\AISecretGoalMapperTests\AISecretGoalMapperTests.cpp" />
     <ClCompile Include="MapperTests\AISecretGoalMapperTests\AISecretGoalMappingTests.cpp" />
     <ClCompile Include="MapperTests\IGIdeologiesMapperTests\IGIdeologiesMapperTests.cpp" />
+    <ClCompile Include="MapperTests\IGIdeologiesMapperTests\IGIdeologiesMappingTests.cpp" />
     <ClCompile Include="MapperTests\CharacterTraitMapperTests\CharacterTraitMapperTests.cpp" />
     <ClCompile Include="MapperTests\CharacterTraitMapperTests\SkillMappingTests.cpp" />
     <ClCompile Include="MapperTests\CharacterTraitMapperTests\AssignmentMappingTests.cpp" />

@@ -135,3 +135,12 @@ TEST(Mappers_CultureTraitMapperTests, traditionGroupMatchMatches)
 
 	EXPECT_THAT(match->getTraditions(), testing::UnorderedElementsAre("test_trad3", "test_trad4"));
 }
+
+TEST(Mappers_CultureTraitMapperTests, emptyGroupsAreSkipped)
+{
+	const auto mapper = prepMapper();
+
+	const auto match = mapper.getTraitsForCulture("undefined", {"", "additional_group"});
+	ASSERT_TRUE(match);
+	EXPECT_EQ("testtrait3", match->getHeritage());
+}

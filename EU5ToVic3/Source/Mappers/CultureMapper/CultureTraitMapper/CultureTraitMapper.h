@@ -31,6 +31,10 @@ class CultureTraitMapper: commonItems::parser
 		 const std::vector<std::string>& eu5CultureGroups,
 		 const std::string& eu5Language,
 		 const std::string& eu5Dialect);
+	using Listing = const std::set<std::string>& (CultureTraitMapping::*)() const;
+	[[nodiscard]] static std::optional<CultureTraitMapping> findListing(const std::vector<CultureTraitMapping>& mappings,
+		 const std::string& key,
+		 Listing listing);
 	void registerHeritageKeys();
 	void registerLanguageKeys();
 	void registerTraditionKeys();

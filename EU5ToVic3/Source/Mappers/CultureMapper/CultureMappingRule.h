@@ -64,6 +64,9 @@ class CultureMappingRule: commonItems::parser
 	void registerKeys();
 
 	[[nodiscard]] bool cultureFits(const EU5::CultureLoader& cultureLoader, const std::string& eu5culture) const;
+	[[nodiscard]] bool ownerFits(const std::string& v3ownerTag) const;
+	[[nodiscard]] bool religionFits(const EU5::ReligionLoader& religionLoader, const std::string& eu5religion) const;
+	[[nodiscard]] bool regionFits(const V3::ClayManager& clayManager, const std::string& v3state) const;
 
 	std::string v3culture;					  // vic3
 	std::set<std::string> cultures;		  // eu5

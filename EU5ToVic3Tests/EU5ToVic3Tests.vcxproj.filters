@@ -568,6 +568,9 @@
     <ClCompile Include="MapperTests\IGIdeologiesMapperTests\IGIdeologiesMapperTests.cpp">
       <Filter>MapperTests\IGIdeologiesMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\IGIdeologiesMapperTests\IGIdeologiesMappingTests.cpp">
+      <Filter>MapperTests\IGIdeologiesMapperTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\CharacterTraitMapperTests\CharacterTraitMapperTests.cpp">
       <Filter>MapperTests\CharacterTraitMapperTests</Filter>
     </ClCompile>
