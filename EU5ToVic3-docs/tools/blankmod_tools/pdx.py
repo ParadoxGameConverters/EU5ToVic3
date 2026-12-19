@@ -1,4 +1,5 @@
-"""Minimal Paradox-script reader shared by the blankMod tools.
+"""
+Minimal Paradox-script reader shared by the blankMod tools.
 
 parse(text) -> list of (key, op, value) where value is a str or a nested list of the same shape.
 Bare tokens inside a block (e.g. province lists) come out as (None, None, token).
@@ -109,7 +110,11 @@ def norm_prov(p):
 
 
 def load_state_regions(root=V3):
-    """{STATE: {'file', 'id', 'provinces': [...], 'impassable': [...], 'items': parsed}}"""
+    """
+    Read every state region into a dict by state name.
+
+    {STATE: {'file', 'id', 'provinces': [...], 'impassable': [...], 'items': parsed}}
+    """
     out = {}
     for f in txt_files(root, os.path.join("map_data", "state_regions")):
         for k, _, v in parse_file(f):
@@ -129,7 +134,7 @@ def sea_states(root=V3):
     for f in txt_files(root, os.path.join("map_data", "state_regions")):
         b = os.path.basename(f)
         if b.startswith("99_seas") or "lakes" in b:
-            for k, _, v in parse_file(f):
+            for k, _, _ in parse_file(f):
                 if k:
                     seas.add(k)
     return seas

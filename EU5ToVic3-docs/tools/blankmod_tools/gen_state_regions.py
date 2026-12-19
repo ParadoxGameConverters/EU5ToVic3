@@ -1,4 +1,5 @@
-"""Regenerate blankMod/output/map_data/state_regions from the installed Vic3.
+"""
+Regenerate blankMod/output/map_data/state_regions from the installed Vic3.
 
 The converter's only edit to state regions is: in the states listed below, the inland provinces are made
 passable (the vanilla `impassable = { ... }` list keeps only the provinces that touch the sea). Vic3 cannot
@@ -88,8 +89,12 @@ def norm_prov(p):
 
 
 def sea_touching(candidates, sea_provinces):
-    """The CANDIDATES that touch a sea province. Read from the game's provinces.png when numpy and Pillow are installed,
-    since the converter's province_adjacencies.txt misses about half of the Arctic coast. Falls back to that file."""
+    """
+    Return the CANDIDATES that touch a sea province.
+
+    Read from the game's provinces.png when numpy and Pillow are installed, since the converter's
+    province_adjacencies.txt misses about half of the Arctic coast. Falls back to that file.
+    """
     try:
         import numpy as np
         from PIL import Image
@@ -114,8 +119,11 @@ def coastal_impassables(state, coast):
 
 
 def blank_impassable(text, state, keep=()):
-    """Return text with STATE's impassable list reduced to KEEP (empty by default).
-    Raises if the state block is not found."""
+    """
+    Return text with STATE's impassable list reduced to KEEP (empty by default).
+
+    Raises if the state block is not found.
+    """
     m = re.search(r"(?m)^\s*" + re.escape(state) + r"\s*=\s*\{", text)
     if not m:
         raise KeyError(state)

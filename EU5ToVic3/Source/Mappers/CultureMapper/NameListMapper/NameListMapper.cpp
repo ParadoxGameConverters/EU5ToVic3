@@ -47,7 +47,7 @@ std::optional<mappers::NameListMapping> mappers::NameListMapper::getNamesForCult
 	return std::nullopt;
 }
 
-std::optional<mappers::NameListMapping> mappers::NameListMapper::findListing(const std::string& key, const Listing listing) const
+std::optional<mappers::NameListMapping> mappers::NameListMapper::findListing(const std::string& key, const Listing& listing) const
 {
 	// The first mapping whose listing (cultures, dialects...) holds the key. An empty key matches nothing.
 	if (key.empty())

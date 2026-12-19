@@ -25,7 +25,7 @@ std::optional<mappers::CultureTraitMapping> mappers::CultureTraitMapper::findMap
 
 std::optional<mappers::CultureTraitMapping> mappers::CultureTraitMapper::findListing(const std::vector<CultureTraitMapping>& mappings,
 	 const std::string& key,
-	 const Listing listing)
+	 const Listing& listing)
 {
 	// The first mapping whose listing (cultures, dialects...) holds the key. An empty key matches nothing.
 	if (key.empty())
