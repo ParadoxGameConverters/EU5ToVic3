@@ -63,6 +63,7 @@ TEST(Mappers_ProductionMethodMapperTests, RulesCanBeLoaded)
 	mapper.loadRules("TestFiles/configurables/economy/production_method_rules.txt");
 
 	EXPECT_FALSE(mapper.getRules().contains("building_government_administration"));
+	EXPECT_EQ("pm_vertical_filing_cabinets", mapper.getAdministrationCap()); // administrations aren't walked, their rule is a cap.
 	EXPECT_THAT(mapper.getRules().at("building_logging_camp"),
 		 testing::UnorderedElementsAre(mappers::PMRule{"pm_saw_mills"},
 			  mappers::PMRule{"pm_hardwood", 0.65},

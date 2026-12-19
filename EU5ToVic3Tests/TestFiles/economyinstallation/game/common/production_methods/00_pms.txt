@@ -10,6 +10,14 @@ pm_horizontal_drawer_cabinets = {
 		level_scaled = { building_employment_clerks_add = 1000 }
 	}
 }
+pm_vertical_filing_cabinets = {
+	unlocking_technologies = { central_archives }
+	country_modifiers = { workforce_scaled = { country_bureaucracy_add = 65 } }
+	building_modifiers = {
+		workforce_scaled = { goods_input_paper_add = 10 }
+		level_scaled = { building_employment_clerks_add = 1000 }
+	}
+}
 pm_general_training = {
 	building_modifiers = { level_scaled = { building_employment_soldiers_add = 1000 } }
 }

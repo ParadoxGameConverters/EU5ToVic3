@@ -338,6 +338,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\RegionManager\SubContinent.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\World.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\rakaly.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Helpers\ScriptValue.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\SortMap.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\PMRule.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodEntry.h" />

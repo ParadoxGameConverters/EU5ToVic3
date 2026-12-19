@@ -1,5 +1,5 @@
 pmg_base_building_government_administration = {
-	production_methods = { pm_simple_organization pm_horizontal_drawer_cabinets }
+	production_methods = { pm_simple_organization pm_horizontal_drawer_cabinets pm_vertical_filing_cabinets }
 }
 pmg_training = {
 	production_methods = { pm_general_training }

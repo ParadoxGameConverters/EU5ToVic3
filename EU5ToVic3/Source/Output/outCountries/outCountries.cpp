@@ -2,6 +2,7 @@
 #include "ClayManager/State/SubState.h"
 #include "CommonFunctions.h"
 #include "Log.h"
+#include "ScriptValue.h"
 #include <cmath>
 #include <fstream>
 #include <ranges>
@@ -78,7 +79,7 @@ void OUT::outHistoryCountry(std::ostream& output, const V3::Country& country)
 		output << "\t\t\tname = " << (prestige > 0 ? "converted_eu5_prestige_positive" : "converted_eu5_prestige_negative") << "\n";
 		output << "\t\t\tdays = normal_modifier_time\n";
 		output << "\t\t\tis_decaying = yes\n";
-		output << "\t\t\tmultiplier = " << std::abs(prestige) << "\n";
+		output << "\t\t\tmultiplier = " << helpers::formatScriptValue(std::abs(prestige)) << "\n";
 		output << "\t\t}\n";
 	}
 	for (const auto& [ig, modifier]: country.getProcessedData().igIdeologyModifiers)
@@ -149,7 +150,7 @@ void OUT::outHistoryTreasury(std::ostream& output, const V3::Country& country)
 	output << "\tc:" << country.getTag() << " ?= {\n";
 	output << "\t\tadd_treasury = {\n";
 	output << "\t\t\tvalue = yearly_gross_income\n";
-	output << "\t\t\tmultiply = " << country.getProcessedData().treasuryYears << "\n";
+	output << "\t\t\tmultiply = " << helpers::formatScriptValue(country.getProcessedData().treasuryYears) << "\n";
 	output << "\t\t}\n";
 	output << "\t}\n";
 }

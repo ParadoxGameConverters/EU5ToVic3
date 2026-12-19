@@ -270,6 +270,22 @@ TEST(V3World_EconomyManagerTests, administrationRunsTheMostProductivePMItHasTech
 	EXPECT_DOUBLE_EQ(210, economyManager.projectBudget(*modern).expenses);
 }
 
+TEST(V3World_EconomyManagerTests, administrationStopsAtTheCapInPMRules)
+{
+	const auto templates = loadTestBuildings();
+	const auto home = makeSubState("STATE_HOME", 100000);
+	const auto archivists = makeCountry("AAA", {home});
+	const auto admin = addBuilding(home, templates, "building_government_administration", 1);
+	V3::ProcessedData data;
+	data.techs = {"centralization", "central_archives"}; // could run vertical filing cabinets, the rules stop it at horizontal drawers.
+	archivists->setProcessedData(data);
+
+	const auto economyManager = prepEconomy({{"AAA", archivists}});
+	economyManager.setPMs();
+
+	EXPECT_THAT(admin->getPMs(), testing::UnorderedElementsAre("pm_horizontal_drawer_cabinets"));
+}
+
 TEST(V3World_EconomyManagerTests, countriesWithoutPeopleOrSourceAreNotCentralized)
 {
 	const auto empty = makeCountry("AAA", {makeSubState("STATE_HOME", 0)});

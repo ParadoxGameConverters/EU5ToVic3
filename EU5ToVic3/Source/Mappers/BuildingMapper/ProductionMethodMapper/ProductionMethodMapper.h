@@ -26,6 +26,7 @@ class ProductionMethodMapper: commonItems::parser
 		 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups) const;
 
 	[[nodiscard]] const auto& getRules() const { return buildingToRules; }
+	[[nodiscard]] const auto& getAdministrationCap() const { return administrationCap; } // the most advanced administration PM to run
 
 	// demandEstimates helper
 	[[nodiscard]] std::map<PmGroup, std::tuple<PmIndex, PmFraction>> estimatePMs(const V3::Country& country,
@@ -74,6 +75,7 @@ class ProductionMethodMapper: commonItems::parser
 		 const std::vector<std::shared_ptr<V3::Building>>& subSet);
 
 	std::map<std::string, std::vector<PMRule>> buildingToRules; // building_name -> PMRules
+	std::optional<std::string> administrationCap;
 };
 } // namespace mappers
 

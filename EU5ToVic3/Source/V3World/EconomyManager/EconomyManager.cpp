@@ -82,7 +82,8 @@ void V3::EconomyManager::establishBureaucracy(const Country& country,
 		return;
 	auto govAdmin = govAdminIter->second;
 
-	// Use the PM with the most generation available, and count its clerks and wages, not those of the simplest one.
+	// Use the PM with the most generation available (up to the cap in production_method_rules.txt), and count its clerks and wages,
+	// not those of the simplest one.
 	int PMGeneration = 35;
 	const auto& PMName = pickBureaucracyPM(country);
 	if (PMs.contains(PMName) && PMs.at(PMName).getBureaucracy() > 0)
@@ -645,6 +646,10 @@ std::string V3::EconomyManager::pickBureaucracyPM(const Country& country) const
 			generation = PM.getBureaucracy();
 			bestPMName = PM.getName();
 		}
+
+		// production_method_rules.txt may cap it: a conservative start runs mid-level administrations, not the most advanced ones.
+		if (PMName == PMMapper.getAdministrationCap())
+			break;
 	}
 
 	return bestPMName;
