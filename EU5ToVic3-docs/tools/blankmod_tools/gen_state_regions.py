@@ -1,25 +1,24 @@
-"""
-Regenerate blankMod/output/map_data/state_regions from the installed Vic3.
+"""Regenerate blankMod/output/map_data/state_regions from the installed Vic3."""
 
-The converter's only edit to state regions is: in the states listed below, the inland provinces are made
-passable (the vanilla `impassable = { ... }` list keeps only the provinces that touch the sea). Vic3 cannot
-patch state regions per object, so each vanilla file that contains a listed state is copied verbatim and
-only that list is cut down. Every other byte stays identical to the installed game, so the copies can be
-regenerated after each Vic3 patch by re-running this script.
+# The converter's only edit to state regions is: in the states listed below, the inland provinces are made
+# passable (the vanilla `impassable = { ... }` list keeps only the provinces that touch the sea). Vic3 cannot
+# patch state regions per object, so each vanilla file that contains a listed state is copied verbatim and
+# only that list is cut down. Every other byte stays identical to the installed game, so the copies can be
+# regenerated after each Vic3 patch by re-running this script.
+#
+# Why: Vic3 marks large parts of the Arctic, Sahara, Australian outback, Amazon, Siberia etc. impassable,
+# but the source game has colonisable/ownable land there and the converter maps it. An impassable
+# province cannot hold pops or be owned sensibly, so these states are opened up.
+# The coast stays impassable in every listed state. Vic3 has no harbor (type=harbor in
+# common/travel_network/naval_network.txt) on any impassable province, and a country holding coast without a
+# harbor in a strategic region leaves its headquarters there no way to the sea ("Failed to find a travel
+# position for HQ" in error.log). In a state with no vanilla port, opened coast also makes Vic3 log "coastal
+# but is missing a port hub" and "should always have an exit region".
+# The list is the one EU4ToVic3 used for Vic3 1.13 (its blankMod diffed against vanilla), re-keyed for
+# 1.15.3: STATE_CHUKOTKA was merged into STATE_KAMCHATKA, so KAMCHATKA covers both.
+#
+# Usage: python gen_state_regions.py [--check]   (--check only reports, writes nothing)
 
-Why: Vic3 marks large parts of the Arctic, Sahara, Australian outback, Amazon, Siberia etc. impassable,
-but the source game has colonisable/ownable land there and the converter maps it. An impassable
-province cannot hold pops or be owned sensibly, so these states are opened up.
-The coast stays impassable in every listed state. Vic3 has no harbor (type=harbor in
-common/travel_network/naval_network.txt) on any impassable province, and a country holding coast without a
-harbor in a strategic region leaves its headquarters there no way to the sea ("Failed to find a travel
-position for HQ" in error.log). In a state with no vanilla port, opened coast also makes Vic3 log "coastal
-but is missing a port hub" and "should always have an exit region".
-The list is the one EU4ToVic3 used for Vic3 1.13 (its blankMod diffed against vanilla), re-keyed for
-1.15.3: STATE_CHUKOTKA was merged into STATE_KAMCHATKA, so KAMCHATKA covers both.
-
-Usage: python gen_state_regions.py [--check]   (--check only reports, writes nothing)
-"""
 import os
 import re
 import sys

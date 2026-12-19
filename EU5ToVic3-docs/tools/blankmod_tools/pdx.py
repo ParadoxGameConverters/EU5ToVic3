@@ -1,9 +1,8 @@
-"""
-Minimal Paradox-script reader shared by the blankMod tools.
+"""Minimal Paradox-script reader shared by the blankMod tools."""
 
-parse(text) -> list of (key, op, value) where value is a str or a nested list of the same shape.
-Bare tokens inside a block (e.g. province lists) come out as (None, None, token).
-"""
+# parse(text) -> list of (key, op, value) where value is a str or a nested list of the same shape.
+# Bare tokens inside a block (e.g. province lists) come out as (None, None, token).
+
 import os
 import re
 
