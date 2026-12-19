@@ -24,6 +24,8 @@ class CultureDefinitionLoader: commonItems::parser
 	static void injectCultureDefinition(CultureDef& target, const CultureDef& source);
 	static void materializeCultureDefinition(CultureDef& cultureDefinition);
 	void applyDefinition(CultureDef cultureDefinition);
+	void injectDefinition(CultureDef cultureDefinition);
+	void replaceDefinition(CultureDef cultureDefinition);
 	void registerKeys();
 
 	std::map<std::string, CultureDef> cultureDefinitions;

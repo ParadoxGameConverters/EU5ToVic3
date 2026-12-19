@@ -8,6 +8,7 @@
 #include "ParserHelpers.h"
 #include "PoliticalManager/Country/Country.h"
 #include "ProductionMethodMapping.h"
+#include <algorithm>
 #include <numeric>
 #include <ranges>
 
@@ -254,33 +255,11 @@ std::map<mappers::PmGroup, std::tuple<mappers::PmIndex, mappers::PmFraction>> ma
 	// Configuration based PMs, checked against available tech.
 	for (const auto& [buildingName, building]: buildings)
 	{
-		if (const auto& rulesIter = buildingToRules.find(buildingName); rulesIter != buildingToRules.end())
-		{
-			const auto& rules = rulesIter->second;
-			for (const auto& PMGroup: building.getPMGroups())
-			{
-				bool flag = false;
-				for (std::size_t ruleIndex = 0; ruleIndex < rules.size() && !flag; ruleIndex++)
-				{
-					const auto& groupPMs = PMGroups.at(PMGroup).getPMs();
-					for (const auto& PM: groupPMs)
-					{
-						if (const auto& rule = rules[ruleIndex]; rule.pm == PM)
-						{
-							if (rule.lawBound)
-								expectedPMs.emplace(PMGroup, std::make_tuple(walkPMsLawbound(groupPMs, country, PMs), rule.percent));
-							else
-								expectedPMs.emplace(PMGroup, std::make_tuple(walkPMsTechbound(groupPMs, country, PM, PMs), rule.percent));
-
-							flag = true;
-							break;
-						}
-					}
-				}
-				if (!flag)
-					expectedPMs.emplace(PMGroup, std::tuple{0, 1.0});
-			}
-		}
+		const auto& rulesIter = buildingToRules.find(buildingName);
+		if (rulesIter == buildingToRules.end())
+			continue;
+		for (const auto& PMGroup: building.getPMGroups())
+			expectedPMs.emplace(PMGroup, estimateConfiguredPM(PMGroup, rulesIter->second, country, PMs, PMGroups));
 	}
 
 	// Law based PMs (Subsistence & Clergy)
@@ -296,6 +275,27 @@ std::map<mappers::PmGroup, std::tuple<mappers::PmIndex, mappers::PmFraction>> ma
 		}
 	}
 	return expectedPMs;
+}
+
+std::tuple<mappers::PmIndex, mappers::PmFraction> mappers::ProductionMethodMapper::estimateConfiguredPM(const std::string& PMGroup,
+	 const std::vector<PMRule>& rules,
+	 const V3::Country& country,
+	 const std::map<std::string, V3::ProductionMethod>& PMs,
+	 const std::map<std::string, V3::ProductionMethodGroup>& PMGroups)
+{
+	// The first rule naming a PM of this group decides. With none, the group's default PM goes everywhere.
+	if (rules.empty())
+		return {0, 1.0};
+	const auto& groupPMs = PMGroups.at(PMGroup).getPMs();
+	for (const auto& rule: rules)
+	{
+		if (std::ranges::find(groupPMs, rule.pm) == groupPMs.end())
+			continue;
+		if (rule.lawBound)
+			return {walkPMsLawbound(groupPMs, country, PMs), rule.percent};
+		return {walkPMsTechbound(groupPMs, country, rule.pm, PMs), rule.percent};
+	}
+	return {0, 1.0};
 }
 
 ////////////////////////////////////////// Subset-sum fxns

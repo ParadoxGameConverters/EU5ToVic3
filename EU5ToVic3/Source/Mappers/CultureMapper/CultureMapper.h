@@ -24,6 +24,7 @@
 namespace EU5
 {
 class CultureLoader;
+class LanguageParser;
 class ReligionLoader;
 class EU5LocalizationLoader;
 } // namespace EU5
@@ -37,6 +38,8 @@ namespace mappers
 class NameListLoader;
 class NameListEntry;
 class NameListMapper;
+class NameListMapping;
+class CultureTraitMapping;
 class CultureTraitMapper;
 class ProvinceMapper;
 class CultureMapper: commonItems::parser
@@ -124,6 +127,12 @@ class CultureMapper: commonItems::parser
 	[[nodiscard]] static std::string localizeName(const std::string& name,
 		 const std::vector<std::string>& qualifiers,
 		 const EU5::EU5LocalizationLoader& eu5Locs);
+	[[nodiscard]] static std::string localizeNamePart(const std::string& part,
+		 const std::vector<std::string>& qualifiers,
+		 const EU5::EU5LocalizationLoader& eu5Locs);
+	[[nodiscard]] static std::string localizeNameKey(const std::string& key,
+		 const std::vector<std::string>& qualifiers,
+		 const EU5::EU5LocalizationLoader& eu5Locs);
 	static void addEU5Names(CultureDef& cultureDef,
 		 const std::vector<std::string>& names,
 		 const std::vector<std::string>& qualifiers,
@@ -134,6 +143,9 @@ class CultureMapper: commonItems::parser
 		 const std::string& eu5CultureName,
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::EU5LocalizationLoader& eu5Locs);
+	[[nodiscard]] static const EU5::LanguageParser& findDialectParser(const EU5::LanguageParser& languageParser, const std::optional<std::string>& dialect);
+	[[nodiscard]] static const std::vector<std::string>& dialectFirst(const std::vector<std::string>& dialectNames,
+		 const std::vector<std::string>& languageNames);
 	static void importLocalizationForNeoCulture(CultureDef& newDef, const ColonialRegionMapping& colony, int colonialCulturesCount);
 	[[nodiscard]] static commonItems::Color generateCultureColors(const std::string& cultureName, const std::string& saltName);
 	[[nodiscard]] std::string getClosestCultureGroup(const std::string& eu5culture) const;
@@ -156,6 +168,14 @@ class CultureMapper: commonItems::parser
 		 const EU5::EU5LocalizationLoader& eu5Locs,
 		 DefinitionGaps& gaps,
 		 const std::string& seedName = {});
+	static void applyTraits(CultureDef& newDef, const CultureTraitMapping& traits, const std::string& eu5Language, DefinitionGaps& gaps);
+	[[nodiscard]] static bool copyNameListNames(CultureDef& newDef,
+		 const NameListMapping& nameListMatch,
+		 const NameListLoader& nameListLoader,
+		 DefinitionGaps& gaps);
+	[[nodiscard]] static commonItems::Color pickCultureColor(const std::string& eu5CultureName,
+		 const EU5::CultureLoader& cultureLoader,
+		 const std::string& seedName);
 	[[nodiscard]] std::optional<CultureDef> generateNeoCultureDefinition(const std::string& neoCultureName,
 		 const CultureTraitMapper& cultureTraitMapper,
 		 const NameListMapper& nameListMapper,

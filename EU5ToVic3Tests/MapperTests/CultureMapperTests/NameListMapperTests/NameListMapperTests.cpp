@@ -46,3 +46,13 @@ TEST(Mappers_NameListMapperTests, dialectBeatsLanguageBeatsGroup)
 	ASSERT_TRUE(languageMatch);
 	EXPECT_THAT(languageMatch->getNamePools(), testing::ElementsAre("name_list_missing"));
 }
+
+TEST(Mappers_NameListMapperTests, emptyGroupsAreSkipped)
+{
+	mappers::NameListMapper mapper;
+	mapper.loadMappingRules("TestFiles/configurables/name_list_map.txt");
+
+	const auto match = mapper.getNamesForCulture("undefined", {"", "culture_group"});
+	ASSERT_TRUE(match);
+	EXPECT_THAT(match->getNamePools(), testing::ElementsAre("name_list_test2"));
+}

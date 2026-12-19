@@ -99,57 +99,55 @@ void mappers::CultureDefinitionLoader::materializeCultureDefinition(mappers::Cul
 
 void mappers::CultureDefinitionLoader::applyDefinition(CultureDef cultureDefinition)
 {
-	const auto cultureName = cultureDefinition.name;
-	const auto operation = cultureDefinition.operation;
-	auto existingDefinition = cultureDefinitions.find(cultureName);
-
-	switch (operation)
+	switch (cultureDefinition.operation)
 	{
 		case Operation::Assign:
-		case Operation::ReplaceOrCreate:
+		case Operation::ReplaceOrCreate: {
+			const auto cultureName = cultureDefinition.name;
 			materializeCultureDefinition(cultureDefinition);
 			cultureDefinitions.insert_or_assign(cultureName, std::move(cultureDefinition));
 			return;
+		}
 		case Operation::InjectOrCreate:
-			if (existingDefinition == cultureDefinitions.end())
-			{
-				materializeCultureDefinition(cultureDefinition);
-				cultureDefinitions.emplace(cultureName, std::move(cultureDefinition));
-			}
-			else
-			{
-				injectCultureDefinition(existingDefinition->second, cultureDefinition);
-			}
-			return;
 		case Operation::Inject:
-			if (existingDefinition == cultureDefinitions.end())
-			{
-				Log(LogLevel::Warning) << toString(operation) << " requested for missing culture definition " << cultureName << ".";
-				return;
-			}
-			injectCultureDefinition(existingDefinition->second, cultureDefinition);
-			return;
 		case Operation::TryInject:
-			if (existingDefinition != cultureDefinitions.end())
-				injectCultureDefinition(existingDefinition->second, cultureDefinition);
+			injectDefinition(std::move(cultureDefinition));
 			return;
 		case Operation::Replace:
-			if (existingDefinition == cultureDefinitions.end())
-			{
-				Log(LogLevel::Warning) << toString(operation) << " requested for missing culture definition " << cultureName << ".";
-				return;
-			}
-			materializeCultureDefinition(cultureDefinition);
-			existingDefinition->second = std::move(cultureDefinition);
-			return;
 		case Operation::TryReplace:
-			if (existingDefinition != cultureDefinitions.end())
-			{
-				materializeCultureDefinition(cultureDefinition);
-				existingDefinition->second = std::move(cultureDefinition);
-			}
+			replaceDefinition(std::move(cultureDefinition));
 			return;
 	}
+}
+
+void mappers::CultureDefinitionLoader::injectDefinition(CultureDef cultureDefinition)
+{
+	// Into an existing definition. A missing one is created by INJECT_OR_CREATE, reported by INJECT and skipped by TRY_INJECT.
+	const auto cultureName = cultureDefinition.name;
+	const auto operation = cultureDefinition.operation;
+	if (const auto& existingDefinition = cultureDefinitions.find(cultureName); existingDefinition != cultureDefinitions.end())
+		injectCultureDefinition(existingDefinition->second, cultureDefinition);
+	else if (operation == Operation::InjectOrCreate)
+	{
+		materializeCultureDefinition(cultureDefinition);
+		cultureDefinitions.emplace(cultureName, std::move(cultureDefinition));
+	}
+	else if (operation == Operation::Inject)
+		Log(LogLevel::Warning) << toString(operation) << " requested for missing culture definition " << cultureName << ".";
+}
+
+void mappers::CultureDefinitionLoader::replaceDefinition(CultureDef cultureDefinition)
+{
+	// Over an existing definition. A missing one is reported by REPLACE and skipped by TRY_REPLACE.
+	const auto cultureName = cultureDefinition.name;
+	const auto operation = cultureDefinition.operation;
+	if (const auto& existingDefinition = cultureDefinitions.find(cultureName); existingDefinition != cultureDefinitions.end())
+	{
+		materializeCultureDefinition(cultureDefinition);
+		existingDefinition->second = std::move(cultureDefinition);
+	}
+	else if (operation == Operation::Replace)
+		Log(LogLevel::Warning) << toString(operation) << " requested for missing culture definition " << cultureName << ".";
 }
 
 void mappers::CultureDefinitionLoader::loadDefinitions(const commonItems::ModFilesystem& modFS)

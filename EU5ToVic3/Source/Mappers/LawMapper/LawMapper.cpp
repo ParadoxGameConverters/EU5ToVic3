@@ -64,52 +64,24 @@ std::optional<std::string> mappers::LawMapper::grantLawFromGroup(const std::stri
 	if (!lawGroups.contains(lawGroup) || !country.getSourceCountry())
 		return std::nullopt;
 
-	// prep all needed. A country without a government type (modded, broken) still has laws and policies to vote with.
-	const auto& government = country.getSourceCountry()->getGovernmentType();
-	const auto& elements = country.getSourceCountry()->getGovernmentElements();
 	const auto& existingLaws = country.getProcessedData().laws;
 	const auto& existingTechs = country.getProcessedData().techs;
+	const auto& groupLaws = lawGroups.at(lawGroup);
+
+	// do we already have a law from this group? If so bail on everything!
+	if (std::ranges::any_of(groupLaws | std::views::keys, [&existingLaws](const auto& lawName) {
+			 return existingLaws.contains(lawName);
+		 }))
+		return std::nullopt;
 
 	std::map<std::string, std::pair<double, double>> lawScores; // how strong selections are these laws. Law -> pair<score, progressiveness>.
 	std::set<std::string> nonBlockedLaws;								// these laws are *not* a match but are not blocked. Used for fallbacks.
+	scoreLaws(groupLaws, country, lawScores, nonBlockedLaws);
 
-	// Roll through all laws and look for all matches - how well they fit.
-	for (const auto& [lawName, lawMapping]: lawGroups.at(lawGroup))
-	{
-		// do we already have a law from this group? If so bail on everything!
-		if (existingLaws.contains(lawName))
-			return std::nullopt;
-
-		if (!laws.contains(lawName))
-		{
-			Log(LogLevel::Warning) << "We're trying to map to law: " << lawName << " that has no definition! Skipping.";
-			continue;
-		}
-
-		if (lawMapping.isOldWorldOnly() && !country.getProcessedData().oldWorld)
-			continue;
-		if (!isLawVisible(lawMapping, country))
-			continue;
-
-		const auto score = lawMapping.getScore(government, elements);
-		if (score > 0) // can't place laws with 0 score since they may be nominally incompatible with our country (monarchy instead of republic etc).
-			lawScores.emplace(lawName, std::pair{score, laws.at(lawName).progressiveness});
-		else if (score == 0.0 && !isLawBlocked(lawName, existingLaws, existingTechs))
-			nonBlockedLaws.emplace(lawName); // we can use these is push comes to shove.
-	}
-
-	// then sort the lawScores, highest match first.
-	const auto sortedLaws = sortLaws(lawScores);
-
-	// iterating through these, go to first law that doesn't block and return that.
-	for (const auto& lawName: sortedLaws)
-	{
-		if (isLawBlocked(lawName, existingLaws, existingTechs))
-			continue;
-
-		// we found a match.
-		return lawName;
-	}
+	// then sort the lawScores, highest match first, and go to the first law that doesn't block.
+	for (const auto& lawName: sortLaws(lawScores))
+		if (!isLawBlocked(lawName, existingLaws, existingTechs))
+			return lawName;
 
 	// failing all, well, look to "unselections" - laws that don't match at all but that aren't technically forbidden.
 	// We pick the cheapest one: one that needs no institution if at all possible, and the least progressive of those. A too progressive law
@@ -122,6 +94,37 @@ std::optional<std::string> mappers::LawMapper::grantLawFromGroup(const std::stri
 	return std::nullopt;
 }
 
+void mappers::LawMapper::scoreLaws(const Laws& groupLaws,
+	 const V3::Country& country,
+	 std::map<std::string, std::pair<double, double>>& lawScores,
+	 std::set<std::string>& nonBlockedLaws) const
+{
+	// A country without a government type (modded, broken) still has laws and policies to vote with.
+	const auto& government = country.getSourceCountry()->getGovernmentType();
+	const auto& elements = country.getSourceCountry()->getGovernmentElements();
+	const auto& existingLaws = country.getProcessedData().laws;
+	const auto& existingTechs = country.getProcessedData().techs;
+
+	for (const auto& [lawName, lawMapping]: groupLaws)
+	{
+		if (!laws.contains(lawName))
+		{
+			Log(LogLevel::Warning) << "We're trying to map to law: " << lawName << " that has no definition! Skipping.";
+			continue;
+		}
+		if (lawMapping.isOldWorldOnly() && !country.getProcessedData().oldWorld)
+			continue;
+		if (!isLawVisible(lawMapping, country))
+			continue;
+
+		const auto score = lawMapping.getScore(government, elements);
+		if (score > 0) // can't place laws with 0 score since they may be nominally incompatible with our country (monarchy instead of republic etc).
+			lawScores.emplace(lawName, std::pair{score, laws.at(lawName).progressiveness});
+		else if (score == 0.0 && !isLawBlocked(lawName, existingLaws, existingTechs))
+			nonBlockedLaws.emplace(lawName); // we can use these is push comes to shove.
+	}
+}
+
 bool mappers::LawMapper::canGrantLaw(const std::string& lawName, const V3::Country& country) const
 {
 	return laws.contains(lawName) && !isLawBlocked(lawName, country.getProcessedData().laws, country.getProcessedData().techs);
@@ -130,7 +133,11 @@ bool mappers::LawMapper::canGrantLaw(const std::string& lawName, const V3::Count
 bool mappers::LawMapper::isLawBlocked(const std::string& lawName, const std::set<std::string>& existingLaws, const std::set<std::string>& existingTechs) const
 {
 	const auto& law = laws.at(lawName);
+	return isBlockedByExistingLaws(lawName, law, existingLaws) || !requirementsMet(law, existingLaws, existingTechs);
+}
 
+bool mappers::LawMapper::isBlockedByExistingLaws(const std::string& lawName, const V3::Law& law, const std::set<std::string>& existingLaws) const
+{
 	// Blocking goes both ways. Private schools disallow state religion, but state religion doesn't say it disallows private schools,
 	// so a church and state law coming after education must look at what education already has.
 	for (const auto& existingLaw: existingLaws)
@@ -140,7 +147,11 @@ bool mappers::LawMapper::isLawBlocked(const std::string& lawName, const std::set
 		if (const auto& existing = laws.find(existingLaw); existing != laws.end() && existing->second.blockingLaws.contains(lawName))
 			return true;
 	}
+	return false;
+}
 
+bool mappers::LawMapper::requirementsMet(const V3::Law& law, const std::set<std::string>& existingLaws, const std::set<std::string>& existingTechs) const
+{
 	// unlocking_laws from our own group are about enacting a law in-game (legacy slavery only comes after the slave trade). At game start
 	// we set laws, we don't enact them, and a group holds one law only, so those can never be met and don't count. Counting them would
 	// keep legacy slavery from everyone.
@@ -148,34 +159,16 @@ bool mappers::LawMapper::isLawBlocked(const std::string& lawName, const std::set
 	for (const auto& requiredLaw: law.requiredLaws)
 		if (!laws.contains(requiredLaw) || laws.at(requiredLaw).group != law.group)
 			requiredLaws.emplace(requiredLaw);
-	if (!requiredLaws.empty())
-	{
-		const bool match = std::ranges::any_of(requiredLaws.begin(), requiredLaws.end(), [existingLaws](const auto& law) {
-			return existingLaws.contains(law);
-		});
-		if (!match)
-			return true;
-	}
 
-	if (!law.requiredLawsOr.empty())
-	{
-		const bool match = std::ranges::any_of(law.requiredLawsOr.begin(), law.requiredLawsOr.end(), [existingLaws](const auto& law) {
-			return existingLaws.contains(law);
-		});
-		if (!match)
-			return true;
-	}
+	return holdsAnyOf(existingLaws, requiredLaws) && holdsAnyOf(existingLaws, law.requiredLawsOr) && holdsAnyOf(existingTechs, law.requiredTechs);
+}
 
-	if (!law.requiredTechs.empty())
-	{
-		const bool match = std::ranges::any_of(law.requiredTechs.begin(), law.requiredTechs.end(), [existingTechs](const auto& tech) {
-			return existingTechs.contains(tech);
-		});
-		if (!match)
-			return true;
-	}
-
-	return false;
+bool mappers::LawMapper::holdsAnyOf(const std::set<std::string>& held, const std::set<std::string>& required)
+{
+	// Nothing required is met by anything.
+	return required.empty() || std::ranges::any_of(required, [&held](const auto& item) {
+		return held.contains(item);
+	});
 }
 
 bool mappers::LawMapper::isLawVisible(const LawMapping& lawMapping, const V3::Country& country)

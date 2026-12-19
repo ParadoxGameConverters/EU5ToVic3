@@ -26,6 +26,9 @@ class NameListMapper: commonItems::parser
   private:
 	void registerKeys();
 
+	using Listing = const std::set<std::string>& (NameListMapping::*)() const;
+	[[nodiscard]] std::optional<NameListMapping> findListing(const std::string& key, Listing listing) const;
+
 	std::vector<NameListMapping> mappings;
 };
 } // namespace mappers
