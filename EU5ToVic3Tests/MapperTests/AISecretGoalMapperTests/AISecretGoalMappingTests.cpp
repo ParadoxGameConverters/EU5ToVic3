@@ -54,6 +54,13 @@ V3::ClayManager prepClayManager()
 
 	return clayManager;
 }
+
+mappers::AISecretGoalMapping makeMapping(const std::string& rules)
+{
+	std::stringstream input(rules);
+	return mappers::AISecretGoalMapping(input);
+}
+
 } // namespace
 
 TEST(Mappers_AISecretGoalMappingTests, blankMappingReturnsTrue)
@@ -401,4 +408,199 @@ TEST(Mappers_AISecretGoalMappingTests, failOnGovernmentFormDifferent)
 	const auto& clayManager = prepClayManager();
 
 	EXPECT_FALSE(mapping.matchGoal(*country, *target, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, capitalCanBeMatchedByItsRegion)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+
+	EXPECT_TRUE(makeMapping("capital = region_a").matchGoal(*country, *target, clayManager));
+	EXPECT_FALSE(makeMapping("capital = region_c").matchGoal(*country, *target, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, countryWithoutCapitalFailsCapitalFilters)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+	auto data = country->getProcessedData();
+	data.capitalStateName.clear();
+	country->setProcessedData(data);
+
+	EXPECT_FALSE(makeMapping("capital = region_a").matchGoal(*country, *target, clayManager));
+	EXPECT_FALSE(makeMapping("target_capital = region_a").matchGoal(*target, *country, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, capitalsInDifferentSuperRegionsMatchDiffRegion)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+	auto data = target->getProcessedData();
+	data.capitalStateName = "STATE_TEST_LAND4";
+	target->setProcessedData(data);
+
+	EXPECT_TRUE(makeMapping("target_capital_diff_region = yes").matchGoal(*country, *target, clayManager));
+	EXPECT_FALSE(makeMapping("target_capital_diff_region = no").matchGoal(*country, *target, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, capitalWithoutSuperRegionFailsDiffRegionEitherWay)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+	auto data = target->getProcessedData();
+	data.capitalStateName = "STATE_NOWHERE";
+	target->setProcessedData(data);
+
+	EXPECT_FALSE(makeMapping("target_capital_diff_region = yes").matchGoal(*country, *target, clayManager));
+	EXPECT_FALSE(makeMapping("target_capital_diff_region = no").matchGoal(*country, *target, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, missingCapitalFailsDiffRegionEitherWay)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+	auto data = target->getProcessedData();
+	data.capitalStateName.clear();
+	target->setProcessedData(data);
+
+	EXPECT_FALSE(makeMapping("target_capital_diff_region = yes").matchGoal(*country, *target, clayManager));
+	EXPECT_FALSE(makeMapping("target_capital_diff_region = no").matchGoal(*country, *target, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, rankBoundsMustBothHold)
+{
+	const auto& [country, target] = prepCountries(); // city_state against hegemony: the target is 5 tiers above.
+	const auto& clayManager = prepClayManager();
+
+	EXPECT_TRUE(makeMapping("target_rank_leq = 5 target_rank_geq = 5").matchGoal(*country, *target, clayManager));
+	EXPECT_FALSE(makeMapping("target_rank_leq = 5 target_rank_geq = 6").matchGoal(*country, *target, clayManager));
+	EXPECT_FALSE(makeMapping("target_rank_leq = 4 target_rank_geq = 0").matchGoal(*country, *target, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, rankDifferenceIsNegativeForLesserTargets)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+
+	EXPECT_TRUE(makeMapping("target_rank_leq = -5").matchGoal(*target, *country, clayManager));
+	EXPECT_FALSE(makeMapping("target_rank_geq = -4").matchGoal(*target, *country, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, unknownTierFailsRankFiltersEitherWay)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+	auto data = target->getProcessedData();
+	data.tier.clear();
+	target->setProcessedData(data);
+
+	EXPECT_FALSE(makeMapping("target_rank_leq = 10").matchGoal(*country, *target, clayManager));
+	EXPECT_FALSE(makeMapping("target_rank_geq = -10").matchGoal(*country, *target, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, subjectOfAnotherOverlordMatchesTargetSubjectNo)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+	auto data = target->getProcessedData();
+	data.overlordTag = "XXX";
+	target->setProcessedData(data);
+
+	EXPECT_TRUE(makeMapping("target_subject = no").matchGoal(*country, *target, clayManager));
+	EXPECT_FALSE(makeMapping("target_subject = yes").matchGoal(*country, *target, clayManager));
+	EXPECT_TRUE(makeMapping("target_overlord = no").matchGoal(*target, *country, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, countryWithoutOverlordFailsOverlordFiltersEitherWay)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+	auto data = target->getProcessedData();
+	data.overlordTag.clear();
+	target->setProcessedData(data);
+
+	EXPECT_FALSE(makeMapping("target_subject = yes").matchGoal(*country, *target, clayManager));
+	EXPECT_FALSE(makeMapping("target_subject = no").matchGoal(*country, *target, clayManager));
+	EXPECT_FALSE(makeMapping("target_overlord = yes").matchGoal(*target, *country, clayManager));
+	EXPECT_FALSE(makeMapping("target_overlord = no").matchGoal(*target, *country, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, nonRivalMatchesTargetIsRivalNo)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+
+	EXPECT_TRUE(makeMapping("target_is_rival = no").matchGoal(*target, *country, clayManager));
+	EXPECT_FALSE(makeMapping("target_is_rival = yes").matchGoal(*target, *country, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, countryWithoutEU5SourceFailsGreatPowerFiltersEitherWay)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+	const auto sourceless = std::make_shared<V3::Country>();
+
+	EXPECT_FALSE(makeMapping("gp = yes").matchGoal(*sourceless, *target, clayManager));
+	EXPECT_FALSE(makeMapping("gp = no").matchGoal(*sourceless, *target, clayManager));
+	EXPECT_FALSE(makeMapping("target_gp = yes").matchGoal(*country, *sourceless, clayManager));
+	EXPECT_FALSE(makeMapping("target_gp = no").matchGoal(*country, *sourceless, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, unclaimedTargetMatchesClaimFiltersSetToNo)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+
+	EXPECT_TRUE(makeMapping("target_is_claimed = no").matchGoal(*target, *country, clayManager));
+	EXPECT_FALSE(makeMapping("target_is_claimed = yes").matchGoal(*target, *country, clayManager));
+	EXPECT_TRUE(makeMapping("target_is_claimed_by_rival = no").matchGoal(*target, *country, clayManager));
+	EXPECT_FALSE(makeMapping("target_is_claimed_by_rival = yes").matchGoal(*target, *country, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, claimsOnAnyOfTheTargetsSubStatesCount)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+	auto bigTarget = std::make_shared<V3::Country>();
+	bigTarget->addSubState(std::make_shared<V3::SubState>());
+	const auto claimedSubState = std::make_shared<V3::SubState>();
+	claimedSubState->addClaim("TAG");
+	claimedSubState->addClaim("TAT");
+	bigTarget->addSubState(claimedSubState);
+
+	EXPECT_TRUE(makeMapping("target_is_claimed = yes").matchGoal(*country, *bigTarget, clayManager));
+	EXPECT_TRUE(makeMapping("target_is_claimed_by_rival = yes").matchGoal(*country, *bigTarget, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, bothClaimFiltersMustHold)
+{
+	const auto& [country, target] = prepCountries(); // TAG and its rival TAT both claim the target.
+	const auto& clayManager = prepClayManager();
+
+	EXPECT_TRUE(makeMapping("target_is_claimed = yes target_is_claimed_by_rival = yes").matchGoal(*country, *target, clayManager));
+	EXPECT_FALSE(makeMapping("target_is_claimed = yes target_is_claimed_by_rival = no").matchGoal(*country, *target, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, allRepublicsShareOneGovernmentForm)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+	auto data = target->getProcessedData();
+	data.laws = {"law_parliamentary_republic"};
+	target->setProcessedData(data);
+
+	EXPECT_TRUE(makeMapping("gov_form_diff = no").matchGoal(*country, *target, clayManager));
+	EXPECT_FALSE(makeMapping("gov_form_diff = yes").matchGoal(*country, *target, clayManager));
+}
+
+TEST(Mappers_AISecretGoalMappingTests, countryWithoutGovernmentLawFailsGovFormDiffEitherWay)
+{
+	const auto& [country, target] = prepCountries();
+	const auto& clayManager = prepClayManager();
+	auto data = target->getProcessedData();
+	data.laws = {"law_serfdom"};
+	target->setProcessedData(data);
+
+	EXPECT_FALSE(makeMapping("gov_form_diff = yes").matchGoal(*country, *target, clayManager));
+	EXPECT_FALSE(makeMapping("gov_form_diff = no").matchGoal(*country, *target, clayManager));
 }
