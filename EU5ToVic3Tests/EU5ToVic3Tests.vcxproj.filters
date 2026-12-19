@@ -556,6 +556,9 @@
     <ClCompile Include="MapperTests\AIStrategyMapperTests\AIStrategyMapperTests.cpp">
       <Filter>MapperTests\AIStrategyMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\AIStrategyMapperTests\AIStrategyMappingTests.cpp">
+      <Filter>MapperTests\AIStrategyMapperTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\AISecretGoalMapperTests\AISecretGoalMapperTests.cpp">
       <Filter>MapperTests\AISecretGoalMapperTests</Filter>
     </ClCompile>

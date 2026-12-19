@@ -22,6 +22,11 @@ class AIStrategyMapping: commonItems::parser
   private:
 	void registerKeys();
 
+	[[nodiscard]] int lawScore(const V3::Country& country) const;
+	[[nodiscard]] int capitalScore(const V3::Country& country, const V3::ClayManager& clayManager) const;
+	[[nodiscard]] int standingScore(const V3::Country& country) const;
+	[[nodiscard]] int societalValueScore(const V3::Country& country) const;
+
 	parser lawsParser;
 	parser capitalParser;
 	parser valuesParser;
@@ -29,10 +34,10 @@ class AIStrategyMapping: commonItems::parser
 	std::map<std::string, int> laws;
 	std::map<std::string, int> capitalRegions;
 	std::map<std::string, int> values; // EU5 societal value leanings: serfdom, free_subjects...
-	int gp = 0;
-	int notGP = 0;
-	int hremperor = 0;
-	int cemperor = 0;
+	std::optional<int> gp;
+	std::optional<int> notGP;
+	std::optional<int> hremperor;
+	std::optional<int> cemperor;
 	bool override = false;
 };
 } // namespace mappers
