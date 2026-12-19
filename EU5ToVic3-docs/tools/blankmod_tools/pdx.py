@@ -109,11 +109,8 @@ def norm_prov(p):
 
 
 def load_state_regions(root=V3):
-    """
-    Read every state region into a dict by state name.
-
-    {STATE: {'file', 'id', 'provinces': [...], 'impassable': [...], 'items': parsed}}
-    """
+    """Read every state region into a dict by state name."""
+    # {STATE: {'file', 'id', 'provinces': [...], 'impassable': [...], 'items': parsed}}
     out = {}
     for f in txt_files(root, os.path.join("map_data", "state_regions")):
         for k, _, v in parse_file(f):
