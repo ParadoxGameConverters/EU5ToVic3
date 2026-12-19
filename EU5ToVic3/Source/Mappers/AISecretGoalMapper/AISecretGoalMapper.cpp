@@ -2,29 +2,7 @@
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
-#include <ranges>
-
-namespace
-{
-std::vector<std::string> sortMap(const std::map<std::string, int>& theMap)
-{
-	std::vector<std::string> sorted;
-
-	std::vector<std::pair<std::string, int>> pairs;
-	for (const auto& theElement: theMap)
-		pairs.emplace_back(theElement);
-
-	std::sort(pairs.begin(), pairs.end(), [=](const std::pair<std::string, int>& a, const std::pair<std::string, int>& b) {
-		return a.second > b.second;
-	});
-
-	for (const auto& tag: pairs | std::views::keys)
-		sorted.emplace_back(tag);
-
-	return sorted;
-}
-} // namespace
-
+#include "SortMap.h"
 
 void mappers::AISecretGoalMapper::loadMappingRules(const std::filesystem::path& filePath)
 {
@@ -66,6 +44,6 @@ std::optional<std::string> mappers::AISecretGoalMapper::matchSecretGoal(const V3
 	if (goalValues.empty())
 		return std::nullopt;
 
-	auto sorted = sortMap(goalValues);
+	auto sorted = helpers::sortMap(goalValues);
 	return *sorted.begin();
 }

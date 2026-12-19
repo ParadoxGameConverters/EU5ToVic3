@@ -1,6 +1,7 @@
 #include "TechValues.h"
 #include "CountryManager/EU5Country.h"
 #include "PoliticalManager/Country/Country.h"
+#include "SortMap.h"
 #include <algorithm>
 #include <ranges>
 
@@ -30,27 +31,9 @@ void V3::TechValues::gatherScores(const std::map<std::string, std::shared_ptr<Co
 
 void V3::TechValues::calculateOrders()
 {
-	productionOrder = sortMap(productionScores);
-	militaryOrder = sortMap(militaryScores);
-	societyOrder = sortMap(societyScores);
-}
-
-std::vector<std::string> V3::TechValues::sortMap(const std::map<std::string, double>& theMap)
-{
-	std::vector<std::string> sorted;
-
-	std::vector<std::pair<std::string, double>> pairs;
-	for (const auto& theElement: theMap)
-		pairs.emplace_back(theElement);
-
-	std::sort(pairs.begin(), pairs.end(), [=](const std::pair<std::string, double>& a, const std::pair<std::string, double>& b) {
-		return a.second < b.second;
-	});
-
-	for (const auto& tag: pairs | std::views::keys)
-		sorted.emplace_back(tag);
-
-	return sorted;
+	productionOrder = helpers::sortMap(productionScores, std::ranges::less{});
+	militaryOrder = helpers::sortMap(militaryScores, std::ranges::less{});
+	societyOrder = helpers::sortMap(societyScores, std::ranges::less{});
 }
 
 bool V3::TechValues::isValidCountryForTechConversion(const Country& country)

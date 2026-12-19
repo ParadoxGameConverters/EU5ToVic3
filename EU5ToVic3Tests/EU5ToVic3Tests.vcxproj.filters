@@ -136,6 +136,9 @@
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp">
       <Filter>ConfigurationTests</Filter>
     </ClCompile>
+    <ClCompile Include="HelperTests\SortMapTests.cpp">
+      <Filter>HelperTests</Filter>
+    </ClCompile>
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest_main.cc" />
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest-all.cc" />
     <ClCompile Include="..\commonItems\external\googletest\googlemock\src\gmock-all.cc" />
@@ -770,6 +773,9 @@
     </Filter>
     <Filter Include="TestFiles\vic3installation\binaries">
       <UniqueIdentifier>{bb4c744f-0ceb-4396-824a-07eb7999a3e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="HelperTests">
+      <UniqueIdentifier>{bced36cd-6faa-4dc3-9e28-f0b73511ec75}</UniqueIdentifier>
     </Filter>
     <Filter Include="ConfigurationTests">
       <UniqueIdentifier>{78e10c95-9667-48a4-9ed5-2143ad121ebe}</UniqueIdentifier>
