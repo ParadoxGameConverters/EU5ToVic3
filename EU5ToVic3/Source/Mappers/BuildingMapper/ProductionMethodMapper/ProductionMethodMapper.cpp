@@ -28,8 +28,14 @@ void mappers::ProductionMethodMapper::registerKeys()
 		ProductionMethodMapping PMMapping;
 		PMMapping.loadRules(theStream);
 
-		// Gov Admins are special, leave them out
-		if (buildingName != "building_government_administration")
+		// Government administrations aren't walked like the rest: EconomyManager picks theirs by the bureaucracy it brings, and a rule
+		// only says how far up it may go.
+		if (buildingName == "building_government_administration")
+		{
+			if (!PMMapping.getRules().empty())
+				administrationCap = PMMapping.getRules().front().pm;
+		}
+		else
 			buildingToRules.emplace(buildingName, PMMapping.getRules());
 	});
 }

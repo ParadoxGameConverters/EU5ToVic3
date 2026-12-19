@@ -1,1 +1,4 @@
-# all basic
+# all basic, administrations up to horizontal drawer cabinets
+building_government_administration = {
+	pm = { name = pm_horizontal_drawer_cabinets }
+}
