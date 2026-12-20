@@ -61,12 +61,15 @@ argentine_colony = {
 	split_name = "$PARENT$-Platinean"
 }
 africa_colony = {
-	region = region_west_africa region = region_equatorial_africa region = region_east_africa region = region_horn_of_africa region = region_southern_africa
+	region = region_west_africa region = region_equatorial_africa region = region_east_africa region = region_southern_africa
+	# Sudan south of Egypt: Vic3 files it in region_nile_basin, with Egypt.
+	region = STATE_DARFUR region = STATE_KORDOFAN region = STATE_BLUE_NILE region = STATE_EQUATORIA
 	alone_name = "Neo-African"
 	split_name = "$PARENT$-African"
 }
 caribbean_colony = {
-	region = region_caribbean
+	# Bermuda is in Vic3's old new england, but it's an island colony like these. Caribbean comes first, so it wins.
+	region = region_caribbean region = STATE_BERMUDA
 	alone_name = "West Indian"
 	split_name = "$PARENT$-Caraibic"
 }
