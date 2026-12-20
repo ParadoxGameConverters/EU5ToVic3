@@ -107,19 +107,19 @@ std::set<std::string> mappers::CharacterTraitMapper::getSkillTraits(const EU5::C
 	return traits;
 }
 
-std::optional<std::string> mappers::CharacterTraitMapper::matchLeaderSkill(const std::string& leaderType, const std::vector<int>& skills) const
+std::optional<std::string> mappers::CharacterTraitMapper::matchLeaderSkill(const std::string& leaderType, const std::vector<int>& theSkills) const
 {
 	if (leaderType == "general")
 		for (const auto& mapping: generals)
-			if (const auto& match = mapping.matchTrait(skills); match)
+			if (const auto& match = mapping.matchTrait(theSkills); match)
 				return match;
 	if (leaderType == "admiral")
 		for (const auto& mapping: admirals)
-			if (const auto& match = mapping.matchTrait(skills); match)
+			if (const auto& match = mapping.matchTrait(theSkills); match)
 				return match;
 	if (leaderType == "ruler")
 		for (const auto& mapping: rulers)
-			if (const auto& match = mapping.matchTrait(skills); match)
+			if (const auto& match = mapping.matchTrait(theSkills); match)
 				return match;
 	return std::nullopt;
 }

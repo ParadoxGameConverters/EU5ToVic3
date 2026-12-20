@@ -28,7 +28,7 @@ class CharacterTraitMapper: commonItems::parser
 
   private:
 	void registerKeys();
-	[[nodiscard]] std::optional<std::string> matchLeaderSkill(const std::string& leaderType, const std::vector<int>& skills) const;
+	[[nodiscard]] std::optional<std::string> matchLeaderSkill(const std::string& leaderType, const std::vector<int>& theSkills) const;
 	[[nodiscard]] static std::string pickBySeed(const std::set<std::string>& traits, int seed);
 
 
