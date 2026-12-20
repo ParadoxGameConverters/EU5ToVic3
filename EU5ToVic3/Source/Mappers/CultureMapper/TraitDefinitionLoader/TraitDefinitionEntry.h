@@ -10,7 +10,7 @@ class TraitDefinitionEntry: commonItems::parser
   public:
 	explicit TraitDefinitionEntry(std::istream& theStream);
 
-	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::foundScalar; // Did a mod give a lone value (trait = yes) where the block should be?
 	using commonItems::parser::getScalar;
 
 	[[nodiscard]] const auto& getTraitDef() const { return traitDef; }
