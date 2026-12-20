@@ -145,9 +145,6 @@
     <Filter Include="Mappers\CountryTierMapper">
       <UniqueIdentifier>{f8033d95-0ad7-4b36-a78d-388cc93246c1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Mappers\CoASubstitutionMapper">
-      <UniqueIdentifier>{afade4fe-e737-41e5-88e4-6f5ac53c76de}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Mappers\CultureMapper">
       <UniqueIdentifier>{bb40b25e-2d56-4371-9171-0af4f5347637}</UniqueIdentifier>
     </Filter>
@@ -852,12 +849,6 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapping.cpp">
       <Filter>Mappers\CountryTierMapper</Filter>
-    </ClCompile>
-    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapper.cpp">
-      <Filter>Mappers\CoASubstitutionMapper</Filter>
-    </ClCompile>
-    <ClCompile Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapping.cpp">
-      <Filter>Mappers\CoASubstitutionMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapper.cpp">
       <Filter>Mappers\TechSetupMapper</Filter>
@@ -1617,12 +1608,6 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapping.h">
       <Filter>Mappers\CountryTierMapper</Filter>
-    </ClInclude>
-    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapper.h">
-      <Filter>Mappers\CoASubstitutionMapper</Filter>
-    </ClInclude>
-    <ClInclude Include="..\EU5ToVic3\Source\Mappers\CoASubstitutionMapper\CoASubstitutionMapping.h">
-      <Filter>Mappers\CoASubstitutionMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapper.h">
       <Filter>Mappers\TechSetupMapper</Filter>

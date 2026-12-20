@@ -6,6 +6,8 @@
 #include "FlagNameLoader/FlagNameLoader.h"
 #include "Log.h"
 #include "PoliticalManager/Country/Country.h"
+#include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <numeric>
 #include <ranges>
@@ -173,22 +175,13 @@ int V3::FlagCrafter::addOverlordCantons(const std::map<std::string, std::shared_
 void V3::FlagCrafter::reportTextures() const
 {
 	Log(LogLevel::Info) << "<> Wrote up " << coatsOfArms.size() << " coats of arms. EU5 textures Vic3 lacks: " << renamedTextures
-							  << " are Vic3's own under another extension, " << copiedTextures << " come along from EU5, " << substitutedTextures
-							  << " got a stand-in from coa_substitutions.txt, " << fallbackTextures << " had none and fell back to a plain one. " << convertedColors
+							  << " are Vic3's own under another extension, " << copiedTextures << " come along from EU5, " << namedTextures
+							  << " got a Vic3 one sharing a word of their name, " << fallbackTextures << " had none and fell back to a plain one. " << convertedColors
 							  << " colors spelled out as rgb.";
 	if (fallbackTextures > 0)
-		Log(LogLevel::Warning) << fallbackTextures
-									  << " EU5 textures are in neither Vic3, EU5 nor coa_substitutions.txt. Coats of arms that use them got plain stand-ins.";
-}
-
-void V3::FlagCrafter::loadSubstitutionRules(const std::filesystem::path& filePath)
-{
-	coaSubstitutionMapper.loadMappingRules(filePath);
-}
-
-void V3::FlagCrafter::loadSubstitutionRules(std::istream& theStream)
-{
-	coaSubstitutionMapper.loadMappingRules(theStream);
+		Log(LogLevel::Warning)
+			 << fallbackTextures
+			 << " EU5 textures are in neither Vic3 nor EU5, and share no word with a Vic3 one. Coats of arms that use them got plain stand-ins.";
 }
 
 bool V3::FlagCrafter::tryAssigningFlagViaValue(const std::shared_ptr<Country>& country, const std::string& value) const
@@ -548,8 +541,7 @@ V3::CoatOfArms V3::FlagCrafter::translateCoA(const EU5::CoatOfArms& eu5CoA,
 		else
 		{
 			Log(LogLevel::Debug) << "EU5 coat of arms " << eu5Key << " has pattern " << eu5CoA.getPattern()
-										<< " that neither Vic3 nor the EU5 installation has, and coa_substitutions.txt doesn't know. Using " << getFallbackPattern()
-										<< ".";
+										<< " that neither Vic3 nor the EU5 installation has, nor a Vic3 one by name. Using " << getFallbackPattern() << ".";
 			coa.pattern = getFallbackPattern();
 		}
 	}
@@ -611,8 +603,7 @@ void V3::FlagCrafter::translateEmblem(const EU5::Emblem& eu5Emblem,
 	else if (const auto& fallbackEmblem = getFallbackEmblem(); fallbackEmblem)
 	{
 		Log(LogLevel::Debug) << "EU5 coat of arms " << eu5Key << " has emblem " << eu5Emblem.getTexture()
-									<< " that neither Vic3 nor the EU5 installation has, and coa_substitutions.txt doesn't know. Drawing " << *fallbackEmblem
-									<< " instead.";
+									<< " that neither Vic3 nor the EU5 installation has, nor a Vic3 one by name. Drawing " << *fallbackEmblem << " instead.";
 		emblem.texture = *fallbackEmblem;
 		if (folder == "textured_emblems")
 		{
@@ -682,21 +673,61 @@ std::optional<std::string> V3::FlagCrafter::translateTexture(const std::string& 
 			return resolved;
 		}
 
-	// Someone picked a Vic3 stand-in for it.
-	if (const auto& substitute = coaSubstitutionMapper.getVic3Texture(folder, texture); substitute)
+	// A Vic3 one by the same word: ce_mymod_lion_passant.dds draws ce_lion.dds.
+	if (const auto& named = findTextureByName(folder, texture); named)
 	{
-		if (const auto& known = findKnownTexture(folder, *substitute); known)
-		{
-			++substitutedTextures;
-			resolved = known;
-			return resolved;
-		}
-		Log(LogLevel::Warning) << "coa_substitutions.txt swaps " << folder << " " << texture << " for " << *substitute
-									  << ", which Vic3 doesn't have. Check the file, ignoring that line.";
+		++namedTextures;
+		Log(LogLevel::Debug) << "EU5 " << folder << " " << texture << " is in neither Vic3 nor EU5. Drawing " << named->first << ", which shares \""
+									<< named->second << "\".";
+		resolved = named->first;
+		return resolved;
 	}
 
 	++fallbackTextures;
 	return std::nullopt;
+}
+
+std::optional<std::pair<std::string, std::string>> V3::FlagCrafter::findTextureByName(const std::string& folder, const std::string& texture) const
+{
+	// The longest word of the name decides, and of the Vic3 textures that have it, the shortest name is the plainest (ce_lion before
+	// ce_lion_rampant). Returns the texture and the word.
+	const auto& knownItr = knownTextures.find(folder);
+	if (knownItr == knownTextures.end())
+		return std::nullopt;
+	auto words = getNameWords(texture);
+	std::ranges::stable_sort(words, [](const std::string& lhs, const std::string& rhs) {
+		return lhs.size() > rhs.size();
+	});
+	for (const auto& word: words)
+	{
+		std::optional<std::string> best;
+		for (const auto& known: knownItr->second)
+		{
+			if (best && known.size() >= best->size())
+				continue;
+			if (const auto& knownWords = getNameWords(known); std::ranges::find(knownWords, word) != knownWords.end())
+				best = known;
+		}
+		if (best)
+			return std::make_pair(*best, word);
+	}
+	return std::nullopt;
+}
+
+std::vector<std::string> V3::FlagCrafter::getNameWords(const std::string& texture)
+{
+	// ce_eu5_lion_passant_02.dds -> eu5, lion, passant. The kind prefix, numbers and two-letter bits say nothing about the picture.
+	std::vector<std::string> words;
+	for (const auto& part: std::filesystem::path(texture).stem().string() | std::views::split('_'))
+	{
+		std::string word(part.begin(), part.end());
+		if (word.size() < 3 || word == "pattern" || std::ranges::all_of(word, [](const unsigned char c) {
+				 return std::isdigit(c);
+			 }))
+			continue;
+		words.emplace_back(word);
+	}
+	return words;
 }
 
 std::optional<std::string> V3::FlagCrafter::translateColor(const std::string& color, const commonItems::Color::Factory& eu5ColorFactory)

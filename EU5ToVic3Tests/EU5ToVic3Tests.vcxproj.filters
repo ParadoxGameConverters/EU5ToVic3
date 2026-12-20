@@ -466,12 +466,6 @@
     <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMappingTests.cpp">
       <Filter>MapperTests\CountryTierMapperTests</Filter>
     </ClCompile>
-    <ClCompile Include="MapperTests\CoASubstitutionMapperTests\CoASubstitutionMapperTests.cpp">
-      <Filter>MapperTests\CoASubstitutionMapperTests</Filter>
-    </ClCompile>
-    <ClCompile Include="MapperTests\CoASubstitutionMapperTests\CoASubstitutionMappingTests.cpp">
-      <Filter>MapperTests\CoASubstitutionMapperTests</Filter>
-    </ClCompile>
     <ClCompile Include="MapperTests\TechSetupMapperTests\TechSetupMapperTests.cpp">
       <Filter>MapperTests\TechSetupMapperTests</Filter>
     </ClCompile>
@@ -1092,9 +1086,6 @@
     <Filter Include="MapperTests\CountryTierMapperTests">
       <UniqueIdentifier>{915497d0-8091-40ed-b17f-73c31d97b30f}</UniqueIdentifier>
     </Filter>
-    <Filter Include="MapperTests\CoASubstitutionMapperTests">
-      <UniqueIdentifier>{6e5dce6b-e156-4745-8eae-a04830a39bd3}</UniqueIdentifier>
-    </Filter>
     <Filter Include="MapperTests\CultureMapperTests">
       <UniqueIdentifier>{c281e033-efcf-441e-89bd-8b35fec9c2b4}</UniqueIdentifier>
     </Filter>
@@ -1307,7 +1298,7 @@
     <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\common\coat_of_arms\coat_of_arms\00_test_coas.txt">
       <Filter>TestFiles\eu5installation\game\main_menu\common\coat_of_arms\coat_of_arms</Filter>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\vic3installation\game\gfx\coat_of_arms\textured_emblems\te_vic3_only.dds">
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\gfx\coat_of_arms\textured_emblems\te_vic3_scroll.dds">
       <Filter>TestFiles\vic3installation\game\gfx\coat_of_arms\textured_emblems</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\gfx\coat_of_arms\patterns\pattern_vertical_split_01.tga">
@@ -1328,7 +1319,7 @@
     <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns\pattern_solid.dds">
       <Filter>TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\patterns</Filter>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems\ce_eu5_only.dds">
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems\ce_eu5_lion_passant.dds">
       <Filter>TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\eu5installation\game\main_menu\gfx\coat_of_arms\colored_emblems\ce_lion.dds">
@@ -1563,9 +1554,6 @@
       <Filter>TestFiles\vic3installation\game\common\history\diplomatic_plays</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\country_tiers.txt">
-      <Filter>TestFiles\configurables</Filter>
-    </CopyFileToFolders>
-    <CopyFileToFolders Include="TestFiles\configurables\coa_substitutions.txt">
       <Filter>TestFiles\configurables</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\technology\technologies\test_tech.txt">
