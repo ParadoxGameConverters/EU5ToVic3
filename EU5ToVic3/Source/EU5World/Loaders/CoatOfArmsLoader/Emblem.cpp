@@ -73,7 +73,7 @@ void EU5::Emblem::registerKeys(const std::string& description)
 		mask = commonItems::getInts(theStream);
 	});
 	registerKeyword("instance", [this](std::istream& theStream) {
-		instances.emplace_back(EmblemInstance(theStream));
+		instances.emplace_back(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

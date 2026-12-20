@@ -60,7 +60,7 @@ link = { vic3 = flemish eu5 = low_franconian region = STATE_FLANDERS }
 
 # Low Countries abroad - Boer, Griqua
 link = { vic3 = griqua eu5language = khoe_language eu5religiongroup = christian owner = NET } # Giving this the Vic2 Metis treatment
-link = { vic3 = boer eu5 = low_franconian eu5 = frisian region = subsaharan_africa }
+link = { vic3 = boer eu5 = low_franconian eu5 = frisian region = region_southern_africa } # The Cape to the Transvaal, Namaqualand and Botswana
 link = { vic3 = afro_caribbean @african_cultures region = STATE_COAST_OF_GUYANA owner = NET } # This is what is used for Black Surinamians in-game
 
 # Africans in the Americas. Owner first, then wherever they are.
@@ -103,6 +103,9 @@ link = { vic3 = brazilian @portuguese_cultures region = brazil } # Fallback
 # Francophones abroad - Franco-Canadian, Cajun
 link = { vic3 = franco_canadian @french_cultures eu5 = walloon @canada_colony region = new_england_old region = the_midwest_old region = pacific_coast_old }
 link = { vic3 = cajun @french_cultures eu5 = walloon @usa_south_colony region = mexico_old region = central_america_old }
+
+# Canada's natives who took up Christianity become Metis. The groups are those living in region_canada at the EU5 start, Inuit aside.
+link = { vic3 = metis eu5group = abenakian_group eu5group = anishinabe_group eu5group = cree_group eu5group = dakota_group eu5group = hinonoeitiit_group eu5group = iroquoian_group eu5group = ktunaxa_group eu5group = nadene_group eu5group = siksika_group eu5group = tsehesenestsestotse_group eu5group = wendat_group eu5religiongroup = christian region = region_canada }
 
 # Swiss
 link = { vic3 = alemannic @german_cultures region = STATE_WEST_SWITZERLAND region = STATE_EAST_SWITZERLAND owner = SWI }

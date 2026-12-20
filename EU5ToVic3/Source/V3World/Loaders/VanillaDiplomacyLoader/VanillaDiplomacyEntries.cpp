@@ -18,13 +18,13 @@ void V3::VanillaDiplomacyEntries::registerKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	entryParser.registerKeyword("create_diplomatic_pact", [this](std::istream& theStream) {
-		agreementEntries.emplace_back(VanillaAgreementEntry(theStream, activeTag));
+		agreementEntries.emplace_back(theStream, activeTag);
 	});
 	entryParser.registerKeyword("set_relations", [this](std::istream& theStream) {
-		relationEntries.emplace_back(VanillaRelationEntry(theStream, activeTag));
+		relationEntries.emplace_back(theStream, activeTag);
 	});
 	entryParser.registerKeyword("create_truce", [this](std::istream& theStream) {
-		truceEntries.emplace_back(VanillaTruceEntry(theStream, activeTag));
+		truceEntries.emplace_back(theStream, activeTag);
 	});
 	entryParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

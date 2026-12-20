@@ -31,6 +31,6 @@ void mappers::NationMergeMapper::registerKeys()
 		shogunateMaster = commonItems::getString(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, [this](const std::string& unused, std::istream& theStream) {
-		mergeBlocks.emplace_back(MergeBlock(theStream));
+		mergeBlocks.emplace_back(theStream);
 	});
 }

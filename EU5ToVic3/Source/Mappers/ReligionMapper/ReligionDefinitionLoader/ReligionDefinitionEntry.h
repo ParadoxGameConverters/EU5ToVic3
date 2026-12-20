@@ -10,7 +10,7 @@ class ReligionDefinitionEntry: commonItems::parser
   public:
 	explicit ReligionDefinitionEntry(std::istream& theStream);
 
-	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::foundScalar; // Did a mod give a lone value (religion = none) where the block should be?
 	using commonItems::parser::getScalar;
 
 	[[nodiscard]] const auto& getReligionDef() const { return religionDef; }

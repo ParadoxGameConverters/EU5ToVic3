@@ -13,6 +13,7 @@
 #include "PoliticalManager/PoliticalManager.h"
 #include "ReligionLoader/ReligionLoader.h"
 #include "ReligionMapper/ReligionMapper.h"
+#include <algorithm>
 #include <cmath>
 #include <numeric>
 #include <ranges>
@@ -337,9 +338,7 @@ void V3::PopManager::generateShovedPops(const std::shared_ptr<State>& state) con
 
 	// what is our unassigned pop count? (original statePopCount - what's in imported substates already)
 	// shoved states use dw popcount and pops - we *pretend* we'll be using DW popcount for entire state
-	auto unassignedDWPopCount = dwStatePopCount - startingPopCount;
-	if (unassignedDWPopCount < 0)
-		unassignedDWPopCount = 0;
+	const auto unassignedDWPopCount = std::max(dwStatePopCount - startingPopCount, 0);
 	const auto unassignedProvinceCount = static_cast<int>(state->getProvinces().size()) - assignedProvinceCount;
 	if (unassignedDWPopCount > 0 && unassignedProvinceCount > 0)
 		generatePopsForShovedSubStates(state, unassignedDWPopCount, unassignedProvinceCount);
@@ -375,12 +374,8 @@ void V3::PopManager::generateVanillaPops(const std::shared_ptr<State>& state) co
 
 	const double unassignedClayRatio =
 		 static_cast<double>(state->getProvinces().size() - assignedProvinceCount) / static_cast<double>(state->getProvinces().size());
-	auto unassignedVanillaPopCount = static_cast<int>(std::round(vanillaStatePopCount * unassignedClayRatio));
-	if (unassignedVanillaPopCount < 0)
-		unassignedVanillaPopCount = 0;
-	auto unassignedVanillaSlavePopCount = static_cast<int>(std::round(vanillaStateSlavePopCount * unassignedClayRatio));
-	if (unassignedVanillaSlavePopCount < 0)
-		unassignedVanillaSlavePopCount = 0;
+	const auto unassignedVanillaPopCount = std::max(static_cast<int>(std::round(vanillaStatePopCount * unassignedClayRatio)), 0);
+	const auto unassignedVanillaSlavePopCount = std::max(static_cast<int>(std::round(vanillaStateSlavePopCount * unassignedClayRatio)), 0);
 	if (unassignedVanillaPopCount > 0)
 		generatePopsForNormalSubStates(state, unassignedVanillaPopCount, unassignedVanillaSlavePopCount);
 }

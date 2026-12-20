@@ -10,7 +10,7 @@ class CultureDefinitionEntry: commonItems::parser
   public:
 	explicit CultureDefinitionEntry(std::istream& theStream, bool skipProcessing, bool skipExport);
 
-	using commonItems::parser::foundScalar; // Was it a lone value (123=none) where the block should be?
+	using commonItems::parser::foundScalar; // Did a mod give a lone value (culture = none) where the block should be?
 	using commonItems::parser::getScalar;
 
 	[[nodiscard]] const auto& getCultureDef() const { return cultureDef; }

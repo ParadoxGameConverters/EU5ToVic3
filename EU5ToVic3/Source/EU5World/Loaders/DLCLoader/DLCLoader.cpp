@@ -17,7 +17,7 @@ void EU5::DLCLoader::loadDLCs(const std::filesystem::path& EU5Path)
 		const auto dlcPath = dlcFolder / dlcName;
 		if (!commonItems::DoesFolderExist(dlcPath / "in_game") && !commonItems::DoesFolderExist(dlcPath / "main_menu"))
 			continue; // music, sound, loading screens. Nothing for us.
-		dlcs.emplace_back(Mod(dlcName.string(), dlcPath));
+		dlcs.emplace_back(dlcName.string(), dlcPath);
 	}
 
 	Log(LogLevel::Info) << "<> " << dlcs.size() << " DLCs with game content found.";

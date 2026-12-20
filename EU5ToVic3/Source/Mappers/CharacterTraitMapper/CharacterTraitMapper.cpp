@@ -4,6 +4,7 @@
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include <algorithm>
 #include <cmath>
 #include <ranges>
 
@@ -30,17 +31,20 @@ void mappers::CharacterTraitMapper::registerKeys()
 	registerKeyword("conditions", [this](std::istream& theStream) {
 		conditions = AssignmentMapping(theStream).getAssignments();
 	});
+	registerKeyword("skills", [this](std::istream& theStream) {
+		skills = AssignmentMapping(theStream).getAssignments();
+	});
 	registerKeyword("global", [this](std::istream& theStream) {
 		global = AssignmentMapping(theStream).getAssignments();
 	});
 	registerKeyword("admiral", [this](std::istream& theStream) {
-		admirals.emplace_back(SkillMapping(theStream));
+		admirals.emplace_back(theStream);
 	});
 	registerKeyword("general", [this](std::istream& theStream) {
-		generals.emplace_back(SkillMapping(theStream));
+		generals.emplace_back(theStream);
 	});
 	registerKeyword("ruler", [this](std::istream& theStream) {
-		rulers.emplace_back(SkillMapping(theStream));
+		rulers.emplace_back(theStream);
 	});
 	registerKeyword("incompetency", [this](std::istream& theStream) {
 		const auto incompetencyList = commonItems::getStrings(theStream);
@@ -75,6 +79,13 @@ std::optional<std::string> mappers::CharacterTraitMapper::getCondition(const std
 	return std::nullopt;
 }
 
+std::optional<std::string> mappers::CharacterTraitMapper::getSkill(const std::string& eu5Trait) const
+{
+	if (skills.contains(eu5Trait))
+		return skills.at(eu5Trait);
+	return std::nullopt;
+}
+
 std::set<std::string> mappers::CharacterTraitMapper::getSkillTraits(const EU5::Character& eu5Character, const bool asCommander) const
 {
 	// EU5 commanders have no fire, shock or maneuver like EU4 leaders. They have the same adm/dip/mil as rulers, 0-100, fractional.
@@ -96,67 +107,46 @@ std::set<std::string> mappers::CharacterTraitMapper::getSkillTraits(const EU5::C
 	return traits;
 }
 
-std::optional<std::string> mappers::CharacterTraitMapper::matchLeaderSkill(const std::string& leaderType, const std::vector<int>& skills) const
+std::optional<std::string> mappers::CharacterTraitMapper::matchLeaderSkill(const std::string& leaderType, const std::vector<int>& theSkills) const
 {
 	if (leaderType == "general")
 		for (const auto& mapping: generals)
-			if (const auto& match = mapping.matchTrait(skills); match)
+			if (const auto& match = mapping.matchTrait(theSkills); match)
 				return match;
 	if (leaderType == "admiral")
 		for (const auto& mapping: admirals)
-			if (const auto& match = mapping.matchTrait(skills); match)
+			if (const auto& match = mapping.matchTrait(theSkills); match)
 				return match;
 	if (leaderType == "ruler")
 		for (const auto& mapping: rulers)
-			if (const auto& match = mapping.matchTrait(skills); match)
+			if (const auto& match = mapping.matchTrait(theSkills); match)
 				return match;
 	return std::nullopt;
 }
 
-std::string mappers::CharacterTraitMapper::getGratisIncompetency(int seed) const
+std::string mappers::CharacterTraitMapper::getGratisIncompetency(const int seed) const
 {
-	if (incompetencies.empty())
-		return {}; // An empty list in the file. Nothing to hand out.
-	auto pos = seed;
-	if (pos < 0)
-		pos = 0;
-	if (pos >= static_cast<int>(incompetencies.size()))
-		pos = pos % static_cast<int>(incompetencies.size());
-	return *std::next(incompetencies.begin(), pos);
+	return pickBySeed(incompetencies, seed);
 }
 
-std::string mappers::CharacterTraitMapper::getGratisVeterancy(int seed) const
+std::string mappers::CharacterTraitMapper::getGratisVeterancy(const int seed) const
 {
-	if (veterancies.empty())
-		return {}; // An empty list in the file. Nothing to hand out.
-	auto pos = seed;
-	if (pos < 0)
-		pos = 0;
-	if (pos >= static_cast<int>(veterancies.size()))
-		pos = pos % static_cast<int>(veterancies.size());
-	return *std::next(veterancies.begin(), pos);
+	return pickBySeed(veterancies, seed);
 }
 
-std::string mappers::CharacterTraitMapper::getGratisAgeism(int seed) const
+std::string mappers::CharacterTraitMapper::getGratisAgeism(const int seed) const
 {
-	if (ageisms.empty())
-		return {}; // An empty list in the file. Nothing to hand out.
-	auto pos = seed;
-	if (pos < 0)
-		pos = 0;
-	if (pos >= static_cast<int>(ageisms.size()))
-		pos = pos % static_cast<int>(ageisms.size());
-	return *std::next(ageisms.begin(), pos);
+	return pickBySeed(ageisms, seed);
 }
 
-std::string mappers::CharacterTraitMapper::getGratisDisorder(int seed) const
+std::string mappers::CharacterTraitMapper::getGratisDisorder(const int seed) const
 {
-	if (disorders.empty())
+	return pickBySeed(disorders, seed);
+}
+
+std::string mappers::CharacterTraitMapper::pickBySeed(const std::set<std::string>& traits, const int seed)
+{
+	if (traits.empty())
 		return {}; // An empty list in the file. Nothing to hand out.
-	auto pos = seed;
-	if (pos < 0)
-		pos = 0;
-	if (pos >= static_cast<int>(disorders.size()))
-		pos = pos % static_cast<int>(disorders.size());
-	return *std::next(disorders.begin(), pos);
+	return *std::next(traits.begin(), std::max(seed, 0) % static_cast<int>(traits.size()));
 }

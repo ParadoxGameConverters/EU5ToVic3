@@ -1,6 +1,5 @@
 #ifndef V3_FLAG_CRAFTER_H
 #define V3_FLAG_CRAFTER_H
-#include "CoASubstitutionMapper/CoASubstitutionMapper.h"
 #include "CoatOfArms.h"
 #include "Color.h"
 #include "Date.h"
@@ -11,6 +10,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <vector>
 
 /* EU5 flags are coats of arms, the very same Jomini CoA script Vic3 reads, so we carry them over as text and paint nothing.
  *
@@ -28,8 +28,8 @@
  *
  * Translating a coat: patterns and emblems Vic3 has by name stay. If Vic3 has it under another extension (pattern_solid.dds vs .tga) we
  * use Vic3's. Otherwise we take EU5's own texture from the user's EU5 installation into the mod - only those our coats draw with, so
- * Vic3 doesn't end up with a pile of identical lions. Only a texture EU5 doesn't have either (a removed mod's) gets a Vic3 stand-in from
- * configurables/coa_substitutions.txt, and failing that a fallback: pattern_solid for patterns, a plain roundel for emblems. Named colors Vic3 knows stay
+ * Vic3 doesn't end up with a pile of identical lions. Only a texture EU5 doesn't have either (a removed mod's) gets a Vic3 stand-in: the
+ * one sharing the longest word of its name, and failing that pattern_solid for patterns, a plain roundel for emblems. Named colors Vic3 knows stay
  * named, the rest become rgb literals of EU5's values. Our coats are prefixed eu5_ so they never collide with Vic3's own.
  */
 
@@ -65,8 +65,6 @@ class FlagCrafter
 	FlagCrafter() = default;
 
 	void loadAvailableFlags(const commonItems::ModFilesystem& modFS);
-	void loadSubstitutionRules(const std::filesystem::path& filePath);
-	void loadSubstitutionRules(std::istream& theStream);
 	void loadEU5Textures(const commonItems::ModFilesystem& eu5FS);
 	void distributeAvailableFlags(const std::map<std::string, std::shared_ptr<Country>>& countries,
 		 const mappers::CountryMapper& countryMapper,
@@ -122,11 +120,11 @@ class FlagCrafter
 		 CoatOfArms& coa);
 	[[nodiscard]] std::optional<std::string> translateTexture(const std::string& folder, const std::string& texture);
 	[[nodiscard]] std::optional<std::string> findKnownTexture(const std::string& folder, const std::string& texture) const;
+	[[nodiscard]] std::optional<std::pair<std::string, std::string>> findTextureByName(const std::string& folder, const std::string& texture) const;
+	[[nodiscard]] static std::vector<std::string> getNameWords(const std::string& texture);
 	[[nodiscard]] std::optional<std::string> translateColor(const std::string& color, const commonItems::Color::Factory& eu5ColorFactory);
 	[[nodiscard]] std::string getFallbackPattern() const;
 	[[nodiscard]] std::optional<std::string> getFallbackEmblem() const;
-
-	mappers::CoASubstitutionMapper coaSubstitutionMapper;
 
 	std::set<std::string> knownFlags;																		// Vic3 coats of arms
 	std::set<std::string> knownFlagLists;																	// Vic3 flag definition lists, by tag
@@ -142,7 +140,7 @@ class FlagCrafter
 	// Distinct EU5 textures, by how we got them a Vic3 one.
 	int renamedTextures = 0;
 	int copiedTextures = 0;
-	int substitutedTextures = 0;
+	int namedTextures = 0;
 	int fallbackTextures = 0;
 	int convertedColors = 0;
 };

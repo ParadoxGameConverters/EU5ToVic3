@@ -49,7 +49,7 @@ void EU5::FlagDefinitionLoader::registerKeys()
 	});
 
 	listParser.registerKeyword("flag_definition", [this](std::istream& theStream) {
-		currentDefinitions.emplace_back(FlagDefinition(theStream));
+		currentDefinitions.emplace_back(theStream);
 	});
 	listParser.registerKeyword("includes", [this](std::istream& theStream) {
 		currentIncludes.emplace_back(commonItems::getString(theStream));

@@ -999,10 +999,7 @@ void V3::Country::calculateWesternization(const double topTech,
 		}
 	}
 
-	if (processedData.civLevel < 0)
-	{
-		processedData.civLevel = 0;
-	}
+	processedData.civLevel = std::max(processedData.civLevel, 0.0);
 	if (processedData.civLevel >= 100)
 	{
 		processedData.civLevel = 100;

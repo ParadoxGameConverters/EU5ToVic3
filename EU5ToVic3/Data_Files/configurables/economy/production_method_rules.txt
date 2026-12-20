@@ -1,14 +1,13 @@
-# Linked buildings will walk towards the PMs specified until the PM is reached. or the next step is invalid due to tech.
+# Linked buildings are upgraded towards the PM specified until it is reached, or until the next PM needs a tech the country lacks.
 # The percent is the percent of building levels that will try to move off of default to adopt the defined PM. It is assumed to be 1(100%) unless specified.
-# Law-bound PMs (Like ownership PMs) will walk towards the first PM allowed by law. These should be flagged with law_bound = yes.
 
 # EU5ToVic3: a conservative start runs mid-level production methods, not the most advanced ones and not the most basic ones either.
 # Targets are what vanilla Vic3 1.15 runs at its 1836 start (common/history/buildings), and percents are the share of building levels
-# vanilla runs on them. Where a target needs a tech, only countries that have it walk that far; the rest stop on the last PM they can.
+# vanilla runs on them. Where a target needs a tech, only countries that have it are upgraded that far; the rest stop on the last PM they can.
 # Buildings not listed here run their basic PM. So do all of vanilla's shipyards, arms industries and artillery foundries in 1836.
 
 # building_government_administration is a SPECIAL CASE: it runs the PM giving the most bureaucracy the country has the tech for, and its
-# rule only caps how far up that goes (percent and law_bound are ignored). Vanilla runs 157 administrations on horizontal drawer cabinets
+# rule only caps how far up that goes (percent is ignored). Vanilla runs 157 administrations on horizontal drawer cabinets
 # in 1836 and 16 on vertical filing cabinets, which want twice the paper for 30% more bureaucracy.
 building_government_administration = {
 	pm = { name = pm_horizontal_drawer_cabinets }

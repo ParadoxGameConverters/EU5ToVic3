@@ -26,16 +26,16 @@ void EU5::CoatOfArms::registerKeys(const std::string& description)
 			colors[colorKey] = *color;
 	});
 	registerKeyword("textured_emblem", [this, &description](std::istream& theStream) {
-		texturedEmblems.emplace_back(Emblem(theStream, description));
+		texturedEmblems.emplace_back(theStream, description);
 	});
 	registerKeyword("colored_emblem", [this, &description](std::istream& theStream) {
-		coloredEmblems.emplace_back(Emblem(theStream, description));
+		coloredEmblems.emplace_back(theStream, description);
 	});
 	registerKeyword("sub", [this, &description](std::istream& theStream) {
 		subs.emplace_back(std::make_shared<CoatOfArms>(theStream, description)); // A bit of recursion is good for the soul.
 	});
 	registerKeyword("instance", [this](std::istream& theStream) {
-		instances.emplace_back(EmblemInstance(theStream));
+		instances.emplace_back(theStream);
 	});
 	registerKeyword("parent", [this](std::istream& theStream) {
 		parent = commonItems::getString(theStream);

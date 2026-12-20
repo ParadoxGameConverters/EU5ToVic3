@@ -52,6 +52,28 @@ const std::set<std::string> lumberPmgs = {"pmg_base_building_logging_camp",
 const std::set<std::string> subsistencePmgs = {"pmg_base_building_subsistence_farm",
 	 "pmg_home_workshops_building_subsistence_farm",
 	 "pmg_serfdom_building_subsistence_farm"};
+
+// The PMs the rules give a logging camp of a country with sawmill tech, when the game files lack one PM its groups list.
+std::set<std::string> lumberCampPMsWithout(const std::string& unknownPM)
+{
+	mappers::ProductionMethodMapper mapper;
+	mapper.loadRules("TestFiles/configurables/economy/production_method_rules.txt");
+
+	V3::Country country;
+	country.addTech("steelworking");
+	const auto subState = std::make_shared<V3::SubState>();
+	const auto lumberCamp = std::make_shared<V3::Building>();
+	lumberCamp->setName("building_logging_camp");
+	lumberCamp->setPMGroups({"pmg_base_building_logging_camp", "pmg_hardwood"});
+	lumberCamp->setLevel(10);
+	subState->addBuilding(lumberCamp);
+	country.addSubState(subState);
+
+	auto [PMs, PMGroups] = prepPMData();
+	PMs.erase(unknownPM);
+	mapper.applyRules(country, PMs, PMGroups);
+	return lumberCamp->getPMs();
+}
 } // namespace
 
 TEST(Mappers_ProductionMethodMapperTests, RulesCanBeLoaded)
@@ -63,11 +85,9 @@ TEST(Mappers_ProductionMethodMapperTests, RulesCanBeLoaded)
 	mapper.loadRules("TestFiles/configurables/economy/production_method_rules.txt");
 
 	EXPECT_FALSE(mapper.getRules().contains("building_government_administration"));
-	EXPECT_EQ("pm_vertical_filing_cabinets", mapper.getAdministrationCap()); // administrations aren't walked, their rule is a cap.
+	EXPECT_EQ("pm_vertical_filing_cabinets", mapper.getAdministrationCap()); // administrations aren't upgraded, their rule is a cap.
 	EXPECT_THAT(mapper.getRules().at("building_logging_camp"),
-		 testing::UnorderedElementsAre(mappers::PMRule{"pm_saw_mills"},
-			  mappers::PMRule{"pm_hardwood", 0.65},
-			  mappers::PMRule{"pm_merchant_guilds_building_logging_camp", 1, true}));
+		 testing::UnorderedElementsAre(mappers::PMRule{"pm_saw_mills"}, mappers::PMRule{"pm_hardwood", 0.65}));
 }
 TEST(Mappers_ProductionMethodMapperTests, ApplyRules)
 {
@@ -172,6 +192,54 @@ TEST(Mappers_ProductionMethodMapperTests, ApplyRulesSmallestLargeBuildingIsClose
 
 	EXPECT_EQ(91, std::accumulate(country.getSubStates().begin(), country.getSubStates().end(), 0, sumHardwoods));
 }
+TEST(Mappers_ProductionMethodMapperTests, ApplyRulesClosestSumOverTarget)
+{
+	mappers::ProductionMethodMapper mapper;
+	mapper.loadRules("TestFiles/configurables/economy/production_method_rules.txt");
+
+	V3::Country country;
+	country.addTech("steelworking");
+
+	for (const int lvl: {5, 5, 5}) // 65% of 15 levels: target 9. Sums are 5, 10 and 15, so 10 is closest.
+	{
+		auto subState = std::make_shared<V3::SubState>();
+		auto lumberCamp = std::make_shared<V3::Building>();
+		lumberCamp->setName("building_logging_camp");
+		lumberCamp->setPMGroups(lumberPmgs);
+		lumberCamp->setLevel(lvl);
+		subState->addBuilding(lumberCamp);
+		country.addSubState(subState);
+	}
+
+	const auto [PMs, PMGroups] = prepPMData();
+	mapper.applyRules(country, PMs, PMGroups);
+
+	EXPECT_EQ(10, std::accumulate(country.getSubStates().begin(), country.getSubStates().end(), 0, sumHardwoods));
+}
+TEST(Mappers_ProductionMethodMapperTests, ApplyRulesTieTakesTheSmallerSum)
+{
+	mappers::ProductionMethodMapper mapper;
+	mapper.loadRules("TestFiles/configurables/economy/production_method_rules.txt");
+
+	V3::Country country;
+	country.addTech("steelworking");
+
+	for (const int lvl: {4, 4, 6}) // 65% of 14 levels: target 9. Sums 8 and 10 are both 1 off.
+	{
+		auto subState = std::make_shared<V3::SubState>();
+		auto lumberCamp = std::make_shared<V3::Building>();
+		lumberCamp->setName("building_logging_camp");
+		lumberCamp->setPMGroups(lumberPmgs);
+		lumberCamp->setLevel(lvl);
+		subState->addBuilding(lumberCamp);
+		country.addSubState(subState);
+	}
+
+	const auto [PMs, PMGroups] = prepPMData();
+	mapper.applyRules(country, PMs, PMGroups);
+
+	EXPECT_EQ(8, std::accumulate(country.getSubStates().begin(), country.getSubStates().end(), 0, sumHardwoods));
+}
 TEST(Mappers_ProductionMethodMapperTests, ApplyRulesUnderTeched)
 {
 	mappers::ProductionMethodMapper mapper;
@@ -199,7 +267,60 @@ TEST(Mappers_ProductionMethodMapperTests, ApplyRulesUnderTeched)
 	EXPECT_EQ(0, std::accumulate(country.getSubStates().begin(), country.getSubStates().end(), 0, sumSawmills));
 	EXPECT_EQ(123, std::accumulate(country.getSubStates().begin(), country.getSubStates().end(), 0, sumForestry));
 }
-TEST(Mappers_ProductionMethodMapperTests, EstimatesWalkPMList)
+TEST(Mappers_ProductionMethodMapperTests, RuleForAGroupTheBuildingLacksIsSkipped)
+{
+	mappers::ProductionMethodMapper mapper;
+	mapper.loadRules("TestFiles/configurables/economy/production_method_rules.txt");
+
+	V3::Country country;
+	country.addTech("steelworking");
+	auto subState = std::make_shared<V3::SubState>();
+	auto lumberCamp = std::make_shared<V3::Building>();
+	lumberCamp->setName("building_logging_camp");
+	lumberCamp->setPMGroups({"pmg_hardwood"}); // no pmg_base_building_logging_camp, where the pm_saw_mills rule points
+	lumberCamp->setLevel(10);
+	subState->addBuilding(lumberCamp);
+	country.addSubState(subState);
+
+	const auto [PMs, PMGroups] = prepPMData();
+	mapper.applyRules(country, PMs, PMGroups);
+
+	// The pm_hardwood rule still applies, the pm_saw_mills one adds nothing, not even an empty PM.
+	EXPECT_THAT(lumberCamp->getPMs(), testing::UnorderedElementsAre("pm_hardwood"));
+}
+TEST(Mappers_ProductionMethodMapperTests, UnknownPMPastTheTargetDoesNotMatter)
+{
+	// pmg_base_building_logging_camp: pm_simple_forestry, pm_saw_mills (the target), pm_electric_saw_mills
+	EXPECT_THAT(lumberCampPMsWithout("pm_electric_saw_mills"), testing::UnorderedElementsAre("pm_saw_mills", "pm_hardwood"));
+}
+TEST(Mappers_ProductionMethodMapperTests, UnknownPMStopsTheUpgradeBeforeIt)
+{
+	EXPECT_THAT(lumberCampPMsWithout("pm_saw_mills"), testing::UnorderedElementsAre("pm_simple_forestry", "pm_hardwood"));
+}
+TEST(Mappers_ProductionMethodMapperTests, EstimateStopsBeforeAnUnknownPM)
+{
+	mappers::ProductionMethodMapper mapper;
+	mapper.loadRules("TestFiles/configurables/economy/production_method_rules.txt");
+
+	V3::Country country;
+	country.addTech("steelworking");
+	V3::Building lumberCamp;
+	lumberCamp.setName("building_logging_camp");
+	lumberCamp.setPMGroups({"pmg_base_building_logging_camp"});
+	const std::map<std::string, V3::Building> buildingMap{{"building_logging_camp", lumberCamp}};
+
+	auto [PMs, PMGroups] = prepPMData();
+	PMs.erase("pm_saw_mills");
+
+	EXPECT_THAT(mapper.estimatePMs(country, PMs, PMGroups, buildingMap),
+		 testing::Contains(testing::Pair("pmg_base_building_logging_camp", std::make_tuple(0, 1.0))));
+}
+TEST(Mappers_ProductionMethodMapperTests, UnknownBasicPMSkipsTheRule)
+{
+	// Not even an empty PM is added. The pm_hardwood rule still applies.
+	EXPECT_THAT(lumberCampPMsWithout("pm_simple_forestry"), testing::UnorderedElementsAre("pm_hardwood"));
+}
+TEST(Mappers_ProductionMethodMapperTests, EstimatesUpgradedPMs)
 {
 	mappers::ProductionMethodMapper mapper;
 	mapper.loadRules("TestFiles/configurables/economy/production_method_rules.txt");
@@ -244,43 +365,7 @@ TEST(Mappers_ProductionMethodMapperTests, EstimatesWalkPMList)
 	 * }
 	 */
 }
-TEST(Mappers_ProductionMethodMapperTests, ConfigFlagSwitchesWalkType)
-{
-	mappers::ProductionMethodMapper mapper;
-	mapper.loadRules("TestFiles/configurables/economy/production_method_rules.txt");
-
-	// Set up a country using command economy to use the 4th pm in the pmg.
-	V3::Country countryNoTech;
-	countryNoTech.addLaw("law_command_economy");
-
-	// Prepare Buildings
-	V3::Building lumberCamp;
-	lumberCamp.setName("building_logging_camp");
-	lumberCamp.setPMGroups(lumberPmgs);
-
-	std::map<std::string, V3::Building> buildingMap;
-	buildingMap.emplace("building_logging_camp", lumberCamp);
-
-	// Load in PM and PMGroup definitions
-	const auto [PMs, PMGroups] = prepPMData();
-
-	const auto& lawPMEstimates = mapper.estimatePMs(countryNoTech, PMs, PMGroups, buildingMap);
-
-	EXPECT_THAT(lawPMEstimates, testing::Contains(testing::Pair("pmg_ownership_capital_building_logging_camp", std::make_tuple(3, 1.0))));
-
-	/*
-	 * pmg_ownership_capital_building_logging_camp = {
-	 *	production_methods = {
-	 *		pm_merchant_guilds_building_logging_camp
-	 *		pm_privately_owned_building_logging_camp
-	 *		pm_publicly_traded_building_logging_camp
-	 *		pm_government_run_building_logging_camp // this one
-	 *		pm_worker_cooperative_building_logging_camp
-	 *		}
-	 * }
-	 */
-}
-TEST(Mappers_ProductionMethodMapperTests, EstimatesWalkPMListLawMethod)
+TEST(Mappers_ProductionMethodMapperTests, EstimatesLawBoundPMs)
 {
 	mappers::ProductionMethodMapper mapper;
 	mapper.loadRules("TestFiles/configurables/economy/production_method_rules.txt");

@@ -69,7 +69,7 @@ void mappers::CultureTraitMapper::loadMappingRules(std::istream& heritageStream,
 void mappers::CultureTraitMapper::registerHeritageKeys()
 {
 	registerKeyword("link", [this](std::istream& theStream) {
-		heritageMappings.emplace_back(CultureTraitMapping(theStream));
+		heritageMappings.emplace_back(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
@@ -77,7 +77,7 @@ void mappers::CultureTraitMapper::registerHeritageKeys()
 void mappers::CultureTraitMapper::registerLanguageKeys()
 {
 	registerKeyword("link", [this](std::istream& theStream) {
-		languageMappings.emplace_back(CultureTraitMapping(theStream));
+		languageMappings.emplace_back(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
@@ -85,7 +85,7 @@ void mappers::CultureTraitMapper::registerLanguageKeys()
 void mappers::CultureTraitMapper::registerTraditionKeys()
 {
 	registerKeyword("link", [this](std::istream& theStream) {
-		traditionMappings.emplace_back(CultureTraitMapping(theStream));
+		traditionMappings.emplace_back(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
