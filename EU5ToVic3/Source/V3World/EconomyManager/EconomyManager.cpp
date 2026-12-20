@@ -511,7 +511,7 @@ std::map<std::string, V3::Building> V3::EconomyManager::filterBuildingsForCountr
 
 std::optional<std::string> V3::EconomyManager::pickBasicPM(const Country& country, const std::string& PMGroupName) const
 {
-	// The first PM of a group is its most basic one. We walk until we find one we have the techs and laws for.
+	// The first PM of a group is its most basic one. We take the first one we have the techs and laws for.
 	const auto& PMGroupIter = PMGroups.find(PMGroupName);
 	if (PMGroupIter == PMGroups.end())
 		return std::nullopt;
