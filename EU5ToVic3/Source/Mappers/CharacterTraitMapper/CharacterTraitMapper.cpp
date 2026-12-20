@@ -34,13 +34,13 @@ void mappers::CharacterTraitMapper::registerKeys()
 		global = AssignmentMapping(theStream).getAssignments();
 	});
 	registerKeyword("admiral", [this](std::istream& theStream) {
-		admirals.emplace_back(SkillMapping(theStream));
+		admirals.emplace_back(theStream);
 	});
 	registerKeyword("general", [this](std::istream& theStream) {
-		generals.emplace_back(SkillMapping(theStream));
+		generals.emplace_back(theStream);
 	});
 	registerKeyword("ruler", [this](std::istream& theStream) {
-		rulers.emplace_back(SkillMapping(theStream));
+		rulers.emplace_back(theStream);
 	});
 	registerKeyword("incompetency", [this](std::istream& theStream) {
 		const auto incompetencyList = commonItems::getStrings(theStream);

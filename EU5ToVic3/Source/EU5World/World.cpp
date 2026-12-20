@@ -307,9 +307,9 @@ void EU5::World::locateUsedMods(std::istream& theStream, const Configuration& th
 	{
 		// Mods missing when saving are recorded by their folder instead of their name.
 		if (modName.find_first_of("/\\") != std::string::npos)
-			incomingMods.emplace_back(Mod("", std::filesystem::u8path(modName)));
+			incomingMods.emplace_back("", std::filesystem::u8path(modName));
 		else
-			incomingMods.emplace_back(Mod(modName, ""));
+			incomingMods.emplace_back(modName, "");
 		Log(LogLevel::Info) << "---> " << modName << " (" << modVersion << ")";
 	}
 	// Only for debugging: a mod dropped mid-game may have brought definitions the save still points to, and they're gone now.

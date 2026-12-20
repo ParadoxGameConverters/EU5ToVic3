@@ -22,7 +22,7 @@ void mappers::ReligionGroupMapper::loadMappingRules(std::istream& theStream)
 void mappers::ReligionGroupMapper::registerKeys()
 {
 	registerKeyword("link", [this](std::istream& theStream) {
-		mappings.emplace_back(ReligionGroupMapping(theStream));
+		mappings.emplace_back(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

@@ -234,7 +234,7 @@ void EU5::DiplomacyManager::importUnions(const InternationalOrganizationManager&
 		{
 			if (junior == senior)
 				continue;
-			agreements.emplace_back(Agreement("union", "personal_union", senior, junior, personalUnion->getCreationDate()));
+			agreements.emplace_back("union", "personal_union", senior, junior, personalUnion->getCreationDate());
 			++unionCounter;
 		}
 	}
@@ -248,7 +248,7 @@ void EU5::DiplomacyManager::importUnions(const InternationalOrganizationManager&
 		for (auto first = members.begin(); first != members.end(); ++first)
 			for (auto second = std::next(first); second != members.end(); ++second)
 			{
-				agreements.emplace_back(Agreement("union", "marriage_union", *first, *second, marriageUnion->getCreationDate()));
+				agreements.emplace_back("union", "marriage_union", *first, *second, marriageUnion->getCreationDate());
 				++marriageCounter;
 			}
 	}
