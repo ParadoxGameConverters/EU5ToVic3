@@ -223,6 +223,11 @@ void V3::Character::convertTraits(const EU5::Character& character, const mappers
 		if (const auto& conditionMatch = characterTraitMapper.getCondition(eu5Trait); conditionMatch)
 			traits.emplace(*conditionMatch);
 
+	// So is a cannoneer: an EU5 trait for a craft Vic3 has a skill for brings it along.
+	for (const auto& eu5Trait: character.getTraits())
+		if (const auto& skillMatch = characterTraitMapper.getSkill(eu5Trait); skillMatch)
+			traits.emplace(*skillMatch);
+
 	// get some skilltrait.
 	if (const auto& skillTraits = characterTraitMapper.getSkillTraits(character, asCommander); !skillTraits.empty())
 		traits.insert(skillTraits.begin(), skillTraits.end());

@@ -10,6 +10,7 @@ mappers::CharacterTraitMapper prepMapper()
 	std::stringstream input;
 	input << "personalities = { kind_hearted = charismatic zealot = bigoted }\n";
 	input << "conditions = { sickly = sickly drunkard = alcoholic }\n";
+	input << "skills = { cannoneer = basic_artillery_commander }\n";
 	input << "ruler = { sum = 225 prim = dip trait = masterful_diplomat }\n";
 	input << "ruler = { sum = 135 trait = basic_political_operator }\n";
 	input << "general = { sum = 180 prim = mil trait = experienced_offensive_planner }\n";
@@ -39,6 +40,8 @@ TEST(Mappers_CharacterTraitMapperTests, EU5TraitsMapToPersonalitiesAndConditions
 	EXPECT_FALSE(mapper.getPersonality("sickly"));
 	EXPECT_EQ("alcoholic", mapper.getCondition("drunkard"));
 	EXPECT_FALSE(mapper.getCondition("nonsense"));
+	EXPECT_EQ("basic_artillery_commander", mapper.getSkill("cannoneer"));
+	EXPECT_FALSE(mapper.getSkill("sickly"));
 }
 
 TEST(Mappers_CharacterTraitMapperTests, RulerSkillsRunToThreeHundred)

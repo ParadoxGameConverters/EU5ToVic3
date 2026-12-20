@@ -94,6 +94,19 @@ personalities = {
 	naval_showman = reckless
 	accomplished_sailor = charismatic
 	level_headed = reserved
+	strategist = meticulous
+	military_theorist = innovative
+	triumphant = imposing
+	dragon_tiger = brave
+	mamluk = brave
+
+	# eu5 explorer and religious figure traits -> vic3 personality
+	curious_adventurer = romantic
+	navigator = meticulous
+	cartographer = meticulous
+	scientist_on_sea = innovative
+	treasure_hunter = ambitious
+	devout = pious
 }
 
 conditions = {
@@ -106,6 +119,17 @@ conditions = {
 	drunkard = alcoholic
 	embezzler = grifter
 	corrupt = grifter
+	pockmarked_trait = scarred
+	smallpox_trait = sickly
+	bubonic_plague_trait = sickly
+	blind = wounded
+}
+
+skills = {
+	# eu5 traits for a craft vic3 has a skill trait for -> vic3 skill trait. Every one that matches is given.
+	cannoneer = basic_artillery_commander
+	hussar_commander = basic_cavalry_commander
+	siege_specialist = engineer
 }
 
 global = {
@@ -152,7 +176,7 @@ general = { sum = 135 trait = resupply_commander }
 incompetency = { alcoholic grifter inept inexperienced }
 
 # generals/admirals with mil 80+ *can* (not always) get a bonus veterancy!
-veterancy = { wounded scarred beetle_ear }
+veterancy = { wounded scarred }
 
 # old people (70+) can also get a bonus age ... bonus!
 age = { kidney_stones senile cancer sickly }

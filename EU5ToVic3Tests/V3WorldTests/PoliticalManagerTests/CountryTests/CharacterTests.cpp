@@ -31,6 +31,7 @@ CharacterWorld prepWorld()
 	std::stringstream traits;
 	traits << "personalities = { kind_hearted = charismatic }\n";
 	traits << "conditions = { sickly = sickly }\n";
+	traits << "skills = { cannoneer = basic_artillery_commander }\n";
 	traits << "ruler = { sum = 135 trait = basic_political_operator }\n";
 	traits << "general = { sum = 135 prim = mil trait = basic_offensive_planner }\n";
 	traits << "veterancy = { scarred }\n";
@@ -71,7 +72,7 @@ V3::Character convert(CharacterWorld& world, const EU5::Character& eu5Character,
 TEST(V3World_CharacterTests, EU5RulerBecomesAVic3Character)
 {
 	auto world = prepWorld();
-	std::stringstream input("first_name = name_magnus adm = 50 dip = 50 mil = 50 birth_date = 1316.5.1 traits = { kind_hearted sickly }");
+	std::stringstream input("first_name = name_magnus adm = 50 dip = 50 mil = 50 birth_date = 1316.5.1 traits = { kind_hearted sickly cannoneer }");
 	auto eu5Character = EU5::Character(input, 12);
 	eu5Character.setDynastyName("bjalbo_atten_dynasty");
 
@@ -85,7 +86,7 @@ TEST(V3World_CharacterTests, EU5RulerBecomesAVic3Character)
 	EXPECT_EQ(21, character.age);
 	EXPECT_EQ(date("1316.5.1"), character.birthDate);
 	EXPECT_FALSE(character.female);
-	EXPECT_THAT(character.traits, testing::UnorderedElementsAre("charismatic", "sickly", "basic_political_operator"));
+	EXPECT_THAT(character.traits, testing::UnorderedElementsAre("charismatic", "sickly", "basic_artillery_commander", "basic_political_operator"));
 }
 
 TEST(V3World_CharacterTests, StartingIn1836ShiftsBirthdaysToKeepAges)

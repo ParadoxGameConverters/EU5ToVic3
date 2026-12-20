@@ -19,6 +19,7 @@ class CharacterTraitMapper: commonItems::parser
 
 	[[nodiscard]] std::optional<std::string> getPersonality(const std::string& eu5Trait) const;
 	[[nodiscard]] std::optional<std::string> getCondition(const std::string& eu5Trait) const;
+	[[nodiscard]] std::optional<std::string> getSkill(const std::string& eu5Trait) const;
 	[[nodiscard]] std::set<std::string> getSkillTraits(const EU5::Character& eu5Character, bool asCommander = true) const; // a ruler leading troops is a ruler.
 	[[nodiscard]] std::string getGratisIncompetency(int seed) const;
 	[[nodiscard]] std::string getGratisVeterancy(int seed) const;
@@ -28,10 +29,12 @@ class CharacterTraitMapper: commonItems::parser
   private:
 	void registerKeys();
 	[[nodiscard]] std::optional<std::string> matchLeaderSkill(const std::string& leaderType, const std::vector<int>& skills) const;
+	[[nodiscard]] static std::string pickBySeed(const std::set<std::string>& traits, int seed);
 
 
 	std::map<std::string, std::string> personalities;
 	std::map<std::string, std::string> conditions;
+	std::map<std::string, std::string> skills;
 	std::map<std::string, std::string> global;
 	std::vector<SkillMapping> admirals;
 	std::vector<SkillMapping> generals;
