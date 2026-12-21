@@ -60,6 +60,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.loadCasusBelliMapperRules("configurables/casus_belli_map.txt");
 	politicalManager.loadMajorFormables(allFS);
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
+	politicalManager.loadSecessionNationMapperRules("configurables/secession_nations.txt");
 	popManager.loadMinorityPopRules("configurables/minority_pops.txt");
 	cultureMapper.expandCulturalMappings(clayManager, sourceWorld.getCultureLoader(), sourceWorld.getReligionLoader());
 	cultureMapper.catalogueNativeCultures(sourceWorld.getCultureLoader(), provinceMapper, clayManager);
@@ -164,6 +165,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 
 	Log(LogLevel::Progress) << "56 %";
 	politicalManager.determineAndApplyWesternization(cultureMapper, configBlock.euroCentric);
+	politicalManager.generateSecessionNations(clayManager, cultureMapper, localizationLoader, sourceWorld.getCountryManager().getDeadCountries());
 	Log(LogLevel::Progress) << "57 %";
 	politicalManager.setupTech();
 	Log(LogLevel::Progress) << "58 %";

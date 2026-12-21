@@ -466,6 +466,9 @@
     <ClCompile Include="MapperTests\CountryTierMapperTests\CountryTierMappingTests.cpp">
       <Filter>MapperTests\CountryTierMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\SecessionNationMapperTests\SecessionNationMapperTests.cpp">
+      <Filter>MapperTests\SecessionNationMapperTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\TechSetupMapperTests\TechSetupMapperTests.cpp">
       <Filter>MapperTests\TechSetupMapperTests</Filter>
     </ClCompile>
@@ -1106,6 +1109,9 @@
     </Filter>
     <Filter Include="MapperTests\PopulationSetupMapperTests">
       <UniqueIdentifier>{691c173e-87a9-4006-8760-f61e6943d19c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\SecessionNationMapperTests">
+      <UniqueIdentifier>{48e5cf2d-2dd4-41c8-acf4-e8ea93fb5797}</UniqueIdentifier>
     </Filter>
     <Filter Include="MapperTests\TechSetupMapperTests">
       <UniqueIdentifier>{8879c215-cdd5-4594-bcd1-ec17813d49c4}</UniqueIdentifier>

@@ -100,6 +100,7 @@
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CasusBelliMapper\CasusBelliMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapping.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\SecessionNationMapper\SecessionNationMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureTraitMapper\CultureTraitMapper.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureTraitMapper\CultureTraitMapping.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\CultureMapper\NameListLoader\NameListEntry.cpp" />
@@ -347,6 +348,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CasusBelliMapper\CasusBelliMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CountryTierMapper\CountryTierMapping.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\SecessionNationMapper\SecessionNationMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureDefinitionLoader\CultureDef.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureTraitMapper\CultureTraitMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\CultureMapper\CultureTraitMapper\CultureTraitMapping.h" />

@@ -177,6 +177,7 @@
     <ClCompile Include="MapperTests\MinorityPopMapperTests\MinorityPopTests.cpp" />
     <ClCompile Include="MapperTests\PopulationSetupMapperTests\PopulationSetupMapperTests.cpp" />
     <ClCompile Include="MapperTests\PopulationSetupMapperTests\PopulationSetupMappingTests.cpp" />
+    <ClCompile Include="MapperTests\SecessionNationMapperTests\SecessionNationMapperTests.cpp" />
     <ClCompile Include="MapperTests\TechSetupMapperTests\TechSetupMapperTests.cpp" />
     <ClCompile Include="MapperTests\TechSetupMapperTests\TechSetupMappingTests.cpp" />
     <ClCompile Include="V3WorldTests\ClayManagerTests\StateTests\StateModifierTests.cpp" />

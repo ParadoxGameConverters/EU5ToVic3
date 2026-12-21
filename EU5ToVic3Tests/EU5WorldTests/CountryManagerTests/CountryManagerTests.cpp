@@ -252,6 +252,7 @@ TEST(EU5World_CountryManagerTests, deadNationsAreDropped)
 	EXPECT_TRUE(countryManager.getCountry("FIN"));
 	EXPECT_FALSE(countryManager.getCountry("DUMMY"));
 	EXPECT_FALSE(countryManager.getCountry(761));
+	EXPECT_THAT(countryManager.getDeadCountries(), testing::UnorderedElementsAre(testing::Key("DUMMY"), testing::Key("CHI"))); // kept aside for names.
 }
 
 TEST(EU5World_CountryManagerTests, advancesCanBeLinked)
@@ -1076,6 +1077,7 @@ TEST(EU5World_CountryManagerTests, landlessNationsAreDroppedByChoice)
 	EXPECT_TRUE(deadCores.getCountry("DAN"));
 	EXPECT_FALSE(deadCores.getCountry("FIN"));
 	EXPECT_FALSE(deadCores.getCountry(7));
+	EXPECT_THAT(deadCores.getDeadCountries(), testing::UnorderedElementsAre(testing::Key("DUMMY"), testing::Key("CHI"), testing::Key("FIN")));
 
 	EU5::CountryManager allCores;
 	EU5::ProvinceManager allCoresProvinces;
@@ -1084,6 +1086,8 @@ TEST(EU5World_CountryManagerTests, landlessNationsAreDroppedByChoice)
 	EXPECT_FALSE(allCores.getCountry("DAN"));
 	EXPECT_FALSE(allCores.getCountry("FIN"));
 	EXPECT_TRUE(allCores.getCountry("SWE"));
+	EXPECT_THAT(allCores.getDeadCountries(),
+		 testing::UnorderedElementsAre(testing::Key("DUMMY"), testing::Key("CHI"), testing::Key("DAN"), testing::Key("FIN")));
 }
 
 TEST(EU5World_CountryManagerTests, countriesRepaintedInEU5AreFlagged)

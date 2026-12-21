@@ -41,6 +41,7 @@ class CountryManager: commonItems::parser
 
 	[[nodiscard]] const auto& getCountries() const { return countries; }
 	[[nodiscard]] const auto& getCountriesByID() const { return countriesByID; }
+	[[nodiscard]] const auto& getDeadCountries() const { return deadCountries; } // disposed of by filterDeadNations, names and all.
 	[[nodiscard]] std::shared_ptr<Country> getCountry(int theID) const;
 	[[nodiscard]] std::shared_ptr<Country> getCountry(const std::string& theTag) const;
 	// The country, or whoever ate it in merges and colonial cleanup, even if it was disposed of as dead since.
@@ -189,6 +190,7 @@ class CountryManager: commonItems::parser
 	std::map<int, std::shared_ptr<Country>> countriesByID;
 	std::map<int, int> assimilatorIDs; // eaten country -> who ate it
 	std::map<std::string, std::shared_ptr<Country>> countries;
+	std::map<std::string, std::shared_ptr<Country>> deadCountries;
 	std::map<int, double> debtsByCountryID;	// from loadLoans, until linkLoans hands them out.
 	std::map<int, double> creditsByCountryID; // the same loans, owed to the bank houses that lent them.
 };

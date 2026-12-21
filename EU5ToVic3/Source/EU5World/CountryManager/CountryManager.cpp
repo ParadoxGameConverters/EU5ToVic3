@@ -1243,7 +1243,8 @@ std::shared_ptr<EU5::Country> EU5::CountryManager::pickFragmentHost(const Countr
 void EU5::CountryManager::filterDeadNations(const Configuration::DEADCORES removeType, const ProvinceManager& provinceManager)
 {
 	// Nations without locations or cores are dead by definition as they can't be resurrected. DUMMY, pirates and mercenaries
-	// go the same way. Those eaten are remembered, for those who still speak of them.
+	// go the same way. Those eaten are remembered, for those who still speak of them, and the dead are kept aside: a culture left with
+	// no nation of its own may yet go by a dead one's name.
 	for (const auto& country: countries | std::views::values)
 		if (country->getAssimilatorID())
 			assimilatorIDs.emplace(country->getID(), *country->getAssimilatorID());
@@ -1252,6 +1253,8 @@ void EU5::CountryManager::filterDeadNations(const Configuration::DEADCORES remov
 	for (const auto& [tag, country]: countries)
 		if (!country->getLocations().empty() || country->hasCores())
 			survivingCountries.emplace(tag, country);
+		else
+			deadCountries.emplace(tag, country);
 	countries.swap(survivingCountries);
 	Log(LogLevel::Info) << "<> " << counter - countries.size() << " empty nations disposed, " << countries.size() << " remain.";
 
@@ -1263,6 +1266,8 @@ void EU5::CountryManager::filterDeadNations(const Configuration::DEADCORES remov
 		for (const auto& [tag, country]: countries)
 			if (!country->getLocations().empty() || (removeType == Configuration::DEADCORES::DeadCores && cultureSurvivesInCores(*country, provinceManager)))
 				survivingCountries.emplace(tag, country);
+			else
+				deadCountries.emplace(tag, country);
 		countries.swap(survivingCountries);
 		Log(LogLevel::Info) << "<> " << counter - countries.size() << (removeType == Configuration::DEADCORES::DeadCores ? " dead" : "")
 								  << " landless nations disposed, " << countries.size() << " remain.";

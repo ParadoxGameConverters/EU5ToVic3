@@ -23,6 +23,7 @@
 #include "Loaders/VanillaPopulationHistoryLoader/VanillaPopulationHistoryLoader.h"
 #include "ModLoader/ModFilesystem.h"
 #include "PopulationSetupMapper/PopulationSetupMapper.h"
+#include "SecessionNationMapper/SecessionNationMapper.h"
 #include "TechSetupMapper/TechSetupMapper.h"
 #include <map>
 #include <memory>
@@ -36,6 +37,10 @@
  * (the HRE among them), rivals, truces and wars.
  *
  * Releasables are dead countries with cores: they get whole states where they hold most of one, and the faith of their people there.
+ *
+ * Secession nations: Vic3 lets a culture secede or be released only as a country definition that names it. A culture with a homeland and
+ * no such definition but decentralized ones gets a landless nation: all its homeland states, released as a whole, recognized or not by
+ * the region of its capital, and the tag and name of the grandest dead EU5 country its people came from, if any.
  *
  * Major formables are fitted to the world: they take in converted cultures of their heritage living on their land, and their territory
  * grows to the states nearby where their cultures are most of the people. The rest of each block goes out as vanilla wrote it.
@@ -98,6 +103,8 @@ class PoliticalManager
 	void loadDiplomaticMapperRules(std::istream& theStream);
 	void loadCasusBelliMapperRules(const std::filesystem::path& filePath);
 	void loadCasusBelliMapperRules(std::istream& theStream);
+	void loadSecessionNationMapperRules(const std::filesystem::path& filePath);
+	void loadSecessionNationMapperRules(std::istream& theStream);
 	void loadCountryMapper(const std::shared_ptr<mappers::CountryMapper>& theCountryMapper);
 	void importEU5Countries(const std::map<std::string, std::shared_ptr<EU5::Country>>& eu5Countries);
 	void generateDecentralizedCountries(const ClayManager& clayManager, const PopManager& popManager);
@@ -110,6 +117,11 @@ class PoliticalManager
 		 const EU5::EU5LocalizationLoader& eu5LocLoader,
 		 bool downTiers = false) const;
 	void determineAndApplyWesternization(const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
+	// After westernization, which settles who is decentralized.
+	void generateSecessionNations(const ClayManager& clayManager,
+		 const mappers::CultureMapper& cultureMapper,
+		 const LocalizationLoader& v3LocLoader,
+		 const std::map<std::string, std::shared_ptr<EU5::Country>>& deadCountries);
 	void attemptColonialTagReplacement(const mappers::ColonialRegionMapper& colonialRegionMapper, const ClayManager& clayManager);
 	void setupTech();
 	void setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
@@ -162,6 +174,27 @@ class PoliticalManager
 	[[nodiscard]] bool isTagDWOnly(const std::string& v3Tag) const;					// a Decentralized World tag vanilla doesn't know.
 
   private:
+	struct CultureCensus
+	{
+		std::map<std::string, std::map<std::string, long long>> people;	 // culture -> state -> people
+		std::map<std::string, std::map<std::string, long long>> religions; // culture -> religion -> people
+		std::map<std::string, long long> stateTotals;							 // state -> people
+	};
+	[[nodiscard]] static CultureCensus takeCultureCensus(const ClayManager& clayManager);
+	[[nodiscard]] std::set<std::string> getCulturesWithNations() const;
+	[[nodiscard]] static std::map<std::string, std::vector<std::string>> getHomelandStates(const ClayManager& clayManager);
+	[[nodiscard]] static std::shared_ptr<EU5::Country> findDeadNation(const std::string& culture,
+		 const std::map<std::string, std::set<std::string>>& cultureRecord,
+		 const std::map<std::string, std::shared_ptr<EU5::Country>>& deadCountries);
+	[[nodiscard]] static int getRankWeight(const std::string& rank);
+	[[nodiscard]] std::string getSecessionTag(const std::shared_ptr<EU5::Country>& deadNation) const;
+	void foundSecessionNation(const std::string& culture,
+		 const std::vector<std::string>& homelandStates,
+		 const std::shared_ptr<EU5::Country>& deadNation,
+		 const CultureCensus& census,
+		 const ClayManager& clayManager,
+		 const mappers::CultureMapper& cultureMapper,
+		 const LocalizationLoader& v3LocLoader);
 	[[nodiscard]] static double determineLeadingPackTech(std::vector<std::pair<double, double>> techsAndPopulations);
 	void generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates);
 	static CulturalSubStates sortSubStatesByCultures(const ClayManager& clayManager, const PopManager& popManager);
@@ -212,6 +245,7 @@ class PoliticalManager
 	mappers::CharacterTraitMapper characterTraitMapper;
 	mappers::DiplomaticMapper diplomaticMapper;
 	mappers::CasusBelliMapper casusBelliMapper;
+	mappers::SecessionNationMapper secessionNationMapper;
 	VanillaDiplomacyLoader vanillaDiplomacyLoader;
 	VanillaCountryHistoryLoader vanillaCountryHistoryLoader;
 	VanillaPopulationHistoryLoader vanillaPopulationHistoryLoader;
