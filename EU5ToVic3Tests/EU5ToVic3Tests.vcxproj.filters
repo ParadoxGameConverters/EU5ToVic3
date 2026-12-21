@@ -1622,6 +1622,9 @@
     <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\map_data\ports.csv">
       <Filter>TestFiles\eu5installation\game\in_game\map_data</Filter>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\map_data\adjacencies.csv">
+      <Filter>TestFiles\eu5installation\game\in_game\map_data</Filter>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\eu5installation\game\in_game\map_data\default.map">
       <Filter>TestFiles\eu5installation\game\in_game\map_data</Filter>
     </CopyFileToFolders>

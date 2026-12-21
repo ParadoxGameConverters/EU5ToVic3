@@ -18,6 +18,12 @@
  * default.map also lists 47 locations as both sea_zones and impassable_mountains (ocean_wasteland in the template). They
  * are both, and everyone downstream asks about water first. A few names appear twice in one list (sabine_lake under lakes); sets don't
  * mind.
+ *
+ * ports.csv in 1.4 gives every passable coastal land location exactly one port. Only three impassable locations have one too
+ * (revillagigedo_islands, nga_pu_toru, mallum_atoll).
+ *
+ * default.map also names the adjacencies file (adjacencies.csv): the sea crossings between land locations that don't touch on the map,
+ * such as messina;reggiocal over the Strait of Messina. Our location adjacencies come from locations.png alone, so they lack these.
  */
 
 namespace EU5
@@ -30,6 +36,7 @@ class DefaultMapParser: commonItems::parser
 	void loadDefaultMap(const commonItems::ModFilesystem& modFS);
 	void loadDefaultMap(std::istream& theStream);
 	void loadPorts(std::istream& theStream);
+	void loadCrossings(std::istream& theStream);
 
 	[[nodiscard]] const auto& getSeas() const { return seas; }
 	[[nodiscard]] const auto& getLakes() const { return lakes; }
@@ -37,6 +44,8 @@ class DefaultMapParser: commonItems::parser
 	[[nodiscard]] const auto& getNonOwnables() const { return nonOwnables; }
 	[[nodiscard]] const auto& getPorts() const { return ports; }
 	[[nodiscard]] const auto& getPortsFileName() const { return portsFileName; }
+	[[nodiscard]] const auto& getCrossings() const { return crossings; }
+	[[nodiscard]] const auto& getAdjacenciesFileName() const { return adjacenciesFileName; }
 
 	[[nodiscard]] bool isSea(const std::string& location) const { return seas.contains(location); }
 	[[nodiscard]] bool isLake(const std::string& location) const { return lakes.contains(location); }
@@ -46,14 +55,19 @@ class DefaultMapParser: commonItems::parser
 
   private:
 	void registerKeys();
+	void loadPortsFile(const commonItems::ModFilesystem& modFS);
+	void loadCrossingsFile(const commonItems::ModFilesystem& modFS);
+	static void readMapFileName(std::istream& theStream, std::string& fileName);
 
 	std::set<std::string> seas;
 	std::set<std::string> lakes;
-	std::set<std::string> impassables;						 // impassable_mountains, which are mostly not mountains but wastelands of all kinds.
-	std::set<std::string> nonOwnables;						 // non_ownable, desert corridors and trails and such.
-	std::map<std::string, std::set<std::string>> ports; // land location -> sea zones it has ports to
+	std::set<std::string> impassables;							  // impassable_mountains, which are mostly not mountains but wastelands of all kinds.
+	std::set<std::string> nonOwnables;							  // non_ownable, desert corridors and trails and such.
+	std::map<std::string, std::set<std::string>> ports;	  // land location -> sea zones it has ports to
+	std::map<std::string, std::set<std::string>> crossings; // land location -> land locations across the water, both ways
 
 	std::string portsFileName = "ports.csv";
+	std::string adjacenciesFileName = "adjacencies.csv";
 };
 } // namespace EU5
 

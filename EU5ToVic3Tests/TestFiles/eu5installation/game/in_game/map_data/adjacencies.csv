@@ -1,0 +1,3 @@
+From;To;Type;Through;start_x;start_y;stop_x;stop_y;Comment
+messina;reggiocal;sea;strait_messina;8396;5518;8404;5519;xxx
+bardawil_coast;gulf_suez;canal;suez;9168;5106;9173;5029;Suez Canal - TBD pixel coords from map team
