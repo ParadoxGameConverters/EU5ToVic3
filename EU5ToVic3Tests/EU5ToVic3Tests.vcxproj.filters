@@ -478,10 +478,16 @@
     <ClCompile Include="V3WorldTests\LoaderTests\SubjectTypeLoaderTests\SubjectTypeLoaderTests.cpp">
       <Filter>V3WorldTests\LoaderTests\SubjectTypeLoaderTests</Filter>
     </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\SubjectTypeLoaderTests\SubjectTypeTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\SubjectTypeLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="V3WorldTests\LoaderTests\TreatyArticleLoaderTests\TreatyArticleLoaderTests.cpp">
       <Filter>V3WorldTests\LoaderTests\TreatyArticleLoaderTests</Filter>
     </ClCompile>
     <ClCompile Include="V3WorldTests\LoaderTests\PowerBlocPrincipleLoaderTests\PowerBlocPrincipleLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\PowerBlocPrincipleLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\PowerBlocPrincipleLoaderTests\PowerBlocPrincipleGroupTests.cpp">
       <Filter>V3WorldTests\LoaderTests\PowerBlocPrincipleLoaderTests</Filter>
     </ClCompile>
     <ClCompile Include="MapperTests\TechSetupMapperTests\TechSetupMapperTests.cpp">

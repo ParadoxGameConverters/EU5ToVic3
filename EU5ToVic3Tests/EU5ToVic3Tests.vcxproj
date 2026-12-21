@@ -181,8 +181,10 @@
     <ClCompile Include="MapperTests\PowerBlocMapperTests\PowerBlocMapperTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\DefinesLoaderTests\PoliticalDefinesLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\SubjectTypeLoaderTests\SubjectTypeLoaderTests.cpp" />
+    <ClCompile Include="V3WorldTests\LoaderTests\SubjectTypeLoaderTests\SubjectTypeTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\TreatyArticleLoaderTests\TreatyArticleLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\PowerBlocPrincipleLoaderTests\PowerBlocPrincipleLoaderTests.cpp" />
+    <ClCompile Include="V3WorldTests\LoaderTests\PowerBlocPrincipleLoaderTests\PowerBlocPrincipleGroupTests.cpp" />
     <ClCompile Include="MapperTests\TechSetupMapperTests\TechSetupMapperTests.cpp" />
     <ClCompile Include="MapperTests\TechSetupMapperTests\TechSetupMappingTests.cpp" />
     <ClCompile Include="V3WorldTests\ClayManagerTests\StateTests\StateModifierTests.cpp" />
