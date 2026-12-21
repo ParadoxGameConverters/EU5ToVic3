@@ -305,3 +305,57 @@ TEST(Mappers_LawMapperTests, PeopleOfTheBookIsForMuslimsAndFrontierColonizationF
 	EXPECT_EQ("law_no_colonial_affairs", mapper.grantLawFromGroup("lawgroup_colonization", *protestants));
 	EXPECT_EQ("law_frontier_colonization", mapper.grantLawFromGroup("lawgroup_colonization", *sunnis));
 }
+
+TEST(Mappers_LawMapperTests, GroupsKeepTheOrderOfTheFile)
+{
+	std::stringstream rules;
+	rules << "lawgroup_slavery = { law_slavery_banned = {} }\n";
+	rules << "lawgroup_governance_principles = { law_monarchy = {} }\n";
+	rules << "lawgroup_slavery = { law_legacy_slavery = {} }\n";
+	mappers::LawMapper mapper;
+	mapper.loadMappingRules(rules);
+
+	EXPECT_THAT(mapper.getGroupOrder(), testing::ElementsAre("lawgroup_slavery", "lawgroup_governance_principles"));
+}
+
+TEST(Mappers_LawMapperTests, CoastalOnlyGroupsSkipLandlockedCountries)
+{
+	std::stringstream rules;
+	rules << "lawgroup_navy_model = { coastal_only = yes law_merchant_navy = { gov = { monarchy } } }\n";
+	mappers::LawMapper mapper;
+	mapper.loadMappingRules(rules);
+	mapper.loadLawDefinitions({{"law_merchant_navy", makeLaw("law_merchant_navy", "lawgroup_navy_model", 0)}});
+
+	EXPECT_FALSE(mapper.grantLawFromGroup("lawgroup_navy_model", *makeCountry("monarchy")));
+}
+
+TEST(Mappers_LawMapperTests, SocialHierarchyGroupsGoOnlyToTheirHierarchy)
+{
+	std::stringstream rules;
+	rules << "lawgroup_edo_social_system = { social_hierarchy = edo_system law_intermediate_edo_system = { gov = { monarchy } } }\n";
+	mappers::LawMapper mapper;
+	mapper.loadMappingRules(rules);
+	mapper.loadLawDefinitions({{"law_intermediate_edo_system", makeLaw("law_intermediate_edo_system", "lawgroup_edo_social_system", 0)}});
+
+	const auto country = makeCountry("monarchy");
+	EXPECT_FALSE(mapper.grantLawFromGroup("lawgroup_edo_social_system", *country));
+	auto data = country->getProcessedData();
+	data.socialHierarchy = "edo_system";
+	country->setProcessedData(data);
+	EXPECT_EQ("law_intermediate_edo_system", mapper.grantLawFromGroup("lawgroup_edo_social_system", *country));
+}
+
+TEST(Mappers_LawMapperTests, LiterateFallbacksAndDiscriminationCanBeRead)
+{
+	std::stringstream rules;
+	rules << "lawgroup_education_system = { literate_fallback = law_religious_schools law_no_schools = {} }\n";
+	rules << "lawgroup_citizenship = { law_racial_segregation = { discrimination = racial_segregation } law_subjecthood = {} }\n";
+	mappers::LawMapper mapper;
+	mapper.loadMappingRules(rules);
+
+	EXPECT_EQ("law_religious_schools", mapper.getLiterateFallback("lawgroup_education_system"));
+	EXPECT_FALSE(mapper.getLiterateFallback("lawgroup_citizenship"));
+	EXPECT_EQ("racial_segregation", mapper.getDiscrimination("law_racial_segregation"));
+	EXPECT_FALSE(mapper.getDiscrimination("law_subjecthood"));
+	EXPECT_FALSE(mapper.getDiscrimination("law_unknown"));
+}

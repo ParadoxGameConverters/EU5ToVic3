@@ -55,13 +55,27 @@ void mappers::LawMapper::loadMappingRules(std::istream& theStream)
 void mappers::LawMapper::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& lawGroupName, std::istream& theStream) {
-		lawGroups.emplace(lawGroupName, LawGroup(theStream).getLaws());
+		const LawGroup lawGroup(theStream);
+		if (!lawGroups.emplace(lawGroupName, lawGroup.getLaws()).second)
+			return; // The first one wins.
+		groupOrder.emplace_back(lawGroupName);
+		if (lawGroup.isCoastalOnly())
+			coastalOnlyGroups.emplace(lawGroupName);
+		if (!lawGroup.getSocialHierarchy().empty())
+			groupSocialHierarchies.emplace(lawGroupName, lawGroup.getSocialHierarchy());
+		if (!lawGroup.getLiterateFallback().empty())
+			literateFallbacks.emplace(lawGroupName, lawGroup.getLiterateFallback());
 	});
 }
 
 std::optional<std::string> mappers::LawMapper::grantLawFromGroup(const std::string& lawGroup, const V3::Country& country) const
 {
 	if (!lawGroups.contains(lawGroup) || !country.getSourceCountry())
+		return std::nullopt;
+	if (coastalOnlyGroups.contains(lawGroup) && !country.isCoastal())
+		return std::nullopt;
+	if (const auto& hierarchyItr = groupSocialHierarchies.find(lawGroup);
+		 hierarchyItr != groupSocialHierarchies.end() && hierarchyItr->second != country.getProcessedData().socialHierarchy)
 		return std::nullopt;
 
 	const auto& existingLaws = country.getProcessedData().laws;
@@ -223,4 +237,19 @@ std::optional<std::string> mappers::LawMapper::pickCheapestLaw(const std::set<st
 			cheapest = lawName;
 	}
 	return cheapest;
+}
+
+std::optional<std::string> mappers::LawMapper::getLiterateFallback(const std::string& lawGroup) const
+{
+	if (const auto& fallbackItr = literateFallbacks.find(lawGroup); fallbackItr != literateFallbacks.end())
+		return fallbackItr->second;
+	return std::nullopt;
+}
+
+std::optional<std::string> mappers::LawMapper::getDiscrimination(const std::string& lawName) const
+{
+	for (const auto& groupLaws: lawGroups | std::views::values)
+		if (const auto& lawItr = groupLaws.find(lawName); lawItr != groupLaws.end() && !lawItr->second.getDiscrimination().empty())
+			return lawItr->second.getDiscrimination();
+	return std::nullopt;
 }

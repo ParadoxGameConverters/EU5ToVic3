@@ -11,8 +11,8 @@
 # AGREEMENT TYPES:
 # DO NOT ALTER LEFT SIDE, ONLY RIGHT!
 
-# Subjects. Vic3 1.15 pact types, first = overlord. Vassals and tributaries of westernized (recognized) overlords become puppets and
-# protectorates, and the other way round, so the left side here is what an unrecognized overlord would have.
+# Subjects. Vic3 1.15 pact types (common/subject_types), first = overlord. The left side is what an unrecognized overlord would have;
+# see unrecognized_overlords and other_overlords below.
 # Note: EU5 levels go from 0 (tributary, subject in name) to 3 (subjects meant for annexation).
 
 tributary = { tributary tusi samanta pradhana_maha_samanta }
@@ -37,6 +37,21 @@ chartered_company = { trade_company }
 # The Hanseatic League is a league of free cities, and EU5's imperial free cities answer to the emperor without being anyone's subjects.
 power_bloc = { hanseatic_member imperial_free_city direct_imperial_free_city }
 
+# What a subject becomes under an overlord of each kind: vassals and tributaries for unrecognized overlords, puppets and protectorates
+# for everyone else.
+unrecognized_overlords = { puppet = vassal dominion = vassal protectorate = tributary }
+other_overlords = { vassal = puppet tributary = protectorate }
+
+# What a subject of a type has to give up, law for law. A union's junior partner or a crown land can't be a parliamentary republic in
+# Vic3, which would make it a monarchy at start anyway.
+subject_law_swaps = {
+	personal_union = { law_parliamentary_republic = law_monarchy }
+	crown_land = { law_parliamentary_republic = law_monarchy }
+}
+
+# Subjects whose ruler we don't write: the same character ruling both partners of a personal union crashes the game.
+delete_subject_ruler = { personal_union }
+
 # Treaty articles. Vic3 1.15 has no defensive pacts or alliances as pacts anymore, they're articles in treaties (common/history/treaties).
 # Mutual articles (alliance, defensive_pact) bind both sides, directed ones (guarantee_independence, military_access) go from first
 # (the source, the one giving) to second (the target, the one receiving), same as EU5's one-way relations.
@@ -47,6 +62,10 @@ defensive_pact = { marriage_union }
 guarantee_independence = { guarantee }
 
 military_access = { military_access }
+
+# Of two treaty articles the game won't have in one treaty (mutual_exclusions in common/treaty_articles), the stronger stays, strongest
+# first. An alliance is more than a defensive pact, which is more than a guarantee. Articles not listed are weaker than all listed.
+article_strength = { alliance defensive_pact guarantee_independence }
 
 # Embargoes are still pacts. First embargoes second.
 embargo = { embargo_nation }

@@ -58,6 +58,9 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.loadCharacterTraitMapperRules("configurables/character_traits.txt");
 	politicalManager.loadDiplomaticMapperRules("configurables/diplomatic_map.txt");
 	politicalManager.loadCasusBelliMapperRules("configurables/casus_belli_map.txt");
+	politicalManager.loadPowerBlocMapperRules("configurables/power_blocs.txt");
+	politicalManager.loadPoliticalDefines("configurables/political_defines.txt");
+	politicalManager.loadDiplomaticRules(allFS);
 	politicalManager.loadMajorFormables(allFS);
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
 	politicalManager.loadSecessionNationMapperRules("configurables/secession_nations.txt");

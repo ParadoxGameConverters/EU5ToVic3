@@ -10,16 +10,20 @@
 # Plays must be vanilla Vic3 1.15. Only plays any country can start are used; those tied to journal entries or regions
 # (dp_unify_china, dp_restore_union...) are left out, even where an EU5 casus belli has the same aim. So are plays whose 'possible'
 # asks for what only the running game knows: country_rank (dp_annex_war, dp_regime_change, dp_contain_threat) or infamy
-# (dp_contain_threat). The converter checks the rest:
-#	dp_conquer_state becomes dp_return_state when the initiator claims the target's capital, which is the state both are about;
-#	dp_make_tributary and dp_make_protectorate follow the initiator: unrecognized countries make tributaries, recognized ones protectorates;
-#	dp_independence needs the target to be the initiator's overlord, dp_reduce_autonomy the other way round;
-#	making a subject needs a target without an overlord;
-#	any other play needs neither side to be the other's subject.
-# A play that fails these, or a casus belli not listed here, becomes the fallback.
+# (dp_contain_threat). The converter checks the rest, by the rules below the links:
+#	claimed_capital = { a = b }				a becomes b when the initiator claims the target's capital, which is the state both are about;
+#	unrecognized_initiators, other_initiators	a play becomes another, by the initiator's country type;
+#	subject_plays = { ... }					only for a subject against its overlord;
+#	overlord_plays = { ... }				only for an overlord against its subject;
+#	subjugation_plays = { ... }				they need a target without an overlord;
+#	any other play needs neither side to be the other's subject, nor the initiator a subject that may start no plays of its own
+#	(can_start_own_diplomatic_plays in common/subject_types).
+# A play that fails these, or a casus belli not listed here, becomes the fallback. Revolts are a play of their own, whatever their
+# casus belli.
 # Every EU5 1.4 casus belli (base game and D009) is listed once. First link mentioning a casus belli wins.
 
 fallback = dp_humiliation
+revolt = dp_revolution
 
 # Taking land.
 link = { vic3 = dp_conquer_state eu5 = cb_conquer_province eu5 = cb_fabricated_conquer_province eu5 = cb_following_through_on_threat eu5 = cb_parliament_conquer_province }
@@ -71,3 +75,12 @@ link = { vic3 = dp_humiliation eu5 = cb_iw_challenge_league_leadership eu5 = cb_
 link = { vic3 = dp_humiliation eu5 = cb_red_turban_rebellions_against_other_rebels }
 link = { vic3 = dp_humiliation eu5 = cb_sengoku eu5 = cb_nanbokuchou eu5 = cb_japanese_clan_expand_authority eu5 = cb_japanese_clan_rebel_against_shogunate_authority }
 link = { vic3 = dp_humiliation eu5 = cb_shogunate_reassert_authority }
+
+# Rules for the plays above.
+claimed_capital = { dp_conquer_state = dp_return_state }
+# Unrecognized countries make tributaries, everyone else protectorates.
+unrecognized_initiators = { dp_make_protectorate = dp_make_tributary }
+other_initiators = { dp_make_tributary = dp_make_protectorate }
+subject_plays = { dp_independence }
+overlord_plays = { dp_reduce_autonomy }
+subjugation_plays = { dp_make_tributary dp_make_protectorate }

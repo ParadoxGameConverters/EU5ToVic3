@@ -28,6 +28,7 @@ class LawMapping: commonItems::parser
 	[[nodiscard]] const auto& getNotTags() const { return notTags; }
 	[[nodiscard]] const auto& getCultures() const { return cultures; }
 	[[nodiscard]] const auto& getNotCultures() const { return notCultures; }
+	[[nodiscard]] const auto& getDiscrimination() const { return discrimination; }
 
 	// elements are EU5::Country::getGovernmentElements(): government type, laws, policies, reforms, privileges and value leanings.
 	[[nodiscard]] double getScore(const std::string& government, const std::set<std::string>& elements) const;
@@ -48,6 +49,7 @@ class LawMapping: commonItems::parser
 	std::set<std::string> notTags;	  // countries that get a variant instead.
 	std::set<std::string> cultures;	  // primary cultures the law is for: warrior caste is the Japanese peasant levies.
 	std::set<std::string> notCultures; // primary cultures that get a variant instead.
+	std::string discrimination;		  // how a citizenship law treats other cultures: ethnostate, national_supremacy...
 };
 } // namespace mappers
 

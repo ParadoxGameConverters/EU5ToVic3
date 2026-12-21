@@ -1,0 +1,32 @@
+# Numbers the political side of the conversion goes by.
+
+# (0 <-> 1)
+# Westernization measures a country's tech deficit against the leading pack: the most advanced countries holding this share of the
+# world's people. The single best is no measure: in EU5 that's a one-province bishopric or imperial city that researches like mad.
+leading_pack_share = 0.1
+
+# (0 <-> 1)
+# The literacy effects we write only seed the game's setup. Vic3 then works literacy out from education access, which comes from a
+# schools law and the level of its institution, and without schools its peasants and laborers end up under 10% literate, whatever we
+# wrote. Countries at least this literate get schools (see literate_fallback in law_map.txt), at full investment.
+literate_country = 0.15
+
+# The institution that makes literate pops: literate countries have it at full investment, everyone else's institutions start at 1,
+# as investment costs money every week.
+schools_institution = institution_schools
+
+# (0 <-> INTMAX)
+# EU5 pacts last until broken, but a treaty needs a binding period. Short enough that anyone can walk away soon after 1836, if they've
+# been at it since 1337 they can walk away right away.
+treaty_binding_years = 5
+
+# (0 <-> 100)
+# Vic3 starts subjects at this liberty desire, and takes what we write as a change to it. EU5's liberty desire is written less this.
+default_liberty_desire = 50
+
+# (0 <-> 1)
+# A releasable with cores on more than this share of a state's provinces gets the whole state, for cleaner borders.
+releasable_state_share = 0.6
+
+# The region that's the old world: the game keeps peasant proprietorship from countries outside it, and from colonial ones.
+old_world_region = geographic_region_old_world

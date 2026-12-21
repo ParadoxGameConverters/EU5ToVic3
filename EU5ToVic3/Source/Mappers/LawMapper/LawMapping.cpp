@@ -57,6 +57,9 @@ void mappers::LawMapping::registerKeys()
 		for (const auto& entry: commonItems::getStrings(theStream))
 			notCultures.emplace(entry);
 	});
+	registerKeyword("discrimination", [this](std::istream& theStream) {
+		discrimination = commonItems::getString(theStream);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
