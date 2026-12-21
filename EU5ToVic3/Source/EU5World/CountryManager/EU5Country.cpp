@@ -85,6 +85,14 @@ void EU5::Country::registerKeys()
 		for (const auto& locationID: commonItems::getInts(theStream))
 			coreLocationIDs.emplace(locationID);
 	});
+	registerStandingKeys();
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	registerSubParserKeys();
+}
+
+void EU5::Country::registerStandingKeys()
+{
 	registerKeyword("color", [this](std::istream& theStream) {
 		try
 		{
@@ -132,8 +140,10 @@ void EU5::Country::registerKeys()
 	registerKeyword("starting_technology_level", [this](std::istream& theStream) {
 		startingTechLevel = commonItems::getInt(theStream);
 	});
-	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
 
+void EU5::Country::registerSubParserKeys()
+{
 	rankParser.registerKeyword("country_rank", [this](std::istream& theStream) {
 		countryRank = commonItems::getString(theStream);
 	});

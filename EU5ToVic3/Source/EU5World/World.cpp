@@ -36,6 +36,54 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	verifySave();
 	Log(LogLevel::Progress) << "7 %";
 
+	importSave(theConfiguration, converterVersion);
+	buildModFilesystem();
+	bootLoaders();
+
+	Log(LogLevel::Info) << "*** Building world ***";
+
+	Log(LogLevel::Info) << "-> Classifying Provinces According to Aesthetic Principles";
+	provinceManager.classifyLocations(defaultMapParser);
+	Log(LogLevel::Progress) << "17 %";
+
+	Log(LogLevel::Info) << "-> Telling Natives From Newcomers";
+	cultureManager.flagCulturesFromMissingMods(cultureLoader); // Before the injection, after which we know every save culture by name.
+	cultureLoader.injectSaveCultures(cultureManager.getCultures());
+	religionManager.flagReligionsFromMissingMods(religionLoader); // Before the injection, which takes the flagged ones in.
+	religionLoader.injectSaveReligions(religionManager.getReligions());
+	Log(LogLevel::Progress) << "18 %";
+
+	Log(LogLevel::Info) << "-> Untangling the Ball of Yarn";
+	crosslinkDatabases();
+
+	if (theConfiguration->configBlock.worldConsolidation)
+		mergeNations();
+	if (theConfiguration->configBlock.colonialCleanup != Configuration::COLONIALCLEANUP::None)
+		cleanUpColonies(*theConfiguration);
+	Log(LogLevel::Progress) << "25 %";
+
+	Log(LogLevel::Info) << "-> Teaching Countries Their Names";
+	countryManager.injectLocalizations(localizationLoader);
+	countryManager.flagCustomColors(countrySetupLoader);
+	countryManager.flagCustomNames(countrySetupLoader);
+	Log(LogLevel::Progress) << "27 %";
+
+	Log(LogLevel::Info) << "-> Dropping Dead, Empty and/or Coreless Nations";
+	countryManager.filterDeadNations(theConfiguration->configBlock.removeType, provinceManager);
+	Log(LogLevel::Info) << "-> Loading Countries into Wars."; // once merges and colonial cleanup have said who ate whom.
+	warManager.linkCountries(countryManager);
+	Log(LogLevel::Progress) << "29 %";
+
+	Log(LogLevel::Info) << "-> Counting Heads";
+	countHeads();
+	Log(LogLevel::Progress) << "39 %";
+
+	Log(LogLevel::Info) << "*** Good-bye EU5, you served us well. ***";
+	Log(LogLevel::Progress) << "40 %";
+}
+
+void EU5::World::importSave(const std::shared_ptr<Configuration>& theConfiguration, const commonItems::ConverterVersion& converterVersion)
+{
 	Log(LogLevel::Progress) << "\t* Importing Save. *";
 	auto metaData = std::istringstream(saveGame.metadata);
 	auto gameState = std::istringstream(saveGame.gamestate);
@@ -47,7 +95,10 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	clearRegisteredKeywords();
 	Log(LogLevel::Progress) << "\t* Import Complete. *";
 	Log(LogLevel::Progress) << "15 %";
+}
 
+void EU5::World::buildModFilesystem()
+{
 	// With mods loaded we can init stuff that requires them. Installed DLCs go in first, under the mods, as the game itself treats them as
 	// part of the base game.
 	Log(LogLevel::Info) << "-> Unpacking DLCs.";
@@ -55,7 +106,10 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	auto layers = dlcLoader.getDLCs();
 	layers.insert(layers.end(), mods.begin(), mods.end());
 	modFS = commonItems::ModFilesystem(EU5Path, layers);
+}
 
+void EU5::World::bootLoaders()
+{
 	Log(LogLevel::Info) << "-> Booting Loaders:";
 	Log(LogLevel::Info) << "\t\tRegions";
 	regionManager.loadRegions(modFS);
@@ -88,68 +142,39 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	Log(LogLevel::Info) << "\t\tRegiments and Ships";
 	unitTypeLoader.loadUnitTypes(modFS);
 	Log(LogLevel::Progress) << "16 %";
+}
 
-	Log(LogLevel::Info) << "*** Building world ***";
+void EU5::World::mergeNations()
+{
+	Log(LogLevel::Info) << "-> Merging Nations";
+	mappers::NationMergeMapper nationMergeMapper;
+	nationMergeMapper.loadNationMerge("configurables/merge_nations.txt");
+	countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager, diplomacyManager);
+}
 
-	Log(LogLevel::Info) << "-> Classifying Provinces According to Aesthetic Principles";
-	provinceManager.classifyLocations(defaultMapParser);
-	Log(LogLevel::Progress) << "17 %";
-
-	Log(LogLevel::Info) << "-> Telling Natives From Newcomers";
-	cultureManager.flagCulturesFromMissingMods(cultureLoader); // Before the injection, after which we know every save culture by name.
-	cultureLoader.injectSaveCultures(cultureManager.getCultures());
-	religionManager.flagReligionsFromMissingMods(religionLoader); // Before the injection, which takes the flagged ones in.
-	religionLoader.injectSaveReligions(religionManager.getReligions());
-	Log(LogLevel::Progress) << "18 %";
-
-	Log(LogLevel::Info) << "-> Untangling the Ball of Yarn";
-	crosslinkDatabases();
-
-	if (theConfiguration->configBlock.worldConsolidation)
-	{
-		Log(LogLevel::Info) << "-> Merging Nations";
-		mappers::NationMergeMapper nationMergeMapper;
-		nationMergeMapper.loadNationMerge("configurables/merge_nations.txt");
-		countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, organizationManager, diplomacyManager);
-	}
-	if (theConfiguration->configBlock.colonialCleanup != Configuration::COLONIALCLEANUP::None)
-	{
-		Log(LogLevel::Info) << "-> Handing Colonial Holdings to the Colonies";
-		mappers::ColonialCleanupMapper colonialCleanupMapper;
-		colonialCleanupMapper.loadColonialCleanup("configurables/colonial_cleanup.txt");
-		mappers::CoastalMapper locationAdjacencies;
-		locationAdjacencies.loadAdjacencies("configurables/location_adjacencies.txt");
-		locationAdjacencies.addAdjacencies(defaultMapParser.getCrossings()); // The file knows only what touches on the map, not the straits.
-		countryManager.cleanUpColonies(colonialCleanupMapper,
-			 regionManager,
-			 provinceManager,
-			 locationAdjacencies,
-			 theConfiguration->configBlock.colonialCleanup == Configuration::COLONIALCLEANUP::Extreme,
-			 theConfiguration->configBlock.absorbColonies);
-	}
-	Log(LogLevel::Progress) << "25 %";
-
-	Log(LogLevel::Info) << "-> Teaching Countries Their Names";
-	countryManager.injectLocalizations(localizationLoader);
-	countryManager.flagCustomColors(countrySetupLoader);
-	countryManager.flagCustomNames(countrySetupLoader);
-	Log(LogLevel::Progress) << "27 %";
-
-	Log(LogLevel::Info) << "-> Dropping Dead, Empty and/or Coreless Nations";
-	countryManager.filterDeadNations(theConfiguration->configBlock.removeType, provinceManager);
-	Log(LogLevel::Info) << "-> Loading Countries into Wars."; // once merges and colonial cleanup have said who ate whom.
-	warManager.linkCountries(countryManager);
-	Log(LogLevel::Progress) << "29 %";
-
-	Log(LogLevel::Info) << "-> Counting Heads";
-	countHeads();
-	Log(LogLevel::Progress) << "39 %";
-
-	Log(LogLevel::Info) << "*** Good-bye EU5, you served us well. ***";
-	Log(LogLevel::Progress) << "40 %";
+void EU5::World::cleanUpColonies(const Configuration& theConfiguration)
+{
+	Log(LogLevel::Info) << "-> Handing Colonial Holdings to the Colonies";
+	mappers::ColonialCleanupMapper colonialCleanupMapper;
+	colonialCleanupMapper.loadColonialCleanup("configurables/colonial_cleanup.txt");
+	mappers::CoastalMapper locationAdjacencies;
+	locationAdjacencies.loadAdjacencies("configurables/location_adjacencies.txt");
+	locationAdjacencies.addAdjacencies(defaultMapParser.getCrossings()); // The file knows only what touches on the map, not the straits.
+	countryManager.cleanUpColonies(colonialCleanupMapper,
+		 regionManager,
+		 provinceManager,
+		 locationAdjacencies,
+		 theConfiguration.configBlock.colonialCleanup == Configuration::COLONIALCLEANUP::Extreme,
+		 theConfiguration.configBlock.absorbColonies);
 }
 
 void EU5::World::registerKeys(const std::shared_ptr<Configuration>& theConfiguration, const commonItems::ConverterVersion& converterVersion)
+{
+	registerMetaKeys(theConfiguration, converterVersion);
+	registerGamestateKeys();
+}
+
+void EU5::World::registerMetaKeys(const std::shared_ptr<Configuration>& theConfiguration, const commonItems::ConverterVersion& converterVersion)
 {
 	metaPreParser.registerRegex("SAV.*", [](const std::string& unused, std::istream& theStream) {
 	});
@@ -190,7 +215,10 @@ void EU5::World::registerKeys(const std::shared_ptr<Configuration>& theConfigura
 		registerLocations(theStream);
 	});
 	compatibilityParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
 
+void EU5::World::registerGamestateKeys()
+{
 	registerRegex("SAV.*", [](const std::string& unused, std::istream& theStream) {
 	});
 	registerKeyword("metadata", [this](std::istream& theStream) {
@@ -328,11 +356,7 @@ void EU5::World::locateUsedMods(std::istream& theStream, const Configuration& th
 	if (incomingMods.empty())
 		return;
 
-	// Local mods live in documents/mod, Steam Workshop ones in steamapps/workshop/content/3450310. Either can be missing on a given machine.
-	std::vector<std::filesystem::path> modFolders;
-	for (const auto& modFolder: {theConfiguration.getEU5DocumentsPath() / "mod", theConfiguration.getEU5SteamModPath()})
-		if (!modFolder.empty() && commonItems::DoesFolderExist(modFolder))
-			modFolders.emplace_back(modFolder);
+	const auto modFolders = findModFolders(theConfiguration);
 	if (modFolders.empty())
 	{
 		Log(LogLevel::Warning) << "No EU5 mod folders found, neither in the documents nor in the Steam Workshop. Converting without mods, at your risk.";
@@ -347,6 +371,16 @@ void EU5::World::locateUsedMods(std::istream& theStream, const Configuration& th
 	Log(LogLevel::Info) << "<> Using " << mods.size() << " of " << incomingMods.size() << " mods:";
 	for (const auto& mod: mods)
 		Log(LogLevel::Info) << "---> " << mod.name << ": " << mod.path.string();
+}
+
+std::vector<std::filesystem::path> EU5::World::findModFolders(const Configuration& theConfiguration)
+{
+	// Local mods live in documents/mod, Steam Workshop ones in steamapps/workshop/content/3450310. Either can be missing on a given machine.
+	std::vector<std::filesystem::path> modFolders;
+	for (const auto& modFolder: {theConfiguration.getEU5DocumentsPath() / "mod", theConfiguration.getEU5SteamModPath()})
+		if (!modFolder.empty() && commonItems::DoesFolderExist(modFolder))
+			modFolders.emplace_back(modFolder);
+	return modFolders;
 }
 
 void EU5::World::registerLocations(std::istream& theStream)

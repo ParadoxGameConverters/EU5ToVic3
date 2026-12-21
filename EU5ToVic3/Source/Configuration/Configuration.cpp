@@ -43,6 +43,13 @@ Configuration::Configuration(std::istream& theStream, const commonItems::Convert
 
 void Configuration::registerKeys()
 {
+	registerPathKeys();
+	registerOptionKeys();
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void Configuration::registerPathKeys()
+{
 	// ------ config stuff
 
 	registerKeyword("SaveGame", [this](std::istream& theStream) {
@@ -70,104 +77,29 @@ void Configuration::registerKeys()
 		Vic3Path = std::filesystem::u8path(path);
 		Log(LogLevel::Info) << "Vic3 path: " << path;
 	});
+}
 
+void Configuration::registerOptionKeys()
+{
 	// ------- options
 
 	registerKeyword("start_date", [this](std::istream& theStream) {
-		const auto startDateString = commonItems::getString(theStream);
-		try
-		{
-			const auto startDate = std::stoi(startDateString);
-			if (startDate == static_cast<int>(STARTDATE::Vanilla) || startDate == static_cast<int>(STARTDATE::Dynamic))
-				configBlock.startDate = static_cast<STARTDATE>(startDate);
-			else
-				Log(LogLevel::Warning) << "Start date option " << startDateString << " is unknown, defaulting to vanilla start date.";
-		}
-		catch (const std::exception&)
-		{
-			Log(LogLevel::Warning) << "Start date option " << startDateString << " is garbage, defaulting to vanilla start date.";
-		}
-		Log(LogLevel::Info) << "Start Date: " << static_cast<int>(configBlock.startDate);
+		parseStartDate(theStream);
 	});
 	registerKeyword("remove_type", [this](std::istream& theStream) {
-		const auto removeTypeString = commonItems::getString(theStream);
-		try
-		{
-			const auto removeType = std::stoi(removeTypeString);
-			if (removeType >= static_cast<int>(DEADCORES::LeaveAll) && removeType <= static_cast<int>(DEADCORES::AllCores))
-				configBlock.removeType = static_cast<DEADCORES>(removeType);
-			else
-				Log(LogLevel::Warning) << "Releasables removal option " << removeTypeString << " is unknown, removing dead ones.";
-		}
-		catch (const std::exception&)
-		{
-			Log(LogLevel::Warning) << "Releasables removal option " << removeTypeString << " is garbage, removing dead ones.";
-		}
-		Log(LogLevel::Info) << "Releasables Removal: " << static_cast<int>(configBlock.removeType);
+		parseRemoveType(theStream);
 	});
 	registerKeyword("population", [this](std::istream& theStream) {
-		const auto populationString = commonItems::getString(theStream);
-		try
-		{
-			const auto population = std::stoi(populationString);
-			if (population == static_cast<int>(POPULATION::Save) || population == static_cast<int>(POPULATION::Vanilla))
-				configBlock.population = static_cast<POPULATION>(population);
-			else
-				Log(LogLevel::Warning) << "Population option " << populationString << " is unknown, defaulting to EU5 save population.";
-		}
-		catch (const std::exception&)
-		{
-			Log(LogLevel::Warning) << "Population option " << populationString << " is garbage, defaulting to EU5 save population.";
-		}
-		Log(LogLevel::Info) << "Population: " << static_cast<int>(configBlock.population);
+		parsePopulation(theStream);
 	});
 	registerKeyword("euro_centrism", [this](std::istream& theStream) {
-		const auto euroCentrismString = commonItems::getString(theStream);
-		try
-		{
-			const auto euroCentrism = std::stoi(euroCentrismString);
-			if (euroCentrism == static_cast<int>(EUROCENTRISM::EuroCentric) || euroCentrism == static_cast<int>(EUROCENTRISM::VanillaImport))
-				configBlock.euroCentric = static_cast<EUROCENTRISM>(euroCentrism);
-			else
-				Log(LogLevel::Warning) << "Eurocentrism option " << euroCentrismString << " is unknown, defaulting to EU5 advances.";
-		}
-		catch (const std::exception&)
-		{
-			Log(LogLevel::Warning) << "Eurocentrism option " << euroCentrismString << " is garbage, defaulting to EU5 advances.";
-		}
-		Log(LogLevel::Info) << "Eurocentrism: " << static_cast<int>(configBlock.euroCentric);
+		parseEuroCentrism(theStream);
 	});
 	registerKeyword("formblocs", [this](std::istream& theStream) {
-		const auto formBlocsString = commonItems::getString(theStream);
-		try
-		{
-			const auto formBlocs = std::stoi(formBlocsString);
-			if (formBlocs >= static_cast<int>(FORMBLOCS::Enabled) && formBlocs <= static_cast<int>(FORMBLOCS::HREOnly))
-				configBlock.formBlocs = static_cast<FORMBLOCS>(formBlocs);
-			else
-				Log(LogLevel::Warning) << "Form blocs option " << formBlocsString << " is unknown, defaulting to forming them.";
-		}
-		catch (const std::exception&)
-		{
-			Log(LogLevel::Warning) << "Form blocs option " << formBlocsString << " is garbage, defaulting to forming them.";
-		}
-		Log(LogLevel::Info) << "Form Blocs: " << static_cast<int>(configBlock.formBlocs);
+		parseFormBlocs(theStream);
 	});
 	registerKeyword("economy", [this](std::istream& theStream) {
-		const auto economyString = commonItems::getString(theStream);
-		try
-		{
-			const auto economy = std::stoi(economyString);
-			if (economy >= static_cast<int>(ECONOMY::CivLevel) && economy <= static_cast<int>(ECONOMY::DevPopActual))
-				configBlock.economy = static_cast<ECONOMY>(economy);
-			else
-				Log(LogLevel::Warning) << "Economy option " << economyString << " is unknown, defaulting to westernization.";
-		}
-		catch (const std::exception&)
-		{
-			Log(LogLevel::Warning) << "Economy option " << economyString << " is garbage, defaulting to westernization.";
-		}
-		Log(LogLevel::Info) << "Economy: " << static_cast<int>(configBlock.economy);
+		parseEconomy(theStream);
 	});
 	registerKeyword("downtiers", [this](std::istream& theStream) {
 		const auto downTiersString = commonItems::getString(theStream);
@@ -193,31 +125,143 @@ void Configuration::registerKeys()
 		Log(LogLevel::Info) << "World Consolidation: " << (configBlock.worldConsolidation ? "yes" : "no");
 	});
 	registerKeyword("population_multiplier", [this](std::istream& theStream) {
-		const auto populationMultiplierString = commonItems::getString(theStream);
-		try
-		{
-			configBlock.populationMultiplier = std::stod(populationMultiplierString);
-		}
-		catch (const std::exception&)
-		{
-			Log(LogLevel::Warning) << "Population multiplier " << populationMultiplierString << " is garbage, defaulting to 1.";
-			configBlock.populationMultiplier = 1.0;
-		}
-		if (!std::isfinite(configBlock.populationMultiplier))
-		{
-			Log(LogLevel::Warning) << "Population multiplier " << populationMultiplierString << " is not a finite number, defaulting to 1.";
-			configBlock.populationMultiplier = 1.0;
-		}
-		configBlock.populationMultiplier = std::max(configBlock.populationMultiplier, 0.1);
-		configBlock.populationMultiplier = std::min(configBlock.populationMultiplier, 10.0);
-		Log(LogLevel::Info) << "Population Multiplier: " << configBlock.populationMultiplier;
+		parsePopulationMultiplier(theStream);
 	});
 	registerKeyword("output_name", [this](std::istream& theStream) {
 		const auto nameString = commonItems::getString(theStream);
 		outputName = std::filesystem::u8path(nameString);
 		Log(LogLevel::Info) << "Output Name: " << nameString;
 	});
-	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void Configuration::parseStartDate(std::istream& theStream)
+{
+	const auto startDateString = commonItems::getString(theStream);
+	try
+	{
+		const auto startDate = std::stoi(startDateString);
+		if (startDate == static_cast<int>(STARTDATE::Vanilla) || startDate == static_cast<int>(STARTDATE::Dynamic))
+			configBlock.startDate = static_cast<STARTDATE>(startDate);
+		else
+			Log(LogLevel::Warning) << "Start date option " << startDateString << " is unknown, defaulting to vanilla start date.";
+	}
+	catch (const std::exception&)
+	{
+		Log(LogLevel::Warning) << "Start date option " << startDateString << " is garbage, defaulting to vanilla start date.";
+	}
+	Log(LogLevel::Info) << "Start Date: " << static_cast<int>(configBlock.startDate);
+}
+
+void Configuration::parseRemoveType(std::istream& theStream)
+{
+	const auto removeTypeString = commonItems::getString(theStream);
+	try
+	{
+		const auto removeType = std::stoi(removeTypeString);
+		if (removeType >= static_cast<int>(DEADCORES::LeaveAll) && removeType <= static_cast<int>(DEADCORES::AllCores))
+			configBlock.removeType = static_cast<DEADCORES>(removeType);
+		else
+			Log(LogLevel::Warning) << "Releasables removal option " << removeTypeString << " is unknown, removing dead ones.";
+	}
+	catch (const std::exception&)
+	{
+		Log(LogLevel::Warning) << "Releasables removal option " << removeTypeString << " is garbage, removing dead ones.";
+	}
+	Log(LogLevel::Info) << "Releasables Removal: " << static_cast<int>(configBlock.removeType);
+}
+
+void Configuration::parsePopulation(std::istream& theStream)
+{
+	const auto populationString = commonItems::getString(theStream);
+	try
+	{
+		const auto population = std::stoi(populationString);
+		if (population == static_cast<int>(POPULATION::Save) || population == static_cast<int>(POPULATION::Vanilla))
+			configBlock.population = static_cast<POPULATION>(population);
+		else
+			Log(LogLevel::Warning) << "Population option " << populationString << " is unknown, defaulting to EU5 save population.";
+	}
+	catch (const std::exception&)
+	{
+		Log(LogLevel::Warning) << "Population option " << populationString << " is garbage, defaulting to EU5 save population.";
+	}
+	Log(LogLevel::Info) << "Population: " << static_cast<int>(configBlock.population);
+}
+
+void Configuration::parseEuroCentrism(std::istream& theStream)
+{
+	const auto euroCentrismString = commonItems::getString(theStream);
+	try
+	{
+		const auto euroCentrism = std::stoi(euroCentrismString);
+		if (euroCentrism == static_cast<int>(EUROCENTRISM::EuroCentric) || euroCentrism == static_cast<int>(EUROCENTRISM::VanillaImport))
+			configBlock.euroCentric = static_cast<EUROCENTRISM>(euroCentrism);
+		else
+			Log(LogLevel::Warning) << "Eurocentrism option " << euroCentrismString << " is unknown, defaulting to EU5 advances.";
+	}
+	catch (const std::exception&)
+	{
+		Log(LogLevel::Warning) << "Eurocentrism option " << euroCentrismString << " is garbage, defaulting to EU5 advances.";
+	}
+	Log(LogLevel::Info) << "Eurocentrism: " << static_cast<int>(configBlock.euroCentric);
+}
+
+void Configuration::parseFormBlocs(std::istream& theStream)
+{
+	const auto formBlocsString = commonItems::getString(theStream);
+	try
+	{
+		const auto formBlocs = std::stoi(formBlocsString);
+		if (formBlocs >= static_cast<int>(FORMBLOCS::Enabled) && formBlocs <= static_cast<int>(FORMBLOCS::HREOnly))
+			configBlock.formBlocs = static_cast<FORMBLOCS>(formBlocs);
+		else
+			Log(LogLevel::Warning) << "Form blocs option " << formBlocsString << " is unknown, defaulting to forming them.";
+	}
+	catch (const std::exception&)
+	{
+		Log(LogLevel::Warning) << "Form blocs option " << formBlocsString << " is garbage, defaulting to forming them.";
+	}
+	Log(LogLevel::Info) << "Form Blocs: " << static_cast<int>(configBlock.formBlocs);
+}
+
+void Configuration::parseEconomy(std::istream& theStream)
+{
+	const auto economyString = commonItems::getString(theStream);
+	try
+	{
+		const auto economy = std::stoi(economyString);
+		if (economy >= static_cast<int>(ECONOMY::CivLevel) && economy <= static_cast<int>(ECONOMY::DevPopActual))
+			configBlock.economy = static_cast<ECONOMY>(economy);
+		else
+			Log(LogLevel::Warning) << "Economy option " << economyString << " is unknown, defaulting to westernization.";
+	}
+	catch (const std::exception&)
+	{
+		Log(LogLevel::Warning) << "Economy option " << economyString << " is garbage, defaulting to westernization.";
+	}
+	Log(LogLevel::Info) << "Economy: " << static_cast<int>(configBlock.economy);
+}
+
+void Configuration::parsePopulationMultiplier(std::istream& theStream)
+{
+	const auto populationMultiplierString = commonItems::getString(theStream);
+	try
+	{
+		configBlock.populationMultiplier = std::stod(populationMultiplierString);
+	}
+	catch (const std::exception&)
+	{
+		Log(LogLevel::Warning) << "Population multiplier " << populationMultiplierString << " is garbage, defaulting to 1.";
+		configBlock.populationMultiplier = 1.0;
+	}
+	if (!std::isfinite(configBlock.populationMultiplier))
+	{
+		Log(LogLevel::Warning) << "Population multiplier " << populationMultiplierString << " is not a finite number, defaulting to 1.";
+		configBlock.populationMultiplier = 1.0;
+	}
+	configBlock.populationMultiplier = std::max(configBlock.populationMultiplier, 0.1);
+	configBlock.populationMultiplier = std::min(configBlock.populationMultiplier, 10.0);
+	Log(LogLevel::Info) << "Population Multiplier: " << configBlock.populationMultiplier;
 }
 
 void Configuration::verifyEU5Path()

@@ -68,6 +68,7 @@ struct Character
 	void convertLeadership(const EU5::Character& character);
 	void convertAge(const EU5::Character& character, float ageShift, const date& conversionDate);
 	void convertTraits(const EU5::Character& character, const mappers::CharacterTraitMapper& characterTraitMapper, bool asCommander);
+	void addGratisTraits(const EU5::Character& character, const mappers::CharacterTraitMapper& characterTraitMapper);
 	[[nodiscard]] bool isCharacterDryAndIncompetent(const EU5::Character& character) const;
 	[[nodiscard]] bool isCommanderSemiDryAndHyperCompetent(const EU5::Character& character) const;
 	[[nodiscard]] bool isCharacterSemiDryAndOld() const;

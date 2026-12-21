@@ -7,6 +7,44 @@
 #include <fstream>
 #include <ranges>
 
+namespace
+{
+void outUnitColors(std::ostream& output, const V3::ProcessedData& data)
+{
+	if (data.primaryUnitColor)
+		output << "\tprimary_unit_color " << *data.primaryUnitColor << "\n";
+	if (data.secondaryUnitColor)
+		output << "\tsecondary_unit_color " << *data.secondaryUnitColor << "\n";
+	if (data.tertiaryUnitColor)
+		output << "\ttertiary_unit_color " << *data.tertiaryUnitColor << "\n";
+}
+
+void outPrestigeModifier(std::ostream& output, const double prestige)
+{
+	output << "\t\tadd_modifier = {\n";
+	output << "\t\t\tname = " << (prestige > 0 ? "converted_eu5_prestige_positive" : "converted_eu5_prestige_negative") << "\n";
+	output << "\t\t\tdays = normal_modifier_time\n";
+	output << "\t\t\tis_decaying = yes\n";
+	output << "\t\t\tmultiplier = " << helpers::formatScriptValue(std::abs(prestige)) << "\n";
+	output << "\t\t}\n";
+}
+
+void outIGIdeologyModifiers(std::ostream& output, const std::map<std::string, mappers::IGIdeologyMod>& igIdeologyModifiers)
+{
+	for (const auto& [ig, modifier]: igIdeologyModifiers)
+	{
+		if (modifier.addedIdeologies.empty() && modifier.removedIdeologies.empty())
+			continue;
+		output << "\t\tig:" << ig << " ?= {\n";
+		for (const auto& ideology: modifier.removedIdeologies)
+			output << "\t\t\tremove_ideology = " << ideology << "\n";
+		for (const auto& ideology: modifier.addedIdeologies)
+			output << "\t\t\tadd_ideology = " << ideology << "\n";
+		output << "\t\t}\n";
+	}
+}
+} // namespace
+
 void OUT::outCommonCountry(std::ostream& output, const V3::Country& country)
 {
 	// common/country_definitions is in replace_paths, so every country we know of gets a definition here, landed or not.
@@ -16,12 +54,7 @@ void OUT::outCommonCountry(std::ostream& output, const V3::Country& country)
 	const auto& data = country.getProcessedData();
 	if (data.color)
 		output << "\tcolor " << *data.color << "\n";
-	if (data.primaryUnitColor)
-		output << "\tprimary_unit_color " << *data.primaryUnitColor << "\n";
-	if (data.secondaryUnitColor)
-		output << "\tsecondary_unit_color " << *data.secondaryUnitColor << "\n";
-	if (data.tertiaryUnitColor)
-		output << "\ttertiary_unit_color " << *data.tertiaryUnitColor << "\n";
+	outUnitColors(output, data);
 	if (!data.type.empty())
 		output << "\tcountry_type = " << data.type << "\n";
 	if (!data.tier.empty())
@@ -74,25 +107,8 @@ void OUT::outHistoryCountry(std::ostream& output, const V3::Country& country)
 	}
 	// EU5 prestige fades over 5 years like any of Vic3's own glories. A modifier per sign, so the icon tells which way it goes.
 	if (const auto prestige = country.getProcessedData().prestige; std::abs(prestige) >= 0.01)
-	{
-		output << "\t\tadd_modifier = {\n";
-		output << "\t\t\tname = " << (prestige > 0 ? "converted_eu5_prestige_positive" : "converted_eu5_prestige_negative") << "\n";
-		output << "\t\t\tdays = normal_modifier_time\n";
-		output << "\t\t\tis_decaying = yes\n";
-		output << "\t\t\tmultiplier = " << helpers::formatScriptValue(std::abs(prestige)) << "\n";
-		output << "\t\t}\n";
-	}
-	for (const auto& [ig, modifier]: country.getProcessedData().igIdeologyModifiers)
-	{
-		if (modifier.addedIdeologies.empty() && modifier.removedIdeologies.empty())
-			continue;
-		output << "\t\tig:" << ig << " ?= {\n";
-		for (const auto& ideology: modifier.removedIdeologies)
-			output << "\t\t\tremove_ideology = " << ideology << "\n";
-		for (const auto& ideology: modifier.addedIdeologies)
-			output << "\t\t\tadd_ideology = " << ideology << "\n";
-		output << "\t\t}\n";
-	}
+		outPrestigeModifier(output, prestige);
+	outIGIdeologyModifiers(output, country.getProcessedData().igIdeologyModifiers);
 	output << "\t}\n";
 }
 

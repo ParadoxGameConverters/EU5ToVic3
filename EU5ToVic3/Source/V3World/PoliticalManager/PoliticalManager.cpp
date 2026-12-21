@@ -24,61 +24,240 @@
 
 namespace
 {
-// Westernization measures tech deficit against the leading pack: the most advanced tenth of the world's people.
-constexpr double LEADING_PACK_SHARE = 0.1;
-
-// The literacy effects we write only seed the game's setup. Vic3 then works literacy out from education access, which comes from a schools
-// law and the level of its institution, and without schools its peasants and laborers end up under 10% literate, whatever we wrote.
-// Countries above this get schools, at full investment.
-constexpr double LITERATE_COUNTRY = 0.15;
-
-// Vic3 1.15 subject pact types. Colonies, chartered companies and crown lands are subjects as much as puppets and vassals.
-const std::set<std::string> subjectTypes =
-	 {"dominion", "protectorate", "tributary", "personal_union", "puppet", "vassal", "colony", "chartered_company", "crown_land"};
-
-// Subjects that may start diplomatic plays of their own: can_start_own_diplomatic_plays = yes in Vic3 1.15's common/subject_types.
-const std::set<std::string> subjectTypesStartingPlays = {"protectorate", "tributary", "dominion", "chartered_company"};
-
-// Treaty articles we make (common/treaty_articles), and whether they're mutual (true) or directed (false). Not really worth the trouble to
-// put in a config file.
-const std::map<std::string, bool> treatyArticles = {{"alliance", true},
-	 {"defensive_pact", true},
-	 {"guarantee_independence", false},
-	 {"military_access", false}};
-// Their mutual_exclusions among themselves, and which of them is the stronger when two clash, strongest first.
-const std::map<std::string, std::set<std::string>> articleExclusions = {{"alliance", {"defensive_pact", "guarantee_independence"}},
-	 {"defensive_pact", {"alliance", "guarantee_independence"}},
-	 {"guarantee_independence", {"alliance", "defensive_pact"}}};
-const std::vector<std::string> articleStrength = {"alliance", "defensive_pact", "guarantee_independence"};
-// Articles that exist only with some DLC (has_dlc_feature in their visible/possible), any one of the features will do. None of ours today,
-// but this is where a mapping to, say, foreign investment rights would need it. Vanilla wraps such treaties in has_dlc_feature, and so do we.
-const std::map<std::string, std::set<std::string>> articleDLCFeatures = {{"foreign_investment_rights", {"foreign_investment", "mp1_treaties"}},
-	 {"non_colonization_agreement", {"mp1_treaties"}},
-	 {"prohibit_trade_with_global_market", {"mp1_treaties"}},
-	 {"acquire_monopoly_for_company", {"mp1_treaties"}},
-	 {"no_tariffs", {"mp1_treaties"}},
-	 {"no_subventions", {"mp1_treaties"}},
-	 {"amend_succession", {"ip4_content"}},
-	 {"ship_transfer", {"ep2_content"}},
-	 {"non_piracy_agreement", {"ep2_content"}},
-	 {"abandon_piracy", {"ep2_content"}}};
-// EU5 pacts last until broken, but a treaty needs a binding period. Short enough that anyone can walk away soon after 1836, if they've been
-// at it since 1337 they can walk away right away.
-constexpr int TREATY_BINDING_YEARS = 5;
-
-// Power bloc identity -> its primary principle at level 1 (Vic3 1.15 power_bloc_principle_groups: primary_for_identity), and a second
-// principle that only Sphere of Influence owners get (has_dlc_feature = power_bloc_features), the way vanilla history does it.
-const std::map<std::string, std::pair<std::string, std::string>> blocPrinciples = {
-	 {"identity_sovereign_empire", {"principle_vassalization_1", "principle_defensive_cooperation_1"}},
-	 {"identity_military_treaty_organization", {"principle_defensive_cooperation_1", "principle_aggressive_coordination_1"}},
-	 {"identity_religious", {"principle_divine_economics_1", "principle_sacred_civics_1"}},
-	 {"identity_trade_league", {"principle_internal_trade_1", "principle_external_trade_1"}},
-	 {"identity_ideological_union", {"principle_creative_legislature_1", "principle_ideological_truth_1"}}};
 const std::set<std::string> blocLocalizations =
 	 {"braz_por", "english", "french", "german", "japanese", "korean", "polish", "russian", "simp_chinese", "spanish", "turkish"};
+
+// The discrimination of law_map.txt's citizenship laws.
+V3::ProcessedData::DISCRIMINATION_LEVEL getDiscriminationLevel(const std::string& discrimination)
+{
+	if (discrimination == "ethnostate")
+		return V3::ProcessedData::DISCRIMINATION_LEVEL::Ethnostate;
+	if (discrimination == "national_supremacy")
+		return V3::ProcessedData::DISCRIMINATION_LEVEL::National_Supremacy;
+	if (discrimination == "racial_segregation")
+		return V3::ProcessedData::DISCRIMINATION_LEVEL::Racial_Segregation;
+	if (discrimination == "cultural_exclusion")
+		return V3::ProcessedData::DISCRIMINATION_LEVEL::Cultural_Exclusion;
+	if (discrimination == "multicultural")
+		return V3::ProcessedData::DISCRIMINATION_LEVEL::Multicultural;
+	Log(LogLevel::Warning) << "law_map.txt has discrimination " << discrimination << ", which isn't one we know.";
+	return V3::ProcessedData::DISCRIMINATION_LEVEL::Unknown;
+}
+
+// The conversion gaps of all EU5 countries, added up into one warning each.
+struct ConversionGapTotals
+{
+	int colorless = 0;
+	int nameless = 0;
+	int religionFallbacks = 0;
+	int religionless = 0;
+	int cultureFallbacks = 0;
+	int cultureless = 0;
+
+	void add(const V3::Country::ConversionGaps& gaps)
+	{
+		colorless += gaps.colorless;
+		nameless += gaps.nameless;
+		religionFallbacks += gaps.religionFallback;
+		religionless += gaps.religionless;
+		cultureFallbacks += gaps.cultureFallback;
+		cultureless += gaps.cultureless;
+	}
+
+	void log() const
+	{
+		if (colorless > 0)
+			Log(LogLevel::Warning) << colorless << " EU5 countries have no color. Painted them ourselves.";
+		if (nameless > 0)
+			Log(LogLevel::Warning) << nameless << " EU5 countries have no name in any language. They go by their tags.";
+		if (religionFallbacks > 0)
+			Log(LogLevel::Warning) << religionFallbacks << " countries have no religion that maps. They took their people's or vanilla's.";
+		if (religionless > 0)
+			Log(LogLevel::Warning) << religionless << " countries have no religion at all.";
+		if (cultureFallbacks > 0)
+			Log(LogLevel::Warning) << cultureFallbacks << " countries have no primary culture that maps. They took their people's or vanilla's.";
+		if (cultureless > 0)
+			Log(LogLevel::Warning) << cultureless << " countries have no culture at all.";
+	}
+};
+
+// The homeland state with most of the culture's people; on a tie the first by name, so every run founds the same.
+std::string pickSecessionCapital(const std::vector<std::string>& homelandStates, const std::map<std::string, long long>& statePeople)
+{
+	auto capital = homelandStates.front();
+	long long capitalPeople = -1;
+	for (const auto& state: homelandStates)
+	{
+		const auto& peopleItr = statePeople.find(state);
+		if (const auto people = peopleItr != statePeople.end() ? peopleItr->second : 0; people > capitalPeople)
+		{
+			capital = state;
+			capitalPeople = people;
+		}
+	}
+	return capital;
+}
+
+// All land provinces of the homeland states, also the parts nobody owns.
+std::set<std::string> getHomelandProvinceIDs(const std::vector<std::string>& homelandStates, const V3::ClayManager& clayManager)
+{
+	std::set<std::string> provinceIDs;
+	for (const auto& state: homelandStates)
+		for (const auto& [provinceID, province]: clayManager.getStates().at(state)->getProvinces())
+			if (province && !province->isSea() && !province->isLake())
+				provinceIDs.emplace(provinceID);
+	return provinceIDs;
+}
+
+// A major formable's vanilla territory, whichever way it's given.
+std::set<std::string> getFormableTerritory(const V3::MajorFormablesEntry& formable,
+	 const std::set<std::string>& vanillaCultures,
+	 const V3::ClayManager& clayManager)
+{
+	std::set<std::string> territory = formable.getStates();
+	if (!formable.getGeographicRegion().empty())
+		territory = clayManager.getStateNamesForRegion(formable.getGeographicRegion());
+	else if (formable.usesCultureStates())
+		for (const auto& [stateName, state]: clayManager.getStates())
+			if (std::ranges::any_of(state->getHomelands(), [&vanillaCultures](const auto& homeland) {
+					 return vanillaCultures.contains(homeland);
+				 }))
+				territory.emplace(stateName);
+	return territory;
+}
+
+// Returns the formable's cultures, vanilla ones and those that joined.
+std::set<std::string> adoptKindredCultures(V3::MajorFormablesEntry& formable,
+	 V3::Country& country,
+	 const std::set<std::string>& vanillaCultures,
+	 const std::set<std::string>& territory,
+	 const V3::ClayManager& clayManager,
+	 const std::map<std::string, mappers::CultureDef>& cultureDefs)
+{
+	// Cultures we made (vanilla ones are in the game already) join if they share a heritage with ours and have a homeland on our land.
+	std::set<std::string> heritages;
+	for (const auto& culture: vanillaCultures)
+		if (cultureDefs.contains(culture) && !cultureDefs.at(culture).heritage.empty())
+			heritages.emplace(cultureDefs.at(culture).heritage);
+	auto cultures = vanillaCultures;
+	for (const auto& [cultureName, cultureDef]: cultureDefs)
+	{
+		if (cultureDef.skipExport || cultures.contains(cultureName) || !heritages.contains(cultureDef.heritage))
+			continue;
+		if (std::ranges::any_of(territory, [&clayManager, &cultureName](const auto& stateName) {
+				 return clayManager.getStates().contains(stateName) && clayManager.getStates().at(stateName)->getHomelands().contains(cultureName);
+			 }))
+		{
+			cultures.emplace(cultureName);
+			formable.addCulture(cultureName);
+			country.addCulture(cultureName);
+		}
+	}
+	return cultures;
+}
+
+// Whether the cultures are more than half of the state's people.
+bool culturesHoldMajority(const V3::State& state, const std::set<std::string>& cultures)
+{
+	double ours = 0;
+	double everyone = 0;
+	for (const auto& subState: state.getSubStates())
+		for (const auto& pop: subState->getSubStatePops().getPops())
+		{
+			everyone += pop.getSize();
+			if (cultures.contains(pop.getCulture()))
+				ours += pop.getSize();
+		}
+	return everyone > 0 && ours * 2 > everyone;
+}
+
+std::set<std::string> extendTerritoryToMajorities(const std::set<std::string>& territory,
+	 const std::set<std::string>& cultures,
+	 const V3::ClayManager& clayManager)
+{
+	// Our land is also wherever our cultures are most of the people, in the regions we already span. Homelands alone are too generous
+	// (a single German-run substate in Bosnia makes one), and overseas colonies stay out.
+	std::set<std::string> regions;
+	for (const auto& stateName: territory)
+		if (const auto& region = clayManager.getParentRegionName(stateName); region)
+			regions.emplace(*region);
+	auto newTerritory = territory;
+	for (const auto& [stateName, state]: clayManager.getStates())
+	{
+		if (state->isSea() || state->isLake())
+			continue;
+		const auto& region = clayManager.getParentRegionName(stateName);
+		if (!region || !regions.contains(*region))
+			continue;
+		if (culturesHoldMajority(*state, cultures))
+			newTerritory.emplace(stateName);
+	}
+	return newTerritory;
+}
+
+struct ClaimableSubStates
+{
+	std::map<std::string, std::vector<std::shared_ptr<V3::SubState>>> colonizableStates;		// state -> substates of decentralized nations
+	std::map<std::string, std::vector<std::shared_ptr<V3::SubState>>> manifestDestinyRegions; // region -> substates
+};
+
+ClaimableSubStates sortClaimableSubStates(const V3::ClayManager& clayManager)
+{
+	ClaimableSubStates claimable;
+	// sort all states with decentralized nations in them into a registry.
+	// And also all substates in a colonial region regardless of ownership.
+	for (const auto& [stateName, state]: clayManager.getStates())
+	{
+		for (const auto& subState: state->getSubStates())
+		{
+			if (subState->getOwner() && subState->getOwner()->getProcessedData().type == "decentralized")
+				claimable.colonizableStates[stateName].emplace_back(subState);
+
+			if (const auto& regionName = clayManager.getParentRegionName(subState->getHomeStateName()); regionName)
+				claimable.manifestDestinyRegions[*regionName].emplace_back(subState);
+		}
+	}
+	return claimable;
+}
+
+void fileColonialClaims(const V3::Country& country,
+	 const ClaimableSubStates& claimable,
+	 const V3::ClayManager& clayManager,
+	 int& colonialCounter,
+	 int& destinyCounter)
+{
+	std::set<std::string> statesToClaim;
+	for (const auto& subState: country.getSubStates())
+		statesToClaim.emplace(subState->getHomeStateName());
+
+	const auto& capitalRegion = clayManager.getParentRegionName(country.getProcessedData().capitalStateName);
+
+	// now for all subStates in that state, that contain uncolonized clay (in the registry above), file a claim.
+	for (const auto& stateName: statesToClaim)
+	{
+		if (claimable.colonizableStates.contains(stateName))
+		{
+			for (const auto& subState: claimable.colonizableStates.at(stateName))
+			{
+				subState->addClaim(country.getTag());
+				++colonialCounter;
+			}
+		}
+
+		if (const auto& regionName = clayManager.getParentRegionName(stateName);
+			 regionName && capitalRegion && *regionName == *capitalRegion && claimable.manifestDestinyRegions.contains(*regionName))
+		{
+			for (const auto& subState: claimable.manifestDestinyRegions.at(*regionName))
+			{
+				subState->addClaim(country.getTag());
+				++destinyCounter;
+			}
+		}
+	}
+}
 } // namespace
 
-double V3::PoliticalManager::determineLeadingPackTech(std::vector<std::pair<double, double>> techsAndPopulations)
+double V3::PoliticalManager::determineLeadingPackTech(std::vector<std::pair<double, double>> techsAndPopulations, const double leadingPackShare)
 {
 	/* The single best is no measure of the world. In EU5 that's a one-province bishopric or imperial city that researches like
 	 * mad: by 1782 the Papacy had 580 advance points while France had 400, and there are dozens of such minors. Counting countries doesn't
@@ -98,7 +277,7 @@ double V3::PoliticalManager::determineLeadingPackTech(std::vector<std::pair<doub
 	for (const auto& [techs, countryPopulation]: techsAndPopulations)
 	{
 		population += countryPopulation;
-		if (population >= totalPopulation * LEADING_PACK_SHARE)
+		if (population >= totalPopulation * leadingPackShare)
 			return techs;
 	}
 	return techsAndPopulations.back().first;
@@ -363,12 +542,7 @@ void V3::PoliticalManager::convertAllCountries(const ClayManager& clayManager,
 	auto decentralizedCounter = 0;
 	auto vanillaCounter = 0;
 	auto eu5Counter = 0;
-	auto colorless = 0;
-	auto nameless = 0;
-	auto religionFallbacks = 0;
-	auto religionless = 0;
-	auto cultureFallbacks = 0;
-	auto cultureless = 0;
+	ConversionGapTotals gapTotals;
 
 	for (const auto& [tag, country]: countries)
 	{
@@ -392,13 +566,7 @@ void V3::PoliticalManager::convertAllCountries(const ClayManager& clayManager,
 			country
 				 ->convertFromEU5Country(clayManager, cultureMapper, religionMapper, cultureLoader, religionLoader, ideaEffectMapper, countryTierMapper, downTiers);
 			++eu5Counter;
-			const auto& gaps = country->getConversionGaps();
-			colorless += gaps.colorless;
-			nameless += gaps.nameless;
-			religionFallbacks += gaps.religionFallback;
-			religionless += gaps.religionless;
-			cultureFallbacks += gaps.cultureFallback;
-			cultureless += gaps.cultureless;
+			gapTotals.add(country->getConversionGaps());
 		}
 
 		else
@@ -407,18 +575,7 @@ void V3::PoliticalManager::convertAllCountries(const ClayManager& clayManager,
 
 	Log(LogLevel::Info) << "<> Converted " << eu5Counter << " EU5 countries, " << vanillaCounter << " vanilla-only countries and " << decentralizedCounter
 							  << " generated decentralized countries.";
-	if (colorless > 0)
-		Log(LogLevel::Warning) << colorless << " EU5 countries have no color. Painted them ourselves.";
-	if (nameless > 0)
-		Log(LogLevel::Warning) << nameless << " EU5 countries have no name in any language. They go by their tags.";
-	if (religionFallbacks > 0)
-		Log(LogLevel::Warning) << religionFallbacks << " countries have no religion that maps. They took their people's or vanilla's.";
-	if (religionless > 0)
-		Log(LogLevel::Warning) << religionless << " countries have no religion at all.";
-	if (cultureFallbacks > 0)
-		Log(LogLevel::Warning) << cultureFallbacks << " countries have no primary culture that maps. They took their people's or vanilla's.";
-	if (cultureless > 0)
-		Log(LogLevel::Warning) << cultureless << " countries have no culture at all.";
+	gapTotals.log();
 }
 
 void V3::PoliticalManager::determineAndApplyWesternization(const mappers::CultureMapper& cultureMapper, const Configuration::EUROCENTRISM eurocentrism)
@@ -440,7 +597,7 @@ void V3::PoliticalManager::determineAndApplyWesternization(const mappers::Cultur
 		if (currInstitutions > topInstitutions)
 			topInstitutions = currInstitutions;
 	}
-	const auto topTech = determineLeadingPackTech(landedTechs);
+	const auto topTech = determineLeadingPackTech(landedTechs, politicalDefines.getLeadingPackShare());
 	Log(LogLevel::Info) << "<> The leading pack stands at " << topTech << " techs, " << topInstitutions << " institutions.";
 
 	// and distribute tech level.
@@ -469,20 +626,7 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 	std::map<std::string, std::string> tagsToUpdate; // new->old
 	std::set<std::string> reservedTags;					 // set aside for renamed colonies, see below.
 
-	std::vector<std::pair<std::string, std::shared_ptr<Country>>> colonies;
-	for (const auto& [tag, country]: countries)
-	{
-		if (!TechValues::isValidCountryForTechConversion(*country))
-			continue;
-		if (!country->getSourceCountry()->isColony())
-			continue;
-
-		// EU5 colonies come with AAA56-style tags, and those that a mapping sent to a canonical Vic3 tag stay there. We only replace
-		// generated Vic3 tags. We don't want to delete canonical vic3 countries!
-		if (!countryMapper || !countryMapper->tagIsDynamic(tag))
-			continue;
-		colonies.emplace_back(tag, country);
-	}
+	auto colonies = getReplaceableColonies();
 
 	// Six colonies around Quebec can't all be Quebec. The biggest gets first pick, and the others take whatever fits them next.
 	std::ranges::stable_sort(colonies, [](const auto& lhs, const auto& rhs) {
@@ -515,6 +659,25 @@ void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::Colonial
 
 	Log(LogLevel::Info) << "<> Swapped " << tagsToUpdate.size() << " of " << colonies.size() << " colonies for colonial tags, and set " << colonialRenames.size()
 							  << " aside for renamed colonies.";
+}
+
+std::vector<std::pair<std::string, std::shared_ptr<V3::Country>>> V3::PoliticalManager::getReplaceableColonies() const
+{
+	std::vector<std::pair<std::string, std::shared_ptr<Country>>> colonies;
+	for (const auto& [tag, country]: countries)
+	{
+		if (!TechValues::isValidCountryForTechConversion(*country))
+			continue;
+		if (!country->getSourceCountry()->isColony())
+			continue;
+
+		// EU5 colonies come with AAA56-style tags, and those that a mapping sent to a canonical Vic3 tag stay there. We only replace
+		// generated Vic3 tags. We don't want to delete canonical vic3 countries!
+		if (!countryMapper || !countryMapper->tagIsDynamic(tag))
+			continue;
+		colonies.emplace_back(tag, country);
+	}
+	return colonies;
 }
 
 void V3::PoliticalManager::generateSecessionNations(const ClayManager& clayManager,
@@ -638,18 +801,7 @@ void V3::PoliticalManager::foundSecessionNation(const std::string& culture,
 	 const LocalizationLoader& v3LocLoader)
 {
 	// The capital is the homeland state with most of its people; on a tie the first by name, so every run founds the same.
-	const auto& statePeople = census.people.at(culture);
-	auto capital = homelandStates.front();
-	long long capitalPeople = -1;
-	for (const auto& state: homelandStates)
-	{
-		const auto& peopleItr = statePeople.find(state);
-		if (const auto people = peopleItr != statePeople.end() ? peopleItr->second : 0; people > capitalPeople)
-		{
-			capital = state;
-			capitalPeople = people;
-		}
-	}
+	const auto capital = pickSecessionCapital(homelandStates, census.people.at(culture));
 
 	const auto tag = getSecessionTag(deadNation);
 	auto country = std::make_shared<Country>();
@@ -680,12 +832,7 @@ void V3::PoliticalManager::foundSecessionNation(const std::string& culture,
 	country->generateSecessionNationData(deadNation, countryTierMapper, homelandStates.size(), name, adjective, color);
 
 	// Every homeland state goes with it as a whole when released, also the parts nobody owns.
-	std::set<std::string> provinceIDs;
-	for (const auto& state: homelandStates)
-		for (const auto& [provinceID, province]: clayManager.getStates().at(state)->getProvinces())
-			if (province && !province->isSea() && !province->isLake())
-				provinceIDs.emplace(provinceID);
-	country->addUnownedProvinces(provinceIDs);
+	country->addUnownedProvinces(getHomelandProvinceIDs(homelandStates, clayManager));
 
 	Log(LogLevel::Debug) << "Founded " << tag << " (" << country->getName("english") << ") for " << culture << ", " << data.type << ", capital " << capital
 								<< ", " << homelandStates.size() << " homeland states" << (deadNation ? ", after dead EU5 " + deadNation->getTag() : "") << ".";
@@ -770,42 +917,13 @@ void V3::PoliticalManager::setupLaws(const mappers::CultureMapper& cultureMapper
 		// and from the new world.
 		const auto& capital = country->getProcessedData().capitalStateName;
 		country->setOldWorld(
-			 country->getProcessedData().type != "colonial" && (capital.empty() || clayManager.stateIsInRegion(capital, "geographic_region_old_world")));
+			 country->getProcessedData().type != "colonial" && (capital.empty() || clayManager.stateIsInRegion(capital, politicalDefines.getOldWorldRegion())));
 		// And whether we border decentralized lands, which frontier colonization wants.
 		country->setFrontier(bordersDecentralizedLands(*country, clayManager, decentralizedProvinces));
 
-		// ORDER matters! We can set some laws without having other blocking them if we set them first.
-		// We go by what's *important*. Political first!
-		grantLawFromGroup("lawgroup_governance_principles", country);
-		grantLawFromGroup("lawgroup_distribution_of_power", country);
-		grantLawFromGroup("lawgroup_slavery", country);
-		grantLawFromGroup("lawgroup_citizenship", country);
-		if (country->getProcessedData().socialHierarchy == "british_indian_caste_system")
-			grantLawFromGroup("lawgroup_caste_hegemony", country);
-		if (country->getProcessedData().socialHierarchy == "edo_system")
-			grantLawFromGroup("lawgroup_edo_social_system", country);
-		grantLawFromGroup("lawgroup_education_system", country); // exception to the rule, education is important to block serfdoms and other problematic reforms.
-		grantLawFromGroup("lawgroup_land_reform", country);
-		grantLawFromGroup("lawgroup_colonization", country);
-		grantLawFromGroup("lawgroup_church_and_state", country);
-		grantLawFromGroup("lawgroup_economic_system", country);
-		grantLawFromGroup("lawgroup_bureaucracy", country);
-		grantLawFromGroup("lawgroup_army_model", country);
-		if (country->isCoastal()) // the game hides this group from the landlocked.
-			grantLawFromGroup("lawgroup_navy_model", country);
-		grantLawFromGroup("lawgroup_taxation", country);
-		grantLawFromGroup("lawgroup_trade_policy", country);
-		grantLawFromGroup("lawgroup_internal_security", country);
-		grantLawFromGroup("lawgroup_migration", country);
-		grantLawFromGroup("lawgroup_policing", country);
-		grantLawFromGroup("lawgroup_rights_of_women", country);
-		// Social LAST.
-		grantLawFromGroup("lawgroup_labor_rights", country);
-		grantLawFromGroup("lawgroup_labour_associations", country);
-		grantLawFromGroup("lawgroup_childrens_rights", country);
-		grantLawFromGroup("lawgroup_free_speech", country);
-		grantLawFromGroup("lawgroup_health_system", country);
-		grantLawFromGroup("lawgroup_welfare", country);
+		// ORDER matters! We can set some laws without having other blocking them if we set them first. law_map.txt lists them in order.
+		for (const auto& lawGroup: lawMapper.getGroupOrder())
+			grantLawFromGroup(lawGroup, country);
 		++counter;
 
 		// Laws are set, figure out which institutions our laws have
@@ -829,7 +947,7 @@ void V3::PoliticalManager::setupInstitutions(const std::shared_ptr<Country>& cou
 		{
 			// Schools at full investment is what makes literate pops at game start. Everything else, and schools of the illiterate, start
 			// at 1, as investment costs money every week.
-			if (institution == "institution_schools" && country->getProcessedData().literacy >= LITERATE_COUNTRY)
+			if (institution == politicalDefines.getSchoolsInstitution() && country->getProcessedData().literacy >= politicalDefines.getLiterateCountry())
 				country->addInstitution(institution, 3);
 			else
 				country->addInstitution(institution, 1);
@@ -841,35 +959,19 @@ void V3::PoliticalManager::grantLawFromGroup(const std::string& lawGroup, const 
 {
 	auto law = lawMapper.grantLawFromGroup(lawGroup, *country);
 
-	// EU5 policies rarely speak of schools, so most literate countries would get none, and with them no literacy. Those get the church's
-	// schools: the cheapest ones, and what most of the literate world had in the early 1800s.
-	if (lawGroup == "lawgroup_education_system" && (!law || *law == "law_no_schools") && country->getProcessedData().literacy >= LITERATE_COUNTRY &&
-		 lawMapper.canGrantLaw("law_religious_schools", *country))
-		law = "law_religious_schools";
+	// Literate countries that would get no law here, or one without an institution, may get another (literate_fallback in law_map.txt).
+	if (const auto& fallback = lawMapper.getLiterateFallback(lawGroup);
+		 fallback && country->getProcessedData().literacy >= politicalDefines.getLiterateCountry() && lawMapper.canGrantLaw(*fallback, *country) &&
+		 (!law || !lawMapper.getLaws().contains(*law) || lawMapper.getLaws().at(*law).institution.empty()))
+		law = fallback;
 
 	if (law)
 	{
 		country->addLaw(*law);
 
 		// Knowing what's discrimination level in a country is relevant when incorporating or not incorporating states.
-		if (lawGroup == "lawgroup_citizenship")
-		{
-			ProcessedData::DISCRIMINATION_LEVEL discrimination;
-			if (*law == "law_ethnostate")
-				discrimination = ProcessedData::DISCRIMINATION_LEVEL::Ethnostate;
-			else if (*law == "law_national_supremacy")
-				discrimination = ProcessedData::DISCRIMINATION_LEVEL::National_Supremacy;
-			else if (*law == "law_racial_segregation")
-				discrimination = ProcessedData::DISCRIMINATION_LEVEL::Racial_Segregation;
-			else if (*law == "law_cultural_exclusion")
-				discrimination = ProcessedData::DISCRIMINATION_LEVEL::Cultural_Exclusion;
-			else if (*law == "law_multicultural")
-				discrimination = ProcessedData::DISCRIMINATION_LEVEL::Multicultural;
-			else
-				discrimination = ProcessedData::DISCRIMINATION_LEVEL::Unknown;
-
-			country->setDiscriminationLevel(discrimination);
-		}
+		if (const auto& discrimination = lawMapper.getDiscrimination(*law); discrimination)
+			country->setDiscriminationLevel(getDiscriminationLevel(*discrimination));
 	}
 }
 
@@ -886,6 +988,48 @@ void V3::PoliticalManager::loadDiplomaticMapperRules(std::istream& theStream)
 void V3::PoliticalManager::loadCasusBelliMapperRules(const std::filesystem::path& filePath)
 {
 	casusBelliMapper.loadMappingRules(filePath);
+}
+
+void V3::PoliticalManager::loadPowerBlocMapperRules(const std::filesystem::path& filePath)
+{
+	powerBlocMapper.loadMappingRules(filePath);
+}
+
+void V3::PoliticalManager::loadPowerBlocMapperRules(std::istream& theStream)
+{
+	powerBlocMapper.loadMappingRules(theStream);
+}
+
+void V3::PoliticalManager::loadPoliticalDefines(const std::filesystem::path& filePath)
+{
+	politicalDefines.loadPoliticalDefines(filePath);
+}
+
+void V3::PoliticalManager::loadPoliticalDefines(std::istream& theStream)
+{
+	politicalDefines.loadPoliticalDefines(theStream);
+}
+
+void V3::PoliticalManager::loadDiplomaticRules(const commonItems::ModFilesystem& modFS)
+{
+	subjectTypeLoader.loadSubjectTypes(modFS);
+	treatyArticleLoader.loadTreatyArticles(modFS);
+	powerBlocPrincipleLoader.loadPrincipleGroups(modFS);
+}
+
+void V3::PoliticalManager::loadSubjectTypes(std::istream& theStream)
+{
+	subjectTypeLoader.loadSubjectTypes(theStream);
+}
+
+void V3::PoliticalManager::loadTreatyArticles(std::istream& theStream)
+{
+	treatyArticleLoader.loadTreatyArticles(theStream);
+}
+
+void V3::PoliticalManager::loadPowerBlocPrinciples(std::istream& theStream)
+{
+	powerBlocPrincipleLoader.loadPrincipleGroups(theStream);
 }
 
 void V3::PoliticalManager::loadCasusBelliMapperRules(std::istream& theStream)
@@ -913,171 +1057,169 @@ void V3::PoliticalManager::convertDiplomacy(const std::vector<EU5::Agreement>& e
 	for (const auto& agreement: eu5Agreements)
 	{
 		const auto& newType = diplomaticMapper.getAgreementType(agreement.getAgreementType());
-		if (newType && (subjectTypes.contains(*newType) || *newType == "power_bloc"))
+		if (newType && (subjectTypeLoader.isSubjectType(*newType) || *newType == "power_bloc"))
 			subjectAgreements.emplace_back(agreement);
 		else
 			otherAgreements.emplace_back(agreement);
 	}
 
-	auto doubleSubjects = 0;
-	auto landlessAgreements = 0;
-	auto decentralizedAgreements = 0;
-	auto skippedArticles = 0;
-	std::set<std::string> unknownTypes;
+	DiplomacyTally tally;
 	for (const auto& eu5AgreementList: {subjectAgreements, otherAgreements})
 		for (const auto& agreement: eu5AgreementList)
-		{
-			const auto& EU5Tag1 = agreement.getFirstTag();
-			auto ifV3Tag1 = countryMapper->getV3Tag(EU5Tag1);
-			if (!ifV3Tag1)
-				continue;
-			auto V3Tag1 = *ifV3Tag1;
+			transcribeAgreement(agreement, conversionDate, tally);
 
-			const auto& EU5Tag2 = agreement.getSecondTag();
-			auto ifV3Tag2 = countryMapper->getV3Tag(EU5Tag2);
-			if (!ifV3Tag2)
-				continue;
-			auto V3Tag2 = *ifV3Tag2;
+	logDiplomacyTally(tally);
+}
 
-			const auto& country1 = countries.find(V3Tag1);
-			const auto& country2 = countries.find(V3Tag2);
-			if (country1 == countries.end())
-			{
-				Log(LogLevel::Warning) << "Vic3 country " << V3Tag1 << " used in diplomatic agreement doesn't exist";
-				continue;
-			}
-			if (country2 == countries.end())
-			{
-				Log(LogLevel::Warning) << "Vic3 country " << V3Tag2 << " used in diplomatic agreement doesn't exist";
-				continue;
-			}
-			if (V3Tag1 == V3Tag2)
-				continue; // Nobody gets to be their own vassal.
+std::optional<V3::PoliticalManager::AgreementParties> V3::PoliticalManager::getAgreementParties(const EU5::Agreement& agreement, DiplomacyTally& tally) const
+{
+	const auto& EU5Tag1 = agreement.getFirstTag();
+	auto ifV3Tag1 = countryMapper->getV3Tag(EU5Tag1);
+	if (!ifV3Tag1)
+		return std::nullopt;
+	auto V3Tag1 = *ifV3Tag1;
 
-			// Don't create for/with nations that didn't survive province conversion!
-			if (country1->second->getSubStates().empty() || country2->second->getSubStates().empty())
-			{
-				++landlessAgreements;
-				continue;
-			}
-			// Decentralized nations do no diplomacy in Vic3. Whatever EU5 had them sign, they've forgotten.
-			if (country1->second->getProcessedData().type == "decentralized" || country2->second->getProcessedData().type == "decentralized")
-			{
-				++decentralizedAgreements;
-				continue;
-			}
+	const auto& EU5Tag2 = agreement.getSecondTag();
+	auto ifV3Tag2 = countryMapper->getV3Tag(EU5Tag2);
+	if (!ifV3Tag2)
+		return std::nullopt;
+	auto V3Tag2 = *ifV3Tag2;
 
-			auto& r1 = country1->second->getRelation(V3Tag2); // relation TO target
-			auto& r2 = country2->second->getRelation(V3Tag1); // relation TO source
-
-			Agreement newAgreement;
-			newAgreement.first = V3Tag1;
-			newAgreement.second = V3Tag2;
-			newAgreement.start_date = agreement.getStartDate();
-			if (newAgreement.start_date.getYear() <= 1)
-				newAgreement.start_date = conversionDate; // EU5 dates its pacts only sometimes.
-
-			// translate eu5 to vic3 agreement.
-			if (const auto& newType = diplomaticMapper.getAgreementType(agreement.getAgreementType()); newType)
-				newAgreement.type = *newType;
-			else if (!diplomaticMapper.isKnown(agreement.getAgreementType()))
-				unknownTypes.emplace(agreement.getAgreementType());
-
-			// boost relations.
-			const auto boost = diplomaticMapper.getRelationshipBoost(agreement.getAgreementType());
-			r1.increaseRelations(boost);
-			r2.increaseRelations(boost);
-
-			// fix specifics
-			if (newAgreement.type == "vassal")
-			{
-				// Watch for westernization!
-				if (country1->second->getProcessedData().type != "unrecognized")
-					newAgreement.type = "puppet";
-			}
-			if (newAgreement.type == "puppet" || newAgreement.type == "dominion")
-			{
-				// Watch for westernization!
-				if (country1->second->getProcessedData().type == "unrecognized")
-					newAgreement.type = "vassal";
-			}
-			if (newAgreement.type == "tributary")
-			{
-				// Watch for westernization!
-				if (country1->second->getProcessedData().type != "unrecognized")
-					newAgreement.type = "protectorate";
-			}
-			if (newAgreement.type == "protectorate")
-			{
-				// Watch for westernization!
-				if (country1->second->getProcessedData().type == "unrecognized")
-					newAgreement.type = "tributary";
-			}
-
-			if (subjectTypes.contains(newAgreement.type))
-			{
-				// One overlord per subject in Vic3. In EU5 a union's junior partner can be someone's vassal on the side. First come, first served.
-				if (!country2->second->getOverlord().empty())
-				{
-					Log(LogLevel::Debug) << V3Tag2 << " is already a subject of " << country2->second->getOverlord() << ", not making it a " << newAgreement.type
-												<< " of " << V3Tag1 << " too.";
-					++doubleSubjects;
-					continue;
-				}
-				if (country1->second->getOverlord() == V3Tag2)
-				{
-					Log(LogLevel::Warning) << V3Tag1 << " and " << V3Tag2 << " would be each other's subjects. Not today.";
-					++doubleSubjects;
-					continue;
-				}
-
-				// For subjects, set libertyDesire, reduced by 50 because Vic3 default is 50. EU5 tells us one only sometimes.
-				if (const auto& libertyDesire = country2->second->getSourceCountry()->getLibertyDesire(); libertyDesire)
-					newAgreement.libertyDesire = *libertyDesire - 50;
-				// and record overlordship locally for further use.
-				country2->second->setOverlord(V3Tag1);
-				// A union's junior partner or a crown land can't be a parliamentary republic in Vic3, which makes it a monarchy at start.
-				if ((newAgreement.type == "personal_union" || newAgreement.type == "crown_land") && country2->second->hasLaw("law_parliamentary_republic"))
-				{
-					country2->second->removeLaw("law_parliamentary_republic");
-					country2->second->addLaw("law_monarchy");
-				}
-				Log(LogLevel::Debug) << V3Tag2 << " (EU5 " << EU5Tag2 << ") becomes a " << newAgreement.type << " of " << V3Tag1 << " (EU5 " << EU5Tag1 << "), EU5 "
-											<< agreement.getAgreementType() << ".";
-			}
-
-			if (treatyArticles.contains(newAgreement.type))
-			{
-				if (!addTreatyArticle(newAgreement))
-					++skippedArticles;
-				continue; // Treaties are no pacts.
-			}
-
-			// store agreement
-			if (!newAgreement.type.empty())
-				agreements.push_back(newAgreement);
-
-			// PU fix - having same fellow in a PU leads to a CTD, so file a flag to delete ruler in PUs.
-			if (newAgreement.type == "personal_union")
-				country2->second->setDeleteRulerFlag();
-		}
-
-	// diplomatic_map.txt lists every EU5 agreement there is, if only to ignore it. One it doesn't list comes with a patch or a mod.
-	if (!unknownTypes.empty())
+	const auto& country1 = countries.find(V3Tag1);
+	const auto& country2 = countries.find(V3Tag2);
+	if (country1 == countries.end())
 	{
-		for (const auto& unknownType: unknownTypes)
+		Log(LogLevel::Warning) << "Vic3 country " << V3Tag1 << " used in diplomatic agreement doesn't exist";
+		return std::nullopt;
+	}
+	if (country2 == countries.end())
+	{
+		Log(LogLevel::Warning) << "Vic3 country " << V3Tag2 << " used in diplomatic agreement doesn't exist";
+		return std::nullopt;
+	}
+	if (V3Tag1 == V3Tag2)
+		return std::nullopt; // Nobody gets to be their own vassal.
+
+	// Don't create for/with nations that didn't survive province conversion!
+	if (country1->second->getSubStates().empty() || country2->second->getSubStates().empty())
+	{
+		++tally.landlessAgreements;
+		return std::nullopt;
+	}
+	// Decentralized nations do no diplomacy in Vic3. Whatever EU5 had them sign, they've forgotten.
+	if (country1->second->getProcessedData().type == "decentralized" || country2->second->getProcessedData().type == "decentralized")
+	{
+		++tally.decentralizedAgreements;
+		return std::nullopt;
+	}
+	return AgreementParties{V3Tag1, V3Tag2, country1->second, country2->second};
+}
+
+void V3::PoliticalManager::transcribeAgreement(const EU5::Agreement& agreement, const date& conversionDate, DiplomacyTally& tally)
+{
+	const auto parties = getAgreementParties(agreement, tally);
+	if (!parties)
+		return;
+	const auto& [V3Tag1, V3Tag2, country1, country2] = *parties;
+
+	auto& r1 = country1->getRelation(V3Tag2); // relation TO target
+	auto& r2 = country2->getRelation(V3Tag1); // relation TO source
+
+	Agreement newAgreement;
+	newAgreement.first = V3Tag1;
+	newAgreement.second = V3Tag2;
+	newAgreement.start_date = agreement.getStartDate();
+	if (newAgreement.start_date.getYear() <= 1)
+		newAgreement.start_date = conversionDate; // EU5 dates its pacts only sometimes.
+
+	// translate eu5 to vic3 agreement.
+	if (const auto& newType = diplomaticMapper.getAgreementType(agreement.getAgreementType()); newType)
+		newAgreement.type = *newType;
+	else if (!diplomaticMapper.isKnown(agreement.getAgreementType()))
+		tally.unknownTypes.emplace(agreement.getAgreementType());
+
+	// boost relations.
+	const auto boost = diplomaticMapper.getRelationshipBoost(agreement.getAgreementType());
+	r1.increaseRelations(boost);
+	r2.increaseRelations(boost);
+
+	// An overlord of each kind has its own kinds of subjects (diplomatic_map.txt).
+	newAgreement.type = diplomaticMapper.fitSubjectType(newAgreement.type, country1->getProcessedData().type == "unrecognized");
+
+	if (subjectTypeLoader.isSubjectType(newAgreement.type) && !bindSubject(agreement, *parties, newAgreement))
+	{
+		++tally.doubleSubjects;
+		return;
+	}
+
+	if (treatyArticleLoader.isTreatyArticle(newAgreement.type))
+	{
+		if (!addTreatyArticle(newAgreement))
+			++tally.skippedArticles;
+		return; // Treaties are no pacts.
+	}
+
+	// store agreement
+	if (!newAgreement.type.empty())
+		agreements.push_back(newAgreement);
+
+	// The same ruler on both sides of a personal union crashes the game (diplomatic_map.txt).
+	if (diplomaticMapper.deletesSubjectRuler(newAgreement.type))
+		country2->setDeleteRulerFlag();
+}
+
+bool V3::PoliticalManager::bindSubject(const EU5::Agreement& agreement, const AgreementParties& parties, Agreement& newAgreement) const
+{
+	const auto& [V3Tag1, V3Tag2, country1, country2] = parties;
+
+	// One overlord per subject in Vic3. In EU5 a union's junior partner can be someone's vassal on the side. First come, first served.
+	if (!country2->getOverlord().empty())
+	{
+		Log(LogLevel::Debug) << V3Tag2 << " is already a subject of " << country2->getOverlord() << ", not making it a " << newAgreement.type << " of " << V3Tag1
+									<< " too.";
+		return false;
+	}
+	if (country1->getOverlord() == V3Tag2)
+	{
+		Log(LogLevel::Warning) << V3Tag1 << " and " << V3Tag2 << " would be each other's subjects. Not today.";
+		return false;
+	}
+
+	// For subjects, set libertyDesire, less Vic3's default, which is what we write changes. EU5 tells us one only sometimes.
+	if (const auto& libertyDesire = country2->getSourceCountry()->getLibertyDesire(); libertyDesire)
+		newAgreement.libertyDesire = *libertyDesire - politicalDefines.getDefaultLibertyDesire();
+	// and record overlordship locally for further use.
+	country2->setOverlord(V3Tag1);
+	// What a subject of the type can't have (diplomatic_map.txt): a union's junior partner is no parliamentary republic.
+	for (const auto& [law, replacement]: diplomaticMapper.getSubjectLawSwaps(newAgreement.type))
+		if (country2->hasLaw(law))
+		{
+			country2->removeLaw(law);
+			country2->addLaw(replacement);
+		}
+	Log(LogLevel::Debug) << V3Tag2 << " (EU5 " << agreement.getSecondTag() << ") becomes a " << newAgreement.type << " of " << V3Tag1 << " (EU5 "
+								<< agreement.getFirstTag() << "), EU5 " << agreement.getAgreementType() << ".";
+	return true;
+}
+
+void V3::PoliticalManager::logDiplomacyTally(const DiplomacyTally& tally) const
+{
+	// diplomatic_map.txt lists every EU5 agreement there is, if only to ignore it. One it doesn't list comes with a patch or a mod.
+	if (!tally.unknownTypes.empty())
+	{
+		for (const auto& unknownType: tally.unknownTypes)
 			Log(LogLevel::Debug) << "EU5 agreement " << unknownType << " is not in diplomatic_map.txt.";
-		Log(LogLevel::Warning) << unknownTypes.size() << " EU5 agreement types are not in diplomatic_map.txt (" << *unknownTypes.begin()
+		Log(LogLevel::Warning) << tally.unknownTypes.size() << " EU5 agreement types are not in diplomatic_map.txt (" << *tally.unknownTypes.begin()
 									  << " and others). Dropped them.";
 	}
 
 	// Vic3's states are coarser than EU5's locations. Small countries get swallowed by their neighbors' substates, and their agreements with them.
-	if (landlessAgreements > 0)
-		Log(LogLevel::Info) << "<> " << landlessAgreements << " EU5 agreements involve countries that came out of conversion without land. Dropped them.";
-	if (decentralizedAgreements > 0)
-		Log(LogLevel::Info) << "<> " << decentralizedAgreements << " EU5 agreements involve countries that are decentralized in Vic3. Dropped them.";
-	Log(LogLevel::Info) << "<> Transcribed " << agreements.size() << " agreements and " << treaties.size() << " treaties, dropped " << doubleSubjects
-							  << " double subjects and " << skippedArticles << " treaty articles.";
+	if (tally.landlessAgreements > 0)
+		Log(LogLevel::Info) << "<> " << tally.landlessAgreements << " EU5 agreements involve countries that came out of conversion without land. Dropped them.";
+	if (tally.decentralizedAgreements > 0)
+		Log(LogLevel::Info) << "<> " << tally.decentralizedAgreements << " EU5 agreements involve countries that are decentralized in Vic3. Dropped them.";
+	Log(LogLevel::Info) << "<> Transcribed " << agreements.size() << " agreements and " << treaties.size() << " treaties, dropped " << tally.doubleSubjects
+							  << " double subjects and " << tally.skippedArticles << " treaty articles.";
 }
 
 bool V3::PoliticalManager::addTreatyArticle(const Agreement& agreement)
@@ -1092,9 +1234,10 @@ bool V3::PoliticalManager::addTreatyArticle(const Agreement& agreement)
 	// We don't ask for international_relations. Whatever was signed in EU5 stands, and if the
 	// game thinks the signatories are too backward for it, it'll dissolve the treaty on its own. Adds a bit of dynamism.
 
+	const auto& articleRules = treatyArticleLoader.getTreatyArticles().at(agreement.type);
 	TreatyArticle newArticle;
 	newArticle.article = agreement.type;
-	if (!treatyArticles.at(agreement.type)) // directed
+	if (!articleRules.isMutual()) // directed
 	{
 		newArticle.source = agreement.first;
 		newArticle.target = agreement.second;
@@ -1111,7 +1254,7 @@ bool V3::PoliticalManager::addTreatyArticle(const Agreement& agreement)
 		newTreaty.first = agreement.first;
 		newTreaty.second = agreement.second;
 		newTreaty.start_date = agreement.start_date;
-		newTreaty.bindingYears = TREATY_BINDING_YEARS;
+		newTreaty.bindingYears = politicalDefines.getTreatyBindingYears();
 		treaties.emplace_back(newTreaty);
 		treatyItr = std::prev(treaties.end());
 	}
@@ -1120,31 +1263,24 @@ bool V3::PoliticalManager::addTreatyArticle(const Agreement& agreement)
 	if (std::ranges::find(treaty.articles, newArticle) != treaty.articles.end())
 		return true; // Got that one already.
 
-	// Mutually exclusive articles (mutual_exclusions in common/treaty_articles): the stronger one stays. An alliance is more than a defensive
-	// pact, which is more than a guarantee.
-	if (articleExclusions.contains(newArticle.article))
-	{
-		const auto& exclusions = articleExclusions.at(newArticle.article);
-		for (const auto& article: treaty.articles)
-			if (exclusions.contains(article.article) && getArticleStrength(article.article) <= getArticleStrength(newArticle.article))
-				return false;
-		std::erase_if(treaty.articles, [&exclusions](const TreatyArticle& article) {
-			return exclusions.contains(article.article);
-		});
-	}
+	// Mutually exclusive articles (mutual_exclusions in common/treaty_articles): the stronger one stays (article_strength in
+	// diplomatic_map.txt).
+	const auto& exclusions = articleRules.getMutualExclusions();
+	for (const auto& article: treaty.articles)
+		if (exclusions.contains(article.article) &&
+			 diplomaticMapper.getArticleStrength(article.article) <= diplomaticMapper.getArticleStrength(newArticle.article))
+			return false;
+	std::erase_if(treaty.articles, [&exclusions](const TreatyArticle& article) {
+		return exclusions.contains(article.article);
+	});
 
-	if (articleDLCFeatures.contains(newArticle.article))
-		treaty.dlcFeatures.insert(articleDLCFeatures.at(newArticle.article).begin(), articleDLCFeatures.at(newArticle.article).end());
+	// Articles that exist only with some DLC (has_dlc_feature in common/treaty_articles), any one of the features will do. Vanilla wraps
+	// such treaties in has_dlc_feature, and so do we.
+	treaty.dlcFeatures.insert(articleRules.getDLCFeatures().begin(), articleRules.getDLCFeatures().end());
 	if (agreement.start_date < treaty.start_date)
 		treaty.start_date = agreement.start_date;
 	treaty.articles.emplace_back(newArticle);
 	return true;
-}
-
-int V3::PoliticalManager::getArticleStrength(const std::string& article)
-{
-	// The place in the list, strongest first. An article that's not on it is weaker than all that are.
-	return static_cast<int>(std::distance(articleStrength.begin(), std::ranges::find(articleStrength, article)));
 }
 
 void V3::PoliticalManager::createPowerBlocs()
@@ -1154,12 +1290,23 @@ void V3::PoliticalManager::createPowerBlocs()
 	// We ask if countries have subjects, and then make some determination based of their governing principles.
 	// The major exception is HRE, which we utterly ignore in this context and throw them manually into separate power bloc.
 
-	std::map<std::string, std::set<std::string>> ownerSubjects;
-	std::map<std::string, std::set<std::string>> mergedOwnerSubjects;
-	std::map<std::string, std::string> subjectOwner;
-	auto blocSubjectTypes = subjectTypes;
+	auto chains = collectBlocChains();
+	const auto mergedOwnerSubjects = mergeBlocChains(chains);
+
+	// Now throw everything into blocs.
+	for (const auto& [overlord, subjects]: mergedOwnerSubjects)
+		if (const auto& bloc = formPowerBloc(overlord, subjects, chains); bloc)
+			powerBlocs.emplace_back(*bloc);
+	Log(LogLevel::Info) << "<> Crafted " << powerBlocs.size() << " power blocs.";
+	// Onto HRE.
+}
+
+V3::PoliticalManager::BlocChains V3::PoliticalManager::collectBlocChains() const
+{
+	BlocChains chains;
+	auto& [ownerSubjects, subjectOwner, blocStartDates] = chains;
+	auto blocSubjectTypes = subjectTypeLoader.getSubjectTypes();
 	blocSubjectTypes.emplace("power_bloc");
-	std::map<std::string, date> blocStartDates;
 
 	for (const auto& agreement: agreements)
 	{
@@ -1187,6 +1334,13 @@ void V3::PoliticalManager::createPowerBlocs()
 				blocStartDates.at(agreement.first) = agreement.start_date;
 		}
 	}
+	return chains;
+}
+
+std::map<std::string, std::set<std::string>> V3::PoliticalManager::mergeBlocChains(BlocChains& chains)
+{
+	auto& [ownerSubjects, subjectOwner, blocStartDates] = chains;
+	std::map<std::string, std::set<std::string>> mergedOwnerSubjects;
 
 	// For subject chains, we need to throw everything under the overlord, including the owners.
 	for (const auto& [owner, subjects]: ownerSubjects)
@@ -1212,88 +1366,69 @@ void V3::PoliticalManager::createPowerBlocs()
 		}
 		// We'll be retaining the overlord's startDate of grabbing the original subject regardless of the subject's dates.
 	}
-
-	// Now throw everything into blocs.
-	for (const auto& [overlord, subjects]: mergedOwnerSubjects)
-	{
-		auto owner = countries.at(overlord);
-		// Ignore dead people, and those somebody else leads. Their chain went to the top already.
-		if (owner->getSubStates().empty() || !owner->getSourceCountry() || subjectOwner.contains(overlord))
-			continue;
-
-		std::string identity;
-		const auto& government = owner->getSourceCountry()->getGovernmentType();
-		// Tribes or hordes and a GP?
-		if ((government == "tribe" || government == "steppe_horde") && owner->getProcessedData().wasGP)
-			identity = "identity_military_treaty_organization";
-		// Monarchies to empires
-		else if (government == "monarchy" && owner->getProcessedData().wasGP)
-			identity = "identity_sovereign_empire";
-		// Theologies to religious
-		else if (government == "theocracy" && owner->getProcessedData().wasGP)
-			identity = "identity_religious";
-		// Republics to trade_leagues
-		else if (government == "republic" && owner->getProcessedData().wasGP)
-			identity = "identity_trade_league";
-
-		// Overlord's block just wasn't good enough to become an actual block. This is fine.
-		if (identity.empty())
-			continue;
-
-		// Fix leftover blockers.
-		bool bail = false;
-		owner->leaveIsolationism();
-		for (const auto& tag: subjects)
-		{
-			auto subject = countries.at(tag);
-			subject->leaveIsolationism();
-			// Ignore dead people.
-			if (subject->getSubStates().empty())
-				bail = true;
-		}
-		if (bail)
-			continue;
-
-		const auto& [principle, dlcPrinciple] = blocPrinciples.at(identity);
-		auto bloc = PowerBloc(overlord, subjects, identity, overlord + "_BLOC", principle, owner->getProcessedData().color, blocStartDates.at(overlord));
-		bloc.dlcPrinciples.emplace(dlcPrinciple);
-
-		// Let's briefly consider localization. In English only. Let's not even pretend we can dynamically generate bloc names for non-english.
-		const auto locSuffix = generatePowerBlockSuffix(overlord, identity);
-		for (const auto& locLanguage: blocLocalizations)
-			bloc.localizations.emplace(locLanguage, owner->getAdjective("english") + " " + locSuffix);
-
-		powerBlocs.emplace_back(bloc);
-	}
-	Log(LogLevel::Info) << "<> Crafted " << powerBlocs.size() << " power blocs.";
-	// Onto HRE.
+	return mergedOwnerSubjects;
 }
 
-std::string V3::PoliticalManager::generatePowerBlockSuffix(const std::string& tag, const std::string& identity)
+std::optional<V3::PowerBloc> V3::PoliticalManager::formPowerBloc(const std::string& overlord,
+	 const std::set<std::string>& subjects,
+	 const BlocChains& chains) const
 {
-	std::vector<std::string> empireNames = {"Empire", "Imperium", "United Front", "Association", "Dominion", "Imperial Circle", "Grand Coalition", "Expanse"};
-	std::vector<std::string> theocracyNames = {"Holy League", "Union", "Virtuous League", "Crusade", "League of the Faithful", "Harmony"};
-	std::vector<std::string> republicanNames = {"Syndicate", "Convention", "Trade Pact", "Customs Group", "Financial Bloc", "Import Export"};
-	std::vector<std::string> defensiveNames = {"Coalition", "Response Force", "Preventionist League", "Defensive Alliance", "Strategic Confederation"};
-	std::vector<std::string> ideologicalNames = {"League for Truth", "Congress", "Normalization Pact", "Pacification League", "Convention"};
+	auto owner = countries.at(overlord);
+	// Ignore dead people, and those somebody else leads. Their chain went to the top already.
+	if (owner->getSubStates().empty() || !owner->getSourceCountry() || chains.subjectOwner.contains(overlord))
+		return std::nullopt;
 
+	// Overlord's block just wasn't good enough to become an actual block. This is fine.
+	if (powerBlocMapper.isGreatPowersOnly() && !owner->getProcessedData().wasGP)
+		return std::nullopt;
+	const auto& identity = powerBlocMapper.getIdentity(owner->getSourceCountry()->getGovernmentType());
+	if (!identity)
+		return std::nullopt;
+	const auto& principle = powerBlocPrincipleLoader.getPrimaryPrinciple(*identity);
+	if (!principle)
+	{
+		Log(LogLevel::Warning) << "No principle group is primary for power bloc identity " << *identity << ". " << overlord << " leads no bloc.";
+		return std::nullopt;
+	}
+
+	if (!leaveIsolationismTogether(*owner, subjects))
+		return std::nullopt;
+
+	auto bloc = PowerBloc(overlord, subjects, *identity, overlord + "_BLOC", *principle, owner->getProcessedData().color, chains.startDates.at(overlord));
+	if (const auto& dlcPrinciple = powerBlocMapper.getDLCPrinciple(*identity); dlcPrinciple)
+		bloc.dlcPrinciples.emplace(*dlcPrinciple);
+
+	// Let's briefly consider localization. In English only. Let's not even pretend we can dynamically generate bloc names for non-english.
+	const auto locSuffix = generatePowerBlockSuffix(overlord, *identity);
+	for (const auto& locLanguage: blocLocalizations)
+		bloc.localizations.emplace(locLanguage, owner->getAdjective("english") + " " + locSuffix);
+
+	return bloc;
+}
+
+bool V3::PoliticalManager::leaveIsolationismTogether(Country& owner, const std::set<std::string>& subjects) const
+{
+	// Fix leftover blockers.
+	bool bail = false;
+	owner.leaveIsolationism();
+	for (const auto& tag: subjects)
+	{
+		auto subject = countries.at(tag);
+		subject->leaveIsolationism();
+		// Ignore dead people.
+		if (subject->getSubStates().empty())
+			bail = true;
+	}
+	return !bail;
+}
+
+std::string V3::PoliticalManager::generatePowerBlockSuffix(const std::string& tag, const std::string& identity) const
+{
 	if (tag.size() < 3)
-		return "Joint Mass-Confederate Coalition of Force";
+		return powerBlocMapper.getName("", 0); // the fallback name.
 	// Why the hell not. I will die on this hill. (Unsigned, or a stray utf8 byte in a modded tag has us picking from below zero.)
 	const auto pick = static_cast<unsigned char>(tag[0]) * 23 + static_cast<unsigned char>(tag[1]) * 13 + static_cast<unsigned char>(tag[2]) * 7 + 11;
-
-	if (identity == "identity_sovereign_empire")
-		return empireNames[pick % static_cast<int>(empireNames.size())];
-	if (identity == "identity_religious")
-		return theocracyNames[pick % static_cast<int>(theocracyNames.size())];
-	if (identity == "identity_trade_league")
-		return republicanNames[pick % static_cast<int>(republicanNames.size())];
-	if (identity == "identity_military_treaty_organization")
-		return defensiveNames[pick % static_cast<int>(defensiveNames.size())];
-	if (identity == "identity_ideological_union")
-		return ideologicalNames[pick % static_cast<int>(ideologicalNames.size())];
-
-	return "Joint Mass-Confederate Coalition of Force";
+	return powerBlocMapper.getName(identity, pick);
 }
 
 void V3::PoliticalManager::createHREPowerBloc(const bool HREexists, const bool decentralized, const std::map<std::string, std::string>& HRELocalizations)
@@ -1306,6 +1441,49 @@ void V3::PoliticalManager::createHREPowerBloc(const bool HREexists, const bool d
 		return;
 	}
 
+	auto hre = gatherHREMembers();
+	const auto& emperor = hre.first;
+	auto& members = hre.second;
+
+	if (emperor.empty())
+	{
+		Log(LogLevel::Warning) << "<> HRE exists but no emperor? Bailing!";
+		return;
+	}
+
+	// A subject goes wherever its overlord goes. Members whose overlord is outside the Empire follow their overlord out of it.
+	std::erase_if(members, [this, &emperor](const std::string& tag) {
+		const auto& overlord = countries.at(tag)->getOverlord();
+		if (overlord.empty() || overlord == emperor || (countries.contains(overlord) && countries.at(overlord)->getProcessedData().isHREmember))
+			return false;
+		Log(LogLevel::Info) << "<> " << tag << " is in the HRE, but its overlord " << overlord << " isn't. It follows its overlord.";
+		return true;
+	});
+
+	if (members.empty())
+	{
+		Log(LogLevel::Info) << "<> No HRE members means no HRE.";
+		return;
+	}
+
+	const auto& identity = powerBlocMapper.getHREIdentity(decentralized);
+	const auto& principle = powerBlocPrincipleLoader.getPrimaryPrinciple(identity);
+	if (!principle)
+	{
+		Log(LogLevel::Warning) << "No principle group is primary for the HRE's power bloc identity " << identity << ". No HRE bloc.";
+		return;
+	}
+	auto bloc = PowerBloc(emperor, members, identity, "HOLY_ROMAN_EMPIRE_BLOC", *principle, powerBlocMapper.getHREColor(), powerBlocMapper.getHREFounded());
+	if (const auto& dlcPrinciple = powerBlocMapper.getHREDLCPrinciple(decentralized); !dlcPrinciple.empty())
+		bloc.dlcPrinciples.emplace(dlcPrinciple);
+	nameHREBloc(bloc, HRELocalizations);
+	powerBlocs.emplace_back(bloc);
+
+	Log(LogLevel::Info) << "<> HREBloc created, " << members.size() << " members, emperor " << emperor << ".";
+}
+
+std::pair<std::string, std::set<std::string>> V3::PoliticalManager::gatherHREMembers() const
+{
 	std::set<std::string> members;
 	std::string emperor;
 	auto landlessMembers = 0;
@@ -1335,49 +1513,11 @@ void V3::PoliticalManager::createHREPowerBloc(const bool HREexists, const bool d
 
 	if (landlessMembers > 0)
 		Log(LogLevel::Info) << "<> " << landlessMembers << " HRE members came out of conversion without land. They're out of the Empire.";
+	return {emperor, members};
+}
 
-	if (emperor.empty())
-	{
-		Log(LogLevel::Warning) << "<> HRE exists but no emperor? Bailing!";
-		return;
-	}
-
-	// A subject goes wherever its overlord goes. Members whose overlord is outside the Empire follow their overlord out of it.
-	std::erase_if(members, [this, &emperor](const std::string& tag) {
-		const auto& overlord = countries.at(tag)->getOverlord();
-		if (overlord.empty() || overlord == emperor || (countries.contains(overlord) && countries.at(overlord)->getProcessedData().isHREmember))
-			return false;
-		Log(LogLevel::Info) << "<> " << tag << " is in the HRE, but its overlord " << overlord << " isn't. It follows its overlord.";
-		return true;
-	});
-
-	if (members.empty())
-	{
-		Log(LogLevel::Info) << "<> No HRE members means no HRE.";
-		return;
-	}
-
-	std::string identity;
-	std::string dlcPrinciple;
-	if (decentralized)
-	{
-		identity = "identity_military_treaty_organization";
-		dlcPrinciple = "principle_police_coordination_2"; // Landfriede, the Empire's public peace.
-	}
-	else
-	{
-		identity = "identity_sovereign_empire";
-		dlcPrinciple = "principle_defensive_cooperation_2";
-	}
-
-	auto bloc = PowerBloc(emperor,
-		 members,
-		 identity,
-		 "HOLY_ROMAN_EMPIRE_BLOC",
-		 blocPrinciples.at(identity).first,
-		 commonItems::Color(std::array<int, 3>{150, 177, 161}),
-		 date("962.2.2"));
-	bloc.dlcPrinciples.emplace(dlcPrinciple);
+void V3::PoliticalManager::nameHREBloc(PowerBloc& bloc, const std::map<std::string, std::string>& HRELocalizations) const
+{
 	// EU5 names the Empire in every language there is.
 	for (const auto& locLanguage: blocLocalizations)
 		if (HRELocalizations.contains(locLanguage))
@@ -1385,10 +1525,7 @@ void V3::PoliticalManager::createHREPowerBloc(const bool HREexists, const bool d
 		else if (HRELocalizations.contains("english"))
 			bloc.localizations.emplace(locLanguage, HRELocalizations.at("english"));
 		else
-			bloc.localizations.emplace(locLanguage, "Holy Roman Empire");
-	powerBlocs.emplace_back(bloc);
-
-	Log(LogLevel::Info) << "<> HREBloc created, " << members.size() << " members, emperor " << emperor << ".";
+			bloc.localizations.emplace(locLanguage, powerBlocMapper.getHREName());
 }
 
 void V3::PoliticalManager::convertRivals()
@@ -1525,7 +1662,7 @@ std::map<std::string, std::string> V3::PoliticalManager::getSubjectTypeBySubject
 {
 	std::map<std::string, std::string> subjectTypeBySubject;
 	for (const auto& agreement: agreements)
-		if (subjectTypes.contains(agreement.type))
+		if (subjectTypeLoader.isSubjectType(agreement.type))
 			subjectTypeBySubject.emplace(agreement.second, agreement.type);
 	return subjectTypeBySubject;
 }
@@ -1542,8 +1679,8 @@ std::optional<std::string> V3::PoliticalManager::getWarringTag(const std::string
 
 std::string V3::PoliticalManager::pickDiplomaticPlay(const long long warID, const EU5::War& war) const
 {
-	if (war.isRevolt())
-		return "dp_revolution";
+	if (war.isRevolt() && !casusBelliMapper.getRevoltPlay().empty())
+		return casusBelliMapper.getRevoltPlay();
 	if (const auto& play = casusBelliMapper.getDiplomaticPlay(war.getCasusBelli()); play)
 		return *play;
 	Log(LogLevel::Warning) << "War " << warID << " (" << war.getName() << ") has casus belli " << war.getCasusBelli()
@@ -1566,8 +1703,8 @@ std::optional<std::string> V3::PoliticalManager::fitDiplomaticPlay(const std::st
 	const auto initiatorIsTargetsSubject = initiator.getOverlord() == target.getTag();
 	const auto targetIsInitiatorsSubject = target.getOverlord() == initiator.getTag();
 
-	// We let every subject fight for its independence.
-	if ((play == "dp_independence" && initiatorIsTargetsSubject) || (play == "dp_reduce_autonomy" && targetIsInitiatorsSubject))
+	// We let every subject fight for its independence (casus_belli_map.txt: subject_plays, overlord_plays).
+	if ((casusBelliMapper.isSubjectPlay(play) && initiatorIsTargetsSubject) || (casusBelliMapper.isOverlordPlay(play) && targetIsInitiatorsSubject))
 		return play;
 	// Other plays we use, the fallback among them, rule out a subject and its overlord in their 'possible', and making a subject of one's
 	// own subject is no aim.
@@ -1576,26 +1713,24 @@ std::optional<std::string> V3::PoliticalManager::fitDiplomaticPlay(const std::st
 	return adjustDiplomaticPlay(play, initiator, target);
 }
 
-bool V3::PoliticalManager::mayStartPlays(const Country& country, const std::map<std::string, std::string>& subjectTypeBySubject)
+bool V3::PoliticalManager::mayStartPlays(const Country& country, const std::map<std::string, std::string>& subjectTypeBySubject) const
 {
 	const auto& subjectType = subjectTypeBySubject.find(country.getTag());
-	return subjectType == subjectTypeBySubject.end() || subjectTypesStartingPlays.contains(subjectType->second);
+	return subjectType == subjectTypeBySubject.end() || subjectTypeLoader.canStartOwnDiplomaticPlays(subjectType->second);
 }
 
 std::string V3::PoliticalManager::adjustDiplomaticPlay(const std::string& play, const Country& initiator, const Country& target) const
 {
-	if (play == "dp_make_tributary" || play == "dp_make_protectorate")
-	{
-		if (!target.getOverlord().empty())
-			return casusBelliMapper.getFallback();
-		// As with subjects in convertDiplomacy: unrecognized overlords have no protectorates, recognized ones no tributaries.
-		return initiator.getProcessedData().type == "unrecognized" ? "dp_make_tributary" : "dp_make_protectorate";
-	}
-	if (play == "dp_independence" || play == "dp_reduce_autonomy")
+	if (casusBelliMapper.isSubjugationPlay(play) && !target.getOverlord().empty())
+		return casusBelliMapper.getFallback();
+	if (casusBelliMapper.isSubjectPlay(play) || casusBelliMapper.isOverlordPlay(play))
 		return casusBelliMapper.getFallback(); // Not against one's overlord or subject.
-	if (play == "dp_conquer_state" && claimsCapital(initiator.getTag(), target))
-		return "dp_return_state"; // dp_conquer_state's war goal is invalid on a claimed state, dp_return_state's needs the claim.
-	return play;
+	// As with subjects in convertDiplomacy: unrecognized overlords have no protectorates, recognized ones no tributaries.
+	const auto& fitPlay = casusBelliMapper.fitToInitiator(play, initiator.getProcessedData().type == "unrecognized");
+	// dp_conquer_state's war goal is invalid on a claimed state, dp_return_state's needs the claim.
+	if (const auto& claimedPlay = casusBelliMapper.getClaimedCapitalPlay(fitPlay); claimedPlay && claimsCapital(initiator.getTag(), target))
+		return *claimedPlay;
+	return fitPlay;
 }
 
 bool V3::PoliticalManager::claimsCapital(const std::string& claimant, const Country& country)
@@ -1612,7 +1747,8 @@ void V3::PoliticalManager::expandReleasablesFootprint(const ClayManager& clayMan
 	Log(LogLevel::Info) << "-> Expanding Releasables footprint.";
 	auto counter = 0;
 
-	// For releasables that have cores on >60% state provinces, we want to release entire state, not just the provinces they owned.
+	// For releasables that have cores on most of a state's provinces (releasable_state_share in political_defines.txt), we want to release
+	// the entire state, not just the provinces they owned.
 	// Only reason for this is cleaner borders.
 
 	for (const auto& country: countries | std::views::values)
@@ -1633,7 +1769,7 @@ void V3::PoliticalManager::expandReleasablesFootprint(const ClayManager& clayMan
 			auto allProvinceIDs = clayManager.getStateProvinceIDs(stateName);
 			if (allProvinceIDs.empty())
 				continue;
-			if (static_cast<double>(provinces.size()) / static_cast<double>(allProvinceIDs.size()) > 0.6)
+			if (static_cast<double>(provinces.size()) / static_cast<double>(allProvinceIDs.size()) > politicalDefines.getReleasableStateShare())
 			{
 				provinces = allProvinceIDs;
 				expanded = true;
@@ -1655,85 +1791,39 @@ void V3::PoliticalManager::alterMajorFormables(const ClayManager& clayManager, c
 
 	auto formables = majorFormablesLoader.getMajorFormables();
 	for (auto& [tag, formable]: formables)
-	{
-		// The formation's cultures are its country definition's. No definition, nothing to fit.
-		if (!formable.isMajor() || !countries.contains(tag))
-			continue;
-		const auto& country = countries.at(tag);
-		const auto vanillaCultures = country->getProcessedData().cultures;
-
-		// Vanilla territory, whichever way it's given.
-		std::set<std::string> territory = formable.getStates();
-		if (!formable.getGeographicRegion().empty())
-			territory = clayManager.getStateNamesForRegion(formable.getGeographicRegion());
-		else if (formable.usesCultureStates())
-			for (const auto& [stateName, state]: clayManager.getStates())
-				if (std::ranges::any_of(state->getHomelands(), [&vanillaCultures](const auto& homeland) {
-						 return vanillaCultures.contains(homeland);
-					 }))
-					territory.emplace(stateName);
-		if (territory.empty())
-		{
-			Log(LogLevel::Warning) << "Major formable " << tag << " has no territory we can make out. Leaving it be.";
-			continue;
-		}
-
-		// Cultures we made (vanilla ones are in the game already) join if they share a heritage with ours and have a homeland on our land.
-		std::set<std::string> heritages;
-		for (const auto& culture: vanillaCultures)
-			if (cultureDefs.contains(culture) && !cultureDefs.at(culture).heritage.empty())
-				heritages.emplace(cultureDefs.at(culture).heritage);
-		auto cultures = vanillaCultures;
-		for (const auto& [cultureName, cultureDef]: cultureDefs)
-		{
-			if (cultureDef.skipExport || cultures.contains(cultureName) || !heritages.contains(cultureDef.heritage))
-				continue;
-			if (std::ranges::any_of(territory, [&clayManager, &cultureName](const auto& stateName) {
-					 return clayManager.getStates().contains(stateName) && clayManager.getStates().at(stateName)->getHomelands().contains(cultureName);
-				 }))
-			{
-				cultures.emplace(cultureName);
-				formable.addCulture(cultureName);
-				country->addCulture(cultureName);
-			}
-		}
-
-		// Our land is also wherever our cultures are most of the people, in the regions we already span. Homelands alone are too generous
-		// (a single German-run substate in Bosnia makes one), and overseas colonies stay out.
-		std::set<std::string> regions;
-		for (const auto& stateName: territory)
-			if (const auto& region = clayManager.getParentRegionName(stateName); region)
-				regions.emplace(*region);
-		auto newTerritory = territory;
-		for (const auto& [stateName, state]: clayManager.getStates())
-		{
-			if (state->isSea() || state->isLake())
-				continue;
-			const auto& region = clayManager.getParentRegionName(stateName);
-			if (!region || !regions.contains(*region))
-				continue;
-			double ours = 0;
-			double everyone = 0;
-			for (const auto& subState: state->getSubStates())
-				for (const auto& pop: subState->getSubStatePops().getPops())
-				{
-					everyone += pop.getSize();
-					if (cultures.contains(pop.getCulture()))
-						ours += pop.getSize();
-				}
-			if (everyone > 0 && ours * 2 > everyone)
-				newTerritory.emplace(stateName);
-		}
-
-		if (formable.getAddedCultures().empty() && newTerritory == territory)
-			continue;
-		formable.setStates(newTerritory);
-		Log(LogLevel::Debug) << "Major formable " << tag << " spans " << territory.size() << " -> " << newTerritory.size() << " states and took in "
-									<< formable.getAddedCultures().size() << " cultures.";
-		++counter;
-	}
+		if (fitMajorFormable(tag, formable, clayManager, cultureDefs))
+			++counter;
 	majorFormablesLoader.setFormables(formables);
 	Log(LogLevel::Info) << "<> Fitted " << counter << " major formables.";
+}
+
+bool V3::PoliticalManager::fitMajorFormable(const std::string& tag,
+	 MajorFormablesEntry& formable,
+	 const ClayManager& clayManager,
+	 const std::map<std::string, mappers::CultureDef>& cultureDefs) const
+{
+	// The formation's cultures are its country definition's. No definition, nothing to fit.
+	if (!formable.isMajor() || !countries.contains(tag))
+		return false;
+	const auto& country = countries.at(tag);
+	const auto vanillaCultures = country->getProcessedData().cultures;
+
+	const auto territory = getFormableTerritory(formable, vanillaCultures, clayManager);
+	if (territory.empty())
+	{
+		Log(LogLevel::Warning) << "Major formable " << tag << " has no territory we can make out. Leaving it be.";
+		return false;
+	}
+
+	const auto cultures = adoptKindredCultures(formable, *country, vanillaCultures, territory, clayManager, cultureDefs);
+	const auto newTerritory = extendTerritoryToMajorities(territory, cultures, clayManager);
+
+	if (formable.getAddedCultures().empty() && newTerritory == territory)
+		return false;
+	formable.setStates(newTerritory);
+	Log(LogLevel::Debug) << "Major formable " << tag << " spans " << territory.size() << " -> " << newTerritory.size() << " states and took in "
+								<< formable.getAddedCultures().size() << " cultures.";
+	return true;
 }
 
 void V3::PoliticalManager::alterReleasablesReligion()
@@ -1851,22 +1941,7 @@ void V3::PoliticalManager::distributeColonialClaims(const ClayManager& clayManag
 	auto colonialCounter = 0;
 	auto destinyCounter = 0;
 
-	// sort all states with decentralized nations in them into a registry.
-	std::map<std::string, std::vector<std::shared_ptr<SubState>>> colonizableStates;
-	// And also all substates in a colonial region regardless of ownership.
-	std::map<std::string, std::vector<std::shared_ptr<SubState>>> manifestDestinyRegions;
-
-	for (const auto& [stateName, state]: clayManager.getStates())
-	{
-		for (const auto& subState: state->getSubStates())
-		{
-			if (subState->getOwner() && subState->getOwner()->getProcessedData().type == "decentralized")
-				colonizableStates[stateName].emplace_back(subState);
-
-			if (const auto& regionName = clayManager.getParentRegionName(subState->getHomeStateName()); regionName)
-				manifestDestinyRegions[*regionName].emplace_back(subState);
-		}
-	}
+	const auto claimable = sortClaimableSubStates(clayManager);
 
 	// Now, for all countries, that are colonial, if they have a state (presence) in one of these states, claim all the uncolonized substates in the region.
 	// Also, for capital location, claim all substates in capital region.
@@ -1875,35 +1950,7 @@ void V3::PoliticalManager::distributeColonialClaims(const ClayManager& clayManag
 	{
 		if (country->getProcessedData().type != "colonial") // this affects both indeps and deps, no worries.
 			continue;
-
-		std::set<std::string> statesToClaim;
-		for (const auto& subState: country->getSubStates())
-			statesToClaim.emplace(subState->getHomeStateName());
-
-		const auto& capitalRegion = clayManager.getParentRegionName(country->getProcessedData().capitalStateName);
-
-		// now for all subStates in that state, that contain uncolonized clay (in the registry above), file a claim.
-		for (const auto& stateName: statesToClaim)
-		{
-			if (colonizableStates.contains(stateName))
-			{
-				for (const auto& subState: colonizableStates.at(stateName))
-				{
-					subState->addClaim(country->getTag());
-					++colonialCounter;
-				}
-			}
-
-			if (const auto& regionName = clayManager.getParentRegionName(stateName);
-				 regionName && capitalRegion && *regionName == *capitalRegion && manifestDestinyRegions.contains(*regionName))
-			{
-				for (const auto& subState: manifestDestinyRegions.at(*regionName))
-				{
-					subState->addClaim(country->getTag());
-					++destinyCounter;
-				}
-			}
-		}
+		fileColonialClaims(*country, claimable, clayManager, colonialCounter, destinyCounter);
 	}
 
 	Log(LogLevel::Info) << "<> Distributed " << colonialCounter << " colonial claims and " << destinyCounter << " manifest destiny claims.";

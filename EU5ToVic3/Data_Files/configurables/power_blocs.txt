@@ -1,0 +1,56 @@
+# Power blocs.
+#
+# An overlord with subjects leads a power bloc of them all, subjects' subjects included, if its EU5 government is linked below:
+#	link = { eu5 = government vic3 = identity }		The first link naming a government wins.
+# great_powers_only = yes							Only EU5 great powers lead blocs.
+# HRE members and the emperor are left out: they make a bloc of their own (hre below).
+#
+# A bloc starts with the first level of the principle group the game makes primary for its identity
+# (common/power_bloc_principle_groups: primary_for_identity). Each identity below adds:
+#	dlc_principle = principle		Only for Sphere of Influence owners (has_dlc_feature = power_bloc_features), the way vanilla
+#									history does it.
+#	names = { ... }					The bloc is "<overlord's adjective> <name>", the name picked by the overlord's tag. In English only:
+#									every language gets the same, we don't pretend to generate bloc names in the others.
+# fallback_name is for identities without names, or tags too short to pick by.
+
+great_powers_only = yes
+
+link = { eu5 = tribe eu5 = steppe_horde vic3 = identity_military_treaty_organization }
+link = { eu5 = monarchy vic3 = identity_sovereign_empire }
+link = { eu5 = theocracy vic3 = identity_religious }
+link = { eu5 = republic vic3 = identity_trade_league }
+
+identity_sovereign_empire = {
+	dlc_principle = principle_defensive_cooperation_1
+	names = { "Empire" "Imperium" "United Front" "Association" "Dominion" "Imperial Circle" "Grand Coalition" "Expanse" }
+}
+identity_military_treaty_organization = {
+	dlc_principle = principle_aggressive_coordination_1
+	names = { "Coalition" "Response Force" "Preventionist League" "Defensive Alliance" "Strategic Confederation" }
+}
+identity_religious = {
+	dlc_principle = principle_sacred_civics_1
+	names = { "Holy League" "Union" "Virtuous League" "Crusade" "League of the Faithful" "Harmony" }
+}
+identity_trade_league = {
+	dlc_principle = principle_external_trade_1
+	names = { "Syndicate" "Convention" "Trade Pact" "Customs Group" "Financial Bloc" "Import Export" }
+}
+identity_ideological_union = {
+	dlc_principle = principle_ideological_truth_1
+	names = { "League for Truth" "Congress" "Normalization Pact" "Pacification League" "Convention" }
+}
+
+fallback_name = "Joint Mass-Confederate Coalition of Force"
+
+# The Holy Roman Empire: its emperor leads its members, under the name EU5 gives the Empire in each language (else this one).
+# A decentralized Empire is a military treaty organization keeping the Landfriede, the Empire's public peace.
+hre = {
+	identity = identity_sovereign_empire
+	dlc_principle = principle_defensive_cooperation_2
+	decentralized_identity = identity_military_treaty_organization
+	decentralized_dlc_principle = principle_police_coordination_2
+	color = rgb { 150 177 161 }
+	founded = 962.2.2
+	name = "Holy Roman Empire"
+}

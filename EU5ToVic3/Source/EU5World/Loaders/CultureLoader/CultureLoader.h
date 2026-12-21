@@ -62,6 +62,11 @@ class CultureLoader: commonItems::parser
 	void registerKeys(const commonItems::Color::Factory& colorFactory);
 	void clearAllRegisteredKeywords();
 	void verifyCultures();
+	void verifyCultureGroups(const std::string& cultureName, CultureParser& culture) const;
+	void verifyCultureLanguage(const std::string& cultureName, const CultureParser& culture) const;
+	void verifyCultureColor(const std::string& cultureName, CultureParser& culture) const;
+	// Puts the culture group the save culture merged ahead of the others. False if we don't know that group.
+	[[nodiscard]] bool putMergedCultureGroupFirst(CultureParser& culture, const SaveCulture& saveCulture) const;
 
 	parser cultureGroupsParser;
 	parser languagesParser;

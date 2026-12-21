@@ -67,3 +67,48 @@ TEST(Mappers_DiplomaticMapperTests, agreementsAreKnownByTypeBoostOrBeingIgnored)
 	EXPECT_EQ(0, mapper.getRelationshipBoost("trade_access"));
 	EXPECT_FALSE(mapper.isKnown("lunar_pact"));
 }
+
+TEST(Mappers_DiplomaticMapperTests, SubjectTypesFitTheOverlord)
+{
+	std::stringstream input;
+	input << "unrecognized_overlords = { puppet = vassal protectorate = tributary }\n";
+	input << "other_overlords = { vassal = puppet tributary = protectorate }\n";
+	mappers::DiplomaticMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_EQ("vassal", mapper.fitSubjectType("puppet", true));
+	EXPECT_EQ("puppet", mapper.fitSubjectType("puppet", false));
+	EXPECT_EQ("puppet", mapper.fitSubjectType("vassal", false));
+	EXPECT_EQ("vassal", mapper.fitSubjectType("vassal", true));
+	EXPECT_EQ("tributary", mapper.fitSubjectType("protectorate", true));
+	EXPECT_EQ("protectorate", mapper.fitSubjectType("tributary", false));
+	EXPECT_EQ("personal_union", mapper.fitSubjectType("personal_union", true));
+}
+
+TEST(Mappers_DiplomaticMapperTests, ArticlesListedFirstAreStronger)
+{
+	std::stringstream input;
+	input << "article_strength = { alliance defensive_pact guarantee_independence }\n";
+	mappers::DiplomaticMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_LT(mapper.getArticleStrength("alliance"), mapper.getArticleStrength("defensive_pact"));
+	EXPECT_LT(mapper.getArticleStrength("defensive_pact"), mapper.getArticleStrength("guarantee_independence"));
+	EXPECT_LT(mapper.getArticleStrength("guarantee_independence"), mapper.getArticleStrength("military_access"));
+}
+
+TEST(Mappers_DiplomaticMapperTests, SubjectsSwapLawsAndMayLoseTheirRuler)
+{
+	std::stringstream input;
+	input << "subject_law_swaps = { personal_union = { law_parliamentary_republic = law_monarchy } crown_land = { law_a = law_b law_c = law_d } }\n";
+	input << "delete_subject_ruler = { personal_union }\n";
+	mappers::DiplomaticMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_THAT(mapper.getSubjectLawSwaps("personal_union"),
+		 testing::UnorderedElementsAre(std::pair<const std::string, std::string>{"law_parliamentary_republic", "law_monarchy"}));
+	EXPECT_EQ(2, mapper.getSubjectLawSwaps("crown_land").size());
+	EXPECT_TRUE(mapper.getSubjectLawSwaps("vassal").empty());
+	EXPECT_TRUE(mapper.deletesSubjectRuler("personal_union"));
+	EXPECT_FALSE(mapper.deletesSubjectRuler("crown_land"));
+}

@@ -21,6 +21,9 @@ class LawMapper: commonItems::parser
 	void loadLawDefinitions(const std::map<std::string, V3::Law>& theLaws) { laws = theLaws; }
 
 	[[nodiscard]] const auto& getLawGroups() const { return lawGroups; }
+	[[nodiscard]] const auto& getGroupOrder() const { return groupOrder; } // as law_map.txt lists them: the order laws are granted in.
+	[[nodiscard]] std::optional<std::string> getLiterateFallback(const std::string& lawGroup) const;
+	[[nodiscard]] std::optional<std::string> getDiscrimination(const std::string& lawName) const;
 	[[nodiscard]] const auto& getLaws() const { return laws; }
 
 	[[nodiscard]] std::optional<std::string> grantLawFromGroup(const std::string& lawGroup, const V3::Country& country) const;
@@ -41,6 +44,10 @@ class LawMapper: commonItems::parser
 	[[nodiscard]] std::optional<std::string> pickCheapestLaw(const std::set<std::string>& nonBlockedLaws) const;
 
 	std::map<std::string, Laws> lawGroups;
+	std::vector<std::string> groupOrder;
+	std::set<std::string> coastalOnlyGroups;
+	std::map<std::string, std::string> groupSocialHierarchies;
+	std::map<std::string, std::string> literateFallbacks;
 	std::map<std::string, V3::Law> laws;
 };
 } // namespace mappers

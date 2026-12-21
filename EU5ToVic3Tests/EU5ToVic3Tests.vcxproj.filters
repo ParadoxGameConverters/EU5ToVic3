@@ -469,6 +469,27 @@
     <ClCompile Include="MapperTests\SecessionNationMapperTests\SecessionNationMapperTests.cpp">
       <Filter>MapperTests\SecessionNationMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\PowerBlocMapperTests\PowerBlocMapperTests.cpp">
+      <Filter>MapperTests\PowerBlocMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\DefinesLoaderTests\PoliticalDefinesLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\DefinesLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\SubjectTypeLoaderTests\SubjectTypeLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\SubjectTypeLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\SubjectTypeLoaderTests\SubjectTypeTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\SubjectTypeLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\TreatyArticleLoaderTests\TreatyArticleLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\TreatyArticleLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\PowerBlocPrincipleLoaderTests\PowerBlocPrincipleLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\PowerBlocPrincipleLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\PowerBlocPrincipleLoaderTests\PowerBlocPrincipleGroupTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\PowerBlocPrincipleLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\TechSetupMapperTests\TechSetupMapperTests.cpp">
       <Filter>MapperTests\TechSetupMapperTests</Filter>
     </ClCompile>
@@ -1109,6 +1130,18 @@
     </Filter>
     <Filter Include="MapperTests\PopulationSetupMapperTests">
       <UniqueIdentifier>{691c173e-87a9-4006-8760-f61e6943d19c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\PowerBlocMapperTests">
+      <UniqueIdentifier>{a3a8568a-c59d-4dff-a590-f36930c420cd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\SubjectTypeLoaderTests">
+      <UniqueIdentifier>{504c62f9-2b7a-4b6d-aef0-1616aaf2f1d6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\TreatyArticleLoaderTests">
+      <UniqueIdentifier>{91184f34-02fc-4686-8de1-d3710da772b6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\PowerBlocPrincipleLoaderTests">
+      <UniqueIdentifier>{996c7270-202b-47e9-a97a-2d449cd32905}</UniqueIdentifier>
     </Filter>
     <Filter Include="MapperTests\SecessionNationMapperTests">
       <UniqueIdentifier>{48e5cf2d-2dd4-41c8-acf4-e8ea93fb5797}</UniqueIdentifier>

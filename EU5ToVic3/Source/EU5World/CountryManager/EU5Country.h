@@ -182,6 +182,8 @@ class Country: commonItems::parser
 
   private:
 	void registerKeys();
+	void registerStandingKeys();
+	void registerSubParserKeys();
 	void registerGovernmentKeys();
 	void clearAllRegisteredKeywords();
 

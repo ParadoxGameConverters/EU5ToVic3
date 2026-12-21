@@ -145,6 +145,18 @@
     <Filter Include="Mappers\CountryTierMapper">
       <UniqueIdentifier>{f8033d95-0ad7-4b36-a78d-388cc93246c1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Vic3World\Loaders\SubjectTypeLoader">
+      <UniqueIdentifier>{48a36384-cdd6-4a3f-89f5-39a8dc9c5ced}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\TreatyArticleLoader">
+      <UniqueIdentifier>{36b5c106-0e62-4b18-8036-d99fc800e1ed}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Vic3World\Loaders\PowerBlocPrincipleLoader">
+      <UniqueIdentifier>{2528c040-e97d-4756-9d79-a7a76319b9cf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\PowerBlocMapper">
+      <UniqueIdentifier>{8ddf600c-e379-4ac2-9db4-bf3cc9904c25}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\SecessionNationMapper">
       <UniqueIdentifier>{502de205-68e4-4d4b-ba35-dd16aaef6770}</UniqueIdentifier>
     </Filter>
@@ -855,6 +867,36 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\SecessionNationMapper\SecessionNationMapper.cpp">
       <Filter>Mappers\SecessionNationMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\DefinesLoader\PoliticalDefinesLoader.cpp">
+      <Filter>Vic3World\Loaders\DefinesLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectTypeLoader.cpp">
+      <Filter>Vic3World\Loaders\SubjectTypeLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectType.cpp">
+      <Filter>Vic3World\Loaders\SubjectTypeLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\DLCFeatureScanner.cpp">
+      <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleDefinition.cpp">
+      <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleLoader.cpp">
+      <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PowerBlocPrincipleLoader\PowerBlocPrincipleLoader.cpp">
+      <Filter>Vic3World\Loaders\PowerBlocPrincipleLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PowerBlocPrincipleLoader\PowerBlocPrincipleGroup.cpp">
+      <Filter>Vic3World\Loaders\PowerBlocPrincipleLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\PowerBlocMapper\PowerBlocIdentity.cpp">
+      <Filter>Mappers\PowerBlocMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\Mappers\PowerBlocMapper\PowerBlocMapper.cpp">
+      <Filter>Mappers\PowerBlocMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapper.cpp">
       <Filter>Mappers\TechSetupMapper</Filter>
@@ -1617,6 +1659,36 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\SecessionNationMapper\SecessionNationMapper.h">
       <Filter>Mappers\SecessionNationMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\DefinesLoader\PoliticalDefinesLoader.h">
+      <Filter>Vic3World\Loaders\DefinesLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectTypeLoader.h">
+      <Filter>Vic3World\Loaders\SubjectTypeLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectType.h">
+      <Filter>Vic3World\Loaders\SubjectTypeLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\DLCFeatureScanner.h">
+      <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleDefinition.h">
+      <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleLoader.h">
+      <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PowerBlocPrincipleLoader\PowerBlocPrincipleLoader.h">
+      <Filter>Vic3World\Loaders\PowerBlocPrincipleLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PowerBlocPrincipleLoader\PowerBlocPrincipleGroup.h">
+      <Filter>Vic3World\Loaders\PowerBlocPrincipleLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\PowerBlocMapper\PowerBlocIdentity.h">
+      <Filter>Mappers\PowerBlocMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\PowerBlocMapper\PowerBlocMapper.h">
+      <Filter>Mappers\PowerBlocMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\TechSetupMapper\TechSetupMapper.h">
       <Filter>Mappers\TechSetupMapper</Filter>

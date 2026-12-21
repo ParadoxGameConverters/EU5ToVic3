@@ -25,15 +25,11 @@
 #include <fstream>
 #include <stdexcept>
 
-void OUT::exportWorld(const Configuration& configuration, const V3::World& world, const commonItems::ConverterVersion& converterVersion)
+namespace
 {
-	const auto& outputName = configuration.getOutputName();
-	const auto& knownLocs = world.getVanillaLocalizations();
-
-	Log(LogLevel::Info) << "---> Le Dump <---";
-	std::filesystem::create_directories("output");
-	Log(LogLevel::Progress) << "80 %";
-
+// Replaces any earlier conversion with a fresh copy of the mod template.
+void createModFolder(const std::filesystem::path& outputName)
+{
 	// Delete old conversion
 	if (commonItems::DoesFolderExist("output" / outputName))
 	{
@@ -52,6 +48,19 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	{
 		throw std::runtime_error("Error copying mod template! Is the output/ folder writable?");
 	}
+}
+} // namespace
+
+void OUT::exportWorld(const Configuration& configuration, const V3::World& world, const commonItems::ConverterVersion& converterVersion)
+{
+	const auto& outputName = configuration.getOutputName();
+	const auto& knownLocs = world.getVanillaLocalizations();
+
+	Log(LogLevel::Info) << "---> Le Dump <---";
+	std::filesystem::create_directories("output");
+	Log(LogLevel::Progress) << "80 %";
+
+	createModFolder(outputName);
 	Log(LogLevel::Progress) << "83 %";
 
 	Log(LogLevel::Info) << "<- Crafting .metadata File";

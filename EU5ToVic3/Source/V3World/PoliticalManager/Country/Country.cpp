@@ -436,14 +436,7 @@ void V3::Country::convertColors()
 	// So does a country the player repainted in EU5: that color was a choice.
 	if (sourceCountry->hasCustomColor() && sourceCountry->getColor())
 		processedData.color = sourceCountry->getColor();
-	if (!processedData.color && vanillaData && vanillaData->color)
-		processedData.color = vanillaData->color;
-	if (vanillaData && vanillaData->primaryUnitColor)
-		processedData.primaryUnitColor = vanillaData->primaryUnitColor;
-	if (vanillaData && vanillaData->secondaryUnitColor)
-		processedData.secondaryUnitColor = vanillaData->secondaryUnitColor;
-	if (vanillaData && vanillaData->tertiaryUnitColor)
-		processedData.tertiaryUnitColor = vanillaData->tertiaryUnitColor;
+	adoptVanillaColors();
 	if (!processedData.color && sourceCountry->getColor())
 		processedData.color = sourceCountry->getColor();
 	if (!processedData.color)
@@ -457,6 +450,18 @@ void V3::Country::convertColors()
 	// Maybe we're a colonial nation? In that case our colors will be within 1-2 of the overlord. We neeed to fluctuate.
 	if (!sourceCountry->getOverlord().empty() && sourceCountry->isColony() && !sourceCountry->hasCustomColor() && processedData.color)
 		processedData.color->RandomlyFluctuate(30);
+}
+
+void V3::Country::adoptVanillaColors()
+{
+	if (!processedData.color && vanillaData && vanillaData->color)
+		processedData.color = vanillaData->color;
+	if (vanillaData && vanillaData->primaryUnitColor)
+		processedData.primaryUnitColor = vanillaData->primaryUnitColor;
+	if (vanillaData && vanillaData->secondaryUnitColor)
+		processedData.secondaryUnitColor = vanillaData->secondaryUnitColor;
+	if (vanillaData && vanillaData->tertiaryUnitColor)
+		processedData.tertiaryUnitColor = vanillaData->tertiaryUnitColor;
 }
 
 void V3::Country::convertLocalizations(const EU5::Country& eu5Country)
@@ -594,6 +599,45 @@ void V3::Country::convertCulture(const ClayManager& clayManager,
 	// We also can easily have a primary culture with 0 actual pops in our country.
 	// EU5's accepted cultures are ignored completely.
 
+	convertPrimaryCulture(clayManager, cultureMapper, cultureLoader, religionLoader);
+
+	// Our people may disagree. A culture that's a big chunk of everyone living here is a primary culture too, whatever EU5 thought of it.
+	const auto census = getCensus();
+	addCensusCultures(census);
+
+	if (!processedData.cultures.empty())
+		return;
+
+	// No primary culture? Our people will tell us who we are.
+	if (!census.empty())
+	{
+		const auto& dominant = std::ranges::max_element(census, [](const auto& a, const auto& b) {
+			return a.second < b.second;
+		})->first;
+		processedData.cultures.emplace(dominant);
+		Log(LogLevel::Debug) << tag << " takes the culture of its people: " << dominant << ".";
+		conversionGaps.cultureFallback = true;
+		return;
+	}
+
+	if (vanillaData && !vanillaData->cultures.empty() && !isVanillaForcedDecentralized())
+	{
+		processedData.cultures = vanillaData->cultures;
+		Log(LogLevel::Debug) << tag << " takes vanilla cultures.";
+		conversionGaps.cultureFallback = true;
+		return;
+	}
+
+	// if this fails... do nothing for now. Output will have to cope.
+	Log(LogLevel::Debug) << "Could not determine culture for country: " << tag;
+	conversionGaps.cultureless = true;
+}
+
+void V3::Country::convertPrimaryCulture(const ClayManager& clayManager,
+	 mappers::CultureMapper& cultureMapper,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader)
+{
 	if (sourceCountry->getPrimaryCulture().empty())
 		Log(LogLevel::Debug) << "EU5 " << sourceCountry->getTag() << " had no primary culture.";
 	else if (processedData.capitalStateName.empty())
@@ -628,9 +672,10 @@ void V3::Country::convertCulture(const ClayManager& clayManager,
 		if (cultureMatch)
 			processedData.cultures.emplace(*cultureMatch);
 	}
+}
 
-	// Our people may disagree. A culture that's a big chunk of everyone living here is a primary culture too, whatever EU5 thought of it.
-	const auto census = getCensus();
+void V3::Country::addCensusCultures(const std::map<std::string, double>& census)
+{
 	const auto totalPeople = std::accumulate(census.begin(), census.end(), 0.0, [](double sum, const auto& entry) {
 		return sum + entry.second;
 	});
@@ -642,33 +687,6 @@ void V3::Country::convertCulture(const ClayManager& clayManager,
 		for (const auto& [culture, people]: census)
 			if (!processedData.cultures.contains(culture) && people / totalPeople >= ADDITIONAL_PRIMARY_CULTURE_SHARE)
 				processedData.cultures.emplace(culture);
-
-	if (!processedData.cultures.empty())
-		return;
-
-	// No primary culture? Our people will tell us who we are.
-	if (!census.empty())
-	{
-		const auto& dominant = std::ranges::max_element(census, [](const auto& a, const auto& b) {
-			return a.second < b.second;
-		})->first;
-		processedData.cultures.emplace(dominant);
-		Log(LogLevel::Debug) << tag << " takes the culture of its people: " << dominant << ".";
-		conversionGaps.cultureFallback = true;
-		return;
-	}
-
-	if (vanillaData && !vanillaData->cultures.empty() && !isVanillaForcedDecentralized())
-	{
-		processedData.cultures = vanillaData->cultures;
-		Log(LogLevel::Debug) << tag << " takes vanilla cultures.";
-		conversionGaps.cultureFallback = true;
-		return;
-	}
-
-	// if this fails... do nothing for now. Output will have to cope.
-	Log(LogLevel::Debug) << "Could not determine culture for country: " << tag;
-	conversionGaps.cultureless = true;
 }
 
 void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMapper, const bool downTiers)
@@ -1305,6 +1323,16 @@ void V3::Country::distributeGovAdmins(const double target, const int PMGeneratio
 		generated += levels * PMGeneration * bonus;
 	}
 
+	distributeGovAdminRemainders(target, PMGeneration, topSubstates, blueprint, govAdmins, generated);
+}
+
+void V3::Country::distributeGovAdminRemainders(const double target,
+	 const int PMGeneration,
+	 const std::vector<std::shared_ptr<SubState>>& topSubstates,
+	 const Building& blueprint,
+	 std::map<std::shared_ptr<SubState>, std::shared_ptr<Building>>& govAdmins,
+	 double generated)
+{
 	// Handing out remainders, should be less than # of topSubstates. Only while a whole level still fits under the target.
 	// Treating throughput bonuses as negligible here
 	for (const auto& substate: topSubstates)

@@ -34,6 +34,30 @@ void mappers::CasusBelliMapper::registerKeys()
 	registerKeyword("fallback", [this](std::istream& theStream) {
 		fallback = commonItems::getString(theStream);
 	});
+	registerKeyword("revolt", [this](std::istream& theStream) {
+		revoltPlay = commonItems::getString(theStream);
+	});
+	registerKeyword("subject_plays", [this](std::istream& theStream) {
+		for (const auto& play: commonItems::getStrings(theStream))
+			subjectPlays.emplace(play);
+	});
+	registerKeyword("overlord_plays", [this](std::istream& theStream) {
+		for (const auto& play: commonItems::getStrings(theStream))
+			overlordPlays.emplace(play);
+	});
+	registerKeyword("subjugation_plays", [this](std::istream& theStream) {
+		for (const auto& play: commonItems::getStrings(theStream))
+			subjugationPlays.emplace(play);
+	});
+	registerKeyword("unrecognized_initiators", [this](std::istream& theStream) {
+		unrecognizedInitiatorPlays = commonItems::assignments(theStream).getAssignments();
+	});
+	registerKeyword("other_initiators", [this](std::istream& theStream) {
+		otherInitiatorPlays = commonItems::assignments(theStream).getAssignments();
+	});
+	registerKeyword("claimed_capital", [this](std::istream& theStream) {
+		claimedCapitalPlays = commonItems::assignments(theStream).getAssignments();
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
@@ -41,5 +65,20 @@ std::optional<std::string> mappers::CasusBelliMapper::getDiplomaticPlay(const st
 {
 	if (const auto& itr = casusBelliToPlay.find(casusBelli); itr != casusBelliToPlay.end())
 		return itr->second;
+	return std::nullopt;
+}
+
+std::string mappers::CasusBelliMapper::fitToInitiator(const std::string& play, const bool unrecognizedInitiator) const
+{
+	const auto& swaps = unrecognizedInitiator ? unrecognizedInitiatorPlays : otherInitiatorPlays;
+	if (const auto& swapItr = swaps.find(play); swapItr != swaps.end())
+		return swapItr->second;
+	return play;
+}
+
+std::optional<std::string> mappers::CasusBelliMapper::getClaimedCapitalPlay(const std::string& play) const
+{
+	if (const auto& playItr = claimedCapitalPlays.find(play); playItr != claimedCapitalPlays.end())
+		return playItr->second;
 	return std::nullopt;
 }

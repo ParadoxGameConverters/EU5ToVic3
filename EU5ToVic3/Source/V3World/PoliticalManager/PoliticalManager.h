@@ -15,7 +15,11 @@
 #include "IGIdeologiesMapper/IGIdeologiesMapper.h"
 #include "IdeaEffectsMapper/IdeaEffectsMapper.h"
 #include "LawMapper/LawMapper.h"
+#include "Loaders/DefinesLoader/PoliticalDefinesLoader.h"
 #include "Loaders/MajorFormablesLoader/MajorFormablesLoader.h"
+#include "Loaders/PowerBlocPrincipleLoader/PowerBlocPrincipleLoader.h"
+#include "Loaders/SubjectTypeLoader/SubjectTypeLoader.h"
+#include "Loaders/TreatyArticleLoader/TreatyArticleLoader.h"
 #include "Loaders/VanillaCharacterLoader/VanillaCharacterLoader.h"
 #include "Loaders/VanillaCountryHistoryLoader/VanillaCountryHistoryLoader.h"
 #include "Loaders/VanillaDiplomacyLoader/VanillaDiplomacyLoader.h"
@@ -23,6 +27,7 @@
 #include "Loaders/VanillaPopulationHistoryLoader/VanillaPopulationHistoryLoader.h"
 #include "ModLoader/ModFilesystem.h"
 #include "PopulationSetupMapper/PopulationSetupMapper.h"
+#include "PowerBlocMapper/PowerBlocMapper.h"
 #include "SecessionNationMapper/SecessionNationMapper.h"
 #include "TechSetupMapper/TechSetupMapper.h"
 #include <map>
@@ -71,6 +76,7 @@ namespace mappers
 class CountryMapper;
 class CultureMapper;
 class ReligionMapper;
+struct CultureDef;
 } // namespace mappers
 namespace V3
 {
@@ -103,6 +109,14 @@ class PoliticalManager
 	void loadDiplomaticMapperRules(std::istream& theStream);
 	void loadCasusBelliMapperRules(const std::filesystem::path& filePath);
 	void loadCasusBelliMapperRules(std::istream& theStream);
+	void loadPowerBlocMapperRules(const std::filesystem::path& filePath);
+	void loadPowerBlocMapperRules(std::istream& theStream);
+	void loadPoliticalDefines(const std::filesystem::path& filePath);
+	void loadPoliticalDefines(std::istream& theStream);
+	void loadDiplomaticRules(const commonItems::ModFilesystem& modFS); // subject types, treaty articles and bloc principles of the game.
+	void loadSubjectTypes(std::istream& theStream);
+	void loadTreatyArticles(std::istream& theStream);
+	void loadPowerBlocPrinciples(std::istream& theStream);
 	void loadSecessionNationMapperRules(const std::filesystem::path& filePath);
 	void loadSecessionNationMapperRules(std::istream& theStream);
 	void loadCountryMapper(const std::shared_ptr<mappers::CountryMapper>& theCountryMapper);
@@ -195,7 +209,7 @@ class PoliticalManager
 		 const ClayManager& clayManager,
 		 const mappers::CultureMapper& cultureMapper,
 		 const LocalizationLoader& v3LocLoader);
-	[[nodiscard]] static double determineLeadingPackTech(std::vector<std::pair<double, double>> techsAndPopulations);
+	[[nodiscard]] static double determineLeadingPackTech(std::vector<std::pair<double, double>> techsAndPopulations, double leadingPackShare);
 	void generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates);
 	static CulturalSubStates sortSubStatesByCultures(const ClayManager& clayManager, const PopManager& popManager);
 	static std::string getDominantDemographic(const std::vector<Demographic>& demographics);
@@ -205,8 +219,44 @@ class PoliticalManager
 	[[nodiscard]] static bool bordersDecentralizedLands(const Country& country,
 		 const ClayManager& clayManager,
 		 const std::set<std::string>& decentralizedProvinces);
+	// What convertDiplomacy dropped and why, for its summary.
+	struct DiplomacyTally
+	{
+		int doubleSubjects = 0;
+		int landlessAgreements = 0;
+		int decentralizedAgreements = 0;
+		int skippedArticles = 0;
+		std::set<std::string> unknownTypes;
+	};
+	struct AgreementParties
+	{
+		std::string tag1;
+		std::string tag2;
+		std::shared_ptr<Country> country1;
+		std::shared_ptr<Country> country2;
+	};
+	[[nodiscard]] std::optional<AgreementParties> getAgreementParties(const EU5::Agreement& agreement, DiplomacyTally& tally) const;
+	void transcribeAgreement(const EU5::Agreement& agreement, const date& conversionDate, DiplomacyTally& tally);
+	[[nodiscard]] bool bindSubject(const EU5::Agreement& agreement, const AgreementParties& parties, Agreement& newAgreement) const;
+	void logDiplomacyTally(const DiplomacyTally& tally) const;
 	[[nodiscard]] bool addTreatyArticle(const Agreement& agreement);
-	[[nodiscard]] static int getArticleStrength(const std::string& article);
+	struct BlocChains
+	{
+		std::map<std::string, std::set<std::string>> ownerSubjects; // owner -> its own subjects
+		std::map<std::string, std::string> subjectOwner;				// subject -> owner
+		std::map<std::string, date> startDates;							// owner -> when it got its first subject
+	};
+	[[nodiscard]] BlocChains collectBlocChains() const;
+	[[nodiscard]] static std::map<std::string, std::set<std::string>> mergeBlocChains(BlocChains& chains);
+	[[nodiscard]] std::optional<PowerBloc> formPowerBloc(const std::string& overlord, const std::set<std::string>& subjects, const BlocChains& chains) const;
+	[[nodiscard]] bool leaveIsolationismTogether(Country& owner, const std::set<std::string>& subjects) const;
+	[[nodiscard]] std::pair<std::string, std::set<std::string>> gatherHREMembers() const; // emperor, members
+	void nameHREBloc(PowerBloc& bloc, const std::map<std::string, std::string>& HRELocalizations) const;
+	[[nodiscard]] bool fitMajorFormable(const std::string& tag,
+		 MajorFormablesEntry& formable,
+		 const ClayManager& clayManager,
+		 const std::map<std::string, mappers::CultureDef>& cultureDefs) const;
+	[[nodiscard]] std::vector<std::pair<std::string, std::shared_ptr<Country>>> getReplaceableColonies() const;
 	[[nodiscard]] bool isEU5CountryConvertedAndLanded(const std::string& eu5Tag) const;
 	[[nodiscard]] std::map<std::string, std::string> getSubjectTypeBySubject() const;
 	[[nodiscard]] std::optional<std::string> getWarringTag(const std::string& eu5Tag) const;
@@ -216,12 +266,12 @@ class PoliticalManager
 		 const Country& initiator,
 		 const Country& target,
 		 const std::map<std::string, std::string>& subjectTypeBySubject) const;
-	[[nodiscard]] static bool mayStartPlays(const Country& country, const std::map<std::string, std::string>& subjectTypeBySubject);
+	[[nodiscard]] bool mayStartPlays(const Country& country, const std::map<std::string, std::string>& subjectTypeBySubject) const;
 	[[nodiscard]] std::string adjustDiplomaticPlay(const std::string& play, const Country& initiator, const Country& target) const;
 	[[nodiscard]] static bool claimsCapital(const std::string& claimant, const Country& country);
 	[[nodiscard]] bool isValidForColonialReplacement(const std::string& tag) const;
 	void changeTag(const std::string& replacement, const std::string& tag);
-	[[nodiscard]] static std::string generatePowerBlockSuffix(const std::string& tag, const std::string& identity);
+	[[nodiscard]] std::string generatePowerBlockSuffix(const std::string& tag, const std::string& identity) const;
 
 	std::map<std::string, std::shared_ptr<Country>> countries;
 	std::vector<Agreement> agreements;
@@ -246,6 +296,11 @@ class PoliticalManager
 	mappers::DiplomaticMapper diplomaticMapper;
 	mappers::CasusBelliMapper casusBelliMapper;
 	mappers::SecessionNationMapper secessionNationMapper;
+	mappers::PowerBlocMapper powerBlocMapper;
+	PoliticalDefinesLoader politicalDefines;
+	SubjectTypeLoader subjectTypeLoader;
+	TreatyArticleLoader treatyArticleLoader;
+	PowerBlocPrincipleLoader powerBlocPrincipleLoader;
 	VanillaDiplomacyLoader vanillaDiplomacyLoader;
 	VanillaCountryHistoryLoader vanillaCountryHistoryLoader;
 	VanillaPopulationHistoryLoader vanillaPopulationHistoryLoader;

@@ -92,6 +92,29 @@ class ClayManager
 	void filterInvalidClaims(const PoliticalManager& politicalManager) const;
 
   private:
+	static void addChunkSourceLocations(Chunk& chunk,
+		 const std::vector<std::string>& eu5LocationNames,
+		 const EU5::ProvinceManager& provinceManager,
+		 std::set<std::string>& processedEU5Locations);
+	void addChunkProvinces(Chunk& chunk, const std::vector<std::string>& v3provinceIDs, std::set<std::string>& processedV3IDs) const;
+	static void assignMappedOwner(const std::shared_ptr<SubState>& substate,
+		 const std::string& eu5tag,
+		 const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 const mappers::CountryMapper& countryMapper,
+		 std::vector<std::shared_ptr<SubState>>& filteredSubstates);
+	static void linkOtherCores(const std::shared_ptr<SubState>& substate,
+		 const std::string& eu5tag,
+		 const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 const mappers::CountryMapper& countryMapper);
+	void dropVanillaPeople(int& counter, int& emptyCounter) const;
+	static void spreadParkedPeople(const std::shared_ptr<SubState>& parkedSubState, double& people);
+	[[nodiscard]] static bool isOwnerOfUse(const std::shared_ptr<Country>& owner,
+		 const std::string& ownerTag,
+		 const PoliticalManager& politicalManager,
+		 bool fromDW);
+	[[nodiscard]] static ProvinceMap getAvailableProvinces(const State& homeState, const std::set<std::string>& provinceIDs);
+	[[nodiscard]] static TagSubStates sortSubStatesByOwner(const std::string& stateName, const State& state);
+	[[nodiscard]] static std::shared_ptr<SubState> pickPortSite(const std::vector<std::shared_ptr<SubState>>& landmass, int& coastalCounter);
 	[[nodiscard]] std::vector<std::shared_ptr<SubState>> chunkToSubStatesTransferFunction(const std::shared_ptr<Chunk>& chunk) const;
 	[[nodiscard]] StateToProvinceMap sortChunkProvincesIntoStates(const std::shared_ptr<Chunk>& chunk) const;
 	[[nodiscard]] std::vector<std::shared_ptr<SubState>> buildSubStates(const StateToProvinceMap& stateProvinceMap) const;
@@ -110,6 +133,7 @@ class ClayManager
 	static double takeInPeople(const SubState& parkedSubState, SubState& subState, double share);
 	void loadStatesIntoGeographicRegions();
 	void catalogueRegionNames();
+	void catalogueLegacyRegionNames();
 	void registerRegionName(const std::string& name, const std::string& canonicalName, const std::set<std::string>& stateNames);
 	[[nodiscard]] static std::set<std::string> getStateNames(const std::map<std::string, std::shared_ptr<State>>& theStates);
 	[[nodiscard]] static std::optional<std::string> stripPrefix(const std::string& name, const std::string& prefix);
@@ -117,6 +141,7 @@ class ClayManager
 	[[nodiscard]] bool holdsHarbor(const SubState& subState) const;
 	[[nodiscard]] static bool holdsCoast(const SubState& subState);
 	[[nodiscard]] bool takeHarborFromNeighbor(const std::vector<std::shared_ptr<SubState>>& holdings) const;
+	[[nodiscard]] bool takeHarborFrom(SubState& subState, SubState& neighbor, const std::set<std::string>& ourProvinces) const;
 
 	std::map<std::string, std::shared_ptr<State>> states;								 // geographical entities
 	std::map<std::string, std::shared_ptr<SuperRegion>> superRegions;				 // geographical entities

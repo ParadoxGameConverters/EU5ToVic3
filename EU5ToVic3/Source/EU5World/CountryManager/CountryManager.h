@@ -96,6 +96,12 @@ class CountryManager: commonItems::parser
   private:
 	void registerKeys();
 	void assignTags();
+	// Rulers, heirs and consorts.
+	void linkCourts(const CharacterManager& characterManager) const;
+	void linkCommanders(const CharacterManager& characterManager) const;
+	// Each returns how many it handed out.
+	[[nodiscard]] int linkRivals(const DiplomacyManager& diplomacyManager) const;
+	[[nodiscard]] int linkTruces(const DiplomacyManager& diplomacyManager) const;
 	[[nodiscard]] std::shared_ptr<Country> pickMergeMaster(const mappers::MergeBlock& mergeBlock,
 		 const std::set<std::string>& masters,
 		 const RegionManager& regionManager) const;
@@ -177,11 +183,19 @@ class CountryManager: commonItems::parser
 		 const ProvinceManager& provinceManager,
 		 const mappers::CoastalMapper& locationAdjacencies,
 		 ColonialCleanupTally& tally) const;
+	void disposeLandlessNations(Configuration::DEADCORES removeType, const ProvinceManager& provinceManager);
 	[[nodiscard]] bool cultureSurvivesInCores(const Country& country, const ProvinceManager& provinceManager) const;
 	[[nodiscard]] static bool isSameColor(const commonItems::Color& a, const commonItems::Color& b);
 	[[nodiscard]] static int sumHoldings(const std::map<std::string, int>& held);
 	[[nodiscard]] static bool isFragment(const std::map<std::string, int>& held, const std::map<std::string, int>& stateSizes);
+	// Each country's holdings by Vic3 state, in Vic3 provinces. Countries holding none aren't listed.
+	[[nodiscard]] std::map<std::string, std::map<std::string, int>> countStateHoldings(
+		 const std::map<std::string, std::vector<std::string>>& locationStates) const;
 	[[nodiscard]] std::shared_ptr<Country> pickFragmentHost(const Country& fragment, const std::map<std::string, std::map<std::string, int>>& holdings) const;
+	// The candidate's provinces in the states the fragment holds a part of.
+	[[nodiscard]] static int countSharedProvinces(const std::map<std::string, int>& candidateStates, const std::map<std::string, int>& fragmentStates);
+	// A free fragment goes to its own people, a subject to its overlord or a fellow subject of it.
+	[[nodiscard]] static bool mayHostFragment(const std::string& tag, const Country& candidate, const Country& fragment);
 
 	parser tagsParser;
 	parser databaseParser;

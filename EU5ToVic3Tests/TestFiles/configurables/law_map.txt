@@ -2,15 +2,19 @@ lawgroup_governance_principles = {
 	law_monarchy = { gov = { monarchy } }
 }
 lawgroup_navy_model = {
+	coastal_only = yes
 	law_merchant_navy = { gov = { monarchy } }
 }
 lawgroup_caste_hegemony = {
+	social_hierarchy = british_indian_caste_system
 	law_hindu_caste_codified = { gov = { monarchy } }
 }
 lawgroup_edo_social_system = {
+	social_hierarchy = edo_system
 	law_intermediate_edo_system = { gov = { monarchy } }
 }
 lawgroup_education_system = {
+	literate_fallback = law_religious_schools
 	law_no_schools = { gov = { republic } }
 	law_religious_schools = { gov = { monarchy } }
 }

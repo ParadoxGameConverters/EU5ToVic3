@@ -118,33 +118,8 @@ void V3::EconomyManager::hardcodePorts(const Country& country,
 			return;
 		}
 
-		// A basic port runs the convoys a market needs overseas. Where there aren't enough people to staff one, an anchorage at
-		// least connects the place, with a tenth of the dock workers.
 		auto port = std::make_shared<Building>(portIter->second);
-		std::string portPM;
-		if (PMs.contains("pm_basic_port") && isPMLegal(country, "pm_basic_port"))
-		{
-			const auto workers = calcWorkersPerLevel(*port, pinPM(estimatedPMs, "pm_basic_port"));
-			if (workers <= subState->getAvailableWorkforce())
-			{
-				portPM = "pm_basic_port";
-				port->setWorkersPerLevel(workers);
-			}
-		}
-		if (portPM.empty())
-		{
-			for (const auto& PMGroupName: port->getPMGroups())
-			{
-				const auto& groupPMs = PMGroups.at(PMGroupName).getPMs();
-				if (std::ranges::find(groupPMs, "pm_basic_port") == groupPMs.end())
-					continue;
-				if (const auto& basicPM = pickBasicPM(country, PMGroupName); basicPM)
-				{
-					portPM = *basicPM;
-					port->setWorkersPerLevel(calcWorkersPerLevel(*port, pinPM(estimatedPMs, portPM)));
-				}
-			}
-		}
+		const auto portPM = pickPortPM(country, *port, *subState, estimatedPMs);
 		if (!portPM.empty())
 			port->addPM(portPM);
 
@@ -154,6 +129,40 @@ void V3::EconomyManager::hardcodePorts(const Country& country,
 		if (subState->getEmployment() > subState->getWorkforceCap())
 			Log(LogLevel::Debug) << country.getTag() << "'s only port site in " << subState->getHomeStateName() << " is short of dock workers.";
 	}
+}
+
+std::string V3::EconomyManager::pickPortPM(const Country& country,
+	 Building& port,
+	 const SubState& subState,
+	 const std::map<std::string, std::tuple<int, double>>& estimatedPMs) const
+{
+	// A basic port runs the convoys a market needs overseas. Where there aren't enough people to staff one, an anchorage at
+	// least connects the place, with a tenth of the dock workers.
+	std::string portPM;
+	if (PMs.contains("pm_basic_port") && isPMLegal(country, "pm_basic_port"))
+	{
+		const auto workers = calcWorkersPerLevel(port, pinPM(estimatedPMs, "pm_basic_port"));
+		if (workers <= subState.getAvailableWorkforce())
+		{
+			portPM = "pm_basic_port";
+			port.setWorkersPerLevel(workers);
+		}
+	}
+	if (portPM.empty())
+	{
+		for (const auto& PMGroupName: port.getPMGroups())
+		{
+			const auto& groupPMs = PMGroups.at(PMGroupName).getPMs();
+			if (std::ranges::find(groupPMs, "pm_basic_port") == groupPMs.end())
+				continue;
+			if (const auto& basicPM = pickBasicPM(country, PMGroupName); basicPM)
+			{
+				portPM = *basicPM;
+				port.setWorkersPerLevel(calcWorkersPerLevel(port, pinPM(estimatedPMs, portPM)));
+			}
+		}
+	}
+	return portPM;
 }
 
 void V3::EconomyManager::foundUniversities(Country& country,
@@ -171,23 +180,7 @@ void V3::EconomyManager::foundUniversities(Country& country,
 	if (const auto& sectorName = nationalBudgets.getSectorName("building_university"); sectorName && sectors.contains(*sectorName))
 		sector = sectors.at(*sectorName);
 
-	std::vector<std::pair<double, std::shared_ptr<SubState>>> schools;
-	for (const auto& subState: country.getSubStates())
-	{
-		double levels = 0;
-		for (const auto& [sourceData, dataWeight]: subState->getSourceProvinceData())
-			for (const auto& [eu5Building, buildingLevels]: sourceData.buildingLevels)
-				if (buildingMapper.getVic3Buildings(eu5Building).contains("building_university"))
-					levels += dataWeight * std::max(buildingLevels, 1);
-		if (levels > 0)
-			schools.emplace_back(levels, subState);
-	}
-	// The best schools first, while there are people and money left.
-	std::ranges::sort(schools, [](const auto& lhs, const auto& rhs) {
-		return lhs.first > rhs.first;
-	});
-
-	for (const auto& [levels, subState]: schools)
+	for (const auto& [levels, subState]: findSchools(country))
 	{
 		const int wanted = std::min(static_cast<int>(levels / econDefines.getSchoolsPerUniversity()), econDefines.getMaxUniversitiesPerState());
 		Log(LogLevel::Debug) << country.getTag() << " has " << levels << " levels of schools in " << subState->getHomeStateName() << ", " << wanted
@@ -211,6 +204,26 @@ void V3::EconomyManager::foundUniversities(Country& country,
 		university->setLevel(founded);
 		subState->addBuilding(university);
 	}
+}
+
+std::vector<std::pair<double, std::shared_ptr<V3::SubState>>> V3::EconomyManager::findSchools(const Country& country) const
+{
+	std::vector<std::pair<double, std::shared_ptr<SubState>>> schools;
+	for (const auto& subState: country.getSubStates())
+	{
+		double levels = 0;
+		for (const auto& [sourceData, dataWeight]: subState->getSourceProvinceData())
+			for (const auto& [eu5Building, buildingLevels]: sourceData.buildingLevels)
+				if (buildingMapper.getVic3Buildings(eu5Building).contains("building_university"))
+					levels += dataWeight * std::max(buildingLevels, 1);
+		if (levels > 0)
+			schools.emplace_back(levels, subState);
+	}
+	// The best schools first, while there are people and money left.
+	std::ranges::sort(schools, [](const auto& lhs, const auto& rhs) {
+		return lhs.first > rhs.first;
+	});
+	return schools;
 }
 
 void V3::EconomyManager::integrateHardcodedBuildings(const Country& country,
@@ -425,41 +438,57 @@ void V3::EconomyManager::buildBuildings(const std::map<std::string, Law>& lawsMa
 		integrateHardcodedBuildings(*country, defines.getWorkingAdultRatioBase(), estimatedPMs, lawsMap, popTypeLoader.getPopTypes(), market);
 
 		auto subStatesByBudget = prepareSubStatesByBudget(country, countryBuildings, lawsMap);
-
-		// Until no substate can build.
-		while (!subStatesByBudget.empty())
-		{
-			// Update the pop's demand.
-			market.updatePopNeeds(*country, defines, demand, country->getProcessedData().laws, popTypeLoader.getPopTypes(), cultures, religions, lawsMap);
-
-			// Enter negotiation.
-			// Pick the substate with the most budget.
-			const bool built = negotiateBuilding(subStatesByBudget[0],
-				 sectors,
-				 lawsMap,
-				 subStatesByBudget,
-				 estimatedPMs,
-				 estimatedOwnershipFracs,
-				 defines.getWorkingAdultRatioBase(),
-				 market);
-			if (built)
-				++counter;
-			else
-			{
-				// Nothing it may build: it leaves the table and hands its budget to the next in line, as finished substates do.
-				if (subStatesByBudget.size() >= 2)
-					subStatesByBudget[1]->spendCPBudget(-subStatesByBudget[0]->getCPBudget());
-				subStatesByBudget.erase(subStatesByBudget.begin());
-				if (subStatesByBudget.empty())
-					break;
-			}
-
-			// A Building has now been built, process for next round.
-			std::sort(subStatesByBudget.begin(), subStatesByBudget.end(), SubState::greaterBudget);
-			removeSubStateIfFinished(subStatesByBudget, subStatesByBudget.end() - 1, lawsMap);
-		}
+		counter += runNegotiations(country, subStatesByBudget, lawsMap, cultures, religions, estimatedPMs, estimatedOwnershipFracs, defines, market);
 	}
 	Log(LogLevel::Info) << "<> Built " << counter << " buildings world-wide.";
+}
+
+int V3::EconomyManager::runNegotiations(const std::shared_ptr<Country>& country,
+	 std::vector<std::shared_ptr<SubState>>& subStatesByBudget,
+	 const std::map<std::string, Law>& lawsMap,
+	 const std::map<std::string, mappers::CultureDef>& cultures,
+	 const std::map<std::string, mappers::ReligionDef>& religions,
+	 const std::map<std::string, std::tuple<int, double>>& estimatedPMs,
+	 const std::map<std::string, std::map<std::string, double>>& estimatedOwnershipFracs,
+	 const Vic3DefinesLoader& defines,
+	 MarketTracker& market) const
+{
+	auto counter = 0;
+	const auto& sectors = country->getProcessedData().industrySectors;
+
+	// Until no substate can build.
+	while (!subStatesByBudget.empty())
+	{
+		// Update the pop's demand.
+		market.updatePopNeeds(*country, defines, demand, country->getProcessedData().laws, popTypeLoader.getPopTypes(), cultures, religions, lawsMap);
+
+		// Enter negotiation.
+		// Pick the substate with the most budget.
+		const bool built = negotiateBuilding(subStatesByBudget[0],
+			 sectors,
+			 lawsMap,
+			 subStatesByBudget,
+			 estimatedPMs,
+			 estimatedOwnershipFracs,
+			 defines.getWorkingAdultRatioBase(),
+			 market);
+		if (built)
+			++counter;
+		else
+		{
+			// Nothing it may build: it leaves the table and hands its budget to the next in line, as finished substates do.
+			if (subStatesByBudget.size() >= 2)
+				subStatesByBudget[1]->spendCPBudget(-subStatesByBudget[0]->getCPBudget());
+			subStatesByBudget.erase(subStatesByBudget.begin());
+			if (subStatesByBudget.empty())
+				break;
+		}
+
+		// A Building has now been built, process for next round.
+		std::sort(subStatesByBudget.begin(), subStatesByBudget.end(), SubState::greaterBudget);
+		removeSubStateIfFinished(subStatesByBudget, subStatesByBudget.end() - 1, lawsMap);
+	}
+	return counter;
 }
 
 std::map<std::string, std::tuple<int, double>> V3::EconomyManager::estimateBasicPMs(const Country& country) const
@@ -891,21 +920,7 @@ void V3::EconomyManager::balanceTreasuries() const
 		auto countryTrimmed = 0;
 		while (projection.expenses > allowed)
 		{
-			// The cheapest-to-lose category goes first, its priciest level within it.
-			std::shared_ptr<Building> victim;
-			std::shared_ptr<SubState> victimSubState;
-			for (const auto& subState: country->getSubStates())
-				for (const auto& building: subState->getBuildings())
-				{
-					if (building->getLevel() <= 0 || !buildingGroups.isGovernmentFunded(building->getBuildingGroup()))
-						continue;
-					if (!victim || getTrimPriority(*building) < getTrimPriority(*victim) ||
-						 (getTrimPriority(*building) == getTrimPriority(*victim) && calcLevelCost(*building, *country) > calcLevelCost(*victim, *country)))
-					{
-						victim = building;
-						victimSubState = subState;
-					}
-				}
+			const auto [victim, victimSubState] = findTrimVictim(*country);
 			if (!victim)
 				break;
 
@@ -931,6 +946,26 @@ void V3::EconomyManager::balanceTreasuries() const
 
 	Log(LogLevel::Info) << "<> Cut " << trimmedLevels << " government levels in " << trimmedCountries << " countries, " << bankrupt
 							  << " still projecting a deficit.";
+}
+
+std::pair<std::shared_ptr<V3::Building>, std::shared_ptr<V3::SubState>> V3::EconomyManager::findTrimVictim(const Country& country) const
+{
+	// The cheapest-to-lose category goes first, its priciest level within it.
+	std::shared_ptr<Building> victim;
+	std::shared_ptr<SubState> victimSubState;
+	for (const auto& subState: country.getSubStates())
+		for (const auto& building: subState->getBuildings())
+		{
+			if (building->getLevel() <= 0 || !buildingGroups.isGovernmentFunded(building->getBuildingGroup()))
+				continue;
+			if (!victim || getTrimPriority(*building) < getTrimPriority(*victim) ||
+				 (getTrimPriority(*building) == getTrimPriority(*victim) && calcLevelCost(*building, country) > calcLevelCost(*victim, country)))
+			{
+				victim = building;
+				victimSubState = subState;
+			}
+		}
+	return {victim, victimSubState};
 }
 
 std::vector<std::shared_ptr<V3::SubState>> V3::EconomyManager::prepareSubStatesByBudget(const std::shared_ptr<Country>& country,
@@ -1021,21 +1056,7 @@ bool V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subS
 	if (sectors.empty())
 		return false;
 	const auto& biggestSector = getSectorWithMostBudget(sectors);
-	std::shared_ptr<Building> favorite;
-	for (const auto& building: subState->getBuildings())
-	{
-		if (building->getWeight() < 0 || buildingGroups.isGovernmentFunded(building->getBuildingGroup()))
-			continue;
-		if (!favorite)
-			favorite = building;
-		if (nationalBudgets.getSectorName(building->getName()) == biggestSector->getName())
-		{
-			favorite = building;
-			break;
-		}
-	}
-
-	if (favorite)
+	if (const auto& favorite = pickFavoriteBuilding(*subState, *biggestSector); favorite)
 	{
 		buildBuilding(favorite, subState, biggestSector, lawsMap, subStates, estimatedPMs, estimatedOwnershipFracs, defaultRatio, market);
 		return true;
@@ -1043,6 +1064,24 @@ bool V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subS
 
 	// Only buildings the treasury pays for left? Then nothing gets built here.
 	return false;
+}
+
+std::shared_ptr<V3::Building> V3::EconomyManager::pickFavoriteBuilding(const SubState& subState, const Sector& biggestSector) const
+{
+	std::shared_ptr<Building> favorite;
+	for (const auto& building: subState.getBuildings())
+	{
+		if (building->getWeight() < 0 || buildingGroups.isGovernmentFunded(building->getBuildingGroup()))
+			continue;
+		if (!favorite)
+			favorite = building;
+		if (nationalBudgets.getSectorName(building->getName()) == biggestSector.getName())
+		{
+			favorite = building;
+			break;
+		}
+	}
+	return favorite;
 }
 
 std::shared_ptr<V3::Sector> V3::EconomyManager::getSectorWithMostBudget(const std::map<std::string, std::shared_ptr<Sector>>& sectors)
@@ -1130,16 +1169,12 @@ void V3::EconomyManager::investCapital(const std::map<std::string, std::shared_p
 
 	for (const auto& country: centralizedCountries)
 	{
-		std::map<std::string, double> investorIOUs;
-		std::map<std::string, double> capitalIOUs;
-		std::map<std::string, double> overlordIOUs;
+		InvestmentLedger ledger;
+		ledger.overlordTag = country->getOverlord();
 
-		const std::string& overlordTag = country->getOverlord();
-		std::string overlordCapital;
-
-		if (const auto& overlordIt = countries.find(overlordTag); overlordIt != countries.end())
+		if (const auto& overlordIt = countries.find(ledger.overlordTag); overlordIt != countries.end())
 		{
-			overlordCapital = overlordIt->second->getProcessedData().capitalStateName;
+			ledger.overlordCapital = overlordIt->second->getProcessedData().capitalStateName;
 		}
 
 		for (const auto& subState: country->getSubStates())
@@ -1150,67 +1185,87 @@ void V3::EconomyManager::investCapital(const std::map<std::string, std::shared_p
 				{
 					continue;
 				}
-
-				// First assemble the investor weights conditional on the country's state-space
-				const auto& ownershipMap = ownershipLoader.getOwnershipsFromBuilding(building->getName());
-				const auto& investorFractions = calcInvestorFractions(ownershipMap, *country);
-				if (investorFractions.empty())
+				if (const auto levels = investInBuilding(*country, *subState, *building, ledger); levels)
 				{
-					Log(LogLevel::Warning) << building->getName() << " has no ownership rules. Check ownership.txt.";
-					continue;
+					investedLevels += *levels;
+					investedBuildings += 1;
 				}
-
-				// Now apportion the buildings out among the different investor types
-				const auto& investorApportionment = apportionInvestors(building->getLevel(), investorFractions, investorIOUs);
-
-				// For each investor class with assigned buildings, split owners between local/foreign/capital as directed
-				for (const auto& [type, levels]: investorApportionment)
-				{
-					if (levels == 0)
-					{
-						continue;
-					}
-
-					int capitalLevels = 0, empireLevels = 0;
-					const auto& ownership = ownershipMap.at(type);
-
-					// Send some owners to the capital, unless the building already is in it.
-					// Local and capital owners would then be the same investor, written out twice.
-					if (ownership.financialCenterFrac > 0 && !country->getProcessedData().capitalStateName.empty() &&
-						 subState->getHomeStateName() != country->getProcessedData().capitalStateName)
-					{
-						std::map<std::string, double> capitalWeights{{"local", 1 - ownership.financialCenterFrac}, {"capital", ownership.financialCenterFrac}};
-						capitalLevels = apportionInvestors(levels, capitalWeights, capitalIOUs).at("capital");
-					}
-
-					// Send some owners to the empire
-					if (ownership.colonialFrac > 0 && !overlordTag.empty() && !overlordCapital.empty())
-					{
-						std::map<std::string, double> imperialWeights{{"local", 1 - ownership.colonialFrac}, {"overlord", ownership.colonialFrac}};
-						empireLevels = apportionInvestors(levels, imperialWeights, overlordIOUs).at("overlord");
-					}
-
-					if (levels - capitalLevels - empireLevels > 0)
-					{
-						building->addInvestor(levels - capitalLevels - empireLevels, type, subState->getHomeStateName(), country->getTag());
-						investedLevels += levels - capitalLevels - empireLevels;
-					}
-					if (capitalLevels > 0)
-					{
-						building->addInvestor(capitalLevels, type, country->getProcessedData().capitalStateName, country->getTag());
-						investedLevels += capitalLevels;
-					}
-					if (empireLevels > 0)
-					{
-						building->addInvestor(empireLevels, type, overlordCapital, overlordTag);
-						investedLevels += empireLevels;
-					}
-				}
-				investedBuildings += 1;
 			}
 		}
 	}
 	Log(LogLevel::Info) << "<> Pops invested in " << investedLevels << " shares of " << investedBuildings << " buildings world-wide.";
+}
+
+std::optional<int> V3::EconomyManager::investInBuilding(const Country& country, const SubState& subState, Building& building, InvestmentLedger& ledger) const
+{
+	// First assemble the investor weights conditional on the country's state-space
+	const auto& ownershipMap = ownershipLoader.getOwnershipsFromBuilding(building.getName());
+	const auto& investorFractions = calcInvestorFractions(ownershipMap, country);
+	if (investorFractions.empty())
+	{
+		Log(LogLevel::Warning) << building.getName() << " has no ownership rules. Check ownership.txt.";
+		return std::nullopt;
+	}
+
+	// Now apportion the buildings out among the different investor types
+	const auto& investorApportionment = apportionInvestors(building.getLevel(), investorFractions, ledger.investorIOUs);
+
+	// For each investor class with assigned buildings, split owners between local/foreign/capital as directed
+	auto investedLevels = 0;
+	for (const auto& [type, levels]: investorApportionment)
+	{
+		if (levels == 0)
+		{
+			continue;
+		}
+		investedLevels += investInLevels(country, subState, building, type, levels, ownershipMap.at(type), ledger);
+	}
+	return investedLevels;
+}
+
+int V3::EconomyManager::investInLevels(const Country& country,
+	 const SubState& subState,
+	 Building& building,
+	 const std::string& type,
+	 const int levels,
+	 const OwnershipData& ownership,
+	 InvestmentLedger& ledger)
+{
+	int capitalLevels = 0, empireLevels = 0;
+
+	// Send some owners to the capital, unless the building already is in it.
+	// Local and capital owners would then be the same investor, written out twice.
+	if (ownership.financialCenterFrac > 0 && !country.getProcessedData().capitalStateName.empty() &&
+		 subState.getHomeStateName() != country.getProcessedData().capitalStateName)
+	{
+		std::map<std::string, double> capitalWeights{{"local", 1 - ownership.financialCenterFrac}, {"capital", ownership.financialCenterFrac}};
+		capitalLevels = apportionInvestors(levels, capitalWeights, ledger.capitalIOUs).at("capital");
+	}
+
+	// Send some owners to the empire
+	if (ownership.colonialFrac > 0 && !ledger.overlordTag.empty() && !ledger.overlordCapital.empty())
+	{
+		std::map<std::string, double> imperialWeights{{"local", 1 - ownership.colonialFrac}, {"overlord", ownership.colonialFrac}};
+		empireLevels = apportionInvestors(levels, imperialWeights, ledger.overlordIOUs).at("overlord");
+	}
+
+	auto investedLevels = 0;
+	if (levels - capitalLevels - empireLevels > 0)
+	{
+		building.addInvestor(levels - capitalLevels - empireLevels, type, subState.getHomeStateName(), country.getTag());
+		investedLevels += levels - capitalLevels - empireLevels;
+	}
+	if (capitalLevels > 0)
+	{
+		building.addInvestor(capitalLevels, type, country.getProcessedData().capitalStateName, country.getTag());
+		investedLevels += capitalLevels;
+	}
+	if (empireLevels > 0)
+	{
+		building.addInvestor(empireLevels, type, ledger.overlordCapital, ledger.overlordTag);
+		investedLevels += empireLevels;
+	}
+	return investedLevels;
 }
 
 std::map<std::string, int> V3::EconomyManager::apportionInvestors(const int levels,

@@ -39,6 +39,20 @@ class World
 	[[nodiscard]] const auto& getMilitaryManager() const { return militaryManager; }
 
   private:
+	// The conversion's phases, in the order the constructor runs them.
+	void loadMappersAndRules(const Configuration& configuration,
+		 const EU5::World& sourceWorld,
+		 const commonItems::ModFilesystem& vanillaFS,
+		 const commonItems::ModFilesystem& dwFS,
+		 const commonItems::ModFilesystem& allFS,
+		 const commonItems::ModFilesystem& blankModFS);
+	void loadPoliticalRules(const commonItems::ModFilesystem& allFS);
+	void consolidateWorld(const EU5::World& sourceWorld);
+	void createSubStatesAndCountries(const EU5::World& sourceWorld, const commonItems::ModFilesystem& vanillaFS, const commonItems::ModFilesystem& dwFS);
+	void convertPolitics(const EU5::World& sourceWorld);
+	void convertCharactersAndFlags(const EU5::World& sourceWorld, const commonItems::ModFilesystem& allFS);
+	void fitCountriesToTheWorld(const EU5::World& sourceWorld);
+	void buildEconomy();
 	void primeLaFabricaDeColor(const Configuration& configuration);
 
 	std::filesystem::path V3Path;

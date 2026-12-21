@@ -47,11 +47,55 @@ V3::PoliticalManager prepPoliticalManager(const std::map<std::string, std::share
 	diplomaticRules << "25 = { personal_union royal_marriage }\n";
 	diplomaticRules << "50 = { alliance }\n";
 	diplomaticRules << "ignore = { trade_access }\n";
+	diplomaticRules << "unrecognized_overlords = { puppet = vassal dominion = vassal protectorate = tributary }\n";
+	diplomaticRules << "other_overlords = { vassal = puppet tributary = protectorate }\n";
+	diplomaticRules << "subject_law_swaps = { personal_union = { law_parliamentary_republic = law_monarchy } }\n";
+	diplomaticRules << "delete_subject_ruler = { personal_union }\n";
+	diplomaticRules << "article_strength = { alliance defensive_pact guarantee_independence }\n";
 
 	V3::PoliticalManager politicalManager;
 	politicalManager.loadCountryMapper(countryMapper);
 	politicalManager.importEU5Countries(eu5Countries);
 	politicalManager.loadDiplomaticMapperRules(diplomaticRules);
+
+	// The game's, as of 1.15.
+	std::stringstream subjectTypes;
+	for (const auto& type: {"protectorate", "tributary", "dominion", "chartered_company"})
+		subjectTypes << "subject_type_" << type << " = { can_start_own_diplomatic_plays = yes }\n";
+	for (const auto& type: {"puppet", "vassal", "colony", "personal_union", "crown_land"})
+		subjectTypes << "subject_type_" << type << " = { can_start_own_diplomatic_plays = no }\n";
+	politicalManager.loadSubjectTypes(subjectTypes);
+	std::stringstream treatyArticles;
+	treatyArticles << "alliance = { kind = mutual mutual_exclusions = { alliance defensive_pact guarantee_independence establish_protectorate } }\n";
+	treatyArticles << "defensive_pact = { kind = mutual mutual_exclusions = { alliance defensive_pact guarantee_independence establish_protectorate } }\n";
+	treatyArticles << "guarantee_independence = { kind = directed mutual_exclusions = { alliance defensive_pact establish_protectorate } }\n";
+	treatyArticles << "military_access = { kind = directed }\n";
+	treatyArticles << "no_tariffs = { kind = directed possible = { OR = { has_dlc_feature = mp1_treaties } } }\n";
+	politicalManager.loadTreatyArticles(treatyArticles);
+	std::stringstream principles;
+	principles << "principle_group_vassalization = { primary_for_identity = identity_sovereign_empire levels = { principle_vassalization_1 } }\n";
+	principles << "principle_group_exploit_members = { primary_for_identity = identity_sovereign_empire levels = { principle_exploit_members_1 } }\n";
+	principles << "principle_group_defensive_cooperation = { primary_for_identity = identity_military_treaty_organization levels = { "
+					  "principle_defensive_cooperation_1 } }\n";
+	principles << "principle_group_internal_trade = { primary_for_identity = identity_trade_league levels = { principle_internal_trade_1 } }\n";
+	principles << "principle_group_divine_economics = { primary_for_identity = identity_religious levels = { principle_divine_economics_1 } }\n";
+	principles << "principle_group_construction = { levels = { principle_construction_1 } }\n";
+	politicalManager.loadPowerBlocPrinciples(principles);
+
+	std::stringstream powerBlocs;
+	powerBlocs << "great_powers_only = yes\n";
+	powerBlocs << "link = { eu5 = tribe eu5 = steppe_horde vic3 = identity_military_treaty_organization }\n";
+	powerBlocs << "link = { eu5 = monarchy vic3 = identity_sovereign_empire }\n";
+	powerBlocs << "link = { eu5 = theocracy vic3 = identity_religious }\n";
+	powerBlocs << "link = { eu5 = republic vic3 = identity_trade_league }\n";
+	powerBlocs << "identity_sovereign_empire = { dlc_principle = principle_defensive_cooperation_1 names = { \"Empire\" \"Imperium\" \"United Front\" "
+					  "\"Association\" \"Dominion\" \"Imperial Circle\" \"Grand Coalition\" \"Expanse\" } }\n";
+	powerBlocs << "identity_military_treaty_organization = { dlc_principle = principle_aggressive_coordination_1 names = { \"Coalition\" } }\n";
+	powerBlocs << "fallback_name = \"Joint Mass-Confederate Coalition of Force\"\n";
+	powerBlocs << "hre = { identity = identity_sovereign_empire dlc_principle = principle_defensive_cooperation_2 decentralized_identity = "
+					  "identity_military_treaty_organization decentralized_dlc_principle = principle_police_coordination_2 color = rgb { 150 177 161 } "
+					  "founded = 962.2.2 name = \"Holy Roman Empire\" }\n";
+	politicalManager.loadPowerBlocMapperRules(powerBlocs);
 	for (const auto& [tag, country]: politicalManager.getCountries())
 	{
 		V3::ProcessedData data;
@@ -91,6 +135,13 @@ void loadCasusBelli(V3::PoliticalManager& politicalManager)
 {
 	std::stringstream rules;
 	rules << "fallback = dp_humiliation\n";
+	rules << "revolt = dp_revolution\n";
+	rules << "claimed_capital = { dp_conquer_state = dp_return_state }\n";
+	rules << "unrecognized_initiators = { dp_make_protectorate = dp_make_tributary }\n";
+	rules << "other_initiators = { dp_make_tributary = dp_make_protectorate }\n";
+	rules << "subject_plays = { dp_independence }\n";
+	rules << "overlord_plays = { dp_reduce_autonomy }\n";
+	rules << "subjugation_plays = { dp_make_tributary dp_make_protectorate }\n";
 	rules << "link = { vic3 = dp_conquer_state eu5 = cb_conquer_province }\n";
 	rules << "link = { vic3 = dp_make_protectorate eu5 = cb_subjugation }\n";
 	rules << "link = { vic3 = dp_independence eu5 = cb_independence_war }\n";
