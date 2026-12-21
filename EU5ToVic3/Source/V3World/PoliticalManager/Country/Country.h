@@ -192,6 +192,14 @@ class Country: commonItems::parser
 		 const date& conversionDate); // EU5 advances in EU4-sized techs, plus whatever idea effects add. 0 without a source.
 	void copyVanillaData(const LocalizationLoader& v3LocLoader);
 	void generateDecentralizedData(const LocalizationLoader& v3LocLoader, const EU5::EU5LocalizationLoader& eu5LocLoader);
+	// A landless nation for a culture nobody else speaks for. A dead EU5 country of that culture lends it name, color and rank, if there is
+	// one; otherwise it goes by the fallbacks. Cultures, type, capital and religion are the caller's to set.
+	void generateSecessionNationData(const std::shared_ptr<EU5::Country>& deadNation,
+		 const mappers::CountryTierMapper& countryTierMapper,
+		 size_t stateCount,
+		 const std::string& fallbackName,
+		 const std::string& fallbackAdjective,
+		 const std::optional<commonItems::Color>& fallbackColor);
 
 	// Decentralized World turns some vanilla nations (SWE, FRA, HUN...) into decentralized placeholders with DW capitals and cultures.
 	// An EU5 country landing on such a tag must not inherit any of that.
@@ -298,7 +306,7 @@ class Country: commonItems::parser
 	void setDecentralizedEffects();
 
 	void convertColors();
-	void convertLocalizations();
+	void convertLocalizations(const EU5::Country& eu5Country);
 	static void sanitize(std::string& text);
 	void convertCapital(const ClayManager& clayManager);
 	[[nodiscard]] bool ownsState(const std::string& stateName) const;

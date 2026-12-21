@@ -269,6 +269,36 @@ void V3::Country::generateDecentralizedData(const LocalizationLoader& v3LocLoade
 	setDecentralizedEffects();
 }
 
+void V3::Country::generateSecessionNationData(const std::shared_ptr<EU5::Country>& deadNation,
+	 const mappers::CountryTierMapper& countryTierMapper,
+	 const size_t stateCount,
+	 const std::string& fallbackName,
+	 const std::string& fallbackAdjective,
+	 const std::optional<commonItems::Color>& fallbackColor)
+{
+	// Only COMMON/COUNTRY DATA: a nation nobody plays until it rises has no history, laws or techs of its own.
+	if (deadNation)
+	{
+		convertLocalizations(*deadNation);
+		processedData.color = deadNation->getColor();
+		if (const auto& match = countryTierMapper.matchCountryTier(deadNation->getCountryRank(), stateCount); match)
+			processedData.tier = *match;
+	}
+	if (processedData.namesByLanguage.empty())
+	{
+		processedData.name = fallbackName;
+		processedData.adjective = fallbackAdjective;
+		sanitize(processedData.name);
+		sanitize(processedData.adjective);
+	}
+	if (!processedData.color)
+		processedData.color = fallbackColor;
+	if (!processedData.color)
+		processedData.color = generateDecentralizedColors(tag);
+	if (processedData.tier.empty())
+		processedData.tier = "principality"; // As for EU5 countries without a rank: small and humble is the safe bet.
+}
+
 void V3::Country::setDecentralizedEffects()
 {
 	// COMMON/HISTORY/COUNTRY - for now, let's default everything to tier: bottom regardless of geography.
@@ -348,7 +378,7 @@ void V3::Country::convertFromEU5Country(const ClayManager& clayManager,
 	}
 
 	convertColors();
-	convertLocalizations();
+	convertLocalizations(*sourceCountry);
 
 	// Capital goes first. Culture wants to know where we live, in case we're colonists somewhere far away.
 	convertCapital(clayManager);
@@ -429,14 +459,14 @@ void V3::Country::convertColors()
 		processedData.color->RandomlyFluctuate(30);
 }
 
-void V3::Country::convertLocalizations()
+void V3::Country::convertLocalizations(const EU5::Country& eu5Country)
 {
 	// EU5 locs. These came through country_name, so CHI ruled by the Yuan is Yuan, not China. They only reach the output for tags Vic3 has no
 	// names for: a vanilla tag goes by its vanilla name.
-	processedData.name = sourceCountry->getName("english");
-	processedData.adjective = sourceCountry->getAdjective("english");
-	processedData.namesByLanguage = sourceCountry->getAllNameLocalizations();
-	processedData.adjectivesByLanguage = sourceCountry->getAllAdjectiveLocalizations();
+	processedData.name = eu5Country.getName("english");
+	processedData.adjective = eu5Country.getAdjective("english");
+	processedData.namesByLanguage = eu5Country.getAllNameLocalizations();
+	processedData.adjectivesByLanguage = eu5Country.getAllAdjectiveLocalizations();
 
 	sanitize(processedData.name);
 	sanitize(processedData.adjective);
@@ -447,7 +477,7 @@ void V3::Country::convertLocalizations()
 
 	if (processedData.namesByLanguage.empty())
 	{
-		Log(LogLevel::Debug) << "EU5 " << sourceCountry->getTag() << " has no name in any language. " << tag << " will go by its tag.";
+		Log(LogLevel::Debug) << "EU5 " << eu5Country.getTag() << " has no name in any language. " << tag << " will go by its tag.";
 		conversionGaps.nameless = true;
 	}
 }
