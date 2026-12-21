@@ -11,7 +11,6 @@ void V3::PowerBlocPrincipleLoader::loadPrincipleGroups(const commonItems::ModFil
 		if (fileName.extension() == ".txt")
 			parseFile(fileName);
 	clearRegisteredKeywords();
-	groupParser.clearRegisteredKeywords();
 	Log(LogLevel::Info) << "<> Loaded primary principles of " << primaryPrinciples.size() << " power bloc identities.";
 }
 
@@ -20,26 +19,15 @@ void V3::PowerBlocPrincipleLoader::loadPrincipleGroups(std::istream& theStream)
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
-	groupParser.clearRegisteredKeywords();
 }
 
 void V3::PowerBlocPrincipleLoader::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& unused, std::istream& theStream) {
-		groupIdentity.clear();
-		groupLevels.clear();
-		groupParser.parseStream(theStream);
-		if (!groupIdentity.empty() && !groupLevels.empty())
-			primaryPrinciples.emplace(groupIdentity, groupLevels.front()); // The first group that's primary for it.
+		const auto group = PowerBlocPrincipleGroup(theStream);
+		if (!group.getPrimaryIdentity().empty() && !group.getLevels().empty())
+			primaryPrinciples.emplace(group.getPrimaryIdentity(), group.getLevels().front()); // The first group that's primary for it.
 	});
-
-	groupParser.registerKeyword("primary_for_identity", [this](std::istream& theStream) {
-		groupIdentity = commonItems::getString(theStream);
-	});
-	groupParser.registerKeyword("levels", [this](std::istream& theStream) {
-		groupLevels = commonItems::getStrings(theStream);
-	});
-	groupParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
 std::optional<std::string> V3::PowerBlocPrincipleLoader::getPrimaryPrinciple(const std::string& identity) const

@@ -16,7 +16,6 @@ void V3::SubjectTypeLoader::loadSubjectTypes(const commonItems::ModFilesystem& m
 		if (fileName.extension() == ".txt")
 			parseFile(fileName);
 	clearRegisteredKeywords();
-	subjectTypeParser.clearRegisteredKeywords();
 	Log(LogLevel::Info) << "<> Loaded " << subjectTypes.size() << " subject types.";
 }
 
@@ -25,7 +24,6 @@ void V3::SubjectTypeLoader::loadSubjectTypes(std::istream& theStream)
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
-	subjectTypeParser.clearRegisteredKeywords();
 }
 
 void V3::SubjectTypeLoader::registerKeys()
@@ -36,18 +34,12 @@ void V3::SubjectTypeLoader::registerKeys()
 			commonItems::ignoreItem(name, theStream);
 			return;
 		}
-		startsPlays = false;
-		subjectTypeParser.parseStream(theStream);
-		const auto& type = name.substr(subjectTypePrefix.size());
+		const auto subjectType = SubjectType(theStream);
+		const auto type = name.substr(subjectTypePrefix.size());
 		subjectTypes.emplace(type);
-		if (startsPlays)
+		if (subjectType.canStartOwnDiplomaticPlays())
 			typesStartingPlays.emplace(type);
 		else
 			typesStartingPlays.erase(type); // Mods override.
 	});
-
-	subjectTypeParser.registerKeyword("can_start_own_diplomatic_plays", [this](std::istream& theStream) {
-		startsPlays = commonItems::getString(theStream) == "yes";
-	});
-	subjectTypeParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

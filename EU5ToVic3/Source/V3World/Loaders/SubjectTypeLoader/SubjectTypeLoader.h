@@ -2,6 +2,7 @@
 #define SUBJECT_TYPE_LOADER_H
 #include "ModLoader/ModFilesystem.h"
 #include "Parser.h"
+#include "SubjectType.h"
 #include <set>
 
 /* Vic3's subject types (common/subject_types), by the name of their pact: subject_type_puppet is the puppet of history's
@@ -24,8 +25,6 @@ class SubjectTypeLoader: commonItems::parser
   private:
 	void registerKeys();
 
-	commonItems::parser subjectTypeParser;
-	bool startsPlays = false;
 	std::set<std::string> subjectTypes;
 	std::set<std::string> typesStartingPlays;
 };

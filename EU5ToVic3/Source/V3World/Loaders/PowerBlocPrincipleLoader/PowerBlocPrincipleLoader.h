@@ -2,6 +2,7 @@
 #define POWER_BLOC_PRINCIPLE_LOADER_H
 #include "ModLoader/ModFilesystem.h"
 #include "Parser.h"
+#include "PowerBlocPrincipleGroup.h"
 #include <map>
 #include <optional>
 
@@ -24,9 +25,6 @@ class PowerBlocPrincipleLoader: commonItems::parser
   private:
 	void registerKeys();
 
-	commonItems::parser groupParser;
-	std::string groupIdentity;
-	std::vector<std::string> groupLevels;
 	std::map<std::string, std::string> primaryPrinciples; // identity -> the first level of its primary group
 };
 } // namespace V3

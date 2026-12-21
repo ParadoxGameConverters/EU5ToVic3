@@ -874,6 +874,9 @@
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectTypeLoader.cpp">
       <Filter>Vic3World\Loaders\SubjectTypeLoader</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectType.cpp">
+      <Filter>Vic3World\Loaders\SubjectTypeLoader</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\DLCFeatureScanner.cpp">
       <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
     </ClCompile>
@@ -884,6 +887,9 @@
       <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PowerBlocPrincipleLoader\PowerBlocPrincipleLoader.cpp">
+      <Filter>Vic3World\Loaders\PowerBlocPrincipleLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PowerBlocPrincipleLoader\PowerBlocPrincipleGroup.cpp">
       <Filter>Vic3World\Loaders\PowerBlocPrincipleLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\PowerBlocMapper\PowerBlocIdentity.cpp">
@@ -1660,6 +1666,9 @@
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectTypeLoader.h">
       <Filter>Vic3World\Loaders\SubjectTypeLoader</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectType.h">
+      <Filter>Vic3World\Loaders\SubjectTypeLoader</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\DLCFeatureScanner.h">
       <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
     </ClInclude>
@@ -1670,6 +1679,9 @@
       <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PowerBlocPrincipleLoader\PowerBlocPrincipleLoader.h">
+      <Filter>Vic3World\Loaders\PowerBlocPrincipleLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PowerBlocPrincipleLoader\PowerBlocPrincipleGroup.h">
       <Filter>Vic3World\Loaders\PowerBlocPrincipleLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\PowerBlocMapper\PowerBlocIdentity.h">
