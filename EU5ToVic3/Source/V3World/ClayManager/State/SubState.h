@@ -206,6 +206,7 @@ class SubState
 		 const std::string& defaultCulture,
 		 const std::string& defaultReligion,
 		 DemographicFixes& fixes) const;
+	[[nodiscard]] static std::pair<std::optional<std::string>, std::optional<std::string>> getLocationDemographics(const SourceProvinceData& sourceData);
 	[[nodiscard]] std::pair<std::string, std::string> getOwnerDemographics() const;
 	[[nodiscard]] EU5::Pop mapSourcePop(const EU5::Pop& pop,
 		 const ClayManager& clayManager,
@@ -234,6 +235,8 @@ class SubState
 		 const std::map<std::string, Law>& lawsMap,
 		 const std::map<std::string, Tech>& techMap,
 		 const std::map<std::string, StateModifier>& traitMap) const;
+	[[nodiscard]] bool canSupportBuilding(const Building& building) const;
+	[[nodiscard]] bool canConstructBuilding(const Building& building) const;
 	[[nodiscard]] bool hasCapacity(const Building& building,
 		 const BuildingGroups& buildingGroups,
 		 const std::map<std::string, Law>& lawsMap,

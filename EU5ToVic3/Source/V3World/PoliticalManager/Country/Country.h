@@ -306,6 +306,7 @@ class Country: commonItems::parser
 	void setDecentralizedEffects();
 
 	void convertColors();
+	void adoptVanillaColors();
 	void convertLocalizations(const EU5::Country& eu5Country);
 	static void sanitize(std::string& text);
 	void convertCapital(const ClayManager& clayManager);
@@ -315,6 +316,11 @@ class Country: commonItems::parser
 		 mappers::CultureMapper& cultureMapper,
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::ReligionLoader& religionLoader);
+	void convertPrimaryCulture(const ClayManager& clayManager,
+		 mappers::CultureMapper& cultureMapper,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader);
+	void addCensusCultures(const std::map<std::string, double>& census);
 	void convertTier(const mappers::CountryTierMapper& countryTierMapper, bool downTiers);
 	void calculateBaseLiteracy();
 	void calculateWesternization(double topTech, double topInstitutions, const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
@@ -324,6 +330,12 @@ class Country: commonItems::parser
 	[[nodiscard]] double calcSubStateBureaucracy(const std::map<std::string, Law>& lawsMap, const Vic3DefinesLoader& defines) const;
 	[[nodiscard]] double calcInstitutionBureaucracy(const Vic3DefinesLoader& defines) const;
 	[[nodiscard]] double calcCharacterBureaucracy() const;
+	static void distributeGovAdminRemainders(double target,
+		 int PMGeneration,
+		 const std::vector<std::shared_ptr<SubState>>& topSubstates,
+		 const Building& blueprint,
+		 std::map<std::shared_ptr<SubState>, std::shared_ptr<Building>>& govAdmins,
+		 double generated);
 	[[nodiscard]] std::optional<Tech> getTechFromMap(const std::string& techName, const std::map<std::string, Tech>& techMap) const;
 
 	std::string tag;

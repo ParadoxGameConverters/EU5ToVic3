@@ -4,13 +4,10 @@
 #include <fstream>
 #include <ranges>
 
-void OUT::outCharacter(std::ostream& output, const V3::Character& character)
+namespace
 {
-	output << "\t\tcreate_character = {\n";
-	if (!character.firstName.empty())
-		output << "\t\t\tfirst_name = " << character.firstName << "\n";
-	if (!character.lastName.empty())
-		output << "\t\t\tlast_name = " << character.lastName << "\n";
+void outCharacterRoles(std::ostream& output, const V3::Character& character)
+{
 	if (character.ruler)
 		output << "\t\t\truler = yes\n";
 	if (character.heir)
@@ -23,14 +20,10 @@ void OUT::outCharacter(std::ostream& output, const V3::Character& character)
 		output << "\t\t\tcommander_rank = " << character.commanderRank << "\n";
 	if (character.female)
 		output << "\t\t\tfemale = yes\n";
-	if (!character.interestGroup.empty())
-		output << "\t\t\tinterest_group = " << character.interestGroup << "\n";
-	if (!character.culture.empty())
-		output << "\t\t\tculture = cu:" << character.culture << "\n";
-	if (!character.religion.empty())
-		output << "\t\t\treligion = rel:" << character.religion << "\n";
-	if (character.birthDate != date(1, 1, 1))
-		output << "\t\t\tbirth_date = " << character.birthDate << "\n";
+}
+
+void outCharacterTraitsAndMarriage(std::ostream& output, const V3::Character& character)
+{
 	if (!character.traits.empty())
 	{
 		output << "\t\t\ttraits = {\n\t\t\t\t";
@@ -44,6 +37,26 @@ void OUT::outCharacter(std::ostream& output, const V3::Character& character)
 		output << "\t\t\t\tset_variable = is_married\n";
 		output << "\t\t\t}\n";
 	}
+}
+} // namespace
+
+void OUT::outCharacter(std::ostream& output, const V3::Character& character)
+{
+	output << "\t\tcreate_character = {\n";
+	if (!character.firstName.empty())
+		output << "\t\t\tfirst_name = " << character.firstName << "\n";
+	if (!character.lastName.empty())
+		output << "\t\t\tlast_name = " << character.lastName << "\n";
+	outCharacterRoles(output, character);
+	if (!character.interestGroup.empty())
+		output << "\t\t\tinterest_group = " << character.interestGroup << "\n";
+	if (!character.culture.empty())
+		output << "\t\t\tculture = cu:" << character.culture << "\n";
+	if (!character.religion.empty())
+		output << "\t\t\treligion = rel:" << character.religion << "\n";
+	if (character.birthDate != date(1, 1, 1))
+		output << "\t\t\tbirth_date = " << character.birthDate << "\n";
+	outCharacterTraitsAndMarriage(output, character);
 	output << "\t\t}\n";
 }
 

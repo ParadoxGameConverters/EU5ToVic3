@@ -51,6 +51,8 @@ class State: commonItems::parser
 
   private:
 	void registerKeys();
+	void registerProvinceKeys();
+	void registerResourceKeys();
 
 	static int getWeightedProvinceTotals(int total, int primes, int impassables, int splitStatePrimeLandWeight);
 	static std::tuple<int, int, int> countProvinceTypes(ProvinceMap provinces);

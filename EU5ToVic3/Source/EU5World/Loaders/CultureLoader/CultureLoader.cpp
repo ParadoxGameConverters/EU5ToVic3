@@ -121,38 +121,51 @@ void EU5::CultureLoader::verifyCultures()
 	// group or language is still a culture pops can have, and the mappers can still map it by name.
 	for (auto& [cultureName, culture]: cultures)
 	{
-		std::vector<std::string> saneGroups;
-		for (const auto& group: culture.getCultureGroups())
-		{
-			if (cultureGroupNames.contains(group))
-				saneGroups.emplace_back(group);
-			else
-				Log(LogLevel::Warning) << "Culture " << cultureName << " belongs to an unknown culture group " << group << ". Dropping the group.";
-		}
-		culture.setCultureGroups(saneGroups);
-
-		if (culture.getLanguage().empty())
-			Log(LogLevel::Warning) << "Culture " << cultureName << " speaks no language at all.";
-		else if (!languages.contains(culture.getLanguage()) && !dialectLanguages.contains(culture.getLanguage()))
-			Log(LogLevel::Warning) << "Culture " << cultureName << " speaks an unknown language " << culture.getLanguage() << ".";
-
-		if (!culture.getColor())
-		{
-			if (const auto& language = getLanguage(cultureName); language && languages.at(*language).getColor())
-			{
-				Log(LogLevel::Warning) << "Culture " << cultureName << " has no color. Borrowing one from " << *language << ".";
-				culture.setColor(*languages.at(*language).getColor());
-			}
-			else
-			{
-				Log(LogLevel::Warning) << "Culture " << cultureName << " has no color, and neither does its language. Vic3 side will have to improvise.";
-			}
-		}
+		verifyCultureGroups(cultureName, culture);
+		verifyCultureLanguage(cultureName, culture);
+		verifyCultureColor(cultureName, culture);
 	}
 
 	for (const auto& [languageName, language]: languages)
 		if (!language.getFamily().empty() && !languageFamilyColors.contains(language.getFamily()))
 			Log(LogLevel::Warning) << "Language " << languageName << " belongs to an unknown language family " << language.getFamily() << ".";
+}
+
+void EU5::CultureLoader::verifyCultureGroups(const std::string& cultureName, CultureParser& culture) const
+{
+	std::vector<std::string> saneGroups;
+	for (const auto& group: culture.getCultureGroups())
+	{
+		if (cultureGroupNames.contains(group))
+			saneGroups.emplace_back(group);
+		else
+			Log(LogLevel::Warning) << "Culture " << cultureName << " belongs to an unknown culture group " << group << ". Dropping the group.";
+	}
+	culture.setCultureGroups(saneGroups);
+}
+
+void EU5::CultureLoader::verifyCultureLanguage(const std::string& cultureName, const CultureParser& culture) const
+{
+	if (culture.getLanguage().empty())
+		Log(LogLevel::Warning) << "Culture " << cultureName << " speaks no language at all.";
+	else if (!languages.contains(culture.getLanguage()) && !dialectLanguages.contains(culture.getLanguage()))
+		Log(LogLevel::Warning) << "Culture " << cultureName << " speaks an unknown language " << culture.getLanguage() << ".";
+}
+
+void EU5::CultureLoader::verifyCultureColor(const std::string& cultureName, CultureParser& culture) const
+{
+	if (!culture.getColor())
+	{
+		if (const auto& language = getLanguage(cultureName); language && languages.at(*language).getColor())
+		{
+			Log(LogLevel::Warning) << "Culture " << cultureName << " has no color. Borrowing one from " << *language << ".";
+			culture.setColor(*languages.at(*language).getColor());
+		}
+		else
+		{
+			Log(LogLevel::Warning) << "Culture " << cultureName << " has no color, and neither does its language. Vic3 side will have to improvise.";
+		}
+	}
 }
 
 void EU5::CultureLoader::injectSaveCultures(const std::map<int, std::shared_ptr<SaveCulture>>& saveCultures)
@@ -185,22 +198,8 @@ void EU5::CultureLoader::injectSaveCultures(const std::map<int, std::shared_ptr<
 			culture.setLanguage(saveCulture->getLanguage());
 		if (saveCulture->getColor())
 			culture.setColor(*saveCulture->getColor());
-		if (const auto& mergedGroup = saveCulture->getMergedCultureGroup(); !mergedGroup.empty())
-		{
-			if (cultureGroupNames.contains(mergedGroup))
-			{
-				std::vector<std::string> groups{mergedGroup};
-				for (const auto& group: culture.getCultureGroups())
-					if (group != mergedGroup)
-						groups.emplace_back(group);
-				culture.setCultureGroups(groups);
-			}
-			else
-			{
-				Log(LogLevel::Debug) << "Save culture " << saveCulture->getName() << " merged an unknown culture group " << mergedGroup << ".";
-				++unknownGroups;
-			}
-		}
+		if (!putMergedCultureGroupFirst(culture, *saveCulture))
+			++unknownGroups;
 
 		cultures.emplace(saveCulture->getName(), culture);
 		++counter;
@@ -210,6 +209,27 @@ void EU5::CultureLoader::injectSaveCultures(const std::map<int, std::shared_ptr<
 		Log(LogLevel::Warning) << rootless << " save cultures stem from cultures we don't know. They go by their language alone.";
 	if (unknownGroups > 0)
 		Log(LogLevel::Warning) << unknownGroups << " save cultures merged culture groups we don't know.";
+}
+
+bool EU5::CultureLoader::putMergedCultureGroupFirst(CultureParser& culture, const SaveCulture& saveCulture) const
+{
+	if (const auto& mergedGroup = saveCulture.getMergedCultureGroup(); !mergedGroup.empty())
+	{
+		if (cultureGroupNames.contains(mergedGroup))
+		{
+			std::vector<std::string> groups{mergedGroup};
+			for (const auto& group: culture.getCultureGroups())
+				if (group != mergedGroup)
+					groups.emplace_back(group);
+			culture.setCultureGroups(groups);
+		}
+		else
+		{
+			Log(LogLevel::Debug) << "Save culture " << saveCulture.getName() << " merged an unknown culture group " << mergedGroup << ".";
+			return false;
+		}
+	}
+	return true;
 }
 
 std::optional<std::vector<std::string>> EU5::CultureLoader::getCultureGroups(const std::string& culture) const

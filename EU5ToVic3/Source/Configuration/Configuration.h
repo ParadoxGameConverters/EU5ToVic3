@@ -86,6 +86,15 @@ class Configuration: commonItems::parser
 
   private:
 	void registerKeys();
+	void registerPathKeys();
+	void registerOptionKeys();
+	void parseStartDate(std::istream& theStream);
+	void parseRemoveType(std::istream& theStream);
+	void parsePopulation(std::istream& theStream);
+	void parseEuroCentrism(std::istream& theStream);
+	void parseFormBlocs(std::istream& theStream);
+	void parseEconomy(std::istream& theStream);
+	void parsePopulationMultiplier(std::istream& theStream);
 	void verifyEU5Path();
 	void verifyVic3Path();
 	void setOutputName();

@@ -16,20 +16,47 @@ void V3::State::loadState(std::istream& theStream)
 	updateProvinces();
 }
 
+namespace
+{
+std::string normalizeProvinceName(const std::string& provinceName, const std::string& description)
+{
+	auto theProvinceName = provinceName;
+	std::transform(theProvinceName.begin(), theProvinceName.end(), theProvinceName.begin(), ::toupper);
+	if (theProvinceName.starts_with("X") && theProvinceName.size() == 7)
+		theProvinceName = "x" + theProvinceName.substr(1, theProvinceName.length() - 1); // from "x12345a" to x12345A
+	else
+		Log(LogLevel::Warning) << description << " " << theProvinceName << " in unknown format!";
+	return theProvinceName;
+}
+} // namespace
+
 void V3::State::registerKeys()
 {
-	registerKeyword("subsistence_building", [this](std::istream& theStream) {
-		subsistenceBuilding = commonItems::getString(theStream);
+	registerProvinceKeys();
+	registerResourceKeys();
+	registerKeyword("id", [this](std::istream& theStream) {
+		ID = commonItems::getInt(theStream);
 	});
+	registerKeyword("naval_exit_id", [this](std::istream& theStream) {
+		navalExitID = commonItems::getInt(theStream);
+		coastal = true;
+	});
+	registerKeyword("port", [this](std::istream& theStream) {
+		const auto theProvinceName = normalizeProvinceName(commonItems::getString(theStream), "Encountered port");
+		if (provinces.contains(theProvinceName))
+			provinces.at(theProvinceName)->setPort();
+		else
+			Log(LogLevel::Warning) << "Port province " << theProvinceName << " isn't defined in the state! (Vanilla?) Map error. Ignoring port.";
+	});
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void V3::State::registerProvinceKeys()
+{
 	registerKeyword("provinces", [this](std::istream& theStream) {
 		for (const auto& provinceName: commonItems::getStrings(theStream))
 		{
-			auto theProvinceName = provinceName;
-			std::transform(theProvinceName.begin(), theProvinceName.end(), theProvinceName.begin(), ::toupper);
-			if (theProvinceName.starts_with("X") && theProvinceName.size() == 7)
-				theProvinceName = "x" + theProvinceName.substr(1, theProvinceName.length() - 1); // from "x12345a" to x12345A
-			else
-				Log(LogLevel::Warning) << "Loading province " << theProvinceName << " in unknown format!";
+			const auto theProvinceName = normalizeProvinceName(provinceName, "Loading province");
 			const auto province = std::make_shared<Province>();
 			province->setName(theProvinceName);
 			provinces.emplace(theProvinceName, province);
@@ -37,27 +64,18 @@ void V3::State::registerKeys()
 	});
 	registerKeyword("prime_land", [this](std::istream& theStream) {
 		for (const auto& provinceName: commonItems::getStrings(theStream))
-		{
-			auto theProvinceName = provinceName;
-			std::transform(theProvinceName.begin(), theProvinceName.end(), theProvinceName.begin(), ::toupper);
-			if (theProvinceName.starts_with("X") && theProvinceName.size() == 7)
-				theProvinceName = "x" + theProvinceName.substr(1, theProvinceName.length() - 1);
-			else
-				Log(LogLevel::Warning) << "Encountered prime province " << theProvinceName << " in unknown format!";
-			primeProvinces.emplace(theProvinceName);
-		}
+			primeProvinces.emplace(normalizeProvinceName(provinceName, "Encountered prime province"));
 	});
 	registerKeyword("impassable", [this](std::istream& theStream) {
 		for (const auto& provinceName: commonItems::getStrings(theStream))
-		{
-			auto theProvinceName = provinceName;
-			std::transform(theProvinceName.begin(), theProvinceName.end(), theProvinceName.begin(), ::toupper);
-			if (theProvinceName.starts_with("X") && theProvinceName.size() == 7)
-				theProvinceName = "x" + theProvinceName.substr(1, theProvinceName.length() - 1);
-			else
-				Log(LogLevel::Warning) << "Encountered impassable province " << theProvinceName << " in unknown format!";
-			impassableProvinces.emplace(theProvinceName);
-		}
+			impassableProvinces.emplace(normalizeProvinceName(provinceName, "Encountered impassable province"));
+	});
+}
+
+void V3::State::registerResourceKeys()
+{
+	registerKeyword("subsistence_building", [this](std::istream& theStream) {
+		subsistenceBuilding = commonItems::getString(theStream);
 	});
 	registerKeyword("traits", [this](std::istream& theStream) {
 		traits = commonItems::getStrings(theStream);
@@ -81,26 +99,6 @@ void V3::State::registerKeys()
 			}
 		}
 	});
-	registerKeyword("id", [this](std::istream& theStream) {
-		ID = commonItems::getInt(theStream);
-	});
-	registerKeyword("naval_exit_id", [this](std::istream& theStream) {
-		navalExitID = commonItems::getInt(theStream);
-		coastal = true;
-	});
-	registerKeyword("port", [this](std::istream& theStream) {
-		auto theProvinceName = commonItems::getString(theStream);
-		std::transform(theProvinceName.begin(), theProvinceName.end(), theProvinceName.begin(), ::toupper);
-		if (theProvinceName.starts_with("X") && theProvinceName.size() == 7)
-			theProvinceName = "x" + theProvinceName.substr(1, theProvinceName.length() - 1);
-		else
-			Log(LogLevel::Warning) << "Encountered port " << theProvinceName << " in unknown format!";
-		if (provinces.contains(theProvinceName))
-			provinces.at(theProvinceName)->setPort();
-		else
-			Log(LogLevel::Warning) << "Port province " << theProvinceName << " isn't defined in the state! (Vanilla?) Map error. Ignoring port.";
-	});
-	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
 void V3::State::updateProvinces() const

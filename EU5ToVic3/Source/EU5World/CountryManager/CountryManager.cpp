@@ -307,6 +307,12 @@ void EU5::CountryManager::linkLocations(const ProvinceManager& provinceManager) 
 
 void EU5::CountryManager::linkCharacters(const CharacterManager& characterManager) const
 {
+	linkCourts(characterManager);
+	linkCommanders(characterManager);
+}
+
+void EU5::CountryManager::linkCourts(const CharacterManager& characterManager) const
+{
 	auto counter = 0;
 	auto goneCounter = 0;
 	for (const auto& country: countries | std::views::values)
@@ -344,7 +350,10 @@ void EU5::CountryManager::linkCharacters(const CharacterManager& characterManage
 		}
 	}
 	Log(LogLevel::Info) << "<> " << counter << " rulers seated, " << goneCounter << " heirs and consorts defenestrated.";
+}
 
+void EU5::CountryManager::linkCommanders(const CharacterManager& characterManager) const
+{
 	// Commanders. A character knows its country by ID. A ruler or heir leading troops stays ruler or heir and isn't doubled.
 	std::map<int, std::shared_ptr<Country>> countriesByID;
 	for (const auto& country: countries | std::views::values)
@@ -393,6 +402,15 @@ void EU5::CountryManager::linkDiplomacy(const DiplomacyManager& diplomacyManager
 		}
 	}
 
+	const auto rivalCounter = linkRivals(diplomacyManager);
+	const auto truceCounter = linkTruces(diplomacyManager);
+
+	Log(LogLevel::Info) << "<> " << subjectCounter << " subjects, " << allianceCounter << " alliances, " << rivalCounter << " rivalries and " << truceCounter
+							  << " truces updated.";
+}
+
+int EU5::CountryManager::linkRivals(const DiplomacyManager& diplomacyManager) const
+{
 	auto rivalCounter = 0;
 	for (const auto& [tag, rivals]: diplomacyManager.getRivals())
 		if (const auto& country = getCountry(tag); country)
@@ -401,7 +419,11 @@ void EU5::CountryManager::linkDiplomacy(const DiplomacyManager& diplomacyManager
 				country->addRival(rival);
 				++rivalCounter;
 			}
+	return rivalCounter;
+}
 
+int EU5::CountryManager::linkTruces(const DiplomacyManager& diplomacyManager) const
+{
 	auto truceCounter = 0;
 	for (const auto& [tag, truces]: diplomacyManager.getTruces())
 		if (const auto& country = getCountry(tag); country)
@@ -410,9 +432,7 @@ void EU5::CountryManager::linkDiplomacy(const DiplomacyManager& diplomacyManager
 				country->addTruce(target, truceEnd);
 				++truceCounter;
 			}
-
-	Log(LogLevel::Info) << "<> " << subjectCounter << " subjects, " << allianceCounter << " alliances, " << rivalCounter << " rivalries and " << truceCounter
-							  << " truces updated.";
+	return truceCounter;
 }
 
 void EU5::CountryManager::linkInternationalOrganizations(const InternationalOrganizationManager& organizationManager) const
@@ -1161,13 +1181,7 @@ void EU5::CountryManager::mergeStateFragments(const std::map<std::string, std::v
 	 const std::map<std::string, int>& stateSizes,
 	 const ProvinceManager& provinceManager) const
 {
-	// How much of which state everyone holds, in Vic3 provinces.
-	std::map<std::string, std::map<std::string, int>> holdings;
-	for (const auto& [tag, country]: countries)
-		for (const auto& location: country->getLocations())
-			if (const auto& states = locationStates.find(location->getName()); states != locationStates.end())
-				for (const auto& state: states->second)
-					++holdings[tag][state];
+	auto holdings = countStateHoldings(locationStates);
 
 	std::vector<std::shared_ptr<Country>> fragments;
 	for (const auto& [tag, country]: countries)
@@ -1200,6 +1214,19 @@ void EU5::CountryManager::mergeStateFragments(const std::map<std::string, std::v
 	Log(LogLevel::Info) << "<> " << merged << " countries holding less than half a state joined a neighbor.";
 }
 
+std::map<std::string, std::map<std::string, int>> EU5::CountryManager::countStateHoldings(
+	 const std::map<std::string, std::vector<std::string>>& locationStates) const
+{
+	// How much of which state everyone holds, in Vic3 provinces.
+	std::map<std::string, std::map<std::string, int>> holdings;
+	for (const auto& [tag, country]: countries)
+		for (const auto& location: country->getLocations())
+			if (const auto& states = locationStates.find(location->getName()); states != locationStates.end())
+				for (const auto& state: states->second)
+					++holdings[tag][state];
+	return holdings;
+}
+
 std::shared_ptr<EU5::Country> EU5::CountryManager::pickFragmentHost(const Country& fragment,
 	 const std::map<std::string, std::map<std::string, int>>& holdings) const
 {
@@ -1211,20 +1238,11 @@ std::shared_ptr<EU5::Country> EU5::CountryManager::pickFragmentHost(const Countr
 	{
 		if (tag == fragment.getTag() || candidate->getLocations().empty() || !holdings.contains(tag))
 			continue;
-		auto shared = 0;
-		for (const auto& [state, count]: holdings.at(tag))
-			if (fragmentStates.contains(state))
-				shared += count;
+		const auto shared = countSharedProvinces(holdings.at(tag), fragmentStates);
 		if (shared == 0)
 			continue; // not a neighbor.
 
-		// Our faith alone won't do: a catholic imperial city would go to France.
-		if (fragment.getOverlord().empty())
-		{
-			if (candidate->getPrimaryCulture() != fragment.getPrimaryCulture())
-				continue;
-		}
-		else if (candidate->getOverlord() != fragment.getOverlord() && tag != fragment.getOverlord())
+		if (!mayHostFragment(tag, *candidate, fragment))
 			continue;
 
 		const std::tuple score{candidate->getOverlord().empty(),
@@ -1238,6 +1256,23 @@ std::shared_ptr<EU5::Country> EU5::CountryManager::pickFragmentHost(const Countr
 		}
 	}
 	return best;
+}
+
+int EU5::CountryManager::countSharedProvinces(const std::map<std::string, int>& candidateStates, const std::map<std::string, int>& fragmentStates)
+{
+	auto shared = 0;
+	for (const auto& [state, count]: candidateStates)
+		if (fragmentStates.contains(state))
+			shared += count;
+	return shared;
+}
+
+bool EU5::CountryManager::mayHostFragment(const std::string& tag, const Country& candidate, const Country& fragment)
+{
+	// Our faith alone won't do: a catholic imperial city would go to France.
+	if (fragment.getOverlord().empty())
+		return candidate.getPrimaryCulture() == fragment.getPrimaryCulture();
+	return candidate.getOverlord() == fragment.getOverlord() || tag == fragment.getOverlord();
 }
 
 void EU5::CountryManager::filterDeadNations(const Configuration::DEADCORES removeType, const ProvinceManager& provinceManager)
@@ -1260,23 +1295,26 @@ void EU5::CountryManager::filterDeadNations(const Configuration::DEADCORES remov
 
 	// Landless ones become releasables, unless we're told otherwise.
 	if (removeType != Configuration::DEADCORES::LeaveAll)
-	{
-		counter = countries.size();
-		survivingCountries.clear();
-		for (const auto& [tag, country]: countries)
-			if (!country->getLocations().empty() || (removeType == Configuration::DEADCORES::DeadCores && cultureSurvivesInCores(*country, provinceManager)))
-				survivingCountries.emplace(tag, country);
-			else
-				deadCountries.emplace(tag, country);
-		countries.swap(survivingCountries);
-		Log(LogLevel::Info) << "<> " << counter - countries.size() << (removeType == Configuration::DEADCORES::DeadCores ? " dead" : "")
-								  << " landless nations disposed, " << countries.size() << " remain.";
-	}
+		disposeLandlessNations(removeType, provinceManager);
 
 	std::map<int, std::shared_ptr<Country>> survivingCountriesByID;
 	for (const auto& country: countries | std::views::values)
 		survivingCountriesByID.emplace(country->getID(), country);
 	countriesByID.swap(survivingCountriesByID);
+}
+
+void EU5::CountryManager::disposeLandlessNations(const Configuration::DEADCORES removeType, const ProvinceManager& provinceManager)
+{
+	const auto counter = countries.size();
+	std::map<std::string, std::shared_ptr<Country>> survivingCountries;
+	for (const auto& [tag, country]: countries)
+		if (!country->getLocations().empty() || (removeType == Configuration::DEADCORES::DeadCores && cultureSurvivesInCores(*country, provinceManager)))
+			survivingCountries.emplace(tag, country);
+		else
+			deadCountries.emplace(tag, country);
+	countries.swap(survivingCountries);
+	Log(LogLevel::Info) << "<> " << counter - countries.size() << (removeType == Configuration::DEADCORES::DeadCores ? " dead" : "")
+							  << " landless nations disposed, " << countries.size() << " remain.";
 }
 
 bool EU5::CountryManager::cultureSurvivesInCores(const Country& country, const ProvinceManager& provinceManager) const

@@ -25,6 +25,27 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	overrideMods.emplace_back("Blankmod", "blankMod/output/");
 	const auto blankModFS = commonItems::ModFilesystem(V3Path, overrideMods);
 
+	loadMappersAndRules(configuration, sourceWorld, vanillaFS, dwFS, allFS, blankModFS);
+
+	Log(LogLevel::Info) << "*** Hello Vicky 3, creating world. ***";
+	Log(LogLevel::Progress) << "46 %";
+	consolidateWorld(sourceWorld);
+	createSubStatesAndCountries(sourceWorld, vanillaFS, dwFS);
+	convertPolitics(sourceWorld);
+	convertCharactersAndFlags(sourceWorld, allFS);
+	fitCountriesToTheWorld(sourceWorld);
+	buildEconomy();
+
+	Log(LogLevel::Info) << "*** Goodbye, Vicky 3, and godspeed. ***";
+}
+
+void V3::World::loadMappersAndRules(const Configuration& configuration,
+	 const EU5::World& sourceWorld,
+	 const commonItems::ModFilesystem& vanillaFS,
+	 const commonItems::ModFilesystem& dwFS,
+	 const commonItems::ModFilesystem& allFS,
+	 const commonItems::ModFilesystem& blankModFS)
+{
 	Log(LogLevel::Progress) << "45 %";
 	Log(LogLevel::Info) << "* Soaking up the shine *";
 	primeLaFabricaDeColor(configuration);
@@ -46,6 +67,23 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	cultureMapper.loadMappingRules("configurables/culture_map.txt");
 	cultureMapper.loadColonialRules("configurables/colonial_regions.txt");
 	cultureMapper.loadWesternizationRules("configurables/westernization.txt");
+	loadPoliticalRules(allFS);
+	popManager.loadMinorityPopRules("configurables/minority_pops.txt");
+	cultureMapper.expandCulturalMappings(clayManager, sourceWorld.getCultureLoader(), sourceWorld.getReligionLoader());
+	cultureMapper.catalogueNativeCultures(sourceWorld.getCultureLoader(), provinceMapper, clayManager);
+	localizationLoader.scrapeLocalizations(dwFS);
+	vanillaLocalizationLoader.scrapeLocalizations(blankModFS);
+	cultureMapper.loadCultureDefinitions(allFS);
+	cultureMapper.loadTraitDefinitions(allFS);
+	economyManager.loadMappersAndConfigs(allFS);
+	definesLoader.loadDefines(allFS);
+	unitTypeMapper.loadMappingRules("configurables/unit_map.txt");
+	unitTypeMapper.loadVic3UnitTypes(allFS);
+	militaryManager.countVanillaForces(vanillaFS);
+}
+
+void V3::World::loadPoliticalRules(const commonItems::ModFilesystem& allFS)
+{
 	politicalManager.loadPopulationSetupMapperRules("configurables/population_setup.txt");
 	politicalManager.loadIdeaEffectMapperRules("configurables/idea_effects.txt");
 	politicalManager.loadTechSetupMapperRules("configurables/tech_setup.txt");
@@ -64,40 +102,30 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.loadMajorFormables(allFS);
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
 	politicalManager.loadSecessionNationMapperRules("configurables/secession_nations.txt");
-	popManager.loadMinorityPopRules("configurables/minority_pops.txt");
-	cultureMapper.expandCulturalMappings(clayManager, sourceWorld.getCultureLoader(), sourceWorld.getReligionLoader());
-	cultureMapper.catalogueNativeCultures(sourceWorld.getCultureLoader(), provinceMapper, clayManager);
-	localizationLoader.scrapeLocalizations(dwFS);
-	vanillaLocalizationLoader.scrapeLocalizations(blankModFS);
-	cultureMapper.loadCultureDefinitions(allFS);
-	cultureMapper.loadTraitDefinitions(allFS);
-	economyManager.loadMappersAndConfigs(allFS);
-	definesLoader.loadDefines(allFS);
-	unitTypeMapper.loadMappingRules("configurables/unit_map.txt");
-	unitTypeMapper.loadVic3UnitTypes(allFS);
-	militaryManager.countVanillaForces(vanillaFS);
+}
 
-
-	Log(LogLevel::Info) << "*** Hello Vicky 3, creating world. ***";
-	Log(LogLevel::Progress) << "46 %";
+void V3::World::consolidateWorld(const EU5::World& sourceWorld)
+{
 	// World consolidation: countries holding less than half a state join a neighbor before anything is cut into substates.
 	// This reaches back into the EU5 world, which is otherwise done by now: whether a country is a fragment depends on Vic3 states,
 	// known only here, while the merge itself is of EU5 countries, so that chunks, substates and country import all see it.
-	if (configBlock.worldConsolidation)
-	{
-		Log(LogLevel::Info) << "-> Folding State Fragments Into Their Neighbors";
-		std::map<std::string, std::vector<std::string>> locationStates;
-		for (const auto& country: sourceWorld.getCountryManager().getCountries() | std::views::values)
-			for (const auto& location: country->getLocations())
-				for (const auto& province: provinceMapper.getV3Provinces(location->getName()))
-					if (const auto& state = clayManager.getProvinceStateName(province); state)
-						locationStates[location->getName()].emplace_back(*state);
-		std::map<std::string, int> stateSizes;
-		for (const auto& [stateName, state]: clayManager.getStates())
-			stateSizes.emplace(stateName, static_cast<int>(state->getProvinces().size()));
-		sourceWorld.getCountryManager().mergeStateFragments(locationStates, stateSizes, sourceWorld.getProvinceManager());
-	}
+	if (!configBlock.worldConsolidation)
+		return;
+	Log(LogLevel::Info) << "-> Folding State Fragments Into Their Neighbors";
+	std::map<std::string, std::vector<std::string>> locationStates;
+	for (const auto& country: sourceWorld.getCountryManager().getCountries() | std::views::values)
+		for (const auto& location: country->getLocations())
+			for (const auto& province: provinceMapper.getV3Provinces(location->getName()))
+				if (const auto& state = clayManager.getProvinceStateName(province); state)
+					locationStates[location->getName()].emplace_back(*state);
+	std::map<std::string, int> stateSizes;
+	for (const auto& [stateName, state]: clayManager.getStates())
+		stateSizes.emplace(stateName, static_cast<int>(state->getProvinces().size()));
+	sourceWorld.getCountryManager().mergeStateFragments(locationStates, stateSizes, sourceWorld.getProvinceManager());
+}
 
+void V3::World::createSubStatesAndCountries(const EU5::World& sourceWorld, const commonItems::ModFilesystem& vanillaFS, const commonItems::ModFilesystem& dwFS)
+{
 	// chunks and substate generation
 	clayManager.generateChunks(provinceMapper, sourceWorld.getProvinceManager());
 	clayManager.unDisputeChunkOwnership(sourceWorld.getCountryManager().getCountries());
@@ -147,7 +175,10 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 		 localizationLoader,
 		 sourceWorld.getLocalizationLoader(),
 		 configBlock.downTiers);
+}
 
+void V3::World::convertPolitics(const EU5::World& sourceWorld)
+{
 	Log(LogLevel::Progress) << "53 %";
 	politicalManager.attemptColonialTagReplacement(cultureMapper.getColonialRegionMapper(), clayManager);
 
@@ -184,7 +215,10 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	}
 	politicalManager.convertRivals();
 	politicalManager.convertTruces(datingData.lastEU5Date);
+}
 
+void V3::World::convertCharactersAndFlags(const EU5::World& sourceWorld, const commonItems::ModFilesystem& allFS)
+{
 	Log(LogLevel::Progress) << "59 %";
 	clayManager.squashAllSubStates(politicalManager);
 	Log(LogLevel::Progress) << "60 %";
@@ -213,7 +247,10 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 		 sourceWorld.getNamedColorLoader().getColorFactory(),
 		 sourceWorld.getCurrentAge(),
 		 datingData.lastEU5Date);
+}
 
+void V3::World::fitCountriesToTheWorld(const EU5::World& sourceWorld)
+{
 	Log(LogLevel::Progress) << "65 %";
 	// Major formables are fitted to the world: their cultures take in our converted kin, and their land follows where those cultures live.
 	politicalManager.alterMajorFormables(clayManager, cultureMapper);
@@ -237,7 +274,10 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	politicalManager.convertWars(sourceWorld.getWarManager().getWars()); // after the claims, as a claimed capital changes the play.
 	clayManager.shareHarbors(politicalManager.getCountries());
 	clayManager.designatePortSites(politicalManager.getCountries());
+}
 
+void V3::World::buildEconomy()
+{
 	// Place starting buildings for all centralized countries
 	Log(LogLevel::Progress) << "71 %";
 	economyManager.loadCentralizedStates(politicalManager.getCountries());
@@ -257,8 +297,6 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	economyManager.balanceTreasuries(); // after PMs, they decide what a level costs; before investment, which needs final levels.
 	economyManager.investCapital(politicalManager.getCountries());
 	economyManager.inheritTreasuriesAndPrestige(politicalManager.getCountries());
-
-	Log(LogLevel::Info) << "*** Goodbye, Vicky 3, and godspeed. ***";
 }
 
 void V3::World::primeLaFabricaDeColor(const Configuration& configuration)

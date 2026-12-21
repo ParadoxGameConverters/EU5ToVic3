@@ -71,10 +71,18 @@ class World: commonItems::parser
 	[[nodiscard]] std::map<std::string, std::string> getHRELocalizations() const; // language -> what EU5 calls the Empire there
 
   private:
+	void importSave(const std::shared_ptr<Configuration>& theConfiguration, const commonItems::ConverterVersion& converterVersion);
+	void buildModFilesystem();
+	void bootLoaders();
+	void mergeNations();
+	void cleanUpColonies(const Configuration& theConfiguration);
 	void registerKeys(const std::shared_ptr<Configuration>& theConfiguration, const commonItems::ConverterVersion& converterVersion);
+	void registerMetaKeys(const std::shared_ptr<Configuration>& theConfiguration, const commonItems::ConverterVersion& converterVersion);
+	void registerGamestateKeys();
 	void verifySave();
 	void verifySaveVersion(const Configuration& theConfiguration, const commonItems::ConverterVersion& converterVersion) const;
 	void locateUsedMods(std::istream& theStream, const Configuration& theConfiguration);
+	[[nodiscard]] static std::vector<std::filesystem::path> findModFolders(const Configuration& theConfiguration);
 	void registerLocations(std::istream& theStream);
 	void crosslinkDatabases();
 	void countHeads() const;

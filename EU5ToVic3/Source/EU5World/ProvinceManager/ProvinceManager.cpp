@@ -242,26 +242,10 @@ void EU5::ProvinceManager::linkPops(const PopManager& popManager, const CountryM
 			}
 			auto pop = *sourcePop;
 
-			if (pop.getCulture().empty())
-			{
-				if (!location->getCulture().empty())
-					pop.setCulture(location->getCulture());
-				else if (owner && !owner->getPrimaryCulture().empty())
-					pop.setCulture(owner->getPrimaryCulture());
-				else
-					pop.setCulture("noculture");
+			if (patchPopCulture(pop, *location, owner))
 				++culturesPatched;
-			}
-			if (pop.getReligion().empty())
-			{
-				if (!location->getReligion().empty())
-					pop.setReligion(location->getReligion());
-				else if (owner && !owner->getReligion().empty())
-					pop.setReligion(owner->getReligion());
-				else
-					pop.setReligion("noreligion");
+			if (patchPopReligion(pop, *location, owner))
 				++religionsPatched;
-			}
 
 			location->addPop(pop);
 			++counter;
@@ -275,6 +259,32 @@ void EU5::ProvinceManager::linkPops(const PopManager& popManager, const CountryM
 	if (religionsPatched > 0)
 		Log(LogLevel::Warning) << religionsPatched << " pops had no usable religion and got their location's or owner's.";
 	Log(LogLevel::Info) << "<> " << counter << " pops filed with their locations.";
+}
+
+bool EU5::ProvinceManager::patchPopCulture(Pop& pop, const Location& location, const std::shared_ptr<Country>& owner)
+{
+	if (!pop.getCulture().empty())
+		return false;
+	if (!location.getCulture().empty())
+		pop.setCulture(location.getCulture());
+	else if (owner && !owner->getPrimaryCulture().empty())
+		pop.setCulture(owner->getPrimaryCulture());
+	else
+		pop.setCulture("noculture");
+	return true;
+}
+
+bool EU5::ProvinceManager::patchPopReligion(Pop& pop, const Location& location, const std::shared_ptr<Country>& owner)
+{
+	if (!pop.getReligion().empty())
+		return false;
+	if (!location.getReligion().empty())
+		pop.setReligion(location.getReligion());
+	else if (owner && !owner->getReligion().empty())
+		pop.setReligion(owner->getReligion());
+	else
+		pop.setReligion("noreligion");
+	return true;
 }
 
 void EU5::ProvinceManager::linkBuildings(const BuildingManager& buildingManager) const

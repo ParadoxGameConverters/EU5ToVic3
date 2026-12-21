@@ -10,6 +10,7 @@
 #include <ranges>
 #include <set>
 #include <sstream>
+#include <vector>
 
 namespace
 {
@@ -43,6 +44,48 @@ std::string sanitizeKey(std::string key)
 		 '_');
 	return key;
 }
+
+std::vector<std::map<std::string, std::string>> collectNameParts(const std::string& key, const EU5::EU5LocalizationLoader& eu5LocLoader)
+{
+	// Each part of a double name, language -> text, with an english one made up from the key where EU5 has none.
+	std::vector<std::map<std::string, std::string>> parts;
+	std::stringstream keyStream(key);
+	std::string part;
+	while (std::getline(keyStream, part, '.'))
+	{
+		if (part.empty() || part.ends_with("_language") || part.ends_with("_dialect"))
+			continue;
+		auto texts = eu5LocLoader.getTextInEachLanguage(part).value_or(std::map<std::string, std::string>{});
+		if (!texts.contains("english"))
+			texts["english"] = prettifyKey(part);
+		parts.emplace_back(texts);
+	}
+	return parts;
+}
+
+std::map<std::string, std::string> joinNameParts(const std::vector<std::map<std::string, std::string>>& parts)
+{
+	// language -> the parts in that language, or in english where a part has no text in it.
+	std::set<std::string> languages = {"english"};
+	for (const auto& texts: parts)
+		for (const auto& language: texts | std::views::keys)
+			languages.emplace(language);
+
+	std::map<std::string, std::string> joined;
+	for (const auto& language: languages)
+	{
+		std::string text;
+		for (const auto& texts: parts)
+		{
+			if (!text.empty())
+				text += " ";
+			text += texts.contains(language) ? texts.at(language) : texts.at("english");
+		}
+		std::ranges::replace(text, '"', '\'');
+		joined[language] = text;
+	}
+	return joined;
+}
 } // namespace
 
 V3::Character::Character(const EU5::Character& character,
@@ -73,7 +116,27 @@ V3::Character::Character(const EU5::Character& character,
 
 	// traits
 	convertTraits(character, characterTraitMapper, asCommander);
+	addGratisTraits(character, characterTraitMapper);
 
+	// culture & religion
+	if (!character.getCulture().empty())
+	{
+		if (const auto& cultureMatch = cultureMapper
+				  .suspiciousCultureMatch(clayManager, cultureLoader, religionLoader, character.getCulture(), character.getReligion(), capitalStateName, tag);
+			 cultureMatch)
+			culture = *cultureMatch;
+	}
+	if (!character.getReligion().empty())
+	{
+		if (const auto& religionMatch = religionMapper.getV3Religion(character.getReligion()); religionMatch)
+			religion = *religionMatch;
+	}
+
+	// rest is up to country.
+}
+
+void V3::Character::addGratisTraits(const EU5::Character& character, const mappers::CharacterTraitMapper& characterTraitMapper)
+{
 	// are we dry and incompetent?
 	if (isCharacterDryAndIncompetent(character))
 	{
@@ -110,22 +173,6 @@ V3::Character::Character(const EU5::Character& character,
 			if (const auto& trait = characterTraitMapper.getGratisDisorder(seed); !trait.empty())
 				traits.emplace(trait);
 	}
-
-	// culture & religion
-	if (!character.getCulture().empty())
-	{
-		if (const auto& cultureMatch = cultureMapper
-				  .suspiciousCultureMatch(clayManager, cultureLoader, religionLoader, character.getCulture(), character.getReligion(), capitalStateName, tag);
-			 cultureMatch)
-			culture = *cultureMatch;
-	}
-	if (!character.getReligion().empty())
-	{
-		if (const auto& religionMatch = religionMapper.getV3Religion(character.getReligion()); religionMatch)
-			religion = *religionMatch;
-	}
-
-	// rest is up to country.
 }
 
 void V3::Character::convertName(const EU5::Character& character, const EU5::EU5LocalizationLoader& eu5LocLoader)
@@ -163,33 +210,8 @@ void V3::Character::addLocalization(const std::string& key, const EU5::EU5Locali
 	else if (key.contains('.'))
 	{
 		// Double names (name_paul.name_alvin) have no key of their own. We put them together from their parts, in each language.
-		std::vector<std::map<std::string, std::string>> parts;
-		std::set<std::string> languages = {"english"};
-		std::stringstream keyStream(key);
-		std::string part;
-		while (std::getline(keyStream, part, '.'))
-		{
-			if (part.empty() || part.ends_with("_language") || part.ends_with("_dialect"))
-				continue;
-			auto texts = eu5LocLoader.getTextInEachLanguage(part).value_or(std::map<std::string, std::string>{});
-			if (!texts.contains("english"))
-				texts["english"] = prettifyKey(part);
-			for (const auto& language: texts | std::views::keys)
-				languages.emplace(language);
-			parts.emplace_back(texts);
-		}
-		for (const auto& language: languages)
-		{
-			std::string text;
-			for (const auto& texts: parts)
-			{
-				if (!text.empty())
-					text += " ";
-				text += texts.contains(language) ? texts.at(language) : texts.at("english");
-			}
-			std::ranges::replace(text, '"', '\'');
+		for (const auto& [language, text]: joinNameParts(collectNameParts(key, eu5LocLoader)))
 			localizations[key][language] = text;
-		}
 	}
 	else
 		localizations[key]["english"] = prettifyKey(key);

@@ -120,6 +120,7 @@ class EconomyManager
 	[[nodiscard]] double calcIncome(const Country& country) const;
 	[[nodiscard]] double calcLevelCost(const Building& building, const Country& country) const; // GBP a week for one level.
 	[[nodiscard]] int getTrimPriority(const Building& building) const;								  // lower loses its levels first.
+	[[nodiscard]] std::pair<std::shared_ptr<Building>, std::shared_ptr<SubState>> findTrimVictim(const Country& country) const;
 
 	void establishBureaucracy(const Country& country,
 		 const std::map<std::string, Building>& countryBuildings,
@@ -129,6 +130,11 @@ class EconomyManager
 	void hardcodePorts(const Country& country,
 		 const std::map<std::string, Building>& countryBuildings,
 		 const std::map<std::string, std::tuple<int, double>>& estimatedPMs) const;
+	[[nodiscard]] std::string pickPortPM(const Country& country,
+		 Building& port,
+		 const SubState& subState,
+		 const std::map<std::string, std::tuple<int, double>>& estimatedPMs) const;
+	[[nodiscard]] std::vector<std::pair<double, std::shared_ptr<SubState>>> findSchools(const Country& country) const;
 	void integrateHardcodedBuildings(const Country& country,
 		 double defaultRatio,
 		 const std::map<std::string, std::tuple<int, double>>& estimatedPMs,
@@ -147,6 +153,16 @@ class EconomyManager
 		 const std::map<std::string, std::map<std::string, double>>& estimatedOwnershipFracs,
 		 double defaultRatio,
 		 MarketTracker& marketTracker) const;
+	[[nodiscard]] int runNegotiations(const std::shared_ptr<Country>& country,
+		 std::vector<std::shared_ptr<SubState>>& subStatesByBudget,
+		 const std::map<std::string, Law>& lawsMap,
+		 const std::map<std::string, mappers::CultureDef>& cultures,
+		 const std::map<std::string, mappers::ReligionDef>& religions,
+		 const std::map<std::string, std::tuple<int, double>>& estimatedPMs,
+		 const std::map<std::string, std::map<std::string, double>>& estimatedOwnershipFracs,
+		 const Vic3DefinesLoader& defines,
+		 MarketTracker& market) const;
+	[[nodiscard]] std::shared_ptr<Building> pickFavoriteBuilding(const SubState& subState, const Sector& biggestSector) const;
 	[[nodiscard]] static std::shared_ptr<Sector> getSectorWithMostBudget(const std::map<std::string, std::shared_ptr<Sector>>& sectors);
 	void buildBuilding(const std::shared_ptr<Building>& building,
 		 const std::shared_ptr<SubState>& subState,
@@ -165,6 +181,24 @@ class EconomyManager
 		 const std::map<std::string, double>& investorWeights,
 		 std::map<std::string, double>& investorIOUs);
 	[[nodiscard]] std::map<std::string, std::map<std::string, double>> estimateInvestorBuildings(const Country& country) const;
+	// One country's overlord and the rounding debts of apportioning, carried from building to building while its pops buy shares.
+	struct InvestmentLedger
+	{
+		std::string overlordTag;
+		std::string overlordCapital;
+		std::map<std::string, double> investorIOUs;
+		std::map<std::string, double> capitalIOUs;
+		std::map<std::string, double> overlordIOUs;
+	};
+	// Nothing for a building without ownership rules, else the levels invested.
+	[[nodiscard]] std::optional<int> investInBuilding(const Country& country, const SubState& subState, Building& building, InvestmentLedger& ledger) const;
+	[[nodiscard]] static int investInLevels(const Country& country,
+		 const SubState& subState,
+		 Building& building,
+		 const std::string& type,
+		 int levels,
+		 const OwnershipData& ownership,
+		 InvestmentLedger& ledger);
 
 	void loadTerrainModifierMatrices(const std::filesystem::path& filePath = "");
 	void loadStateTraits(const commonItems::ModFilesystem& modFS);

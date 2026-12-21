@@ -180,6 +180,21 @@ void V3::ClayManager::catalogueRegionNames()
 	for (const auto& [regionName, geographicRegion]: geographicRegions)
 		registerRegionName(geographicRegion->getShortKey(), regionName, getStateNames(geographicRegion->getStates()));
 
+	catalogueLegacyRegionNames();
+
+	// 6. And superregions, the strategic_regions files themselves.
+	for (const auto& [superRegionName, superRegion]: superRegions)
+	{
+		std::set<std::string> stateNames;
+		for (const auto& region: superRegion->getRegions() | std::views::values)
+			for (const auto& stateName: region->getStates() | std::views::keys)
+				stateNames.emplace(stateName);
+		registerRegionName(superRegionName, superRegionName, stateNames);
+	}
+}
+
+void V3::ClayManager::catalogueLegacyRegionNames()
+{
 	// 5. Legacy aliases. A configurable saying region_france (or just france) means the old strategic region, which now lives on as
 	// geographic_region_france_old. Failing that we take a same-named geographic region, and failing that a strategic region.
 	for (const auto& [regionName, geographicRegion]: geographicRegions)
@@ -199,16 +214,6 @@ void V3::ClayManager::catalogueRegionNames()
 		for (const auto& [regionName, region]: superRegion->getRegions())
 			if (const auto& base = stripPrefix(regionName, "region_"); base)
 				registerRegionName(*base, regionName, getStateNames(region->getStates()));
-
-	// 6. And superregions, the strategic_regions files themselves.
-	for (const auto& [superRegionName, superRegion]: superRegions)
-	{
-		std::set<std::string> stateNames;
-		for (const auto& region: superRegion->getRegions() | std::views::values)
-			for (const auto& stateName: region->getStates() | std::views::keys)
-				stateNames.emplace(stateName);
-		registerRegionName(superRegionName, superRegionName, stateNames);
-	}
 }
 
 void V3::ClayManager::registerRegionName(const std::string& name, const std::string& canonicalName, const std::set<std::string>& stateNames)
@@ -288,60 +293,12 @@ void V3::ClayManager::generateChunks(const mappers::ProvinceMapper& provinceMapp
 			continue;
 		auto chunk = std::make_shared<Chunk>();
 
-		// Sum the total weight of incoming locations. A location weighs as much as its people; one without people weighs nothing.
-		double totalWeight = 0;
-		for (const auto& eu5LocationName: *eu5LocationNames)
-			if (const auto sourceLocation = allLocations.find(eu5LocationName); sourceLocation != allLocations.end() && sourceLocation->second)
-				totalWeight += sourceLocation->second->getPopulation();
-
-		// If all incoming locations were wastelands, which is ok, sum is 0, and outgoing factors will also be 0,
-		// which is again ok as wastelands don't carry ANY data.
-		if (totalWeight == 0.0)
-			totalWeight = 1;
-
-		// Mark source locations for data transfer.
-		for (const auto& eu5LocationName: *eu5LocationNames)
-		{
-			if (const auto sourceLocation = allLocations.find(eu5LocationName); sourceLocation != allLocations.end() && sourceLocation->second)
-			{
-				const auto sourceWeight = sourceLocation->second->getPopulation();
-				chunk->addSourceProvinceData(*sourceLocation->second, sourceWeight / totalWeight);
-			}
-			else if (!provinceManager.getSeenLocations().contains(eu5LocationName))
-			{
-				// Locations the game knows of but the save carries no data for (lakes, impassables and such) are silently skipped.
-				// Whatever remains is an error, mismap, a renamed location or a location of a mod no longer present.
-				Log(LogLevel::Warning) << "Existing provinceMapper mapping for eu5 location " << eu5LocationName << " has no match in the save! Skipping.";
-			}
-			processedEU5Locations.emplace(eu5LocationName);
-		}
+		addChunkSourceLocations(*chunk, *eu5LocationNames, provinceManager, processedEU5Locations);
 		// If no viable sources survive, bail on this chunk.
 		if (chunk->getSourceProvinceData().empty())
 			continue;
 
-		// Shove all vic3 provinces into the chunk
-		for (const auto& v3provinceID: *v3provinceIDs)
-		{
-			if (processedV3IDs.contains(v3provinceID))
-				continue; // We already grabbed this province earlier in some other mapping. Skip.
-
-			if (!provincesToStates.contains(v3provinceID) || !provincesToStates.at(v3provinceID)->containsProvince(v3provinceID))
-			{
-				Log(LogLevel::Warning) << "Existing provinceMapper mapping for V3 province " << v3provinceID << " has no match in reality. Skipping.";
-				continue;
-			}
-			const auto& state = provincesToStates.at(v3provinceID);
-			const auto& v3Province = state->getProvince(v3provinceID);
-			if (!v3Province) // ID is known but it's not initialized? This is a problem, likely due to some corruption.
-			{
-				processedV3IDs.emplace(v3provinceID);
-				continue; // bail.
-			}
-			chunk->addProvince(std::pair(v3provinceID, v3Province));
-
-			// And file.
-			processedV3IDs.emplace(v3provinceID);
-		}
+		addChunkProvinces(*chunk, *v3provinceIDs, processedV3IDs);
 		// If we don't have a single target province, bail on this chunk.
 		if (chunk->getProvinces().empty())
 			continue;
@@ -350,6 +307,69 @@ void V3::ClayManager::generateChunks(const mappers::ProvinceMapper& provinceMapp
 		chunks.push_back(chunk);
 	}
 	Log(LogLevel::Info) << "<> Generated " << chunks.size() << " Clay Chunks.";
+}
+
+void V3::ClayManager::addChunkSourceLocations(Chunk& chunk,
+	 const std::vector<std::string>& eu5LocationNames,
+	 const EU5::ProvinceManager& provinceManager,
+	 std::set<std::string>& processedEU5Locations)
+{
+	const auto& allLocations = provinceManager.getAllLocations();
+
+	// Sum the total weight of incoming locations. A location weighs as much as its people; one without people weighs nothing.
+	double totalWeight = 0;
+	for (const auto& eu5LocationName: eu5LocationNames)
+		if (const auto sourceLocation = allLocations.find(eu5LocationName); sourceLocation != allLocations.end() && sourceLocation->second)
+			totalWeight += sourceLocation->second->getPopulation();
+
+	// If all incoming locations were wastelands, which is ok, sum is 0, and outgoing factors will also be 0,
+	// which is again ok as wastelands don't carry ANY data.
+	if (totalWeight == 0.0)
+		totalWeight = 1;
+
+	// Mark source locations for data transfer.
+	for (const auto& eu5LocationName: eu5LocationNames)
+	{
+		if (const auto sourceLocation = allLocations.find(eu5LocationName); sourceLocation != allLocations.end() && sourceLocation->second)
+		{
+			const auto sourceWeight = sourceLocation->second->getPopulation();
+			chunk.addSourceProvinceData(*sourceLocation->second, sourceWeight / totalWeight);
+		}
+		else if (!provinceManager.getSeenLocations().contains(eu5LocationName))
+		{
+			// Locations the game knows of but the save carries no data for (lakes, impassables and such) are silently skipped.
+			// Whatever remains is an error, mismap, a renamed location or a location of a mod no longer present.
+			Log(LogLevel::Warning) << "Existing provinceMapper mapping for eu5 location " << eu5LocationName << " has no match in the save! Skipping.";
+		}
+		processedEU5Locations.emplace(eu5LocationName);
+	}
+}
+
+void V3::ClayManager::addChunkProvinces(Chunk& chunk, const std::vector<std::string>& v3provinceIDs, std::set<std::string>& processedV3IDs) const
+{
+	// Shove all vic3 provinces into the chunk
+	for (const auto& v3provinceID: v3provinceIDs)
+	{
+		if (processedV3IDs.contains(v3provinceID))
+			continue; // We already grabbed this province earlier in some other mapping. Skip.
+
+		if (!provincesToStates.contains(v3provinceID) || !provincesToStates.at(v3provinceID)->containsProvince(v3provinceID))
+		{
+			Log(LogLevel::Warning) << "Existing provinceMapper mapping for V3 province " << v3provinceID << " has no match in reality. Skipping.";
+			continue;
+		}
+		const auto& state = provincesToStates.at(v3provinceID);
+		const auto& v3Province = state->getProvince(v3provinceID);
+		if (!v3Province) // ID is known but it's not initialized? This is a problem, likely due to some corruption.
+		{
+			processedV3IDs.emplace(v3provinceID);
+			continue; // bail.
+		}
+		chunk.addProvince(std::pair(v3provinceID, v3Province));
+
+		// And file.
+		processedV3IDs.emplace(v3provinceID);
+	}
 }
 
 void V3::ClayManager::unDisputeChunkOwnership(const SourceOwners& sourceCountries)
@@ -573,43 +593,59 @@ void V3::ClayManager::assignSubStateOwnership(const std::map<std::string, std::s
 			continue;
 		}
 
-		auto v3tag = countryMapper.getV3Tag(*eu5tag);
-		if (v3tag && countries.contains(*v3tag) && countries.at(*v3tag))
-		{
-			const auto& owner = countries.at(*v3tag);
-			substate->setOwner(owner);
-			owner->addSubState(substate);
-			filteredSubstates.push_back(substate);
-			substate->getHomeState()->addSubState(substate);
-		}
-		else
-		{
-			// We're ditching substates of countries we haven't imported. Unsure how that'd happen but ok.
-			Log(LogLevel::Warning) << "Substate belonging to EU5 " << *eu5tag << " hasn't been mapped over? Ditching.";
-		}
-
-		// Now for all *other* cores link to countries regardless of ownership, so we may create releasables and claims.
-		for (const auto& spData: substate->getSourceProvinceData() | std::views::keys)
-			for (const auto& core: spData.cores)
-			{
-				if (core == *eu5tag)
-					continue;
-				const auto& coreTag = countryMapper.getV3Tag(core);
-				if (!coreTag || !countries.contains(*coreTag) || !countries.at(*coreTag))
-				{
-					// country has been ditched by EU5World. All good.
-					continue;
-				}
-				const auto& coreOwner = countries.at(*coreTag);
-				coreOwner->addUnownedCoreSubState(substate);
-				substate->addClaim(*coreTag);
-			}
+		assignMappedOwner(substate, *eu5tag, countries, countryMapper, filteredSubstates);
+		linkOtherCores(substate, *eu5tag, countries, countryMapper);
 	}
 
 	substates.swap(filteredSubstates);
 
 	Log(LogLevel::Info) << "<> " << substates.size() << " substates assigned. " << filteredSubstates.size() - substates.size() << " substates ditched, "
 							  << unownedSubStates.size() << " of them unowned and parked.";
+}
+
+void V3::ClayManager::assignMappedOwner(const std::shared_ptr<SubState>& substate,
+	 const std::string& eu5tag,
+	 const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const mappers::CountryMapper& countryMapper,
+	 std::vector<std::shared_ptr<SubState>>& filteredSubstates)
+{
+	auto v3tag = countryMapper.getV3Tag(eu5tag);
+	if (v3tag && countries.contains(*v3tag) && countries.at(*v3tag))
+	{
+		const auto& owner = countries.at(*v3tag);
+		substate->setOwner(owner);
+		owner->addSubState(substate);
+		filteredSubstates.push_back(substate);
+		substate->getHomeState()->addSubState(substate);
+	}
+	else
+	{
+		// We're ditching substates of countries we haven't imported. Unsure how that'd happen but ok.
+		Log(LogLevel::Warning) << "Substate belonging to EU5 " << eu5tag << " hasn't been mapped over? Ditching.";
+	}
+}
+
+void V3::ClayManager::linkOtherCores(const std::shared_ptr<SubState>& substate,
+	 const std::string& eu5tag,
+	 const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const mappers::CountryMapper& countryMapper)
+{
+	// Now for all *other* cores link to countries regardless of ownership, so we may create releasables and claims.
+	for (const auto& spData: substate->getSourceProvinceData() | std::views::keys)
+		for (const auto& core: spData.cores)
+		{
+			if (core == eu5tag)
+				continue;
+			const auto& coreTag = countryMapper.getV3Tag(core);
+			if (!coreTag || !countries.contains(*coreTag) || !countries.at(*coreTag))
+			{
+				// country has been ditched by EU5World. All good.
+				continue;
+			}
+			const auto& coreOwner = countries.at(*coreTag);
+			coreOwner->addUnownedCoreSubState(substate);
+			substate->addClaim(*coreTag);
+		}
 }
 
 void V3::ClayManager::transferUnownedPeople()
@@ -630,25 +666,21 @@ void V3::ClayManager::transferUnownedPeople()
 		const auto& state = parkedSubState->getHomeState();
 		if (!state || parkedSubState->getProvinces().empty())
 			continue;
-		const auto parkedProvinceCount = static_cast<double>(parkedSubState->getProvinces().size());
-
-		for (const auto& subState: state->getSubStates())
-		{
-			// EU5 substates have their own people. Those that already took someone in may take more, from another parked substate.
-			if (!subState->isVanillaSubState() && subState->getSourceOwnerTag())
-				continue;
-
-			const auto overlap = std::ranges::count_if(subState->getProvinces() | std::views::keys, [&parkedSubState](const auto& provinceID) {
-				return parkedSubState->getProvinces().contains(provinceID);
-			});
-			if (overlap == 0)
-				continue;
-
-			// Same as splitting chunks: a share of people for a share of provinces.
-			people += takeInPeople(*parkedSubState, *subState, static_cast<double>(overlap) / parkedProvinceCount);
-		}
+		spreadParkedPeople(parkedSubState, people);
 	}
 
+	dropVanillaPeople(counter, emptyCounter);
+	for (const auto& state: states | std::views::values)
+		for (const auto& subState: state->getSubStates())
+			if (!subState->isVanillaSubState() && !subState->getSourceOwnerTag() && hasPeople(*subState))
+				++counter;
+
+	Log(LogLevel::Info) << "<> " << counter << " substates on EU5-unowned land took in " << people << "k EU5 people, " << emptyCounter
+							  << " found nobody there and keep their own.";
+}
+
+void V3::ClayManager::dropVanillaPeople(int& counter, int& emptyCounter) const
+{
 	// Those who took in anyone at all drop the people they brought along from vanilla or DW. Population generation will fill them up
 	// with EU5's people instead. Those who took in only empty land keep theirs.
 	for (const auto& subState: substates)
@@ -663,13 +695,27 @@ void V3::ClayManager::transferUnownedPeople()
 		else
 			++emptyCounter;
 	}
-	for (const auto& state: states | std::views::values)
-		for (const auto& subState: state->getSubStates())
-			if (!subState->isVanillaSubState() && !subState->getSourceOwnerTag() && hasPeople(*subState))
-				++counter;
+}
 
-	Log(LogLevel::Info) << "<> " << counter << " substates on EU5-unowned land took in " << people << "k EU5 people, " << emptyCounter
-							  << " found nobody there and keep their own.";
+void V3::ClayManager::spreadParkedPeople(const std::shared_ptr<SubState>& parkedSubState, double& people)
+{
+	const auto parkedProvinceCount = static_cast<double>(parkedSubState->getProvinces().size());
+
+	for (const auto& subState: parkedSubState->getHomeState()->getSubStates())
+	{
+		// EU5 substates have their own people. Those that already took someone in may take more, from another parked substate.
+		if (!subState->isVanillaSubState() && subState->getSourceOwnerTag())
+			continue;
+
+		const auto overlap = std::ranges::count_if(subState->getProvinces() | std::views::keys, [&parkedSubState](const auto& provinceID) {
+			return parkedSubState->getProvinces().contains(provinceID);
+		});
+		if (overlap == 0)
+			continue;
+
+		// Same as splitting chunks: a share of people for a share of provinces.
+		people += takeInPeople(*parkedSubState, *subState, static_cast<double>(overlap) / parkedProvinceCount);
+	}
 }
 
 double V3::ClayManager::takeInPeople(const SubState& parkedSubState, SubState& subState, const double share)
@@ -782,22 +828,11 @@ int V3::ClayManager::importVanillaSubStates(const std::string& stateName,
 		if (ownerTag.empty())
 			continue;
 
-		// Is the owner of use? Vanilla is only of use when it's natives, as vanilla's 1836 nations have no business in an EU5 world.
-		// Decentralized World is natives everywhere, but some of them sit on vanilla tags (SWE, HUN...) an EU5 country may have taken.
 		const auto& owner = politicalManager.getCountry(ownerTag);
-		if (!owner || owner->getSourceCountry())
-			continue;
-		if (!fromDW && !politicalManager.isTagVanillaDecentralized(ownerTag))
-			continue;
-		if (fromDW && !politicalManager.isTagDecentralized(ownerTag))
+		if (!isOwnerOfUse(owner, ownerTag, politicalManager, fromDW))
 			continue;
 
-		// Now we have a state we can work with. Not all of its provinces are available! Some may have gone to EU5 or an earlier entry.
-		const auto unassignedProvinces = homeState->getUnassignedProvinces();
-		ProvinceMap availableProvinces;
-		for (const auto& provinceID: subStateEntry.getProvinces())
-			if (unassignedProvinces.contains(provinceID))
-				availableProvinces.emplace(provinceID, unassignedProvinces.at(provinceID));
+		const auto availableProvinces = getAvailableProvinces(*homeState, subStateEntry.getProvinces());
 		// Anything to work with?
 		if (availableProvinces.empty())
 			continue;
@@ -834,6 +869,33 @@ int V3::ClayManager::importVanillaSubStates(const std::string& stateName,
 			homeState->addHomeland(homeland);
 
 	return counter;
+}
+
+bool V3::ClayManager::isOwnerOfUse(const std::shared_ptr<Country>& owner,
+	 const std::string& ownerTag,
+	 const PoliticalManager& politicalManager,
+	 const bool fromDW)
+{
+	// Is the owner of use? Vanilla is only of use when it's natives, as vanilla's 1836 nations have no business in an EU5 world.
+	// Decentralized World is natives everywhere, but some of them sit on vanilla tags (SWE, HUN...) an EU5 country may have taken.
+	if (!owner || owner->getSourceCountry())
+		return false;
+	if (!fromDW && !politicalManager.isTagVanillaDecentralized(ownerTag))
+		return false;
+	if (fromDW && !politicalManager.isTagDecentralized(ownerTag))
+		return false;
+	return true;
+}
+
+V3::ProvinceMap V3::ClayManager::getAvailableProvinces(const State& homeState, const std::set<std::string>& provinceIDs)
+{
+	// Now we have a state we can work with. Not all of its provinces are available! Some may have gone to EU5 or an earlier entry.
+	const auto unassignedProvinces = homeState.getUnassignedProvinces();
+	ProvinceMap availableProvinces;
+	for (const auto& provinceID: provinceIDs)
+		if (unassignedProvinces.contains(provinceID))
+			availableProvinces.emplace(provinceID, unassignedProvinces.at(provinceID));
+	return availableProvinces;
 }
 
 V3::SubStatePops V3::ClayManager::prepareInjectedSubStatePops(const std::shared_ptr<SubState>& subState,
@@ -915,21 +977,7 @@ void V3::ClayManager::squashAllSubStates(const PoliticalManager& politicalManage
 
 	for (const auto& [stateName, state]: states)
 	{
-		// sort the substates by tags.
-		TagSubStates tagSubStates;
-		for (const auto& subState: state->getSubStates())
-		{
-			if (!subState->getOwner())
-			{
-				// By now everyone should have an owner, decentralized countries included. One without can't be filed under a tag.
-				Log(LogLevel::Warning) << "Substate in " << stateName << " has no owner at squashing time! Ditching.";
-				continue;
-			}
-			const auto& tag = subState->getOwner()->getTag();
-			if (!tagSubStates.contains(tag))
-				tagSubStates.emplace(tag, std::vector<std::shared_ptr<SubState>>{});
-			tagSubStates.at(tag).emplace_back(subState);
-		}
+		const auto tagSubStates = sortSubStatesByOwner(stateName, *state);
 
 		// and squash.
 		for (const auto& [tag, subStates]: tagSubStates)
@@ -967,6 +1015,26 @@ void V3::ClayManager::squashAllSubStates(const PoliticalManager& politicalManage
 	substates.swap(newSubStates);
 
 	Log(LogLevel::Info) << "<> Substates squashed, " << substates.size() << " remain, " << subCount - substates.size() << " ditched.";
+}
+
+V3::TagSubStates V3::ClayManager::sortSubStatesByOwner(const std::string& stateName, const State& state)
+{
+	// sort the substates by tags.
+	TagSubStates tagSubStates;
+	for (const auto& subState: state.getSubStates())
+	{
+		if (!subState->getOwner())
+		{
+			// By now everyone should have an owner, decentralized countries included. One without can't be filed under a tag.
+			Log(LogLevel::Warning) << "Substate in " << stateName << " has no owner at squashing time! Ditching.";
+			continue;
+		}
+		const auto& tag = subState->getOwner()->getTag();
+		if (!tagSubStates.contains(tag))
+			tagSubStates.emplace(tag, std::vector<std::shared_ptr<SubState>>{});
+		tagSubStates.at(tag).emplace_back(subState);
+	}
+	return tagSubStates;
 }
 
 std::shared_ptr<V3::SubState> V3::ClayManager::squashSubStates(const std::vector<std::shared_ptr<SubState>>& subStates)
@@ -1162,22 +1230,7 @@ void V3::ClayManager::designatePortSites(const std::map<std::string, std::shared
 
 		for (const auto& landmass: getLandmasses(country->getSubStates()))
 		{
-			std::shared_ptr<SubState> site;
-			for (const auto& subState: landmass)
-			{
-				if (!subState->isCoastal() || !subState->getVanillaBuildingElements().empty())
-					continue; // vanilla imports bring their own buildings.
-				++coastalCounter;
-				if (subState->isCapital())
-				{
-					site = subState; // capital first.
-					continue;
-				}
-				if (site && site->isCapital())
-					continue;
-				if (!site || subState->getSubStatePops().getPopCount() > site->getSubStatePops().getPopCount())
-					site = subState; // otherwise the most populous coastal substate.
-			}
+			const auto site = pickPortSite(landmass, coastalCounter);
 			if (site)
 			{
 				site->setPortSite();
@@ -1187,6 +1240,27 @@ void V3::ClayManager::designatePortSites(const std::map<std::string, std::shared
 	}
 
 	Log(LogLevel::Info) << "<> " << counter << " port sites designated, where a port in every coastal substate would make " << coastalCounter << ".";
+}
+
+std::shared_ptr<V3::SubState> V3::ClayManager::pickPortSite(const std::vector<std::shared_ptr<SubState>>& landmass, int& coastalCounter)
+{
+	std::shared_ptr<SubState> site;
+	for (const auto& subState: landmass)
+	{
+		if (!subState->isCoastal() || !subState->getVanillaBuildingElements().empty())
+			continue; // vanilla imports bring their own buildings.
+		++coastalCounter;
+		if (subState->isCapital())
+		{
+			site = subState; // capital first.
+			continue;
+		}
+		if (site && site->isCapital())
+			continue;
+		if (!site || subState->getSubStatePops().getPopCount() > site->getSubStatePops().getPopCount())
+			site = subState; // otherwise the most populous coastal substate.
+	}
+	return site;
 }
 
 void V3::ClayManager::shareHarbors(const std::map<std::string, std::shared_ptr<Country>>& countries) const
@@ -1250,31 +1324,38 @@ bool V3::ClayManager::takeHarborFromNeighbor(const std::vector<std::shared_ptr<S
 		{
 			if (neighbor == subState || neighbor->getOwner() == subState->getOwner() || neighbor->isTreatyPort())
 				continue;
-			std::vector<std::string> harbors;
-			for (const auto& provinceID: neighbor->getProvinces() | std::views::keys)
-				if (harborLoader.getHarborProvinces().contains(provinceID))
-					harbors.emplace_back(provinceID);
-			if (harbors.size() < 2)
-				continue; // They keep theirs.
-
-			for (const auto& harbor: harbors)
-			{
-				// Only one that borders our land, or we'd make an exclave.
-				if (std::ranges::none_of(getProvinceNeighbors(harbor), [&ourProvinces](const auto& provinceID) {
-						 return ourProvinces.contains(provinceID);
-					 }))
-					continue;
-				auto theirProvinces = neighbor->getProvinces();
-				auto ourNewProvinces = subState->getProvinces();
-				ourNewProvinces.emplace(harbor, theirProvinces.at(harbor));
-				theirProvinces.erase(harbor);
-				neighbor->setProvinces(theirProvinces);
-				subState->setProvinces(ourNewProvinces);
-				Log(LogLevel::Debug) << subState->getOwnerTag().value_or("nobody") << " takes harbor " << harbor << " in " << subState->getHomeStateName()
-											<< " from " << neighbor->getOwnerTag().value_or("nobody") << ".";
+			if (takeHarborFrom(*subState, *neighbor, ourProvinces))
 				return true;
-			}
 		}
+	}
+	return false;
+}
+
+bool V3::ClayManager::takeHarborFrom(SubState& subState, SubState& neighbor, const std::set<std::string>& ourProvinces) const
+{
+	std::vector<std::string> harbors;
+	for (const auto& provinceID: neighbor.getProvinces() | std::views::keys)
+		if (harborLoader.getHarborProvinces().contains(provinceID))
+			harbors.emplace_back(provinceID);
+	if (harbors.size() < 2)
+		return false; // They keep theirs.
+
+	for (const auto& harbor: harbors)
+	{
+		// Only one that borders our land, or we'd make an exclave.
+		if (std::ranges::none_of(getProvinceNeighbors(harbor), [&ourProvinces](const auto& provinceID) {
+				 return ourProvinces.contains(provinceID);
+			 }))
+			continue;
+		auto theirProvinces = neighbor.getProvinces();
+		auto ourNewProvinces = subState.getProvinces();
+		ourNewProvinces.emplace(harbor, theirProvinces.at(harbor));
+		theirProvinces.erase(harbor);
+		neighbor.setProvinces(theirProvinces);
+		subState.setProvinces(ourNewProvinces);
+		Log(LogLevel::Debug) << subState.getOwnerTag().value_or("nobody") << " takes harbor " << harbor << " in " << subState.getHomeStateName() << " from "
+									<< neighbor.getOwnerTag().value_or("nobody") << ".";
+		return true;
 	}
 	return false;
 }

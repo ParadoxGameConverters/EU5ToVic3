@@ -6,6 +6,7 @@
 namespace EU5
 {
 class DefaultMapParser;
+class Country;
 class CountryManager;
 class CultureManager;
 class ReligionManager;
@@ -34,6 +35,9 @@ class ProvinceManager: commonItems::parser
   private:
 	void registerKeys();
 	void parseLocation(const std::string& numberString, std::istream& theStream);
+	// A pop without a culture (religion) takes its location's, then its owner's, and failing that, noculture (noreligion). True if it had to.
+	static bool patchPopCulture(Pop& pop, const Location& location, const std::shared_ptr<Country>& owner);
+	static bool patchPopReligion(Pop& pop, const Location& location, const std::shared_ptr<Country>& owner);
 
 	std::map<std::string, std::shared_ptr<Location>> seenLocations;
 	std::map<int, std::shared_ptr<Location>> seenLocationsByID; // Same as above, keyed by ID. Save refers to locations by ID only.

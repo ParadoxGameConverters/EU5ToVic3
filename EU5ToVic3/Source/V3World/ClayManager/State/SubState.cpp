@@ -382,6 +382,32 @@ bool V3::SubState::isBuildingValid(const Building& building,
 	 const std::map<std::string, Tech>& techMap,
 	 const std::map<std::string, StateModifier>& traitMap) const
 {
+	if (!canSupportBuilding(building))
+	{
+		return false;
+	}
+	if (!canConstructBuilding(building))
+	{
+		return false;
+	}
+	// Unincorporated states shouldn't build any heavy industry.
+	if (!isIncorporated() && building.getBuildingGroup() == "bg_heavy_industry")
+	{
+		return false;
+	}
+	if (!hasRGO(building, buildingGroups))
+	{
+		return false;
+	}
+	if (!hasCapacity(building, buildingGroups, lawsMap, techMap, traitMap))
+	{
+		return false;
+	}
+	return true;
+}
+
+bool V3::SubState::canSupportBuilding(const Building& building) const
+{
 	// Government Admin is a special case, we're not building it.
 	if (building.getName() == "building_government_administration" || building.getName() == "building_port")
 	{
@@ -401,6 +427,11 @@ bool V3::SubState::isBuildingValid(const Building& building,
 	{
 		return false;
 	}
+	return true;
+}
+
+bool V3::SubState::canConstructBuilding(const Building& building) const
+{
 	if (!building.isBuildable())
 	{
 		return false;
@@ -417,19 +448,6 @@ bool V3::SubState::isBuildingValid(const Building& building,
 	}
 	// Important, can't build a building if we have no CP to build it. This is what ends the loop.
 	if (building.getConstructionCost() > CPBudget)
-	{
-		return false;
-	}
-	// Unincorporated states shouldn't build any heavy industry.
-	if (!isIncorporated() && building.getBuildingGroup() == "bg_heavy_industry")
-	{
-		return false;
-	}
-	if (!hasRGO(building, buildingGroups))
-	{
-		return false;
-	}
-	if (!hasCapacity(building, buildingGroups, lawsMap, techMap, traitMap))
 	{
 		return false;
 	}
@@ -635,15 +653,8 @@ std::pair<std::string, std::string> V3::SubState::getOwnerDemographics() const
 	return toReturn;
 }
 
-std::vector<EU5::Pop> V3::SubState::sterilizeSourcePops(const SourceProvinceData& sourceData,
-	 const std::string& defaultCulture,
-	 const std::string& defaultReligion,
-	 DemographicFixes& fixes) const
+std::pair<std::optional<std::string>, std::optional<std::string>> V3::SubState::getLocationDemographics(const SourceProvinceData& sourceData)
 {
-	// Every pop that comes in is suspect. Sizes must be sane, cultures and religions must look like something a game could use.
-	// When they don't, we go fishing for a replacement: first among the location's other pops, then the owner, then the default
-	// we were given (usually whatever vanilla has in this state).
-
 	std::map<std::string, double> cultureCensus;
 	std::map<std::string, double> religionCensus;
 	for (const auto& pop: sourceData.pops)
@@ -655,8 +666,19 @@ std::vector<EU5::Pop> V3::SubState::sterilizeSourcePops(const SourceProvinceData
 		if (isValidDemographicToken(pop.getReligion()))
 			religionCensus[pop.getReligion()] += pop.getSize();
 	}
-	const auto locationCulture = getDominantToken(cultureCensus);
-	const auto locationReligion = getDominantToken(religionCensus);
+	return {getDominantToken(cultureCensus), getDominantToken(religionCensus)};
+}
+
+std::vector<EU5::Pop> V3::SubState::sterilizeSourcePops(const SourceProvinceData& sourceData,
+	 const std::string& defaultCulture,
+	 const std::string& defaultReligion,
+	 DemographicFixes& fixes) const
+{
+	// Every pop that comes in is suspect. Sizes must be sane, cultures and religions must look like something a game could use.
+	// When they don't, we go fishing for a replacement: first among the location's other pops, then the owner, then the default
+	// we were given (usually whatever vanilla has in this state).
+
+	const auto [locationCulture, locationReligion] = getLocationDemographics(sourceData);
 	const auto& [ownerCulture, ownerReligion] = getOwnerDemographics();
 
 	std::vector<EU5::Pop> sterilizedPops;

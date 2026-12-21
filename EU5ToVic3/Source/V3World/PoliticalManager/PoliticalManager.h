@@ -76,6 +76,7 @@ namespace mappers
 class CountryMapper;
 class CultureMapper;
 class ReligionMapper;
+struct CultureDef;
 } // namespace mappers
 namespace V3
 {
@@ -218,7 +219,44 @@ class PoliticalManager
 	[[nodiscard]] static bool bordersDecentralizedLands(const Country& country,
 		 const ClayManager& clayManager,
 		 const std::set<std::string>& decentralizedProvinces);
+	// What convertDiplomacy dropped and why, for its summary.
+	struct DiplomacyTally
+	{
+		int doubleSubjects = 0;
+		int landlessAgreements = 0;
+		int decentralizedAgreements = 0;
+		int skippedArticles = 0;
+		std::set<std::string> unknownTypes;
+	};
+	struct AgreementParties
+	{
+		std::string tag1;
+		std::string tag2;
+		std::shared_ptr<Country> country1;
+		std::shared_ptr<Country> country2;
+	};
+	[[nodiscard]] std::optional<AgreementParties> getAgreementParties(const EU5::Agreement& agreement, DiplomacyTally& tally) const;
+	void transcribeAgreement(const EU5::Agreement& agreement, const date& conversionDate, DiplomacyTally& tally);
+	[[nodiscard]] bool bindSubject(const EU5::Agreement& agreement, const AgreementParties& parties, Agreement& newAgreement) const;
+	void logDiplomacyTally(const DiplomacyTally& tally) const;
 	[[nodiscard]] bool addTreatyArticle(const Agreement& agreement);
+	struct BlocChains
+	{
+		std::map<std::string, std::set<std::string>> ownerSubjects; // owner -> its own subjects
+		std::map<std::string, std::string> subjectOwner;				// subject -> owner
+		std::map<std::string, date> startDates;							// owner -> when it got its first subject
+	};
+	[[nodiscard]] BlocChains collectBlocChains() const;
+	[[nodiscard]] static std::map<std::string, std::set<std::string>> mergeBlocChains(BlocChains& chains);
+	[[nodiscard]] std::optional<PowerBloc> formPowerBloc(const std::string& overlord, const std::set<std::string>& subjects, const BlocChains& chains) const;
+	[[nodiscard]] bool leaveIsolationismTogether(Country& owner, const std::set<std::string>& subjects) const;
+	[[nodiscard]] std::pair<std::string, std::set<std::string>> gatherHREMembers() const; // emperor, members
+	void nameHREBloc(PowerBloc& bloc, const std::map<std::string, std::string>& HRELocalizations) const;
+	[[nodiscard]] bool fitMajorFormable(const std::string& tag,
+		 MajorFormablesEntry& formable,
+		 const ClayManager& clayManager,
+		 const std::map<std::string, mappers::CultureDef>& cultureDefs) const;
+	[[nodiscard]] std::vector<std::pair<std::string, std::shared_ptr<Country>>> getReplaceableColonies() const;
 	[[nodiscard]] bool isEU5CountryConvertedAndLanded(const std::string& eu5Tag) const;
 	[[nodiscard]] std::map<std::string, std::string> getSubjectTypeBySubject() const;
 	[[nodiscard]] std::optional<std::string> getWarringTag(const std::string& eu5Tag) const;

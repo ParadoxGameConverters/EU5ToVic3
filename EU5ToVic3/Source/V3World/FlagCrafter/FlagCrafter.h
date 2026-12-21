@@ -86,11 +86,29 @@ class FlagCrafter
 		 const EU5::FlagDefinitionLoader& flagDefinitionLoader,
 		 const commonItems::Color::Factory& eu5ColorFactory,
 		 const EU5::CoAContext& baseContext);
+	void addCraftedVariants(const std::shared_ptr<Country>& country, const std::string& coaKey);
 	void craftCustomFlag(const std::shared_ptr<Country>& country);
+	void paintCustomCoA(CoatOfArms& coa, unsigned int index);
 	// EU5's colonies use their own flag with their overlord's in the canton. Returns how many got one.
 	int addOverlordCantons(const std::map<std::string, std::shared_ptr<Country>>& countries, const std::vector<std::shared_ptr<Country>>& colonies);
 	void reportTextures() const;
 	[[nodiscard]] std::optional<std::string> craftVariant(FLAGTYPE flagType, const std::string& baseCoAKey);
+	// The base coat's main charge centered and in its colors, and if it's textured.
+	[[nodiscard]] static std::pair<std::optional<Emblem>, bool> getVariantCharge(const CoatOfArms& base, const std::string& color1, const std::string& color2);
+	void craftRepublicVariant(CoatOfArms& variant,
+		 const std::optional<Emblem>& charge,
+		 bool texturedCharge,
+		 const std::string& baseCoAKey,
+		 const std::string& color1,
+		 const std::string& color2,
+		 const std::string& color3) const;
+	void craftCommunistVariant(CoatOfArms& variant, std::optional<Emblem>& charge, bool texturedCharge, const std::string& red, const std::string& yellow) const;
+	void craftFascistVariant(CoatOfArms& variant,
+		 std::optional<Emblem>& charge,
+		 bool texturedCharge,
+		 const std::string& color1,
+		 const std::string& white,
+		 const std::string& black) const;
 	[[nodiscard]] static std::optional<std::pair<Emblem, bool>> getMainCharge(const CoatOfArms& coa); // the charge, and if it's textured
 	[[nodiscard]] static std::string namedColor(const std::string& name, const commonItems::Color& fallback);
 	[[nodiscard]] static std::string getBaseColor(const CoatOfArms& base, const std::string& colorKey, const std::string& fallback);
@@ -113,6 +131,12 @@ class FlagCrafter
 		 const std::string& eu5Key,
 		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
 		 const commonItems::Color::Factory& eu5ColorFactory);
+	[[nodiscard]] std::string translatePattern(const std::string& eu5Pattern, const std::string& eu5Key);
+	void translateSubs(const EU5::CoatOfArms& eu5CoA,
+		 const std::string& eu5Key,
+		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
+		 const commonItems::Color::Factory& eu5ColorFactory,
+		 CoatOfArms& coa);
 	void translateEmblem(const EU5::Emblem& eu5Emblem,
 		 const std::string& folder,
 		 const std::string& eu5Key,
