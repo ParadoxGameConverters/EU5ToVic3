@@ -11,6 +11,7 @@ class CoastalMapper: commonItems::parser
 	CoastalMapper() = default;
 	void loadAdjacencies(const std::filesystem::path& filePath);
 	void loadAdjacencies(std::istream& theStream);
+	void addAdjacencies(const std::map<std::string, std::set<std::string>>& moreAdjacencies);
 
 	[[nodiscard]] std::set<std::string> getAdjacencies(const std::string& province) const;
 

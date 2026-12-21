@@ -28,6 +28,12 @@ void mappers::CoastalMapper::registerKeys()
 	});
 }
 
+void mappers::CoastalMapper::addAdjacencies(const std::map<std::string, std::set<std::string>>& moreAdjacencies)
+{
+	for (const auto& [location, neighbors]: moreAdjacencies)
+		adjacencies[location].insert(neighbors.begin(), neighbors.end());
+}
+
 std::set<std::string> mappers::CoastalMapper::getAdjacencies(const std::string& province) const
 {
 	if (adjacencies.contains(province))

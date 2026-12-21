@@ -119,6 +119,7 @@ EU5::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 		colonialCleanupMapper.loadColonialCleanup("configurables/colonial_cleanup.txt");
 		mappers::CoastalMapper locationAdjacencies;
 		locationAdjacencies.loadAdjacencies("configurables/location_adjacencies.txt");
+		locationAdjacencies.addAdjacencies(defaultMapParser.getCrossings()); // The file knows only what touches on the map, not the straits.
 		countryManager.cleanUpColonies(colonialCleanupMapper,
 			 regionManager,
 			 provinceManager,
