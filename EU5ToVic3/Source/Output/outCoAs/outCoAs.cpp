@@ -1,7 +1,6 @@
 #include "outCoAs.h"
 #include "CommonFunctions.h"
 #include "Log.h"
-#include "OSCompatibilityLayer.h"
 #include <fstream>
 
 namespace
@@ -94,14 +93,6 @@ void OUT::exportCoAs(const std::filesystem::path& outputName, const std::map<std
 	outCoatsOfArms(output, coatsOfArms);
 	output.close();
 	Log(LogLevel::Info) << "<< " << coatsOfArms.size() << " coats of arms written.";
-
-	// Decentralized World's tribes bring their own.
-	const std::filesystem::path dwCoAs = "configurables/decentralized_world/common/coat_of_arms/coat_of_arms";
-	if (commonItems::DoesFolderExist(dwCoAs))
-		for (const auto& file: commonItems::GetAllFilesInFolder(dwCoAs))
-			std::filesystem::copy_file(dwCoAs / file,
-				 "output" / outputName / "common/coat_of_arms/coat_of_arms" / file,
-				 std::filesystem::copy_options::overwrite_existing);
 }
 
 void OUT::exportEU5Textures(const std::filesystem::path& outputName, const std::map<std::string, std::map<std::string, std::filesystem::path>>& textures)
