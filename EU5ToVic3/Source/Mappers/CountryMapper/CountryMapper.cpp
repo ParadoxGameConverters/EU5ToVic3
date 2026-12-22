@@ -119,7 +119,7 @@ std::string mappers::CountryMapper::mapToTag(const std::string& eu5Tag, const st
 	std::string newTag;
 	if (v3Tag)
 	{
-		if (tagIsAlreadyAssigned(*v3Tag)) // it it taken already?
+		if (tagIsAlreadyAssigned(*v3Tag)) // is it taken already?
 			newTag = generateNewTag();
 		else if (reservedV3Tags.contains(*v3Tag)) // Decentralized World owns it, or vanilla keeps it for dynamic countries.
 		{
