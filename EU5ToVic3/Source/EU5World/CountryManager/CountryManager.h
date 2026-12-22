@@ -94,6 +94,10 @@ class CountryManager: commonItems::parser
 	void filterDeadNations(Configuration::DEADCORES removeType, const ProvinceManager& provinceManager);
 
   private:
+	[[nodiscard]] static std::string resolveReferences(const std::string& text,
+		 const std::string& language,
+		 const std::string& base,
+		 const EU5LocalizationLoader& localizationLoader);
 	void registerKeys();
 	void assignTags();
 	// Rulers, heirs and consorts.

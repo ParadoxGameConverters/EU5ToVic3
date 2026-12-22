@@ -37,6 +37,7 @@ void EU5::Country::registerKeys()
 		nameKey = theName.getNameKey();
 		adjectiveKey = theName.getAdjectiveKey();
 		playerGivenName = theName.getPlayerGivenName();
+		nameBase = theName.getBase();
 	});
 	registerKeyword("flag", [this](std::istream& theStream) {
 		flagKey = commonItems::getString(theStream);

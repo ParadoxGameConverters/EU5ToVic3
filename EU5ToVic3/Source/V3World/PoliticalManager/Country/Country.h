@@ -154,6 +154,7 @@ class Country: commonItems::parser
 	void setSourceCountry(const std::shared_ptr<EU5::Country>& theCountry) { sourceCountry = theCountry; }
 	void setReligion(const std::string& religion) { processedData.religion = religion; }
 	void addCulture(const std::string& culture) { processedData.cultures.emplace(culture); }
+	void findCapitalAmongHomelands(const ClayManager& clayManager); // once homelands are known
 
 	void convertFromEU5Country(const ClayManager& clayManager,
 		 mappers::CultureMapper& cultureMapper,
@@ -310,6 +311,7 @@ class Country: commonItems::parser
 	void convertLocalizations(const EU5::Country& eu5Country);
 	static void sanitize(std::string& text);
 	void convertCapital(const ClayManager& clayManager);
+	void electRuler(Character& ruler) const;
 	[[nodiscard]] bool ownsState(const std::string& stateName) const;
 	void convertReligion(const mappers::ReligionMapper& religionMapper);
 	void convertCulture(const ClayManager& clayManager,

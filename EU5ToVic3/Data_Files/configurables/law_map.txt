@@ -8,6 +8,8 @@
 #	privileges = { ... }	EU5 estate privileges (in_game/common/estate_privileges)
 #	values = { ... }		EU5 societal value leanings. A societal value that leans 30 or more to one side gives that side's name:
 #							serfdom_vs_free_subjects = -60 is "serfdom", centralization_vs_decentralization = 85 is "decentralization".
+#	requires_gov = { ... }	The only EU5 government types the law is for, whatever else votes for it: a monarchy leaning to
+#							liberalism is still no republic.
 #	old_world_only = yes	The law is only for countries with their capital in the old world that aren't colonies, as the game wants for
 #							peasant proprietorship.
 # What the game's is_visible and can_enact ask for, so Vic3 doesn't swap the law out at game start:
@@ -57,6 +59,7 @@ lawgroup_governance_principles = {
 		gov = { republic }
 	}
 	law_parliamentary_republic = {
+		requires_gov = { republic }
 		policies = { frequent_elections }
 		values = { liberalism }
 	}

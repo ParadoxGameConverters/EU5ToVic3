@@ -135,6 +135,7 @@
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest_main.cc" />
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp" />
     <ClCompile Include="HelperTests\ScriptValueTests.cpp" />
+    <ClCompile Include="HelperTests\LocKeyRegistryTests.cpp" />
     <ClCompile Include="HelperTests\SortMapTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\ModLoaderTests\ModNamesTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\DefaultMapParserTests\DefaultMapParserTests.cpp" />

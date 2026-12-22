@@ -2,11 +2,13 @@
 #include "CharacterTraitMapper/CharacterTraitMapper.h"
 #include "ClayManager/ClayManager.h"
 #include "CommonFunctions.h"
+#include "CountryManager/EU5Country.h"
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMapper/CultureMapper.h"
 #include "LocalizationLoader/EU5LocalizationLoader.h"
 #include "Output/outCharacters/outCharacters.h"
 #include "PoliticalManager/Country/Character.h"
+#include "PoliticalManager/Country/Country.h"
 #include "ReligionLoader/ReligionLoader.h"
 #include "ReligionMapper/ReligionMapper.h"
 #include "gtest/gtest.h"
@@ -87,6 +89,46 @@ TEST(V3World_CharacterTests, EU5RulerBecomesAVic3Character)
 	EXPECT_EQ(date("1316.5.1"), character.birthDate);
 	EXPECT_FALSE(character.female);
 	EXPECT_THAT(character.traits, testing::UnorderedElementsAre("charismatic", "sickly", "basic_artillery_commander", "basic_political_operator"));
+}
+
+TEST(V3World_CharacterTests, ElectedRulersLeadTheirInterestGroup)
+{
+	// Vic3 1.15 at start: "The ruler of Bolivia is scripted to be Celestine Dax but that character does not lead the interest group of
+	// Industrialists that they belong to, which is required under Presidential Elective", and under Parliamentary Elective the ruler
+	// "should actually be" the leader of the strongest governing group.
+	auto world = prepWorld();
+	const auto rulerFor = [&world](const std::string& governance) {
+		std::stringstream input("first_name = name_magnus adm = 5 dip = 5 mil = 5 birth_date = 1316.5.1");
+		const auto eu5Country = std::make_shared<EU5::Country>();
+		eu5Country->setRuler(std::make_shared<EU5::Character>(input, 12));
+		V3::Country country;
+		country.setSourceCountry(eu5Country);
+		V3::ProcessedData data;
+		data.laws = {governance};
+		data.ideaEffect.rulingInterestGroups = {"ig_industrialists"};
+		country.setProcessedData(data);
+		country.convertCharacters(world.traitMapper,
+			 0,
+			 world.clayManager,
+			 world.cultureMapper,
+			 world.religionMapper,
+			 world.cultureLoader,
+			 world.religionLoader,
+			 world.locLoader,
+			 date("1828.4.7"));
+		return country.getProcessedData().characters.at(0);
+	};
+
+	const auto king = rulerFor("law_monarchy");
+	EXPECT_TRUE(king.ruler);
+	EXPECT_FALSE(king.igLeader);
+	const auto president = rulerFor("law_presidential_republic");
+	EXPECT_TRUE(president.ruler);
+	EXPECT_TRUE(president.igLeader);
+	EXPECT_EQ("ig_industrialists", president.interestGroup);
+	const auto candidate = rulerFor("law_parliamentary_republic"); // the game seats whoever leads the strongest governing group
+	EXPECT_FALSE(candidate.ruler);
+	EXPECT_TRUE(candidate.igLeader);
 }
 
 TEST(V3World_CharacterTests, StartingIn1836ShiftsBirthdaysToKeepAges)
@@ -172,6 +214,7 @@ TEST(V3World_CharacterTests, CharactersAreWritten)
 	character.firstName = "name_magnus";
 	character.lastName = "bjalbo_atten_dynasty";
 	character.ruler = true;
+	character.igLeader = true;
 	character.married = true;
 	character.interestGroup = "ig_landowners";
 	character.culture = "swedish";
@@ -187,6 +230,7 @@ TEST(V3World_CharacterTests, CharactersAreWritten)
 	expected << "\t\t\tfirst_name = name_magnus\n";
 	expected << "\t\t\tlast_name = bjalbo_atten_dynasty\n";
 	expected << "\t\t\truler = yes\n";
+	expected << "\t\t\tig_leader = yes\n";
 	expected << "\t\t\tinterest_group = ig_landowners\n";
 	expected << "\t\t\tculture = cu:swedish\n";
 	expected << "\t\t\treligion = rel:catholic\n";

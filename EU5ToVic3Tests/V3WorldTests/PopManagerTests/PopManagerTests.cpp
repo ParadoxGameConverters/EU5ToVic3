@@ -422,3 +422,30 @@ TEST(V3World_PopManagerTests, slavesGoFreeWhereSlaveryIsBanned)
 	EXPECT_EQ(V3::Pop("culture4", "catholic", "", 0), land1[2]); // free, the game will find them work.
 	EXPECT_EQ(1000, land1[2].getSize());
 }
+
+TEST(V3World_PopManagerTests, saveSubstatesWhoseEU5PeopleComeToNobodyKeepTheirImportedPeople)
+{
+	// LAND4 is all loc09's, and loc09 has less than one EU5 person left, which makes no Vic3 pop at all (Za'gya in an 1828 save has
+	// 0.001 thousand, split between five Vic3 provinces). Had the substate come with people of its own from vanilla or DW, it keeps
+	// them, instead of a share of vanilla's state population.
+	auto provinceManager = prepLocations();
+	provinceManager.getAllLocations().at("loc09_land")->setPops({EU5::Pop("peasants", "culture3", "anglican", 0.0004)});
+	auto [popManager, politicalManager, clayManager] = prepPopManager(provinceManager);
+	const auto& subState = clayManager.getStates().at("STATE_TEST_LAND4")->getSubStates()[0];
+	V3::SubStatePops imported;
+	imported.addPop(V3::Pop("swedish", "", "", 700));
+	subState->setSubStatePops(imported);
+	subState->setAsideImportedPops();
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	popManager.generatePops(clayManager, Configuration::POPULATION::Save, 1.0);
+	std::cout.rdbuf(cout_buffer);
+
+	const auto& land4 = getStatePops(clayManager, "STATE_TEST_LAND4");
+	ASSERT_EQ(1, land4.size());
+	EXPECT_EQ(V3::Pop("swedish", "", "", 0), land4[0]);
+	EXPECT_EQ(700, land4[0].getSize());
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("has no EU5 people")));
+}

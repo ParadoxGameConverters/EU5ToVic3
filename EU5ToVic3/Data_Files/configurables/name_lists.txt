@@ -3726,7 +3726,7 @@ name_list_polish = {
 		dyn_pl_Bratkowski dyn_pl_Broda dyn_pl_Brodnicki dyn_pl_Brodowski dyn_pl_Brodzinski
 		dyn_pl_Brodzki dyn_pl_Broniewski dyn_pl_Bronikowski dyn_pl_Broniszewski
 		dyn_pl_Bronowski dyn_pl_Bronski dyn_pl_Brozda dyn_pl_Brozyna dyn_pl_Brudzinski
-		dyn_pl_Brus dyn_pl_Brzechwa dyn_pl_Brzezicki dyn_pl_Brzezinski dyn_pl_Brzozowski
+		dyn_pl_Brus dyn_pl_Brzechwa_ dyn_pl_Brzezicki dyn_pl_Brzezinski dyn_pl_Brzozowski
 		dyn_pl_Brzyski dyn_pl_Buczkowski dyn_pl_Buczynski dyn_pl_Budny dyn_pl_Budzinski
 		dyn_pl_Budzynski dyn_pl_Bugaj dyn_pl_Bugajski dyn_pl_Bujak dyn_pl_Bujwid
 		dyn_pl_Bukowski dyn_pl_Burski dyn_pl_Burzynski dyn_pl_Butkiewicz dyn_pl_Buzek
@@ -20133,7 +20133,7 @@ name_list_swedish = {
 		dyn_sv_Boustedt dyn_sv_Bovin dyn_sv_Brahe dyn_sv_Brannstrom dyn_sv_Brask
 		dyn_sv_Brate dyn_sv_Bratt dyn_sv_Brattstrom dyn_sv_Brink dyn_sv_Brodd
 		dyn_sv_Brorsson dyn_sv_Brundin dyn_sv_Brunnberg dyn_sv_Brunstrom dyn_sv_Bruun
-		dyn_sv_Bruzelius dyn_sv_Brydolf dyn_sv_Bucht dyn_sv_Bure dyn_sv_Bye
+		dyn_sv_Bruzelius dyn_sv_Brydolf dyn_sv_Bucht dyn_sv_Bure dyn_sv_Bye_
 		dyn_sv_Bystrom dyn_sv_Carlen dyn_sv_Carlgren dyn_sv_Carlsdotter dyn_sv_Carlsson
 		dyn_sv_Casparsson dyn_sv_Ceder dyn_sv_Cederblom dyn_sv_Cedergren
 		dyn_sv_Cederqvist dyn_sv_Cederschiold dyn_sv_Cederstrom dyn_sv_Collberg

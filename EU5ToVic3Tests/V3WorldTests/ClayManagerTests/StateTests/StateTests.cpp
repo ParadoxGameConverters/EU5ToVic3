@@ -293,7 +293,7 @@ TEST(V3World_StateTests, navalExitFlagsStateAsCoastal)
 }
 
 
-TEST(V3World_StateTests, landshareAccountsForPrimeAndImpassable)
+TEST(V3World_StateTests, landshareWeighsPrimeLandAndCountsImpassableLand)
 {
 	std::stringstream input;
 	input << "id = 3002\n";
@@ -320,9 +320,9 @@ TEST(V3World_StateTests, landshareAccountsForPrimeAndImpassable)
 	state.distributeLandshares(5);
 
 	const auto& substates = state.getSubStates();
-	EXPECT_DOUBLE_EQ(substates[0]->getLandshare(), 6.0 / 9);
-	EXPECT_DOUBLE_EQ(substates[1]->getLandshare(), 2.0 / 9);
-	EXPECT_DOUBLE_EQ(substates[2]->getLandshare(), 1.0 / 9);
+	EXPECT_DOUBLE_EQ(substates[0]->getLandshare(), 6.0 / 10); // a prime province weighs five
+	EXPECT_DOUBLE_EQ(substates[1]->getLandshare(), 2.0 / 10);
+	EXPECT_DOUBLE_EQ(substates[2]->getLandshare(), 2.0 / 10); // an impassable one as much as any other
 }
 
 TEST(V3World_StateTests, distributeResourcesTruncatesDoubles)

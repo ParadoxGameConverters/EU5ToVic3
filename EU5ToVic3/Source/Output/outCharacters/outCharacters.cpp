@@ -12,6 +12,8 @@ void outCharacterRoles(std::ostream& output, const V3::Character& character)
 		output << "\t\t\truler = yes\n";
 	if (character.heir)
 		output << "\t\t\their = yes\n";
+	if (character.igLeader)
+		output << "\t\t\tig_leader = yes\n";
 	if (character.general)
 		output << "\t\t\tis_general = yes\n";
 	if (character.admiral)

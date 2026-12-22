@@ -1,6 +1,7 @@
 #ifndef COUNTRY_MAPPER_H
 #define COUNTRY_MAPPER_H
 #include "CountryMapping.h"
+#include "Helpers/LocKeyRegistry.h"
 #include "Parser.h"
 #include <filesystem>
 
@@ -20,6 +21,7 @@ class CountryMapper: commonItems::parser
 
 	void registerKnownVanillaV3Tag(const std::string& tag) { knownVanillaV3Tags.emplace(tag); }
 	void registerReservedV3Tag(const std::string& tag) { reservedV3Tags.emplace(tag); }
+	void setLocKeyRegistry(helpers::LocKeyRegistry& registry) { locKeys = &registry; }
 
 	[[nodiscard]] std::optional<std::string> getV3Tag(const std::string& eu5Tag) const;
 	[[nodiscard]] std::optional<std::string> getEU5Tag(const std::string& v3Tag) const;
@@ -37,6 +39,7 @@ class CountryMapper: commonItems::parser
 	void registerKeys();
 
 	[[nodiscard]] bool tagIsAlreadyAssigned(const std::string& v3Tag) const;
+	[[nodiscard]] bool tagLocKeysAreFree(const std::string& v3Tag) const;
 	[[nodiscard]] std::string generateNewTag();
 
 	[[nodiscard]] std::string mapToTag(const std::string& eu5Tag, const std::optional<std::string>& v3Tag);
@@ -47,6 +50,7 @@ class CountryMapper: commonItems::parser
 	std::set<std::string> unmappedV3Tags;				// stuff we generate on the fly for decentralized countries.
 	std::set<std::string> knownVanillaV3Tags;			// countries we import at game start. Includes names with potential for generated-collisions.
 	std::set<std::string> dynamicallyGeneratedTags; // stuff we created ourselves. Safe to delete if needed.
+	helpers::LocKeyRegistry* locKeys = nullptr;		// a generated tag's name and adjective may not take the place of the game's texts
 	std::set<std::string> reservedV3Tags;				// Decentralized World and vanilla dynamic tags (D00..). Nobody from EU5 gets these.
 
 	// Generated tags go X00..X99, W00..A99, then X0A..A9Z. Z and Y are left alone for Decentralized World and other converters.

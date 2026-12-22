@@ -73,6 +73,9 @@ void V3::World::loadMappersAndRules(const Configuration& configuration,
 	cultureMapper.catalogueNativeCultures(sourceWorld.getCultureLoader(), provinceMapper, clayManager);
 	localizationLoader.scrapeLocalizations(dwFS);
 	vanillaLocalizationLoader.scrapeLocalizations(blankModFS);
+	vanillaLocalizationLoader.registerKeys(locKeyRegistry); // the game's texts, and blankMod's
+	countryMapper->setLocKeyRegistry(locKeyRegistry);
+	cultureMapper.setLocKeyRegistry(locKeyRegistry);
 	cultureMapper.loadCultureDefinitions(allFS);
 	cultureMapper.loadTraitDefinitions(allFS);
 	economyManager.loadMappersAndConfigs(allFS);
@@ -185,6 +188,7 @@ void V3::World::convertPolitics(const EU5::World& sourceWorld)
 	Log(LogLevel::Progress) << "54 %";
 	popManager.generatePops(clayManager, configBlock.population, configBlock.populationMultiplier);
 	popManager.applyHomeLands(clayManager);
+	politicalManager.seatLandlessCountries(clayManager);
 
 	Log(LogLevel::Progress) << "55 %";
 	cultureMapper.generateCultureDefinitions("configurables/name_lists.txt",

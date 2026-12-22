@@ -17,6 +17,7 @@ class LawMapping: commonItems::parser
 	explicit LawMapping(std::istream& theStream);
 
 	[[nodiscard]] const auto& getGovernments() const { return governments; }
+	[[nodiscard]] const auto& getRequiredGovernments() const { return requiredGovernments; }
 	[[nodiscard]] const auto& getPolicies() const { return policies; }
 	[[nodiscard]] const auto& getReforms() const { return reforms; }
 	[[nodiscard]] const auto& getPrivileges() const { return privileges; }
@@ -37,7 +38,8 @@ class LawMapping: commonItems::parser
 	void registerKeys();
 
 	std::set<std::string> governments;
-	std::set<std::string> policies; // EU5 laws or policies, either will do.
+	std::set<std::string> requiredGovernments; // the only EU5 governments the law is for, whatever else votes for it
+	std::set<std::string> policies;				 // EU5 laws or policies, either will do.
 	std::set<std::string> reforms;
 	std::set<std::string> privileges;
 	std::set<std::string> values; // societal value leanings: serfdom, free_subjects...

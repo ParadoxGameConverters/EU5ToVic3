@@ -885,6 +885,24 @@ TEST(V3World_CountryTests, CapitalFallsBackOnLandWeHold)
 	EXPECT_EQ("STATE_TEST_3", country.getProcessedData().capitalStateName);
 }
 
+TEST(V3World_CountryTests, LandlessCountryLivesInItsPeoplesHomeland)
+{
+	// No land, no vanilla definition, no cores: an 1828 save's ACA69. Its people's homeland is the nearest thing to home.
+	auto conversion = prepConversion();
+	conversion.clayManager.getStates().at("STATE_TEST_2")->addHomeland("vic3culture");
+	V3::Country country;
+	country.setTag("X01");
+	const auto eu5Country = prepEU5Country("ACA", "");
+	eu5Country->setPrimaryCulture("culture3");
+	country.setSourceCountry(eu5Country);
+	convert(country, conversion);
+	EXPECT_TRUE(country.getProcessedData().capitalStateName.empty()); // homelands aren't known yet
+	country.findCapitalAmongHomelands(conversion.clayManager);
+
+	EXPECT_THAT(country.getProcessedData().cultures, testing::ElementsAre("vic3culture"));
+	EXPECT_EQ("STATE_TEST_2", country.getProcessedData().capitalStateName);
+}
+
 TEST(V3World_CountryTests, VanillaCapitalWeLostMovesToStateWeHold)
 {
 	std::stringstream input;
@@ -1117,4 +1135,21 @@ TEST(V3World_CountryTests, DownTieringTurnsEmpiresIntoKingdomsAndKeepsVanillaTie
 	swe2.addSubState(makeSubState("STATE_TEST_1", {people("vic3culture", "vic3protestant", 10)}, true));
 	convert(swe2, conversion);
 	EXPECT_EQ("kingdom", swe2.getProcessedData().tier);
+}
+
+TEST(V3World_CountryTests, AdjectiveFallsBackOnName)
+{
+	V3::Country country;
+	country.setTag("M48");
+	EXPECT_EQ("M48_ADJ", country.getAdjective("french")); // nothing to go on
+
+	V3::ProcessedData data;
+	data.namesByLanguage = {{"english", "Chunsa"}, {"french", "Chounsa"}};
+	country.setProcessedData(data);
+	EXPECT_EQ("Chounsa", country.getAdjective("french"));
+	EXPECT_EQ("Chunsa", country.getAdjective("german")); // english name
+
+	data.adjectivesByLanguage = {{"english", "Chunsan"}};
+	country.setProcessedData(data);
+	EXPECT_EQ("Chunsan", country.getAdjective("french")); // an adjective, even in english, beats a name
 }

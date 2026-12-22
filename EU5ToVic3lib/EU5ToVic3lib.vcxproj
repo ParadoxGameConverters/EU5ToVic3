@@ -104,7 +104,6 @@
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\DefinesLoader\PoliticalDefinesLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectTypeLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectType.cpp" />
-    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\DLCFeatureScanner.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleDefinition.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PowerBlocPrincipleLoader\PowerBlocPrincipleLoader.cpp" />
@@ -348,6 +347,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\World.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\rakaly.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\ScriptValue.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Helpers\LocKeyRegistry.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\SortMap.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\PMRule.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodEntry.h" />
@@ -362,7 +362,6 @@
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\DefinesLoader\PoliticalDefinesLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectTypeLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectType.h" />
-    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\DLCFeatureScanner.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleDefinition.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PowerBlocPrincipleLoader\PowerBlocPrincipleLoader.h" />

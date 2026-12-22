@@ -54,8 +54,8 @@ class State: commonItems::parser
 	void registerProvinceKeys();
 	void registerResourceKeys();
 
-	static int getWeightedProvinceTotals(int total, int primes, int impassables, int splitStatePrimeLandWeight);
-	static std::tuple<int, int, int> countProvinceTypes(ProvinceMap provinces);
+	static int getWeightedProvinceTotals(int total, int primes, int splitStatePrimeLandWeight);
+	static std::pair<int, int> countProvinceTypes(const ProvinceMap& provinces);
 
 	bool coastal = false;
 	int navalExitID = 0;

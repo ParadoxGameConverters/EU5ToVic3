@@ -117,6 +117,23 @@ TEST(Mappers_LawMapperTests, BlockedLawsAreSkipped)
 		 mapper.grantLawFromGroup("lawgroup_governance_principles", *makeCountry("monarchy", {"law_autocracy"}, {"democracy"})));
 }
 
+TEST(Mappers_LawMapperTests, LawsForOtherGovernmentsGetNoVotes)
+{
+	// An 1828 save's Yuan, a monarchy leaning to free subjects, became a parliamentary republic and lost its personal union to that.
+	std::stringstream rules;
+	rules << "lawgroup_governance_principles = {\n";
+	rules << "\tlaw_monarchy = { gov = { monarchy } }\n";
+	rules << "\tlaw_parliamentary_republic = { requires_gov = { republic } values = { free_subjects } }\n";
+	rules << "}\n";
+	mappers::LawMapper mapper;
+	mapper.loadMappingRules(rules);
+	mapper.loadLawDefinitions({{"law_monarchy", makeLaw("law_monarchy", "lawgroup_governance_principles", 0)},
+		 {"law_parliamentary_republic", makeLaw("law_parliamentary_republic", "lawgroup_governance_principles", 100)}});
+
+	EXPECT_EQ("law_monarchy", mapper.grantLawFromGroup("lawgroup_governance_principles", *makeCountry("monarchy")));
+	EXPECT_EQ("law_parliamentary_republic", mapper.grantLawFromGroup("lawgroup_governance_principles", *makeCountry("republic")));
+}
+
 TEST(Mappers_LawMapperTests, LawsBlockingUsAreSkippedToo)
 {
 	// We have private schools, which can't live with state religion. State religion doesn't know that, but we do.

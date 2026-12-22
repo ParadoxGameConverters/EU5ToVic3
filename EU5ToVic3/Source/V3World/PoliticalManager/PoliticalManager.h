@@ -137,6 +137,7 @@ class PoliticalManager
 		 const LocalizationLoader& v3LocLoader,
 		 const std::map<std::string, std::shared_ptr<EU5::Country>>& deadCountries);
 	void attemptColonialTagReplacement(const mappers::ColonialRegionMapper& colonialRegionMapper, const ClayManager& clayManager);
+	void seatLandlessCountries(const ClayManager& clayManager) const; // after homelands are applied
 	void setupTech();
 	void setupLaws(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
 	[[nodiscard]] const auto& getLawsMap() const { return lawMapper.getLaws(); }

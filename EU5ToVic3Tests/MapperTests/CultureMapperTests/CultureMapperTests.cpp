@@ -570,6 +570,24 @@ TEST(Mappers_CultureMapperTests, generatedCulturesTakeNamesFromTheirEU5LanguageA
 	EXPECT_EQ("Named", def.locBlock.at("english"));
 }
 
+TEST(Mappers_CultureMapperTests, nameKeysLeaveTheGamesTextsAlone)
+{
+	// Should a game text share eu5_Berta's hash, Berta goes by eu5_Berta_ and keeps her text.
+	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
+	helpers::LocKeyRegistry registry;
+	registry.addKey("eu5_Berta");
+	culMapper.setLocKeyRegistry(registry);
+	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+	generateDefinitions(culMapper, clayManager, cultureLoader, religionLoader);
+
+	const auto& def = culMapper.getV3CultureDefinitions().at("named_culture");
+	EXPECT_FALSE(def.femaleCommonFirstNames.contains("eu5_Berta"));
+	EXPECT_TRUE(def.femaleCommonFirstNames.contains("eu5_Berta_"));
+	EXPECT_FALSE(def.nameLocBlock.contains("eu5_Berta"));
+	EXPECT_EQ("Berta", def.nameLocBlock.at("eu5_Berta_"));
+	EXPECT_TRUE(def.femaleCommonFirstNames.contains("eu5_Anja")); // the rest keep theirs
+}
+
 TEST(Mappers_CultureMapperTests, generatedCulturesFallThroughTheirGroupsInOrder)
 {
 	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();

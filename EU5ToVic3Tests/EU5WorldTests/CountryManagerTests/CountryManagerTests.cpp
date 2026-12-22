@@ -232,6 +232,42 @@ TEST(EU5World_CountryManagerTests, localizationsCanBeInjected)
 	EXPECT_TRUE(countryManager.getCountry("DAN")->getName("english").empty());
 }
 
+TEST(EU5World_CountryManagerTests, namesPointingElsewhereAreFilledIn)
+{
+	// From an 1828 save and EU5 1.4's loc: a rebel country named after its base, by adjective or by name, and one named "$qom$".
+	std::stringstream input;
+	input << "tags={ 1=ADA11 2=ADA76 3=ADA77 4=ADA78 }\n";
+	input << "database={\n";
+	input << "\t1={ country_name={ name=\"CIVILWAR_FACTION_nobles_estate_NAME\" key={ Adjective=\"CIVILWAR_FACTION_nobles_estate_ADJECTIVE\" } "
+				"bases={ Base=\"DGH\" } } definition=ADA11 }\n";
+	input << "\t2={ country_name={ name=\"CIVILWAR_FACTION_nobles_estate_NAME\" bases={ Base=\"oronckota\" } } definition=ADA76 }\n";
+	input << "\t3={ country_name=qom_country definition=ADA77 }\n";
+	input << "\t4={ country_name=CIVILWAR_FACTION_NAME definition=ADA78 }\n";
+	input << "}\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(input);
+	std::stringstream locs;
+	locs << commonItems::utf8BOM << "l_english:\n";
+	locs << " CIVILWAR_FACTION_nobles_estate_NAME: \"$ADJ$ Nobles\"\n";
+	locs << " CIVILWAR_FACTION_nobles_estate_ADJECTIVE: \"Noble\"\n";
+	locs << " CIVILWAR_FACTION_NAME: \"$ADJ$ Revolt\"\n";
+	locs << " DGH: \"Dagestan\"\n";
+	locs << " DGH_ADJ: \"Dagestani\"\n";
+	locs << " oronckota: \"Oronckota\"\n";
+	locs << " qom_country: \"$qom$\"\n";
+	locs << " qom: \"Qom\"\n";
+	EU5::EU5LocalizationLoader localizationLoader;
+	localizationLoader.loadLocalizations(locs);
+
+	countryManager.injectLocalizations(localizationLoader);
+
+	EXPECT_EQ("Dagestani Nobles", countryManager.getCountry("ADA11")->getName("english"));
+	EXPECT_EQ("Noble", countryManager.getCountry("ADA11")->getAdjective("english"));
+	EXPECT_EQ("Oronckota Nobles", countryManager.getCountry("ADA76")->getName("english")); // a location has no adjective
+	EXPECT_EQ("Qom", countryManager.getCountry("ADA77")->getName("english"));
+	EXPECT_EQ("Revolt", countryManager.getCountry("ADA78")->getName("english")); // no base, nothing to fill in
+}
+
 TEST(EU5World_CountryManagerTests, deadNationsAreDropped)
 {
 	auto countryManager = prepCountries();

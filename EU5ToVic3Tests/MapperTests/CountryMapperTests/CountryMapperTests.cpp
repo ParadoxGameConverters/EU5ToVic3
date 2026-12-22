@@ -143,6 +143,22 @@ TEST(Mappers_CountryMapperTests, CountryWontGetReservedTag)
 	EXPECT_EQ("X01", v3Tag2); // gets the next free tag.
 }
 
+TEST(Mappers_CountryMapperTests, GeneratedTagsLeaveTheGamesTextsAlone)
+{
+	// A game text whose key hashes like X00 would lose its place to X00's name, one like X01_ADJ to X01's adjective.
+	helpers::LocKeyRegistry registry;
+	registry.addKey("X00");
+	registry.addKey("X01_ADJ");
+	mappers::CountryMapper mapper;
+	mapper.setLocKeyRegistry(registry);
+
+	const auto country = std::make_shared<EU5::Country>();
+	country->setTag("ZZZ");
+
+	EXPECT_EQ("X02", mapper.assignV3TagToEU5Country(country));
+	EXPECT_FALSE(registry.isFree("X02_ADJ")); // and now X02's texts are taken too
+}
+
 TEST(Mappers_CountryMapperTests, onlyTagsWeGeneratedAreDynamic)
 {
 	mappers::CountryMapper mapper;

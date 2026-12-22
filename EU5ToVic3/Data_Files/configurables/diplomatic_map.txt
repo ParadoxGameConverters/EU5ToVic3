@@ -23,8 +23,6 @@ personal_union = { personal_union }
 
 crown_land = { }
 
-protectorate = { }
-
 puppet = { appanage march familial_governor }
 
 colony = { colonial_nation conquistador }
@@ -37,10 +35,11 @@ chartered_company = { trade_company }
 # The Hanseatic League is a league of free cities, and EU5's imperial free cities answer to the emperor without being anyone's subjects.
 power_bloc = { hanseatic_member imperial_free_city direct_imperial_free_city }
 
-# What a subject becomes under an overlord of each kind: vassals and tributaries for unrecognized overlords, puppets and protectorates
-# for everyone else.
-unrecognized_overlords = { puppet = vassal dominion = vassal protectorate = tributary }
-other_overlords = { vassal = puppet tributary = protectorate }
+# What a subject becomes under an overlord of each kind (valid_overlord_country_types in Vic3 1.15's common/subject_types): vassals and
+# tributaries for unrecognized overlords, the rest for everyone else. 1.15 has no protectorates. An EU5 colonizer moved out of the
+# old world (a Padua ruling from Kongo) is unrecognized, and keeps its colonies as vassals.
+unrecognized_overlords = { puppet = vassal dominion = vassal colony = vassal chartered_company = vassal crown_land = vassal }
+other_overlords = { vassal = puppet tributary = puppet }
 
 # What a subject of a type has to give up, law for law. A union's junior partner or a crown land can't be a parliamentary republic in
 # Vic3, which would make it a monarchy at start anyway.

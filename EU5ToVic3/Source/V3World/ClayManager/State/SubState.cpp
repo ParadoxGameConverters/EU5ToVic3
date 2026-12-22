@@ -138,6 +138,15 @@ void V3::SubState::sortBuildingsByWeight()
 	});
 }
 
+bool V3::SubState::restoreImportedPops()
+{
+	if (importedPops.getPopCount() == 0)
+		return false;
+	subStatePops = importedPops;
+	importedPops = SubStatePops();
+	return true;
+}
+
 bool V3::SubState::isCoastal() const
 {
 	return std::ranges::any_of(provinces, [this](const auto& province) {

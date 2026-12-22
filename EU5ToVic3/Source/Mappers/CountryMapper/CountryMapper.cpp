@@ -63,15 +63,25 @@ std::string mappers::CountryMapper::generateNewTag()
 			}
 		}
 
-		if (!tagIsAlreadyAssigned(v3Tag) && !knownVanillaV3Tags.contains(v3Tag) && !reservedV3Tags.contains(v3Tag))
+		if (!tagIsAlreadyAssigned(v3Tag) && !knownVanillaV3Tags.contains(v3Tag) && !reservedV3Tags.contains(v3Tag) && tagLocKeysAreFree(v3Tag))
 		{
 			dynamicallyGeneratedTags.emplace(v3Tag);
+			if (locKeys)
+			{
+				locKeys->addKey(v3Tag);
+				locKeys->addKey(v3Tag + "_ADJ");
+			}
 			return v3Tag;
 		}
 	}
 
 	// 8640 generated tags and none free. That's not bad input any more, there's no sane output left to make.
 	throw std::runtime_error("Ran out of valid generated V3 tags.");
+}
+
+bool mappers::CountryMapper::tagLocKeysAreFree(const std::string& v3Tag) const
+{
+	return !locKeys || (locKeys->isFree(v3Tag) && locKeys->isFree(v3Tag + "_ADJ"));
 }
 
 bool mappers::CountryMapper::tagIsAlreadyAssigned(const std::string& v3Tag) const

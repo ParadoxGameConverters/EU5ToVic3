@@ -42,6 +42,26 @@ TEST(V3World_TreatyArticleLoaderTests, DLCFeaturesAreFoundAtAnyDepth)
 	EXPECT_THAT(loader.getTreatyArticles().at("amend_succession").getDLCFeatures(), testing::UnorderedElementsAre("ip4_content"));
 }
 
+TEST(V3World_TreatyArticleLoaderTests, ComparisonsInTriggersAreQuiet)
+{
+	std::stringstream input;
+	input << "military_assistance = {\n";
+	input << "\tkind = directed\n";
+	input << "\tpossible = { scope:treaty.amended_treaty != this gdp < 100 OR = { has_dlc_feature = mp1_treaties } }\n";
+	input << "\tai = { evaluation_chance = { value = 0.5 if = { limit = { scope:target_country.country_rank >= rank_value:major_power } } } }\n";
+	input << "}\n";
+	V3::TreatyArticleLoader loader;
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	loader.loadTreatyArticles(input);
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(loader.getTreatyArticles().at("military_assistance").getDLCFeatures(), testing::UnorderedElementsAre("mp1_treaties"));
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("WARNING")));
+}
+
 TEST(V3World_TreatyArticleLoaderTests, LaterDefinitionsOverrideEarlierOnes)
 {
 	std::stringstream input;
