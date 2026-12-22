@@ -10,13 +10,14 @@ class CountryTierMapping: commonItems::parser
 	CountryTierMapping() = default;
 	explicit CountryTierMapping(std::istream& theStream, std::string theName);
 
-	[[nodiscard]] std::optional<std::string> matchTier(const std::string& incRank, size_t incSize) const;
+	[[nodiscard]] std::optional<std::string> matchTier(const std::string& incRank, size_t incSize, std::optional<size_t> incProvinces = std::nullopt) const;
 
   private:
 	void registerKeys();
 
-	std::string rank; // rank_county, rank_duchy, rank_kingdom, rank_empire
-	std::optional<size_t> size;
+	std::string rank;							 // rank_county, rank_duchy, rank_kingdom, rank_empire; none means any rank
+	std::optional<size_t> size;			 // most substates
+	std::optional<size_t> sizeProvinces; // most Vic3 provinces
 	std::string name;
 };
 } // namespace mappers

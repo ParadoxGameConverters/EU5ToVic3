@@ -322,6 +322,7 @@ class Country: commonItems::parser
 		 const EU5::ReligionLoader& religionLoader);
 	void addCensusCultures(const std::map<std::string, double>& census);
 	void convertTier(const mappers::CountryTierMapper& countryTierMapper, bool downTiers);
+	[[nodiscard]] std::optional<size_t> countProvinces() const;
 	void calculateBaseLiteracy();
 	void calculateWesternization(double topTech, double topInstitutions, const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
 	void adjustLiteracy(const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
