@@ -3,6 +3,7 @@
 #include "ColonialRegionMapper/ColonialRegionMapper.h"
 #include "CultureDefinitionLoader/CultureDef.h"
 #include "CultureMappingRule.h"
+#include "Helpers/LocKeyRegistry.h"
 #include "ModLoader/ModFilesystem.h"
 #include "Parser.h"
 #include "TraitDefinitionLoader/TraitDef.h"
@@ -107,6 +108,7 @@ class CultureMapper: commonItems::parser
 		 const EU5::EU5LocalizationLoader& eu5Locs);
 
 	void loadCultureDefinitions(const commonItems::ModFilesystem& modFS);
+	void setLocKeyRegistry(helpers::LocKeyRegistry& registry) { locKeys = &registry; }
 	void loadTraitDefinitions(const commonItems::ModFilesystem& modFS);
 
 	void injectReligionsIntoCultureDefs(const V3::ClayManager& clayManager);
@@ -123,6 +125,7 @@ class CultureMapper: commonItems::parser
 	[[nodiscard]] bool isCultureNeoCulturallyOverridden(const std::string& culture) const;
 
   private:
+	void claimNameKeys(); // EU5 names get keys that leave the game's texts alone
 	[[nodiscard]] static std::string resolveReferences(const std::string& text, const EU5::EU5LocalizationLoader& eu5Locs);
 	static void copyNamePoolNames(CultureDef& cultureDef, const NameListEntry& namePool);
 	[[nodiscard]] static std::string localizeName(const std::string& name,
@@ -208,6 +211,8 @@ class CultureMapper: commonItems::parser
 
 	ColonialRegionMapper colonialRegionMapper;
 	WesternizationMapper westernizationMapper;
+
+	helpers::LocKeyRegistry* locKeys = nullptr;
 };
 } // namespace mappers
 

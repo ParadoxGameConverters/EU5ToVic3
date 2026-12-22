@@ -121,6 +121,8 @@ void V3::State::updateProvinces() const
 
 void V3::State::distributeLandshares(const int splitStatePrimeLandWeight) const
 {
+	// As Vic3 splits arable land and resources: prime land weighs SPLIT_STATE_PRIME_LAND_WEIGHT, impassable land nothing. So it went for
+	// 414 of 426 split states in an 1828 conversion, the rest off by one either way; rounding down keeps us within the game's share.
 	const auto [stateTotal, statePrimes, stateImpassables] = countProvinceTypes(provinces);
 	const double weightedStatewideProvinces = getWeightedProvinceTotals(stateTotal, statePrimes, stateImpassables, splitStatePrimeLandWeight);
 

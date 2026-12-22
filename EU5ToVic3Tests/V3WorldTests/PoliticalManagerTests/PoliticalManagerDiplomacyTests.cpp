@@ -37,6 +37,7 @@ V3::PoliticalManager prepPoliticalManager(const std::map<std::string, std::share
 	diplomaticRules << "tributary = { tributary }\n";
 	diplomaticRules << "puppet = { appanage }\n";
 	diplomaticRules << "personal_union = { personal_union }\n";
+	diplomaticRules << "colony = { colonial_nation }\n";
 	diplomaticRules << "power_bloc = { hanseatic_member }\n";
 	diplomaticRules << "alliance = { alliance }\n";
 	diplomaticRules << "defensive_pact = { marriage_union }\n";
@@ -47,8 +48,8 @@ V3::PoliticalManager prepPoliticalManager(const std::map<std::string, std::share
 	diplomaticRules << "25 = { personal_union royal_marriage }\n";
 	diplomaticRules << "50 = { alliance }\n";
 	diplomaticRules << "ignore = { trade_access }\n";
-	diplomaticRules << "unrecognized_overlords = { puppet = vassal dominion = vassal protectorate = tributary }\n";
-	diplomaticRules << "other_overlords = { vassal = puppet tributary = protectorate }\n";
+	diplomaticRules << "unrecognized_overlords = { puppet = vassal dominion = vassal colony = vassal chartered_company = vassal crown_land = vassal }\n";
+	diplomaticRules << "other_overlords = { vassal = puppet tributary = puppet }\n";
 	diplomaticRules << "subject_law_swaps = { personal_union = { law_parliamentary_republic = law_monarchy } }\n";
 	diplomaticRules << "delete_subject_ruler = { personal_union }\n";
 	diplomaticRules << "article_strength = { alliance defensive_pact guarantee_independence }\n";
@@ -60,7 +61,7 @@ V3::PoliticalManager prepPoliticalManager(const std::map<std::string, std::share
 
 	// The game's, as of 1.15.
 	std::stringstream subjectTypes;
-	for (const auto& type: {"protectorate", "tributary", "dominion", "chartered_company"})
+	for (const auto& type: {"tributary", "dominion", "chartered_company"})
 		subjectTypes << "subject_type_" << type << " = { can_start_own_diplomatic_plays = yes }\n";
 	for (const auto& type: {"puppet", "vassal", "colony", "personal_union", "crown_land"})
 		subjectTypes << "subject_type_" << type << " = { can_start_own_diplomatic_plays = no }\n";
@@ -178,16 +179,21 @@ TEST(V3World_PoliticalManagerTests, SubjectTypesFollowTheOverlordsWesternization
 		 {"KOR", eu5Country("KOR", "")},
 		 {"GOR", eu5Country("GOR", "")},
 		 {"FRA", eu5Country("FRA", "")},
-		 {"BRI", eu5Country("BRI", "")}});
+		 {"BRI", eu5Country("BRI", "")},
+		 {"NEW", eu5Country("NEW", "")}});
 	setType(politicalManager, "YUA", "unrecognized");
-	politicalManager.convertDiplomacy({agreement("tributary", "YUA", "KOR"), agreement("appanage", "YUA", "GOR"), agreement("tributary", "FRA", "BRI")},
+	politicalManager.convertDiplomacy({agreement("tributary", "YUA", "KOR"),
+													  agreement("appanage", "YUA", "GOR"),
+													  agreement("tributary", "FRA", "BRI"),
+													  agreement("colonial_nation", "YUA", "NEW")},
 		 conversionDate);
 
 	const auto& agreements = politicalManager.getAgreements();
-	ASSERT_EQ(3, agreements.size());
+	ASSERT_EQ(4, agreements.size());
 	EXPECT_EQ("tributary", agreements[0].type);
-	EXPECT_EQ("vassal", agreements[1].type);		  // unrecognized overlords have no puppets.
-	EXPECT_EQ("protectorate", agreements[2].type); // recognized ones have no tributaries.
+	EXPECT_EQ("vassal", agreements[1].type); // unrecognized overlords have no puppets,
+	EXPECT_EQ("puppet", agreements[2].type); // recognized ones no tributaries,
+	EXPECT_EQ("vassal", agreements[3].type); // and only recognized ones keep colonies.
 }
 
 TEST(V3World_PoliticalManagerTests, PersonalUnionJuniorsLeaveTheRulerToTheirSenior)
@@ -604,6 +610,7 @@ TEST(V3World_PoliticalManagerTests, SubjectsFightTheirOverlordsOnlyOverAutonomy)
 		 {"ICE", eu5Country("ICE", "")},
 		 {"NOR", eu5Country("NOR", "")}});
 	loadCasusBelli(politicalManager);
+	setType(politicalManager, "DAN", "unrecognized"); // so Iceland stays a tributary
 	politicalManager.convertDiplomacy({agreement("vassal", "SWE", "FIN"), agreement("appanage", "SWE", "KAR"), agreement("tributary", "DAN", "ICE")},
 		 conversionDate);
 
@@ -613,7 +620,7 @@ TEST(V3World_PoliticalManagerTests, SubjectsFightTheirOverlordsOnlyOverAutonomy)
 	politicalManager.convertWars({{1, war("cb_conquer_province", {"SWE"}, {"FIN"})}, // an overlord's play against its subject.
 		 {2, war("cb_conquer_province", {"KAR"}, {"NOR"})},									// puppets start no plays of their own.
 		 {3, war("cb_disloyal_subject", {"SWE"}, {"FIN"})},
-		 {4, war("cb_conquer_province", {"ICE"}, {"KAR"})}}); // Iceland is a protectorate, which may.
+		 {4, war("cb_conquer_province", {"ICE"}, {"KAR"})}}); // Iceland is a tributary, which may.
 	std::cout.rdbuf(stdOutBuf);
 
 	const auto& plays = politicalManager.getDiplomaticPlays();

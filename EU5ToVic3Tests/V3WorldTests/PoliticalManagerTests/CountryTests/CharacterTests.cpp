@@ -2,11 +2,14 @@
 #include "CharacterTraitMapper/CharacterTraitMapper.h"
 #include "ClayManager/ClayManager.h"
 #include "CommonFunctions.h"
+#include "CountryManager/EU5Country.h"
 #include "CultureLoader/CultureLoader.h"
 #include "CultureMapper/CultureMapper.h"
+#include "Loaders/DefinesLoader/PoliticalDefinesLoader.h"
 #include "LocalizationLoader/EU5LocalizationLoader.h"
 #include "Output/outCharacters/outCharacters.h"
 #include "PoliticalManager/Country/Character.h"
+#include "PoliticalManager/Country/Country.h"
 #include "ReligionLoader/ReligionLoader.h"
 #include "ReligionMapper/ReligionMapper.h"
 #include "gtest/gtest.h"
@@ -87,6 +90,59 @@ TEST(V3World_CharacterTests, EU5RulerBecomesAVic3Character)
 	EXPECT_EQ(date("1316.5.1"), character.birthDate);
 	EXPECT_FALSE(character.female);
 	EXPECT_THAT(character.traits, testing::UnorderedElementsAre("charismatic", "sickly", "basic_artillery_commander", "basic_political_operator"));
+}
+
+TEST(V3World_CharacterTests, OnlyElectedRulersLeadTheirInterestGroup)
+{
+	// Vic3 1.15 at start: "The ruler of Bolivia is scripted to be Celestine Dax but that character does not lead the interest group of
+	// Industrialists that they belong to, which is required under Presidential Elective", "The ruler of Pisa ... leads the interest group
+	// of Industrialists that they belong to, which is not allowed under Dictatorial/Hereditary", and under Parliamentary Elective the
+	// ruler "should actually be" the leader of the strongest governing group.
+	auto world = prepWorld();
+	const V3::PoliticalDefinesLoader defines; // franchise laws and electing cultures as political_defines.txt has them
+	const auto rulerFor = [&world, &defines](const std::set<std::string>& laws, const std::string& culture = "swedish") {
+		std::stringstream input("first_name = name_magnus adm = 5 dip = 5 mil = 5 birth_date = 1316.5.1");
+		const auto eu5Country = std::make_shared<EU5::Country>();
+		eu5Country->setRuler(std::make_shared<EU5::Character>(input, 12));
+		V3::Country country;
+		country.setSourceCountry(eu5Country);
+		V3::ProcessedData data;
+		data.laws = laws;
+		data.cultures = {culture};
+		data.ideaEffect.rulingInterestGroups = {"ig_industrialists"};
+		country.setProcessedData(data);
+		country.convertCharacters(world.traitMapper,
+			 0,
+			 world.clayManager,
+			 world.cultureMapper,
+			 world.religionMapper,
+			 world.cultureLoader,
+			 world.religionLoader,
+			 world.locLoader,
+			 date("1828.4.7"));
+		country.electRuler(defines);
+		return country.getProcessedData().characters.at(0);
+	};
+
+	const auto king = rulerFor({"law_monarchy", "law_census_voting"});
+	EXPECT_TRUE(king.ruler);
+	EXPECT_FALSE(king.igLeader);
+	const auto president = rulerFor({"law_presidential_republic", "law_wealth_voting"});
+	EXPECT_TRUE(president.ruler);
+	EXPECT_TRUE(president.igLeader);
+	EXPECT_EQ("ig_industrialists", president.interestGroup);
+	const auto oligarch = rulerFor({"law_presidential_republic", "law_oligarchy"}); // no votes, a presidential oligarchy
+	EXPECT_TRUE(oligarch.ruler);
+	EXPECT_FALSE(oligarch.igLeader);
+	const auto candidate = rulerFor({"law_parliamentary_republic", "law_landed_voting"}); // the game seats the strongest group's leader
+	EXPECT_FALSE(candidate.ruler);
+	EXPECT_TRUE(candidate.igLeader);
+	const auto parliamentaryOligarch = rulerFor({"law_parliamentary_republic", "law_oligarchy"});
+	EXPECT_TRUE(parliamentaryOligarch.ruler);
+	EXPECT_FALSE(parliamentaryOligarch.igLeader);
+	const auto cajun = rulerFor({"law_parliamentary_republic", "law_oligarchy"}, "cajun"); // gov_american_parliamentary elects anyway
+	EXPECT_FALSE(cajun.ruler);
+	EXPECT_TRUE(cajun.igLeader);
 }
 
 TEST(V3World_CharacterTests, StartingIn1836ShiftsBirthdaysToKeepAges)
@@ -172,6 +228,7 @@ TEST(V3World_CharacterTests, CharactersAreWritten)
 	character.firstName = "name_magnus";
 	character.lastName = "bjalbo_atten_dynasty";
 	character.ruler = true;
+	character.igLeader = true;
 	character.married = true;
 	character.interestGroup = "ig_landowners";
 	character.culture = "swedish";
@@ -187,6 +244,7 @@ TEST(V3World_CharacterTests, CharactersAreWritten)
 	expected << "\t\t\tfirst_name = name_magnus\n";
 	expected << "\t\t\tlast_name = bjalbo_atten_dynasty\n";
 	expected << "\t\t\truler = yes\n";
+	expected << "\t\t\tig_leader = yes\n";
 	expected << "\t\t\tinterest_group = ig_landowners\n";
 	expected << "\t\t\tculture = cu:swedish\n";
 	expected << "\t\t\treligion = rel:catholic\n";

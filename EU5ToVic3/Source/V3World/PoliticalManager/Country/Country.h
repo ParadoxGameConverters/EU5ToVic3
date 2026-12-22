@@ -48,6 +48,7 @@ class LocalizationLoader;
 class Building;
 class SubState;
 class Vic3DefinesLoader;
+class PoliticalDefinesLoader;
 struct Law;
 struct VanillaCommonCountryData
 {
@@ -154,6 +155,8 @@ class Country: commonItems::parser
 	void setSourceCountry(const std::shared_ptr<EU5::Country>& theCountry) { sourceCountry = theCountry; }
 	void setReligion(const std::string& religion) { processedData.religion = religion; }
 	void addCulture(const std::string& culture) { processedData.cultures.emplace(culture); }
+	void findCapitalAmongHomelands(const ClayManager& clayManager);  // once homelands are known
+	void electRuler(const PoliticalDefinesLoader& politicalDefines); // once characters and laws are known
 
 	void convertFromEU5Country(const ClayManager& clayManager,
 		 mappers::CultureMapper& cultureMapper,

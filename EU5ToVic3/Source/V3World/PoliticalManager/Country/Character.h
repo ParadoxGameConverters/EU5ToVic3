@@ -49,6 +49,7 @@ struct Character
 	std::string lastName;  // KEY
 	bool ruler = false;
 	bool heir = false;
+	bool igLeader = false; // leads interestGroup
 	bool admiral = false;
 	bool general = false;
 	std::string commanderRank; // key!

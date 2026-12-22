@@ -7,6 +7,9 @@ after every Vic3 patch, and never hand-edit the files they generate.
   vanilla state regions with the inland impassable provinces of the listed states made passable. `--check` only reports.
   With numpy and Pillow installed it reads the sea coast from `provinces.png`, which finds more of it than
   `configurables/province_adjacencies.txt`; install them before regenerating (`pip install --user numpy pillow`).
+- `tools/blankmod_tools/loc_key_collisions.py` reports loc keys whose hash collides with one of Vic3's (Vic3 then keeps one
+  text and logs "Localization key hash collision"). Run it after touching blankMod's localization; pass a converted mod's
+  `localization` folder to check a whole conversion.
 - `tools/blankmod_tools/pdx.py`: the Paradox-script reader and paths it uses. Set `VIC3_GAME` if Vic3 isn't at the
   default Steam path.
 

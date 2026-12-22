@@ -6,8 +6,7 @@
 
 namespace
 {
-const std::set<std::string> subjectTypes =
-	 {"dominion", "protectorate", "tributary", "personal_union", "puppet", "vassal", "colony", "chartered_company", "crown_land"};
+const std::set<std::string> subjectTypes = {"dominion", "tributary", "personal_union", "puppet", "vassal", "colony", "chartered_company", "crown_land"};
 
 void outAgreement(std::ostream& output, const V3::Agreement& agreement)
 {

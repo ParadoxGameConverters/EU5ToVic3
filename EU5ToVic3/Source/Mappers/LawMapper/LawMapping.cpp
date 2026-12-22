@@ -15,6 +15,10 @@ void mappers::LawMapping::registerKeys()
 		for (const auto& entry: commonItems::getStrings(theStream))
 			governments.emplace(entry);
 	});
+	registerKeyword("requires_gov", [this](std::istream& theStream) {
+		for (const auto& entry: commonItems::getStrings(theStream))
+			requiredGovernments.emplace(entry);
+	});
 	registerKeyword("policies", [this](std::istream& theStream) {
 		for (const auto& entry: commonItems::getStrings(theStream))
 			policies.emplace(entry);

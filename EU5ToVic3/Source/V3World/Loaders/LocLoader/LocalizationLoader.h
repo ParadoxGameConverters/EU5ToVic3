@@ -1,5 +1,6 @@
 #ifndef LOCALIZATION_LOADER
 #define LOCALIZATION_LOADER
+#include "Helpers/LocKeyRegistry.h"
 #include "ModLoader/ModFilesystem.h"
 #include <map>
 #include <optional>
@@ -18,6 +19,7 @@ class LocalizationLoader
 
 	[[nodiscard]] std::optional<LocMap> getLocMapForKey(const std::string& key) const;
 	[[nodiscard]] std::optional<std::string> getLocForKey(const std::string& key, const std::string& language) const;
+	void registerKeys(helpers::LocKeyRegistry& registry) const;
 
   private:
 	void scrapeLanguage(const std::string& language, const commonItems::ModFilesystem& modFS);

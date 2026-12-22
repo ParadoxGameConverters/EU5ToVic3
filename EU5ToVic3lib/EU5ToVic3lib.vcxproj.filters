@@ -877,9 +877,6 @@
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectType.cpp">
       <Filter>Vic3World\Loaders\SubjectTypeLoader</Filter>
     </ClCompile>
-    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\DLCFeatureScanner.cpp">
-      <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
-    </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleDefinition.cpp">
       <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
     </ClCompile>
@@ -1323,6 +1320,9 @@
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\ScriptValue.h">
       <Filter>Helpers</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Helpers\LocKeyRegistry.h">
+      <Filter>Helpers</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\SortMap.h">
       <Filter>Helpers</Filter>
     </ClInclude>
@@ -1668,9 +1668,6 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\SubjectTypeLoader\SubjectType.h">
       <Filter>Vic3World\Loaders\SubjectTypeLoader</Filter>
-    </ClInclude>
-    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\DLCFeatureScanner.h">
-      <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\TreatyArticleLoader\TreatyArticleDefinition.h">
       <Filter>Vic3World\Loaders\TreatyArticleLoader</Filter>

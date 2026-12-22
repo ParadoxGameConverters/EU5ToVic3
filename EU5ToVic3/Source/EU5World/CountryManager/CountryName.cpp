@@ -8,6 +8,7 @@ EU5::CountryName::CountryName(std::istream& theStream)
 	parseStream(theStream);
 	clearRegisteredKeywords();
 	keyParser.clearRegisteredKeywords();
+	basesParser.clearRegisteredKeywords();
 
 	// country_name=SWE is no block for our keys to read. The parser hands us such a lone value as its scalar, and that is the name.
 	if (foundScalar())
@@ -35,6 +36,9 @@ void EU5::CountryName::registerKeys()
 	registerKeyword("key", [this](std::istream& theStream) {
 		keyParser.parseStream(theStream);
 	});
+	registerKeyword("bases", [this](std::istream& theStream) {
+		basesParser.parseStream(theStream);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	keyParser.registerKeyword("Adjective", [this](std::istream& theStream) {
@@ -44,4 +48,9 @@ void EU5::CountryName::registerKeys()
 		playerGivenName = commonItems::getString(theStream);
 	});
 	keyParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	basesParser.registerKeyword("Base", [this](std::istream& theStream) {
+		base = commonItems::getString(theStream);
+	});
+	basesParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

@@ -65,6 +65,12 @@ class SubState
 	void setDemographics(const std::vector<Demographic>& demos) { demographics = demos; }
 	void setSourcePops(const std::vector<EU5::Pop>& thePops) { sourcePops = thePops; }
 	void setSubStatePops(const SubStatePops& thePops) { subStatePops = thePops; }
+	void setAsideImportedPops() // EU5's people take over, the vanilla or DW ones wait in case EU5's come to nothing.
+	{
+		importedPops = subStatePops;
+		subStatePops = SubStatePops();
+	}
+	bool restoreImportedPops();
 	void addPop(const Pop& pop) { subStatePops.addPop(pop); }
 	void addPops(const std::vector<Pop>& pops) { subStatePops.addPops(pops); }
 	void setJob(const std::string& job, const double amount) { estimatedJobs[job] = amount; }
@@ -143,6 +149,7 @@ class SubState
 	[[nodiscard]] const auto& getDemographics() const { return demographics; }
 	[[nodiscard]] const auto& getSourcePops() const { return sourcePops; }
 	[[nodiscard]] const auto& getSubStatePops() const { return subStatePops; }
+	[[nodiscard]] const auto& getImportedPops() const { return importedPops; }
 	[[nodiscard]] double getJob(const std::string& job) const;
 	[[nodiscard]] const auto& getEstimatedJobs() const { return estimatedJobs; }
 	[[nodiscard]] const auto& getVanillaPopCount() const { return vanillaPopCount; }
@@ -271,6 +278,7 @@ class SubState
 	DemographicFixes demographicFixes;
 	std::vector<EU5::Pop> sourcePops; // sterilized EU5 pops, already scaled to this substate's share of the chunks.
 	SubStatePops subStatePops;
+	SubStatePops importedPops;							// vanilla or DW people set aside for EU5's
 	int vanillaPopCount = 0;							// What pop of substate would be without adjustments
 	std::map<std::string, double> estimatedJobs; // An estimated count of all pop's jobs, including dependents.
 

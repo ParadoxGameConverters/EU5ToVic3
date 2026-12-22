@@ -613,7 +613,7 @@ void EU5::CountryManager::injectLocalizations(const EU5LocalizationLoader& local
 		if (const auto& nameLocalizations = localizationLoader.getTextInEachLanguage(nameKey); nameLocalizations)
 			for (const auto& [language, name]: *nameLocalizations)
 			{
-				country->setLocalizationName(language, name);
+				country->setLocalizationName(language, resolveReferences(name, language, country->getNameBase(), localizationLoader));
 				++counter;
 			}
 		// Formed and renamed countries say which adjective they use. Everyone else goes by the name.
@@ -624,16 +624,76 @@ void EU5::CountryManager::injectLocalizations(const EU5LocalizationLoader& local
 		if (const auto& adjectiveLocalizations = localizationLoader.getTextInEachLanguage(adjectiveKey); adjectiveLocalizations)
 			for (const auto& [language, adjective]: *adjectiveLocalizations)
 			{
-				country->setLocalizationAdjective(language, adjective);
+				country->setLocalizationAdjective(language, resolveReferences(adjective, language, country->getNameBase(), localizationLoader));
 				++counterAdj;
 			}
-
 
 		// Whatever the player typed in beats all of the above: always the name, and the adjective too unless the save names one of its
 		// own (Polish California keeps "Polish").
 		country->applyPlayerGivenName();
 	}
 	Log(LogLevel::Info) << "<> " << counter << " country names and " << counterAdj << " country adjectives loaded.";
+}
+
+std::string EU5::CountryManager::resolveReferences(const std::string& text,
+	 const std::string& language,
+	 const std::string& base,
+	 const EU5LocalizationLoader& localizationLoader)
+{
+	// Names point at other texts: "$qom$" is Qom's name, and a rebel's "$ADJ$ Nobles" takes the adjective of its base. What we can't
+	// fill in is left out, rather than shown as $ADJ$.
+	std::string resolved;
+	size_t position = 0;
+	while (position < text.size())
+	{
+		const auto open = text.find('$', position);
+		const auto close = open == std::string::npos ? std::string::npos : text.find('$', open + 1);
+		if (close == std::string::npos)
+		{
+			resolved += text.substr(position);
+			break;
+		}
+		resolved += text.substr(position, open - position);
+		if (const auto& replacement = resolveReference(text.substr(open + 1, close - open - 1), language, base, localizationLoader); replacement)
+			resolved += *replacement;
+		position = close + 1;
+	}
+	return tidySpaces(resolved);
+}
+
+std::optional<std::string> EU5::CountryManager::resolveReference(const std::string& key,
+	 const std::string& language,
+	 const std::string& base,
+	 const EU5LocalizationLoader& localizationLoader)
+{
+	// $ADJ$ is the base's adjective, a tag's or a location's, or its name where it has none.
+	auto replacement = key == "ADJ" && !base.empty() ? lookUpText(base + "_ADJ", language, localizationLoader) : lookUpText(key, language, localizationLoader);
+	if (!replacement && key == "ADJ" && !base.empty())
+		replacement = lookUpText(base, language, localizationLoader);
+	if (replacement && replacement->find('$') != std::string::npos)
+		return std::nullopt; // references within references we leave out
+	return replacement;
+}
+
+std::optional<std::string> EU5::CountryManager::lookUpText(const std::string& key, const std::string& language, const EU5LocalizationLoader& localizationLoader)
+{
+	if (auto text = localizationLoader.getTextForKey(key, language); text && !text->empty())
+		return text;
+	if (auto text = localizationLoader.getTextForKey(key, "english"); text && !text->empty())
+		return text;
+	return std::nullopt;
+}
+
+std::string EU5::CountryManager::tidySpaces(const std::string& text)
+{
+	// Whatever was left out leaves no double or stray spaces behind.
+	std::string tidy;
+	for (const char character: text)
+		if (character != ' ' || (!tidy.empty() && tidy.back() != ' '))
+			tidy += character;
+	while (!tidy.empty() && tidy.back() == ' ')
+		tidy.pop_back();
+	return tidy;
 }
 
 void EU5::CountryManager::mergeNations(const mappers::NationMergeMapper& nationMergeMapper,

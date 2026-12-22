@@ -130,6 +130,8 @@ void mappers::LawMapper::scoreLaws(const Laws& groupLaws,
 			continue;
 		if (!isLawVisible(lawMapping, country))
 			continue;
+		if (!lawMapping.getRequiredGovernments().empty() && !lawMapping.getRequiredGovernments().contains(government))
+			continue;
 
 		const auto score = lawMapping.getScore(government, elements);
 		if (score > 0) // can't place laws with 0 score since they may be nominally incompatible with our country (monarchy instead of republic etc).

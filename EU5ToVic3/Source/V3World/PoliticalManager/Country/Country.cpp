@@ -1,12 +1,14 @@
 #include "Country.h"
 #include "CharacterManager/EU5Character.h"
 #include "ClayManager/ClayManager.h"
+#include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
 #include "CommonRegexes.h"
 #include "CountryManager/EU5Country.h"
 #include "CountryTierMapper/CountryTierMapper.h"
 #include "CultureMapper/CultureMapper.h"
 #include "EconomyManager/Building/Building.h"
+#include "Loaders/DefinesLoader/PoliticalDefinesLoader.h"
 #include "Loaders/DefinesLoader/Vic3DefinesLoader.h"
 #include "Loaders/LawLoader/Law.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
@@ -542,8 +544,24 @@ void V3::Country::convertCapital(const ClayManager& clayManager)
 		return;
 	}
 
-	// TODO: Try anything harder. At least try to determine the majority of land?
-	Log(LogLevel::Warning) << tag << " (EU5 " << sourceCountry->getTag() << ") has neither land nor a vanilla capital. Its definition will have no capital.";
+	// Nothing yet. Once homelands are known, one of our people's will do.
+}
+
+void V3::Country::findCapitalAmongHomelands(const ClayManager& clayManager)
+{
+	// A landless country with neither a vanilla capital nor cores. Its definition still wants a capital, and its people's homeland is
+	// the nearest thing to home it has.
+	if (!sourceCountry || !processedData.capitalStateName.empty())
+		return;
+	for (const auto& culture: processedData.cultures)
+		for (const auto& [stateName, state]: clayManager.getStates())
+			if (state->getHomelands().contains(culture))
+			{
+				processedData.capitalStateName = stateName;
+				return;
+			}
+	Log(LogLevel::Warning) << tag << " (EU5 " << sourceCountry->getTag()
+								  << ") has neither land, nor a vanilla capital, nor a homeland of its people. Its definition will have no capital.";
 }
 
 void V3::Country::convertReligion(const mappers::ReligionMapper& religionMapper)
@@ -807,6 +825,10 @@ std::string V3::Country::getAdjective(const std::string& language) const
 	if (!processedData.adjective.empty())
 		return processedData.adjective;
 
+	// No adjective anywhere, but a name: "Chunsa" reads better than "M48_ADJ".
+	if (auto name = getName(language); name != tag)
+		return name;
+
 	// wing it.
 	return tag + "_ADJ";
 }
@@ -943,6 +965,36 @@ void V3::Country::convertCharacters(const mappers::CharacterTraitMapper& charact
 	// Generals, admirals and explorers. EU5 tells us who holds the post today.
 	for (const auto& eu5Commander: sourceCountry->getCommanders())
 		processedData.characters.emplace_back(makeCharacter(*eu5Commander, true));
+}
+
+void V3::Country::electRuler(const PoliticalDefinesLoader& politicalDefines)
+{
+	// Vic3 checks at start whom the ruler may lead (political_defines.txt): an elected president leads their group, a parliament seats
+	// the leader of its strongest governing group, which we can't foresee, and everyone else's ruler leads nobody. Under a parliament
+	// our ruler leads a governing group and stands for election.
+	const auto& laws = processedData.laws;
+	const auto hasAny = [](const std::set<std::string>& have, const std::set<std::string>& wanted) {
+		return std::ranges::any_of(wanted, [&have](const std::string& item) {
+			return have.contains(item);
+		});
+	};
+	const auto presidential = laws.contains("law_presidential_republic") || laws.contains("law_single_party_state");
+	const auto parliamentary = !presidential && laws.contains("law_parliamentary_republic");
+	const auto franchise = hasAny(laws, politicalDefines.getFranchiseLaws());
+	const auto electingCulture = hasAny(processedData.cultures, politicalDefines.getElectingParliamentCultures());
+
+	for (auto& character: processedData.characters)
+	{
+		if (!character.ruler)
+			continue;
+		if (presidential && franchise)
+			character.igLeader = !character.interestGroup.empty();
+		else if (parliamentary && (franchise || electingCulture))
+		{
+			character.igLeader = !character.interestGroup.empty();
+			character.ruler = false;
+		}
+	}
 }
 
 V3::Relation& V3::Country::getRelation(const std::string& target)

@@ -67,6 +67,7 @@ class World
 	FlagCrafter flagCrafter;
 	LocalizationLoader localizationLoader;
 	LocalizationLoader vanillaLocalizationLoader;
+	helpers::LocKeyRegistry locKeyRegistry;
 	Vic3DefinesLoader definesLoader;
 
 	mappers::ProvinceMapper provinceMapper;

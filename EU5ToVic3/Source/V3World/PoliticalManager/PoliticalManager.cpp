@@ -619,6 +619,12 @@ void V3::PoliticalManager::determineAndApplyWesternization(const mappers::Cultur
 	Log(LogLevel::Info) << "<> There are " << civs << " westernized and " << uncivs << " unwesternized landed nations.";
 }
 
+void V3::PoliticalManager::seatLandlessCountries(const ClayManager& clayManager) const
+{
+	for (const auto& country: countries | std::views::values)
+		country->findCapitalAmongHomelands(clayManager);
+}
+
 void V3::PoliticalManager::attemptColonialTagReplacement(const mappers::ColonialRegionMapper& colonialRegionMapper, const ClayManager& clayManager)
 {
 	Log(LogLevel::Info) << "-> Attempting colonial tag replacement.";
@@ -2090,6 +2096,7 @@ void V3::PoliticalManager::convertCharacters(const date& conversionDate,
 			 religionLoader,
 			 eu5LocLoader,
 			 conversionDate);
+		country->electRuler(politicalDefines);
 		counter += static_cast<int>(country->getProcessedData().characters.size());
 	}
 	Log(LogLevel::Info) << "<> Imported " << counter << " Characters. Some died along the way. We buried those.";

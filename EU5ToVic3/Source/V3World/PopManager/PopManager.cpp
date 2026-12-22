@@ -421,6 +421,10 @@ int V3::PopManager::generatePopsForSaveSubStates(const std::shared_ptr<State>& s
 		if (subState->getSubStatePops().getPopCount() > 0)
 			continue;
 
+		// EU5's people here came to nobody (a few souls split between provinces), so those it came with from vanilla or DW stay.
+		if (subState->restoreImportedPops())
+			continue;
+
 		// An owned substate without people. EU5 location was empty (or all of its pops were garbage). An empty state is a dead state,
 		// so we hand it its province share of vanilla population, in vanilla's colors.
 		if (!vanillaStatePops.contains(stateName) || state->getProvinces().empty())

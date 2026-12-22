@@ -41,5 +41,13 @@ void V3::PoliticalDefinesLoader::registerKeys()
 	registerKeyword("old_world_region", [this](std::istream& theStream) {
 		oldWorldRegion = commonItems::getString(theStream);
 	});
+	registerKeyword("franchise_laws", [this](std::istream& theStream) {
+		const auto& laws = commonItems::getStrings(theStream);
+		franchiseLaws = {laws.begin(), laws.end()};
+	});
+	registerKeyword("electing_parliament_cultures", [this](std::istream& theStream) {
+		const auto& cultures = commonItems::getStrings(theStream);
+		electingParliamentCultures = {cultures.begin(), cultures.end()};
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

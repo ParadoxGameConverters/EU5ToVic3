@@ -21,6 +21,7 @@ class TreatyArticleDefinition: commonItems::parser
 
   private:
 	void registerKeys();
+	[[nodiscard]] static std::set<std::string> scanDLCFeatures(const std::string& item);
 
 	bool mutual = false;
 	std::set<std::string> mutualExclusions;

@@ -681,15 +681,15 @@ void V3::ClayManager::transferUnownedPeople()
 
 void V3::ClayManager::dropVanillaPeople(int& counter, int& emptyCounter) const
 {
-	// Those who took in anyone at all drop the people they brought along from vanilla or DW. Population generation will fill them up
-	// with EU5's people instead. Those who took in only empty land keep theirs.
+	// Those who took in anyone at all set aside the people they brought along from vanilla or DW. Population generation will fill them
+	// up with EU5's people instead, or bring them back should EU5's come to nobody. Those who took in only empty land keep theirs.
 	for (const auto& subState: substates)
 	{
 		if (!subState->isVanillaSubState() || subState->getSourceProvinceData().empty())
 			continue;
 		if (hasPeople(*subState))
 		{
-			subState->setSubStatePops(SubStatePops());
+			subState->setAsideImportedPops();
 			++counter;
 		}
 		else

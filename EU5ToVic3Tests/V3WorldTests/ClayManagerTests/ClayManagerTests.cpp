@@ -1227,7 +1227,8 @@ TEST(V3World_ClayManagerTests, vanillaOwnersOfUnownedLandRuleTheEU5PeopleLivingT
 
 	EXPECT_EQ("CCC", ccc->getOwnerTag());
 	EXPECT_TRUE(ccc->isVanillaSubState());
-	EXPECT_EQ(0, ccc->getSubStatePops().getPopCount()); // vanilla people are gone, EU5's come in at pop generation.
+	EXPECT_EQ(0, ccc->getSubStatePops().getPopCount());	// vanilla people step aside, EU5's come in at pop generation.
+	EXPECT_EQ(900, ccc->getImportedPops().getPopCount()); // unless EU5's come to nobody.
 	ASSERT_EQ(1, ccc->getSourceProvinceData().size());
 	const auto& pops = ccc->getSourceProvinceData()[0].first.pops;
 	ASSERT_EQ(1, pops.size());

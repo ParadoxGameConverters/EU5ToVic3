@@ -139,6 +139,9 @@
     <ClCompile Include="HelperTests\ScriptValueTests.cpp">
       <Filter>HelperTests</Filter>
     </ClCompile>
+    <ClCompile Include="HelperTests\LocKeyRegistryTests.cpp">
+      <Filter>HelperTests</Filter>
+    </ClCompile>
     <ClCompile Include="HelperTests\SortMapTests.cpp">
       <Filter>HelperTests</Filter>
     </ClCompile>
