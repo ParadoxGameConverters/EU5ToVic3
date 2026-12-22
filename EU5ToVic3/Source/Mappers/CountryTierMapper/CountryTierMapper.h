@@ -16,7 +16,7 @@ class CountryTierMapper: commonItems::parser
 	void loadMappingRules(const std::filesystem::path& filePath);
 	void loadMappingRules(std::istream& theStream);
 
-	[[nodiscard]] std::optional<std::string> matchCountryTier(const std::string& rank, size_t size, std::optional<size_t> provinces = std::nullopt) const;
+	[[nodiscard]] std::optional<std::string> matchCountryTier(const std::string& rank, int size, std::optional<int> provinces = std::nullopt) const;
 
   private:
 	void registerKeys();

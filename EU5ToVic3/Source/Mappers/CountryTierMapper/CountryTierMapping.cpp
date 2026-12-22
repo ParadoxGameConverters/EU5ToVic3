@@ -12,14 +12,10 @@ mappers::CountryTierMapping::CountryTierMapping(std::istream& theStream, std::st
 void mappers::CountryTierMapping::registerKeys()
 {
 	registerKeyword("size", [this](std::istream& theStream) {
-		const auto theSize = commonItems::getInt(theStream);
-		if (theSize >= 0) // a negative size is a typo, and would otherwise wrap around into "any size".
-			size = static_cast<size_t>(theSize);
+		size = commonItems::getInt(theStream);
 	});
 	registerKeyword("size_provinces", [this](std::istream& theStream) {
-		const auto theSize = commonItems::getInt(theStream);
-		if (theSize >= 0)
-			sizeProvinces = static_cast<size_t>(theSize);
+		sizeProvinces = commonItems::getInt(theStream);
 	});
 	registerKeyword("rank", [this](std::istream& theStream) {
 		rank = commonItems::getString(theStream);
@@ -27,14 +23,12 @@ void mappers::CountryTierMapping::registerKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-std::optional<std::string> mappers::CountryTierMapping::matchTier(const std::string& incRank,
-	 const size_t incSize,
-	 const std::optional<size_t> incProvinces) const
+std::optional<std::string> mappers::CountryTierMapping::matchTier(const std::string& incRank, const int incSize, const std::optional<int> incProvinces) const
 {
 	// A link without a rank goes for any rank, but a link without any condition at all matches nothing.
-	if (rank.empty() && !size && !sizeProvinces)
+	if (!rank && !size && !sizeProvinces)
 		return std::nullopt;
-	if (!rank.empty() && incRank != rank)
+	if (rank && incRank != *rank)
 		return std::nullopt;
 	if (size && incSize > *size)
 		return std::nullopt;

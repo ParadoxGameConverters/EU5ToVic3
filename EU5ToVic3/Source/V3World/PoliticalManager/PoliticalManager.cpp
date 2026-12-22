@@ -829,7 +829,7 @@ void V3::PoliticalManager::foundSecessionNation(const std::string& culture,
 	if (const auto& loc = v3LocLoader.getLocForKey(culture, "english"); loc && !loc->empty())
 		adjective = *loc;
 	const auto& name = v3LocLoader.getLocForKey(capital, "english").value_or(capital);
-	country->generateSecessionNationData(deadNation, countryTierMapper, homelandStates.size(), name, adjective, color);
+	country->generateSecessionNationData(deadNation, countryTierMapper, static_cast<int>(homelandStates.size()), name, adjective, color);
 
 	// Every homeland state goes with it as a whole when released, also the parts nobody owns.
 	country->addUnownedProvinces(getHomelandProvinceIDs(homelandStates, clayManager));

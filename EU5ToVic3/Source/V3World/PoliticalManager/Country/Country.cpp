@@ -271,7 +271,7 @@ void V3::Country::generateDecentralizedData(const LocalizationLoader& v3LocLoade
 
 void V3::Country::generateSecessionNationData(const std::shared_ptr<EU5::Country>& deadNation,
 	 const mappers::CountryTierMapper& countryTierMapper,
-	 const size_t stateCount,
+	 const int stateCount,
 	 const std::string& fallbackName,
 	 const std::string& fallbackAdjective,
 	 const std::optional<commonItems::Color>& fallbackColor)
@@ -701,7 +701,7 @@ void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMappe
 	auto rank = sourceCountry->getCountryRank();
 	if (downTiers && rank == "rank_empire")
 		rank = "rank_kingdom";
-	if (const auto& match = countryTierMapper.matchCountryTier(rank, subStates.size(), countProvinces()); match)
+	if (const auto& match = countryTierMapper.matchCountryTier(rank, static_cast<int>(subStates.size()), countProvinces()); match)
 	{
 		processedData.tier = *match;
 		return;
@@ -714,11 +714,11 @@ void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMappe
 									  << " will be a principality.";
 }
 
-std::optional<size_t> V3::Country::countProvinces() const
+std::optional<int> V3::Country::countProvinces() const
 {
-	size_t provinces = 0;
+	auto provinces = 0;
 	for (const auto& subState: subStates)
-		provinces += subState->getProvinces().size();
+		provinces += static_cast<int>(subState->getProvinces().size());
 	if (provinces == 0) // no land, nothing to measure.
 		return std::nullopt;
 	return provinces;

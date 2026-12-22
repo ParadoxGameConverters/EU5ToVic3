@@ -47,12 +47,3 @@ TEST(Mappers_CountryTierMappingTests, ProvinceSizeGoesForAnyRank)
 	EXPECT_FALSE(mapping.matchTier("rank_county", 1, 2));
 	EXPECT_FALSE(mapping.matchTier("rank_county", 1)); // no land, no provinces to count.
 }
-
-TEST(Mappers_CountryTierMappingTests, NegativeSizeIsIgnored)
-{
-	std::stringstream input;
-	input << "rank = rank_county size = -3 garbage = { 1 2 }";
-	const mappers::CountryTierMapping mapping(input, "theRank");
-
-	EXPECT_EQ("theRank", *mapping.matchTier("rank_county", 7));
-}

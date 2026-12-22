@@ -196,7 +196,7 @@ class Country: commonItems::parser
 	// one; otherwise it goes by the fallbacks. Cultures, type, capital and religion are the caller's to set.
 	void generateSecessionNationData(const std::shared_ptr<EU5::Country>& deadNation,
 		 const mappers::CountryTierMapper& countryTierMapper,
-		 size_t stateCount,
+		 int stateCount,
 		 const std::string& fallbackName,
 		 const std::string& fallbackAdjective,
 		 const std::optional<commonItems::Color>& fallbackColor);
@@ -322,7 +322,7 @@ class Country: commonItems::parser
 		 const EU5::ReligionLoader& religionLoader);
 	void addCensusCultures(const std::map<std::string, double>& census);
 	void convertTier(const mappers::CountryTierMapper& countryTierMapper, bool downTiers);
-	[[nodiscard]] std::optional<size_t> countProvinces() const;
+	[[nodiscard]] std::optional<int> countProvinces() const;
 	void calculateBaseLiteracy();
 	void calculateWesternization(double topTech, double topInstitutions, const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
 	void adjustLiteracy(const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
