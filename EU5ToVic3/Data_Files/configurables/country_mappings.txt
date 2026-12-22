@@ -19,12 +19,6 @@
 #   rule logs a warning and the country gets a generated tag.
 # - No rule: a generated, non-canon tag (X00..A99, then X0A..). Its colour and name come from EU5; mapped (vanilla) tags keep the
 #   vanilla Vic3 colour and name.
-#
-# HOW THIS FILE IS MADE
-# EU4ToVic3's mappings re-keyed for EU5 (blankmod_tools/phase3c1_gen_country_mappings.py), then curated against EU5 1.x setup and
-# Vic3 1.15.3 (blankmod_tools/countrymap_gen.py): wrong EU4-tag carry-overs removed, 1:1 links added for every EU5 country that is
-# the same polity as a vanilla Vic3 country (or its direct successor where EU4ToVic3 did the same for the EU4 namesake).
-# Precursors that EU4ToVic3 deliberately leaves to generated tags stay generated (Muscovy, Brandenburg, Delhi...).
 
 ## Formed and renamed nations, by English name (checked before any tag rule)
 link = { name = "Germany" vic3 = GER } # Germany -> Germany
@@ -105,6 +99,7 @@ link = { eu5 = BRU name = "Brunswick" vic3 = BRA } # Brunswick -> Brunswick
 link = { eu5 = FRN name = "Frankfurt" vic3 = FRM } # Frankfurt -> Frankfurt
 link = { eu5 = HAM name = "Hamburg" vic3 = HAM } # Hamburg -> Hamburg
 link = { eu5 = HES name = "Hesse" vic3 = HES } # Hesse -> Hesse
+link = { eu5 = HSA vic3 = LUB } # Hansa -> Lübeck; EU4ToVic3 maps the Hansa to Lübeck
 link = { eu5 = LPP vic3 = LIP } # Lippe -> Lippe
 link = { eu5 = LUB vic3 = LUB } # Lübeck -> Lübeck
 link = { eu5 = MKL name = "Mecklemburg" vic3 = MEC } # Mecklenburg -> Mecklenburg
@@ -161,12 +156,15 @@ link = { eu5 = TUR name = "Ottoman Turks" vic3 = TUR } # Ottomans -> Turkey
 link = { eu5 = ARM name = "Armenia" vic3 = ARM } # Armenia -> Armenia
 link = { eu5 = CIR name = "Circassia" vic3 = CIR } # Circassia -> Circassia
 link = { eu5 = GEO name = "Georgia" vic3 = GEO } # Georgia -> Georgia
+link = { eu5 = IME vic3 = ABK } # Imereti -> Abkhazia; EU4ToVic3 maps Imereti to Abkhazia
 link = { eu5 = TRK vic3 = TKI } # Tarki -> Tarki
 
 ## Arabia
+link = { eu5 = JRW vic3 = BHN } # Jarwanids -> Bahrain; bahrani culture
 link = { eu5 = MEC vic3 = HDJ } # Mecca -> Hedjaz; Sharifate of Mecca
 link = { eu5 = OMA name = "Oman" vic3 = OMA } # Oman -> Oman
 link = { eu5 = SHM vic3 = JAB } # Shammar -> Jabal Shammar
+link = { eu5 = YAS vic3 = ABU } # Yas -> Trucial States; EU4ToVic3 maps Yas the same
 link = { eu5 = YEM name = "Yemen" vic3 = YEM } # Yemen -> Yemen
 
 ## Egypt and Libya
@@ -184,6 +182,7 @@ link = { eu5 = TGT name = "Touggourt" vic3 = TUG } # Touggourt -> Touggourt
 link = { eu5 = TUN name = "Tunis" vic3 = TUN } # Tunis -> Tunis
 
 ## Persia
+link = { eu5 = ARD vic3 = KUR } # Ardalan -> Kurdistan; EU4ToVic3 maps Ardalan the same
 link = { eu5 = HZP vic3 = LUR } # Hazaraspids -> Luristan; Hazaraspids, atabegs of Greater Luristan
 link = { eu5 = KHN vic3 = KHR } # Kharan -> Kharan
 link = { eu5 = KLA vic3 = KAL } # Kalāt -> Kalat
@@ -195,6 +194,7 @@ link = { eu5 = MZN vic3 = MAZ } # Tabaristan -> Mazandaran; Tabaristan is Mazand
 link = { eu5 = BSH name = "Bashkiria" vic3 = BKR } # Bashkir -> Bashkiria
 link = { eu5 = CRI name = "Crimea" vic3 = CRI } # Crimea -> Crimea
 link = { eu5 = MGE vic3 = MGL } # Mongolia -> Mongolia
+link = { eu5 = QCH vic3 = XIN } # Qocho -> Uyghuristan; uyghur culture
 
 ## Siberia
 link = { eu5 = ALT vic3 = ALI } # Altai -> Altai; wins over Oirat (alphabetical)
@@ -254,6 +254,7 @@ link = { eu5 = KRN vic3 = KRN } # Karen -> Karen
 link = { eu5 = LNA vic3 = CMI } # Lan Na -> Chiang Mai
 link = { eu5 = MKA vic3 = KHN } # Möng Kawng -> Kachin
 link = { eu5 = MLB vic3 = MNP } # Kangleipak -> Manipur
+link = { eu5 = MUA vic3 = LAO } # Muang Sua -> Laos; lao culture, most of STATE_LAOS in 1337
 link = { eu5 = NAA vic3 = NGA } # Naga -> Naga
 link = { eu5 = PEG name = "Pegu" vic3 = HTH } # Hanthawaddy -> Hathawaddy
 link = { eu5 = VTN vic3 = VIE } # Vientiane -> Vientiane
@@ -261,10 +262,13 @@ link = { eu5 = VTN vic3 = VIE } # Vientiane -> Vientiane
 ## Indonesia
 link = { eu5 = ATJ name = "Aceh" vic3 = ACE } # Aceh -> Aceh
 link = { eu5 = BEI name = "Brunei" vic3 = BRU } # Brunei -> Brunei
+link = { eu5 = BES vic3 = PRK } # Beruas -> Perak; malay culture in STATE_MALAYA
 link = { eu5 = BLI name = "Bali" vic3 = BAL } # Bali -> Bali
 link = { eu5 = BNE vic3 = SLW } # Bone -> Sulawesi
 link = { eu5 = BTN vic3 = BTN } # Buton -> Buton
 link = { eu5 = JMB vic3 = JMB } # Melayu -> Jambi; Melayu/Dharmasraya, the Jambi kingdom
+link = { eu5 = KKG vic3 = KTI } # Kutai Kartanegara -> Kutai; kutai culture, wins over Kutai Martapura (alphabetical)
+link = { eu5 = KRP vic3 = BNJ } # Kuripan -> Banjar; banjar culture
 link = { eu5 = MAJ vic3 = JAV } # Majapahit -> Java; EU4ToVic3 maps Majapahit to Java
 link = { eu5 = MGD vic3 = MGD } # Wenduling -> Maguindanao
 link = { eu5 = MRP vic3 = KTI } # Kutai Martapura -> Kutai
@@ -277,6 +281,7 @@ link = { eu5 = HAW vic3 = HAW } # Hawai'i -> Hawaii
 link = { eu5 = TOG vic3 = TNG } # Tu'i Tonga -> Tonga
 
 ## Horn of Africa and Nubia
+link = { eu5 = ADA vic3 = HAR } # Adal -> Harar
 link = { eu5 = AJU vic3 = AJR } # Ajuran -> Ajuran
 link = { eu5 = AWS vic3 = AWS } # Aussa -> Aussa
 link = { eu5 = BTI name = "Semien" vic3 = BGM } # Simien -> Begemder
@@ -296,9 +301,11 @@ link = { eu5 = BUU name = "Burundi" vic3 = BRD } # Burundi -> Burundi
 link = { eu5 = CEW vic3 = CHW } # Chewa -> Chewa
 link = { eu5 = KRW name = "Karagwe" vic3 = KRG } # Karagwe -> Karagwe
 link = { eu5 = MBA vic3 = MBS } # Mombassa -> Mombasa
+link = { eu5 = MIR vic3 = MAD } # Imerina -> Madagascar; EU4ToVic3 maps Imerina the same
 link = { eu5 = MKU name = "Makua" vic3 = MKU } # Makua -> Makua
 link = { eu5 = MRA name = "Maravi" vic3 = MRV } # Maravi -> Maravi
 link = { eu5 = NKO name = "Ankore" vic3 = ANK } # Nkore -> Ankole
+link = { eu5 = PTE vic3 = WTU } # Pate -> Witu
 link = { eu5 = RWA name = "Rwanda" vic3 = RWD } # Rwanda -> Rwanda
 link = { eu5 = SEN vic3 = SNA } # Sena -> Sena
 link = { eu5 = TKE vic3 = TKE } # Bateke -> Teke
@@ -310,6 +317,7 @@ link = { eu5 = ZZB vic3 = ZAN } # Zanzibar -> Zanzibar; Zanzibar proper, not Kil
 link = { eu5 = AHG vic3 = AHG } # Kel Ahaggar -> Kel Ahaggar
 link = { eu5 = AJJ vic3 = AJJ } # Kel Ajjer -> Kel Ajjer
 link = { eu5 = BEN name = "Benin" vic3 = BEN } # Benin -> Benin
+link = { eu5 = BMR vic3 = SGU } # Bambara -> Segou; bambara culture
 link = { eu5 = BOR vic3 = BRG } # Borgu -> Borgu
 link = { eu5 = DAH name = "Dahomey" vic3 = DAH } # Dahomey -> Dahomey
 link = { eu5 = GOB vic3 = HAU } # Gobir -> Gobir
@@ -362,6 +370,7 @@ link = { eu5 = BEJ vic3 = BJA } # Beja -> Beja
 link = { eu5 = BEL vic3 = BEL } # Belgium -> Belgium
 link = { eu5 = BNG vic3 = BGL } # Bengal -> Bengal
 link = { eu5 = CAN vic3 = CAN } # Canada -> Canada
+link = { eu5 = DEC vic3 = HYD } # Deccan -> Hyderabad; EU4ToVic3 maps Deccan the same
 link = { eu5 = EGY vic3 = EGY } # Egypt -> Egypt
 link = { eu5 = GBR vic3 = GBR } # Great Britain -> Great Britain
 link = { eu5 = GER vic3 = GER } # Germany -> Germany
@@ -369,7 +378,9 @@ link = { eu5 = GLD vic3 = GAL } # Galicia-Lodomeria -> Galicia-Lodomeria
 link = { eu5 = GRE vic3 = GRE } # Greece -> Greece
 link = { eu5 = GUJ vic3 = GUJ } # Gujarat -> Gujarat
 link = { eu5 = HAN vic3 = HAN } # Hanover -> Hanover
+link = { eu5 = HAU vic3 = HAU } # Hausa -> Gobir; EU4ToVic3 maps Hausa the same
 link = { eu5 = HIN vic3 = MUG } # Hindustan -> Hindustan
+link = { eu5 = INC vic3 = TWT } # Inca -> Tawantinsuyu
 link = { eu5 = IRA vic3 = PER } # Persia -> Persia
 link = { eu5 = IRE vic3 = IRE } # Ireland -> Ireland
 link = { eu5 = IRO vic3 = IRO } # Haudenosaunee -> Haudenosaunee
@@ -383,7 +394,9 @@ link = { eu5 = MEX vic3 = MEX } # Mexico -> Mexico
 link = { eu5 = MGO vic3 = MGL } # Mongolia -> Mongolia
 link = { eu5 = MHR vic3 = MHR } # Marathas -> Maharashtra
 link = { eu5 = MOL vic3 = MOL } # Moldavia -> Moldavia
+link = { eu5 = MSA vic3 = IDN } # Malaya -> Indonesia; EU4ToVic3 maps Malaya the same
 link = { eu5 = MSI vic3 = MOS } # Mossi -> Mossi
+link = { eu5 = MTM vic3 = SRK } # Mataram -> Surakarta
 link = { eu5 = MUG vic3 = MUG } # Mughal -> Hindustan
 link = { eu5 = NED vic3 = NET } # Netherlands -> Netherlands
 link = { eu5 = NPL vic3 = NEP } # Nepal -> Nepal
