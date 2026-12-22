@@ -7,8 +7,6 @@
 #   Any EU5 country whose ENGLISH name (from the save's country_name loc key) is exactly "Germany" becomes GER.
 # link = { eu5 = FRA name = "France" vic3 = FRA }
 #   Tag OR name: either one matching is enough.
-# Also parsed, unused for EU5 so far: flag = <x> / reform = <x> (rule applies only if the country has one of them), and
-# flag_code = <x> (blazon for whatever the country maps to). EU5 has no EU4-style flags or reforms.
 #
 # MATCHING (CountryMapper::assignV3TagToEU5Country)
 # - Countries are processed in EU5 tag order (A..Z). For each one, rules are tried top to bottom; the FIRST rule whose tag or name

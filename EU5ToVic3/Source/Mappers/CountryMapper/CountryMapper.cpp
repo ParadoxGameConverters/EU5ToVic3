@@ -26,6 +26,12 @@ void mappers::CountryMapper::registerKeys()
 {
 	registerKeyword("link", [this](std::istream& theStream) {
 		const CountryMapping newMapping(theStream);
+		if (!newMapping.getEU5Tag() && !newMapping.getName())
+		{
+			Log(LogLevel::Warning) << "A link to " << newMapping.getV3Tag().value_or("nothing")
+										  << " in country_mappings.txt has neither eu5 nor name, ignoring it.";
+			return;
+		}
 		countryMappingRules.emplace_back(newMapping);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
@@ -91,14 +97,6 @@ std::optional<std::string> mappers::CountryMapper::getEU5Tag(const std::string& 
 	return std::nullopt;
 }
 
-std::optional<std::string> mappers::CountryMapper::getFlagCode(const std::string& v3Tag) const
-{
-	if (v3FlagCodes.contains(v3Tag))
-		return v3FlagCodes.at(v3Tag);
-
-	return std::nullopt;
-}
-
 std::string mappers::CountryMapper::assignV3TagToEU5Country(const std::shared_ptr<EU5::Country>& country)
 {
 	// Is this country already mapped?
@@ -106,68 +104,17 @@ std::string mappers::CountryMapper::assignV3TagToEU5Country(const std::shared_pt
 	if (eu5TagToV3TagMap.contains(eu5Tag))
 		return eu5TagToV3TagMap.at(eu5Tag);
 
-	// prep filtering details.
+	// The first rule whose tag or English name matches decides.
 	const auto& eu5Name = country->getName("english");
-	const auto& countryFlags = country->getFlags();
-	const auto& countryReforms = country->getReforms();
-
-	// and start poking rules.
 	for (const auto& rule: countryMappingRules)
-	{
-		// Do we have blocking flags or reforms?
-		const bool flagLock = existsLocks(rule.getFlags(), countryFlags);
-		const bool reformLock = existsLocks(rule.getReforms(), countryReforms);
-
-		// are we clear?
-		if (flagLock || reformLock) // either blocks, we're failing.
-			continue;
-
-		// Only do name and tag if there's something to be done here.
-		if (rule.getName() || rule.getEU5Tag())
-		{
-			// Do we have a blocking name or blocking tag?
-			const auto nameBlock = existsBlock(rule.getName(), eu5Name);
-			const auto tagBlock = existsBlock(rule.getEU5Tag(), eu5Tag);
-
-			// are we clear?
-			if ((!nameBlock || *nameBlock) && (!tagBlock || *tagBlock)) // to continue we need either one of these BOTH existing and not blocking.
-				continue;
-		}
-
-		// file a relation and wrap up.
-		return mapToTag(eu5Tag, rule.getV3Tag(), rule.getFlagCode());
-	}
+		if (rule.getEU5Tag() == eu5Tag || rule.getName() == eu5Name)
+			return mapToTag(eu5Tag, rule.getV3Tag());
 
 	// No rules match. Generate, file and wrap it up.
-	return mapToTag(eu5Tag, std::nullopt, std::nullopt);
+	return mapToTag(eu5Tag, std::nullopt);
 }
 
-bool mappers::CountryMapper::existsLocks(const std::set<std::string>& ruleLocks, const std::set<std::string>& countryKeys)
-{
-	bool locker = false;
-	if (!ruleLocks.empty())
-	{
-		locker = true;
-		for (const auto& lock: ruleLocks)
-			if (countryKeys.contains(lock))
-			{
-				locker = false;
-				break;
-			}
-	}
-	return locker;
-}
-
-std::optional<bool> mappers::CountryMapper::existsBlock(const std::optional<std::string>& ruleString, const std::string& countryString)
-{
-	if (!ruleString)
-		return std::nullopt;
-	if (*ruleString == countryString)
-		return false;
-	return true;
-}
-
-std::string mappers::CountryMapper::mapToTag(const std::string& eu5Tag, const std::optional<std::string>& v3Tag, const std::optional<std::string>& flagCode)
+std::string mappers::CountryMapper::mapToTag(const std::string& eu5Tag, const std::optional<std::string>& v3Tag)
 {
 	std::string newTag;
 	if (v3Tag)
@@ -188,8 +135,6 @@ std::string mappers::CountryMapper::mapToTag(const std::string& eu5Tag, const st
 	}
 	eu5TagToV3TagMap.emplace(eu5Tag, newTag);
 	v3TagToEU5TagMap.emplace(newTag, eu5Tag);
-	if (flagCode)
-		v3FlagCodes.emplace(newTag, *flagCode);
 
 	return newTag;
 }
@@ -213,9 +158,4 @@ void mappers::CountryMapper::relink(const std::string& eu5tag, const std::string
 	eu5TagToV3TagMap.at(eu5tag) = newTag;
 	v3TagToEU5TagMap.erase(currentTag);
 	v3TagToEU5TagMap.emplace(newTag, eu5tag);
-	if (v3FlagCodes.contains(currentTag))
-	{
-		v3FlagCodes.emplace(newTag, v3FlagCodes.at(currentTag));
-		v3FlagCodes.erase(currentTag);
-	}
 }

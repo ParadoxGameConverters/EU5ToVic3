@@ -10,7 +10,6 @@ TEST(EU5World_CountryTests, primitivesDefaultToBlank)
 	EXPECT_TRUE(country.getTag().empty());
 	EXPECT_EQ(0, country.getID());
 	EXPECT_TRUE(country.getName("english").empty());
-	EXPECT_TRUE(country.getFlags().empty());
 	EXPECT_TRUE(country.getReforms().empty());
 	EXPECT_TRUE(country.getPrimaryCulture().empty());
 	EXPECT_TRUE(country.getReligion().empty());
@@ -121,7 +120,6 @@ TEST(EU5World_CountryTests, saveCountryCanBeParsed)
 	EXPECT_THAT(country.getInstitutions(), testing::UnorderedElementsAre("feudalism", "legalism"));
 	EXPECT_THAT(country.getAdvances(), testing::UnorderedElementsAre("written_alphabet", "mapmaking"));
 	EXPECT_EQ(3, country.getStartingTechLevel());
-	EXPECT_THAT(country.getFlags(), testing::UnorderedElementsAre("auto_coin_minting"));
 	EXPECT_THAT(country.getOwnedLocationIDs(), testing::ElementsAre(1, 2, 8));
 	EXPECT_THAT(country.getCoreLocationIDs(), testing::UnorderedElementsAre(1, 2, 8));
 	EXPECT_TRUE(country.hasCores());

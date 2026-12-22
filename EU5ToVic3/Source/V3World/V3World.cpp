@@ -241,7 +241,6 @@ void V3::World::convertCharactersAndFlags(const EU5::World& sourceWorld, const c
 	flagCrafter.loadEU5Textures(sourceWorld.getEU5ModFS());
 	Log(LogLevel::Progress) << "64 %";
 	flagCrafter.distributeAvailableFlags(politicalManager.getCountries(),
-		 *countryMapper,
 		 sourceWorld.getCoatOfArmsLoader(),
 		 sourceWorld.getFlagDefinitionLoader(),
 		 sourceWorld.getNamedColorLoader().getColorFactory(),

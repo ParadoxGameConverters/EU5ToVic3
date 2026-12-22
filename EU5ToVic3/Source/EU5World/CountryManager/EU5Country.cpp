@@ -117,10 +117,6 @@ void EU5::Country::registerStandingKeys()
 			if (value == "yes")
 				institutions.emplace(institution);
 	});
-	registerKeyword("variables", [this](std::istream& theStream) {
-		// variables={ data={ { flag=auto_coin_minting data={...} } } }
-		variablesParser.parseStream(theStream);
-	});
 	registerKeyword("great_power_rank", [this](std::istream& theStream) {
 		greatPowerRank = commonItems::getInt(theStream);
 	});
@@ -160,19 +156,6 @@ void EU5::Country::registerSubParserKeys()
 	});
 	currencyParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
-	variablesParser.registerKeyword("data", [this](std::istream& theStream) {
-		for (const auto& blob: commonItems::blobList(theStream).getBlobs())
-		{
-			auto blobStream = std::stringstream(blob);
-			flagParser.parseStream(blobStream);
-		}
-	});
-	variablesParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-
-	flagParser.registerKeyword("flag", [this](std::istream& theStream) {
-		flags.emplace(commonItems::getString(theStream));
-	});
-	flagParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	scoreParser.registerKeyword("score_place", [this](std::istream& theStream) {
 		scorePlace = commonItems::getInt(theStream);
@@ -235,8 +218,6 @@ void EU5::Country::clearAllRegisteredKeywords()
 	governmentParser.clearRegisteredKeywords();
 	lawsParser.clearRegisteredKeywords();
 	currencyParser.clearRegisteredKeywords();
-	variablesParser.clearRegisteredKeywords();
-	flagParser.clearRegisteredKeywords();
 	scoreParser.clearRegisteredKeywords();
 }
 

@@ -59,7 +59,6 @@ class Country: commonItems::parser
 	[[nodiscard]] const auto& getCourtLanguage() const { return courtLanguage; }
 	[[nodiscard]] const auto& getAdvances() const { return advances; }
 	[[nodiscard]] const auto& getInstitutions() const { return institutions; }
-	[[nodiscard]] const auto& getFlags() const { return flags; } // EU5 variables, the closest thing to EU4 country flags.
 	[[nodiscard]] auto getGreatPowerRank() const { return greatPowerRank; }
 	[[nodiscard]] auto getScorePlace() const { return scorePlace; }
 	[[nodiscard]] auto getPrestige() const { return prestige; } // -100 to 100.
@@ -134,8 +133,6 @@ class Country: commonItems::parser
 	void setLocalizationAdjective(const std::string& language, const std::string& adjective) { adjectivesByLanguage[language] = adjective; }
 	// Overwrites the localized names with what the player typed in, if anything. Run it after the localizations are in.
 	void applyPlayerGivenName();
-	void addFlag(const std::string& flag) { flags.emplace(flag); }
-	void addReform(const std::string& reform) { reforms.emplace(reform); }
 	void setPrimaryCulture(const std::string& theCulture) { primaryCulture = theCulture; }
 	void addAcceptedCulture(const std::string& theCulture) { acceptedCultures.emplace(theCulture); }
 	void addToleratedCulture(const std::string& theCulture) { toleratedCultures.emplace(theCulture); }
@@ -191,8 +188,6 @@ class Country: commonItems::parser
 	parser governmentParser;
 	parser lawsParser;
 	parser currencyParser;
-	parser variablesParser;
-	parser flagParser;
 	parser scoreParser;
 
 	std::string tag;
@@ -226,7 +221,6 @@ class Country: commonItems::parser
 	std::string courtLanguage;
 	std::set<std::string> advances;
 	std::set<std::string> institutions;
-	std::set<std::string> flags;
 	int greatPowerRank = 0;
 	int scorePlace = 0;
 	double prestige = 0;

@@ -1,7 +1,6 @@
 #include "CoatOfArmsLoader/CoatOfArmsLoader.h"
 #include "CoatOfArmsLoader/FlagDefinitionLoader.h"
 #include "CountryManager/EU5Country.h"
-#include "CountryMapper/CountryMapper.h"
 #include "FlagCrafter/FlagCrafter.h"
 #include "NamedColorLoader/NamedColorLoader.h"
 #include "PoliticalManager/Country/Country.h"
@@ -41,9 +40,9 @@ std::shared_ptr<V3::Country> country(const std::string& tag, const std::optional
 	return country;
 }
 
-// SWE and NOR are vanilla Vic3 flags (a flag definition list and a bare coat), BJA has an EU5 coat with a republican variant, FLC has a
-// flag code naming a Vic3 coat, BJR uses BJA_republic with no variants of its own, XXX uses a flag EU5 never heard of, and DWT is a made up tribe with
-// nothing but a map color. ABA and ABR both use Alba's flags; ABA is a plain republic, ABR a revolutionary one.
+// SWE and NOR are vanilla Vic3 flags (a flag definition list and a bare coat), BJA has an EU5 coat with a republican variant, BJR uses
+// BJA_republic with no variants of its own, XXX uses a flag EU5 never heard of, and DWT is a made up tribe with nothing but a map color.
+// ABA and ABR both use Alba's flags; ABA is a plain republic, ABR a revolutionary one.
 std::tuple<V3::FlagCrafter, std::map<std::string, std::shared_ptr<V3::Country>>> distributeFlags(const bool withEU5Textures = false)
 {
 	const auto eu5Colors = prepEU5Colors();
@@ -51,15 +50,6 @@ std::tuple<V3::FlagCrafter, std::map<std::string, std::shared_ptr<V3::Country>>>
 	coatOfArmsLoader.loadCoatsOfArms(eu5FS);
 	EU5::FlagDefinitionLoader flagDefinitionLoader;
 	flagDefinitionLoader.loadFlagDefinitions(eu5FS);
-
-	std::stringstream mappingRules;
-	mappingRules << "link = { eu5 = FLC vic3 = FLC flag_code = vanilla_blazon }\n";
-	mappers::CountryMapper countryMapper;
-	countryMapper.loadMappingRules(mappingRules);
-	std::stringstream flcInput;
-	auto flc = std::make_shared<EU5::Country>(flcInput, 2);
-	flc->setTag("FLC");
-	EXPECT_EQ("FLC", countryMapper.assignV3TagToEU5Country(flc));
 
 	auto dwt = country("DWT");
 	V3::ProcessedData data;
@@ -75,7 +65,6 @@ std::tuple<V3::FlagCrafter, std::map<std::string, std::shared_ptr<V3::Country>>>
 		 {"NOR", country("NOR", "")},
 		 {"BJA", country("BJA", "flag = BJA government = { type = monarchy }")},
 		 {"BJR", country("BJR", "flag = BJA_republic government = { type = monarchy }")},
-		 {"FLC", country("FLC", "flag = FLC")},
 		 {"XXX", country("XXX", "flag = NOPE")},
 		 {"ABA", country("ABA", "flag = ABA government = { type = republic }")},
 		 {"ABR", country("ABR", "flag = ABA government = { type = republic implemented_reforms = { { date = 1821.1.1 object = revolutionary_republic } } }")},
@@ -86,13 +75,7 @@ std::tuple<V3::FlagCrafter, std::map<std::string, std::shared_ptr<V3::Country>>>
 	flagCrafter.loadAvailableFlags(vic3FS);
 	if (withEU5Textures)
 		flagCrafter.loadEU5Textures(eu5FS);
-	flagCrafter.distributeAvailableFlags(countries,
-		 countryMapper,
-		 coatOfArmsLoader,
-		 flagDefinitionLoader,
-		 eu5Colors.getColorFactory(),
-		 "age_1_traditions",
-		 conversionDate);
+	flagCrafter.distributeAvailableFlags(countries, coatOfArmsLoader, flagDefinitionLoader, eu5Colors.getColorFactory(), "age_1_traditions", conversionDate);
 	return {flagCrafter, countries};
 }
 } // namespace
@@ -104,13 +87,6 @@ TEST(V3World_FlagCrafterTests, vanillaFlagsStayVanilla)
 	EXPECT_TRUE(countries.at("SWE")->getFlags().empty()); // Vic3 has a flag definition list for SWE.
 	EXPECT_TRUE(countries.at("NOR")->getFlags().empty()); // and a bare coat of arms for NOR.
 	EXPECT_FALSE(flagCrafter.getCoatsOfArms().contains("eu5_SWE"));
-}
-
-TEST(V3World_FlagCrafterTests, flagCodesPickVic3Coats)
-{
-	const auto [flagCrafter, countries] = distributeFlags();
-
-	EXPECT_THAT(countries.at("FLC")->getFlags(), testing::ElementsAre(testing::Pair(V3::FlagCrafter::Default, "vanilla_blazon")));
 }
 
 TEST(V3World_FlagCrafterTests, eu5CoatsAreCarriedOverWithGovernmentVariants)

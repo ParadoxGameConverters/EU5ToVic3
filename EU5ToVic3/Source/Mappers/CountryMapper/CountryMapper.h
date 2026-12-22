@@ -23,7 +23,6 @@ class CountryMapper: commonItems::parser
 
 	[[nodiscard]] std::optional<std::string> getV3Tag(const std::string& eu5Tag) const;
 	[[nodiscard]] std::optional<std::string> getEU5Tag(const std::string& v3Tag) const;
-	[[nodiscard]] std::optional<std::string> getFlagCode(const std::string& v3Tag) const;
 	[[nodiscard]] bool tagIsDynamic(const std::string& tag) const { return dynamicallyGeneratedTags.contains(tag); } // we generated it: X01, X0A
 	[[nodiscard]] bool tagIsReserved(const std::string& tag) const { return reservedV3Tags.contains(tag); }
 
@@ -40,14 +39,11 @@ class CountryMapper: commonItems::parser
 	[[nodiscard]] bool tagIsAlreadyAssigned(const std::string& v3Tag) const;
 	[[nodiscard]] std::string generateNewTag();
 
-	[[nodiscard]] static bool existsLocks(const std::set<std::string>& ruleLocks, const std::set<std::string>& countryKeys);
-	[[nodiscard]] static std::optional<bool> existsBlock(const std::optional<std::string>& ruleString, const std::string& countryString);
-	[[nodiscard]] std::string mapToTag(const std::string& eu5Tag, const std::optional<std::string>& v3Tag, const std::optional<std::string>& flagCode);
+	[[nodiscard]] std::string mapToTag(const std::string& eu5Tag, const std::optional<std::string>& v3Tag);
 
 	std::vector<CountryMapping> countryMappingRules;
 	std::map<std::string, std::string> eu5TagToV3TagMap;
 	std::map<std::string, std::string> v3TagToEU5TagMap;
-	std::map<std::string, std::string> v3FlagCodes; // v3 tag -> flagcode
 	std::set<std::string> unmappedV3Tags;				// stuff we generate on the fly for decentralized countries.
 	std::set<std::string> knownVanillaV3Tags;			// countries we import at game start. Includes names with potential for generated-collisions.
 	std::set<std::string> dynamicallyGeneratedTags; // stuff we created ourselves. Safe to delete if needed.
