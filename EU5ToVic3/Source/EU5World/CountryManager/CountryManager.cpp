@@ -628,7 +628,6 @@ void EU5::CountryManager::injectLocalizations(const EU5LocalizationLoader& local
 				++counterAdj;
 			}
 
-
 		// Whatever the player typed in beats all of the above: always the name, and the adjective too unless the save names one of its
 		// own (Polish California keeps "Polish").
 		country->applyPlayerGivenName();
@@ -641,16 +640,8 @@ std::string EU5::CountryManager::resolveReferences(const std::string& text,
 	 const std::string& base,
 	 const EU5LocalizationLoader& localizationLoader)
 {
-	// Names point at other texts: "$qom$" is Qom's name, and a rebel's "$ADJ$ Nobles" takes the adjective of its base, a tag or a
-	// location, or its name where it has none. What we can't fill in is left out, rather than shown as $ADJ$.
-	const auto lookUp = [&localizationLoader, &language](const std::string& key) -> std::optional<std::string> {
-		if (auto text = localizationLoader.getTextForKey(key, language); text && !text->empty())
-			return text;
-		if (auto text = localizationLoader.getTextForKey(key, "english"); text && !text->empty())
-			return text;
-		return std::nullopt;
-	};
-
+	// Names point at other texts: "$qom$" is Qom's name, and a rebel's "$ADJ$ Nobles" takes the adjective of its base. What we can't
+	// fill in is left out, rather than shown as $ADJ$.
 	std::string resolved;
 	size_t position = 0;
 	while (position < text.size())
@@ -663,18 +654,41 @@ std::string EU5::CountryManager::resolveReferences(const std::string& text,
 			break;
 		}
 		resolved += text.substr(position, open - position);
-		const auto key = text.substr(open + 1, close - open - 1);
-		auto replacement = key == "ADJ" && !base.empty() ? lookUp(base + "_ADJ") : lookUp(key);
-		if (!replacement && key == "ADJ" && !base.empty())
-			replacement = lookUp(base);
-		if (replacement && replacement->find('$') == std::string::npos)
+		if (const auto& replacement = resolveReference(text.substr(open + 1, close - open - 1), language, base, localizationLoader); replacement)
 			resolved += *replacement;
 		position = close + 1;
 	}
+	return tidySpaces(resolved);
+}
 
+std::optional<std::string> EU5::CountryManager::resolveReference(const std::string& key,
+	 const std::string& language,
+	 const std::string& base,
+	 const EU5LocalizationLoader& localizationLoader)
+{
+	// $ADJ$ is the base's adjective, a tag's or a location's, or its name where it has none.
+	auto replacement = key == "ADJ" && !base.empty() ? lookUpText(base + "_ADJ", language, localizationLoader) : lookUpText(key, language, localizationLoader);
+	if (!replacement && key == "ADJ" && !base.empty())
+		replacement = lookUpText(base, language, localizationLoader);
+	if (replacement && replacement->find('$') != std::string::npos)
+		return std::nullopt; // references within references we leave out
+	return replacement;
+}
+
+std::optional<std::string> EU5::CountryManager::lookUpText(const std::string& key, const std::string& language, const EU5LocalizationLoader& localizationLoader)
+{
+	if (auto text = localizationLoader.getTextForKey(key, language); text && !text->empty())
+		return text;
+	if (auto text = localizationLoader.getTextForKey(key, "english"); text && !text->empty())
+		return text;
+	return std::nullopt;
+}
+
+std::string EU5::CountryManager::tidySpaces(const std::string& text)
+{
 	// Whatever was left out leaves no double or stray spaces behind.
 	std::string tidy;
-	for (const char character: resolved)
+	for (const char character: text)
 		if (character != ' ' || (!tidy.empty() && tidy.back() != ' '))
 			tidy += character;
 	while (!tidy.empty() && tidy.back() == ' ')

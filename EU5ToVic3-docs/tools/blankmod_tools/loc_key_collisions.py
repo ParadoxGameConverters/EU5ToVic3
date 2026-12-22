@@ -18,10 +18,16 @@ from pdx import BLANKMOD, V3
 KEY = re.compile(r'^\s*([^\s:#"]+):\d*\s*"', re.M)
 
 
+def rotl(x, r):
+    return ((x << r) | (x >> (32 - r))) & 0xFFFFFFFF
+
+
+def mix(k):
+    return (rotl((k * 0xCC9E2D51) & 0xFFFFFFFF, 15) * 0x1B873593) & 0xFFFFFFFF
+
+
 def mm3(key):
     data = key.encode("utf-8")
-    rotl = lambda x, r: ((x << r) | (x >> (32 - r))) & 0xFFFFFFFF
-    mix = lambda k: (rotl((k * 0xCC9E2D51) & 0xFFFFFFFF, 15) * 0x1B873593) & 0xFFFFFFFF
     h = 0
     whole = len(data) - len(data) % 4
     for i in range(0, whole, 4):

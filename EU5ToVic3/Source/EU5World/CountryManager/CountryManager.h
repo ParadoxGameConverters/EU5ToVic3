@@ -5,6 +5,7 @@
 #include "Parser.h"
 #include <map>
 #include <memory>
+#include <optional>
 
 /* countries={ tags={ 0=DUMMY 1=PIR 3=SWE ... } database={ 0={...} 3={...} } } - tags and countries arrive separately, keyed by the
  * same ID, and the rest of the save speaks only in IDs. We keep both indices: by ID for the linker, by tag for everyone else.
@@ -98,6 +99,14 @@ class CountryManager: commonItems::parser
 		 const std::string& language,
 		 const std::string& base,
 		 const EU5LocalizationLoader& localizationLoader);
+	[[nodiscard]] static std::optional<std::string> resolveReference(const std::string& key,
+		 const std::string& language,
+		 const std::string& base,
+		 const EU5LocalizationLoader& localizationLoader);
+	[[nodiscard]] static std::optional<std::string> lookUpText(const std::string& key,
+		 const std::string& language,
+		 const EU5LocalizationLoader& localizationLoader);
+	[[nodiscard]] static std::string tidySpaces(const std::string& text);
 	void registerKeys();
 	void assignTags();
 	// Rulers, heirs and consorts.
