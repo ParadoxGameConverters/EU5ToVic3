@@ -137,12 +137,12 @@ std::set<std::string> adoptKindredCultures(V3::MajorFormablesEntry& formable,
 	// Cultures we made (vanilla ones are in the game already) join if they share a heritage with ours and have a homeland on our land.
 	std::set<std::string> heritages;
 	for (const auto& culture: vanillaCultures)
-		if (cultureDefs.contains(culture) && !cultureDefs.at(culture).heritage.empty())
-			heritages.emplace(cultureDefs.at(culture).heritage);
+		if (cultureDefs.contains(culture) && cultureDefs.at(culture).heritage)
+			heritages.emplace(*cultureDefs.at(culture).heritage);
 	auto cultures = vanillaCultures;
 	for (const auto& [cultureName, cultureDef]: cultureDefs)
 	{
-		if (cultureDef.skipExport || cultures.contains(cultureName) || !heritages.contains(cultureDef.heritage))
+		if (cultureDef.skipExport || cultures.contains(cultureName) || !cultureDef.heritage || !heritages.contains(*cultureDef.heritage))
 			continue;
 		if (std::ranges::any_of(territory, [&clayManager, &cultureName](const auto& stateName) {
 				 return clayManager.getStates().contains(stateName) && clayManager.getStates().at(stateName)->getHomelands().contains(cultureName);

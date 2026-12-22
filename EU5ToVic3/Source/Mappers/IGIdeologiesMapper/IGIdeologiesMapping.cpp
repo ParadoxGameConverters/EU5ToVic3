@@ -127,8 +127,8 @@ bool mappers::IGIdeologiesMapping::cultureTraitsMatch(const V3::Country& country
 		if (definitionItr == definitions.end())
 			continue;
 		const auto& definition = definitionItr->second;
-		heritageFound |= heritageTraits.contains(definition.heritage);
-		languageFound |= languageTraits.contains(definition.language);
+		heritageFound |= definition.heritage && heritageTraits.contains(*definition.heritage);
+		languageFound |= definition.language && languageTraits.contains(*definition.language);
 		traditionFound |= std::ranges::any_of(definition.traditions, [this](const auto& tradition) {
 			return traditionTraits.contains(tradition);
 		});

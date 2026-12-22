@@ -774,7 +774,7 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 		newDef.ethnicities.emplace("neutral"); // fallback (?)
 
 	// graphics
-	if (newDef.graphics.empty())
+	if (!newDef.graphics)
 		newDef.graphics = "generic";
 
 	// locs
@@ -793,9 +793,11 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 void mappers::CultureMapper::applyTraits(CultureDef& newDef, const CultureTraitMapping& traits, const std::string& eu5Language, DefinitionGaps& gaps)
 {
 	newDef.traditions.insert(traits.getTraditions().begin(), traits.getTraditions().end());
-	newDef.heritage = traits.getHeritage();
-	newDef.language = traits.getLanguage();
-	if (newDef.language.empty())
+	if (!traits.getHeritage().empty())
+		newDef.heritage = traits.getHeritage();
+	if (!traits.getLanguage().empty())
+		newDef.language = traits.getLanguage();
+	else
 	{
 		Log(LogLevel::Debug) << "EU5 culture " << newDef.name << " (language: " << eu5Language
 									<< ") has no language in culture_trait_language_map.txt. Speaking Greek.";
@@ -804,7 +806,8 @@ void mappers::CultureMapper::applyTraits(CultureDef& newDef, const CultureTraitM
 	}
 	if (!traits.getEthnicity().empty())
 		newDef.ethnicities.emplace(traits.getEthnicity());
-	newDef.graphics = traits.getGraphics();
+	if (!traits.getGraphics().empty())
+		newDef.graphics = traits.getGraphics();
 }
 
 bool mappers::CultureMapper::copyNameListNames(CultureDef& newDef,
@@ -846,7 +849,7 @@ bool mappers::CultureMapper::isCultureInHeritageGroup(const std::string& culture
 	if (!v3CultureDefinitions.contains(culture))
 		return false;
 	const auto& heritage = v3CultureDefinitions.at(culture).heritage;
-	return v3TraitDefinitions.contains(heritage) && v3TraitDefinitions.at(heritage).traitGroup == heritageGroup;
+	return heritage && v3TraitDefinitions.contains(*heritage) && v3TraitDefinitions.at(*heritage).traitGroup == heritageGroup;
 }
 
 std::optional<bool> mappers::CultureMapper::doCulturesShareHeritage(const std::string& cultureA, const std::string& cultureB) const

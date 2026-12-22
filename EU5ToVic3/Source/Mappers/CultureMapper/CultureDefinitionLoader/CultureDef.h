@@ -24,13 +24,9 @@ struct CultureDef
 	CultureDefinitionOperation operation = CultureDefinitionOperation::Assign;
 	std::string name;
 	std::optional<commonItems::Color> color;
-	bool hasColor = false;
-	std::string religion;
-	bool hasReligion = false;
-	std::string language;
-	bool hasLanguage = false;
-	std::string heritage;
-	bool hasHeritage = false;
+	std::optional<std::string> religion;
+	std::optional<std::string> language;
+	std::optional<std::string> heritage;
 	std::set<std::string> obsessions;
 	std::set<std::string> traditions;
 	std::set<std::string> maleCommonFirstNames;
@@ -41,10 +37,8 @@ struct CultureDef
 	std::set<std::string> femaleRegalFirstNames;
 	std::set<std::string> regalLastNames;
 	std::set<std::string> ethnicities;
-	std::string graphics;
-	bool hasGraphics = false;
-	bool skipProcessing = false; // We're skipping *separate* processing for defs that we import (from DW for example).
-	bool skipExport = false;	  // We're skipping *separate* export for defs that we copy over from blankmod.
+	std::optional<std::string> graphics;
+	bool skipExport = false; // in the game already (vanilla, blankMod or a mod), so we don't write it
 
 	std::map<std::string, std::string> locBlock;
 	std::map<std::string, std::string> nameLocBlock; // all english since we load from disk

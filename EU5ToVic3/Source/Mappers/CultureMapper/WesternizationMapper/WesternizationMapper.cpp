@@ -36,73 +36,42 @@ void mappers::WesternizationMapper::registerKeys()
 
 int mappers::WesternizationMapper::getWesternizationForCulture(const CultureDef& culture) const
 {
-	auto maxLevel = 0;
-	for (const auto& tradition: culture.traditions)
-	{
-		if (westernizations.contains(tradition))
-		{
-			maxLevel = std::max(maxLevel, westernizations.at(tradition));
-		}
-	}
-	if (westernizations.contains(culture.language))
-	{
-		maxLevel = std::max(maxLevel, westernizations.at(culture.language));
-	}
-	if (westernizations.contains(culture.heritage))
-	{
-		maxLevel = std::max(maxLevel, westernizations.at(culture.heritage));
-	}
-	return maxLevel;
+	return getHighestLevel(westernizations, culture);
 }
 
 int mappers::WesternizationMapper::getIndustryForCulture(const CultureDef& culture) const
 {
-	auto maxLevel = 0;
-	for (const auto& tradition: culture.traditions)
-	{
-		if (industries.contains(tradition))
-		{
-			maxLevel = std::max(maxLevel, industries.at(tradition));
-		}
-	}
-	if (industries.contains(culture.language))
-	{
-		maxLevel = std::max(maxLevel, industries.at(culture.language));
-	}
-	if (industries.contains(culture.heritage))
-	{
-		maxLevel = std::max(maxLevel, industries.at(culture.heritage));
-	}
-	return maxLevel;
+	return getHighestLevel(industries, culture);
 }
 
 int mappers::WesternizationMapper::getLiteracyForCulture(const CultureDef& culture) const
 {
-	auto maxLevel = 0;
-	for (const auto& tradition: culture.traditions)
-	{
-		if (literacies.contains(tradition))
-		{
-			maxLevel = std::max(maxLevel, literacies.at(tradition));
-		}
-	}
-	if (literacies.contains(culture.language))
-	{
-		maxLevel = std::max(maxLevel, literacies.at(culture.language));
-	}
-	if (literacies.contains(culture.heritage))
-	{
-		maxLevel = std::max(maxLevel, literacies.at(culture.heritage));
-	}
-	return maxLevel;
+	return getHighestLevel(literacies, culture);
 }
 
 bool mappers::WesternizationMapper::isLinked(const CultureDef& culture) const
 {
 	// Every link fills all three tables, so one of them tells.
-	if (westernizations.contains(culture.language) || westernizations.contains(culture.heritage))
-		return true;
-	return std::ranges::any_of(culture.traditions, [this](const std::string& tradition) {
-		return westernizations.contains(tradition);
+	return std::ranges::any_of(getTraits(culture), [this](const std::string& trait) {
+		return westernizations.contains(trait);
 	});
+}
+
+int mappers::WesternizationMapper::getHighestLevel(const std::map<std::string, int>& levels, const CultureDef& culture)
+{
+	auto maxLevel = 0;
+	for (const auto& trait: getTraits(culture))
+		if (const auto& level = levels.find(trait); level != levels.end())
+			maxLevel = std::max(maxLevel, level->second);
+	return maxLevel;
+}
+
+std::set<std::string> mappers::WesternizationMapper::getTraits(const CultureDef& culture)
+{
+	auto traits = culture.traditions;
+	if (culture.language)
+		traits.emplace(*culture.language);
+	if (culture.heritage)
+		traits.emplace(*culture.heritage);
+	return traits;
 }

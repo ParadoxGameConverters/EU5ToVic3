@@ -1,24 +1,9 @@
 #include "CultureDefinitionEntry.h"
 #include "CommonRegexes.h"
-#include "OSCompatibilityLayer.h"
 #include "ParserHelpers.h"
-#include <algorithm>
 
-namespace
+mappers::CultureDefinitionEntry::CultureDefinitionEntry(std::istream& theStream)
 {
-std::string normalizeString(const std::string& input)
-{
-	auto toReturn = commonItems::normalizeUTF8Path(input);
-	std::replace(toReturn.begin(), toReturn.end(), ' ', '_');
-	std::replace(toReturn.begin(), toReturn.end(), '\'', '_');
-	return toReturn;
-}
-} // namespace
-
-mappers::CultureDefinitionEntry::CultureDefinitionEntry(std::istream& theStream, bool skipProcessing, bool skipExport)
-{
-	cultureDef.skipProcessing = skipProcessing;
-	cultureDef.skipExport = skipExport;
 	registerkeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
@@ -26,20 +11,9 @@ mappers::CultureDefinitionEntry::CultureDefinitionEntry(std::istream& theStream,
 
 void mappers::CultureDefinitionEntry::loadNames(std::istream& theStream, std::set<std::string>& target)
 {
-	// Vanilla names are loc keys already. Names coming from Decentralized World (99_ files) are raw names, and need keys and locs made.
+	// Loc keys, the game has the names.
 	for (const auto& name: commonItems::getStrings(theStream))
-	{
-		if (cultureDef.skipProcessing)
-		{
-			target.emplace(name);
-		}
-		else
-		{
-			auto dwName = "dw_" + normalizeString(name);
-			target.emplace(dwName);
-			cultureDef.nameLocBlock.emplace(dwName, name);
-		}
-	}
+		target.emplace(name);
 }
 
 void mappers::CultureDefinitionEntry::registerkeys()
@@ -53,7 +27,6 @@ void mappers::CultureDefinitionEntry::registerkeys()
 		try
 		{
 			cultureDef.color = commonItems::Color::Factory().getColor(theStream);
-			cultureDef.hasColor = true;
 		}
 		catch (std::exception&)
 		{
@@ -61,15 +34,12 @@ void mappers::CultureDefinitionEntry::registerkeys()
 		}
 	});
 	registerKeyword("religion", [this](std::istream& theStream) {
-		cultureDef.hasReligion = true;
 		cultureDef.religion = commonItems::getString(theStream);
 	});
 	registerKeyword("language", [this](std::istream& theStream) {
-		cultureDef.hasLanguage = true;
 		cultureDef.language = commonItems::getString(theStream);
 	});
 	registerKeyword("heritage", [this](std::istream& theStream) {
-		cultureDef.hasHeritage = true;
 		cultureDef.heritage = commonItems::getString(theStream);
 	});
 	registerKeyword("traditions", [this](std::istream& theStream) {
@@ -105,7 +75,6 @@ void mappers::CultureDefinitionEntry::registerkeys()
 		ethStripper.parseStream(theStream);
 	});
 	registerKeyword("graphics", [this](std::istream& theStream) {
-		cultureDef.hasGraphics = true;
 		cultureDef.graphics = commonItems::getString(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);

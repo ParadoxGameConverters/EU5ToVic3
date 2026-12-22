@@ -4,6 +4,7 @@
 #include "Parser.h"
 #include <filesystem>
 #include <map>
+#include <set>
 
 namespace mappers
 {
@@ -22,6 +23,8 @@ class WesternizationMapper: commonItems::parser
 
   private:
 	void registerKeys();
+	[[nodiscard]] static int getHighestLevel(const std::map<std::string, int>& levels, const CultureDef& culture);
+	[[nodiscard]] static std::set<std::string> getTraits(const CultureDef& culture); // traditions, language and heritage
 
 	std::map<std::string, int> westernizations;
 	std::map<std::string, int> literacies;

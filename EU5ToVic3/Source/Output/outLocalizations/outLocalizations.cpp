@@ -26,7 +26,7 @@ std::optional<std::string> pickLoc(const std::map<std::string, std::string>& loc
 	 const std::string& key,
 	 const std::string& language)
 {
-	// Our own loc in this language, our own in english, or what the game already says in english (Decentralized World's cultures).
+	// Our own loc in this language, our own in english, or what the game already says in english.
 	if (locBlock.contains(language))
 		return locBlock.at(language);
 	if (locBlock.contains("english"))
@@ -176,9 +176,9 @@ void OUT::exportCultureLocs(const std::filesystem::path& outputName,
 		// Generated cultures carry name lists EU5 names for. Those are english only, since we read them off disk.
 		const auto namesFolder = "output" / outputName / "localization" / language / "replace/names";
 		std::filesystem::create_directories(namesFolder);
-		std::ofstream names(namesFolder / ("dw_converted_culture_names_l_" + language + ".yml"));
+		std::ofstream names(namesFolder / ("99_converted_culture_names_l_" + language + ".yml"));
 		if (!names.is_open())
-			throw std::runtime_error("Could not create " + (namesFolder / ("dw_converted_culture_names_l_" + language + ".yml")).string());
+			throw std::runtime_error("Could not create " + (namesFolder / ("99_converted_culture_names_l_" + language + ".yml")).string());
 		names << commonItems::utf8BOM << "l_" << language << ":\n";
 		std::set<std::string> seenNames;
 		for (const auto& culture: cultures | std::views::values)
