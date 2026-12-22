@@ -51,7 +51,8 @@ void V3::World::loadMappersAndRules(const Configuration& configuration,
 	primeLaFabricaDeColor(configuration);
 	clayManager.loadAdjacencies("configurables/province_adjacencies.txt");
 	clayManager.loadHarbors(dwFS);
-	clayManager.initializeVanillaStates(dwFS);
+	// The game's state regions are blankMod's, with impassable land opened up. Substates split arable land by passable provinces.
+	clayManager.initializeVanillaStates(allFS);
 	clayManager.loadTerrainsIntoProvinces(dwFS);
 	clayManager.initializeSuperRegions(dwFS);
 	clayManager.loadStatesIntoSuperRegions();

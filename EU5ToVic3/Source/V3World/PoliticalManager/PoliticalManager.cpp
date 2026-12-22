@@ -2096,6 +2096,7 @@ void V3::PoliticalManager::convertCharacters(const date& conversionDate,
 			 religionLoader,
 			 eu5LocLoader,
 			 conversionDate);
+		country->electRuler(politicalDefines);
 		counter += static_cast<int>(country->getProcessedData().characters.size());
 	}
 	Log(LogLevel::Info) << "<> Imported " << counter << " Characters. Some died along the way. We buried those.";

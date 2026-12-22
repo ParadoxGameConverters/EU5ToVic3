@@ -30,3 +30,10 @@ releasable_state_share = 0.6
 
 # The region that's the old world: the game keeps peasant proprietorship from countries outside it, and from colonial ones.
 old_world_region = geographic_region_old_world
+
+# Who may lead an interest group as ruler (common/government_types, Vic3 1.15). A republic elects its ruler only with a law that gives
+# votes: a presidential republic or a single party seats its ruler as the leader of their group, a parliament the leader of its
+# strongest governing group. Without votes it's an oligarchy or a dictatorship, whose ruler may lead no group, except that the
+# parliaments of these primary cultures elect anyway (gov_american_parliamentary).
+franchise_laws = { law_census_voting law_labour_suffrage law_landed_voting law_single_party_state law_universal_suffrage law_wealth_voting }
+electing_parliament_cultures = { yankee dixie afro_american cajun }

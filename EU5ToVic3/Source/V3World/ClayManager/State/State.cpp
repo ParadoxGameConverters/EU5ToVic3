@@ -121,15 +121,15 @@ void V3::State::updateProvinces() const
 
 void V3::State::distributeLandshares(const int splitStatePrimeLandWeight) const
 {
-	// Vic3 splits a state's arable land and resources by province, prime land weighing SPLIT_STATE_PRIME_LAND_WEIGHT and impassable
-	// land as much as any other: so it went in an 1828 conversion for 605 of 618 split states, the rest off by one, either way.
-	const auto [stateTotal, statePrimes] = countProvinceTypes(provinces);
-	const double weightedStatewideProvinces = getWeightedProvinceTotals(stateTotal, statePrimes, splitStatePrimeLandWeight);
+	// As Vic3 splits arable land and resources: prime land weighs SPLIT_STATE_PRIME_LAND_WEIGHT, impassable land nothing. So it went for
+	// 414 of 426 split states in an 1828 conversion, the rest off by one either way; rounding down keeps us within the game's share.
+	const auto [stateTotal, statePrimes, stateImpassables] = countProvinceTypes(provinces);
+	const double weightedStatewideProvinces = getWeightedProvinceTotals(stateTotal, statePrimes, stateImpassables, splitStatePrimeLandWeight);
 
 	for (const auto& subState: substates)
 	{
-		const auto [subStateTotal, subStatePrimes] = countProvinceTypes(subState->getProvinces());
-		const double weightedSubStateProvinces = getWeightedProvinceTotals(subStateTotal, subStatePrimes, splitStatePrimeLandWeight);
+		const auto [subStateTotal, subStatePrimes, subStateImpassables] = countProvinceTypes(subState->getProvinces());
+		const double weightedSubStateProvinces = getWeightedProvinceTotals(subStateTotal, subStatePrimes, subStateImpassables, splitStatePrimeLandWeight);
 
 		const double subStateLandshare = weightedSubStateProvinces / weightedStatewideProvinces;
 
@@ -148,18 +148,30 @@ void V3::State::distributeResources()
 	}
 }
 
-int V3::State::getWeightedProvinceTotals(const int total, const int primes, const int splitStatePrimeLandWeight)
+int V3::State::getWeightedProvinceTotals(const int total, const int primes, const int impassables, const int splitStatePrimeLandWeight)
 {
 	// prime coefficient is the define SPLIT_STATE_PRIME_LAND_WEIGHT - 1
-	return total + (splitStatePrimeLandWeight - 1) * primes;
+	return total + (splitStatePrimeLandWeight - 1) * primes - impassables;
 }
 
-std::pair<int, int> V3::State::countProvinceTypes(const ProvinceMap& provinces)
+std::tuple<int, int, int> V3::State::countProvinceTypes(ProvinceMap provinces)
 {
-	const auto primes = std::ranges::count_if(provinces | std::views::values, [](const auto& province) {
-		return province->isPrime();
-	});
-	return {static_cast<int>(provinces.size()), static_cast<int>(primes)};
+	int primes = 0;
+	int impassables = 0;
+
+	for (const auto& province: std::views::values(provinces))
+	{
+		if (province->isPrime())
+		{
+			++primes;
+		}
+		if (province->isImpassable())
+		{
+			++impassables;
+		}
+	}
+
+	return std::make_tuple(static_cast<int>(provinces.size()), primes, impassables);
 }
 
 std::shared_ptr<V3::Province> V3::State::getProvince(const std::string& provinceName) const
