@@ -24,8 +24,7 @@ class CountryMapper: commonItems::parser
 	[[nodiscard]] std::optional<std::string> getV3Tag(const std::string& eu5Tag) const;
 	[[nodiscard]] std::optional<std::string> getEU5Tag(const std::string& v3Tag) const;
 	[[nodiscard]] std::optional<std::string> getFlagCode(const std::string& v3Tag) const;
-	[[nodiscard]] bool tagIsDynamic(const std::string& tag) const;	 // alpha-digit-digit, eg. C01, T15
-	[[nodiscard]] bool tagIsNonCanon(const std::string& tag) const; // both dynamic and imported, eg. Z0A, X0J
+	[[nodiscard]] bool tagIsDynamic(const std::string& tag) const { return dynamicallyGeneratedTags.contains(tag); } // we generated it: X01, X0A
 	[[nodiscard]] bool tagIsReserved(const std::string& tag) const { return reservedV3Tags.contains(tag); }
 
 	[[nodiscard]] std::string assignV3TagToEU5Country(const std::shared_ptr<EU5::Country>& country);

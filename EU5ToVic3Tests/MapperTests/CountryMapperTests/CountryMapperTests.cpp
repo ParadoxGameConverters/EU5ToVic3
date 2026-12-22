@@ -233,37 +233,21 @@ TEST(Mappers_CountryMapperTests, CountryWontGetReservedTag)
 	EXPECT_EQ("X01", v3Tag2); // gets the next free tag.
 }
 
-TEST(Mappers_CountryMapperTests, tagIsDynamicWorksAsAdvertised)
+TEST(Mappers_CountryMapperTests, onlyTagsWeGeneratedAreDynamic)
 {
-	const mappers::CountryMapper mapper;
-	EXPECT_TRUE(mapper.tagIsDynamic("C01"));
-	EXPECT_FALSE(mapper.tagIsDynamic("CC1"));
-	EXPECT_FALSE(mapper.tagIsDynamic("CCC"));
-	EXPECT_FALSE(mapper.tagIsDynamic("0C0"));
-	EXPECT_FALSE(mapper.tagIsDynamic("0CC"));
-	EXPECT_FALSE(mapper.tagIsDynamic("00C"));
-}
+	mappers::CountryMapper mapper;
+	mapper.loadMappingRules("TestFiles/configurables/country_mappings.txt");
+	const auto mapped = std::make_shared<EU5::Country>();
+	mapped->setTag("TA9");
+	const auto unmapped = std::make_shared<EU5::Country>();
+	unmapped->setTag("ZZZ");
 
-TEST(Mappers_CountryMapperTests, tagIsNonCanonWorksAsAdvertised)
-{
-	const mappers::CountryMapper mapper;
-	EXPECT_TRUE(mapper.tagIsNonCanon("C01"));
-	EXPECT_TRUE(mapper.tagIsNonCanon("C0C"));
-	EXPECT_FALSE(mapper.tagIsNonCanon("CC1"));
-	EXPECT_FALSE(mapper.tagIsNonCanon("CCC"));
-	EXPECT_FALSE(mapper.tagIsNonCanon("0C0"));
-	EXPECT_FALSE(mapper.tagIsNonCanon("0CC"));
-	EXPECT_FALSE(mapper.tagIsNonCanon("00C"));
-}
+	const auto mappedTag = mapper.assignV3TagToEU5Country(mapped);
+	const auto generatedTag = mapper.assignV3TagToEU5Country(unmapped);
 
-TEST(Mappers_CountryMapperTests, nonAsciiTagsAreNeitherDynamicNorNonCanon)
-{
-	const mappers::CountryMapper mapper;
-	const std::string utf8Tag =
-		 "\xC3\x89"
-		 "0A"; // Some mod's idea of a tag, with an E-acute up front.
-	EXPECT_FALSE(mapper.tagIsDynamic(utf8Tag));
-	EXPECT_FALSE(mapper.tagIsNonCanon(utf8Tag));
+	EXPECT_FALSE(mapper.tagIsDynamic(mappedTag));
+	EXPECT_TRUE(mapper.tagIsDynamic(generatedTag));
+	EXPECT_FALSE(mapper.tagIsDynamic("C01")); // shaped like one, but not ours.
 }
 
 TEST(Mappers_CountryMapperTests, tagsCanBeRelinked)
@@ -307,7 +291,7 @@ TEST(Mappers_CountryMapperTests, tagGeneratorMovesOnToLettersAfterDigits)
 
 	EXPECT_EQ("X0A", mapper.requestNewV3Tag()); // so on with a digit and a letter.
 	EXPECT_EQ("X0B", mapper.requestNewV3Tag());
-	EXPECT_TRUE(mapper.tagIsNonCanon("X0B"));
+	EXPECT_TRUE(mapper.tagIsDynamic("X0B"));
 }
 
 TEST(Mappers_CountryMapperTests, tagGeneratorThrowsAfterExhaustingValidPrefixes)

@@ -31,31 +31,6 @@ void mappers::CountryMapper::registerKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-bool mappers::CountryMapper::tagIsDynamic(const std::string& tag) const
-{
-	if (tag.size() < 3) // A shorter tag is certainly dynamic. Also probably illegal but that isn't our problem.
-		return true;
-
-	if (dynamicallyGeneratedTags.contains(tag))
-		return true;
-
-	// Anything shaped like a generated tag - a letter and two digits, X12 - counts as one, whoever generated it.
-	// Mangled saves can carry non-ascii tags, and is* functions don't take kindly to negative chars.
-	return isalpha(static_cast<unsigned char>(tag[0])) && isdigit(static_cast<unsigned char>(tag[1])) && isdigit(static_cast<unsigned char>(tag[2]));
-}
-
-bool mappers::CountryMapper::tagIsNonCanon(const std::string& tag) const
-{
-	if (tag.size() < 3) // A shorter tag is certainly non-canon. Also probably illegal but that isn't our problem.
-		return true;
-
-	if (dynamicallyGeneratedTags.contains(tag))
-		return true;
-
-	// So is anything shaped like a generated tag: a letter, a digit, and a digit or a letter (X12, X0A).
-	return isalpha(static_cast<unsigned char>(tag[0])) && isdigit(static_cast<unsigned char>(tag[1])) && isalnum(static_cast<unsigned char>(tag[2]));
-}
-
 std::string mappers::CountryMapper::generateNewTag()
 {
 	// A 1337 observer save has 1693 living countries, and Decentralized World already holds some 570 of the A00..X99 tags.
