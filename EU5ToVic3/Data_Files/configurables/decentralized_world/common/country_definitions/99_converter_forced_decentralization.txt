@@ -185,7 +185,7 @@ BGM = { #Bedemder
 	tier = principality
 	
 	cultures = { amhara oromo tigray }
-	capital = STATE_AMHARA
+	capital = STATE_GONDER
 }
 BKR = { #Bashkiria
 	color = { 71 219 129 }
@@ -359,7 +359,7 @@ CHE = { # Cherokee
 	religion = animist
 	
 	cultures = { cherokee }
-	capital = STATE_ARKANSAS
+	capital = STATE_TENNESSEE
 }
 CHI = { # Tang (China)
 	color = { 252 185 61 }
@@ -477,18 +477,6 @@ FRA = { #West Francia
 	cultures = { frankish french }
 	capital = STATE_CHAMPAGNE
 }
-FRS = { # Formosa
-	color = { 218 234 15 }
-	
-	country_type = decentralized
-	
-	tier = principality
-	
-	cultures = { yuanzhumin min }
-	
-	capital = STATE_FORMOSA
-	#is_named_from_capital = yes
-}
 FTJ = { #Futa Jallon
 	color = { 230 125 127 }
 	
@@ -536,7 +524,7 @@ GJM = { #Gojjam
 	tier = principality
 	
 	cultures = { amhara oromo }
-	capital = STATE_AMHARA
+	capital = STATE_GONDER
 }
 HAR = { #Harar
 	color = { 175 75 15 }
@@ -579,7 +567,7 @@ HUN = { #Magyar (Hungary)
 	religion = animist
 	
 	cultures = { avar hungarian }
-	capital = STATE_CENTRAL_HUNGARY
+	capital = STATE_KHARKOV
 }
 HZJ = { # Hazarajat
 	color = { 236 159 90 }
@@ -625,16 +613,6 @@ ISQ = { #Isaaq
 	
 	cultures = { somali }
 	capital = STATE_SOMALILAND
-}
-JAN = { # Jan Mayen
-	color = { 17 225 48 }
-	country_type = decentralized
-	
-	tier = principality
-	religion = animist
-	
-	cultures = { bear }
-	capital = STATE_NORTHERN_NORWAY
 }
 JAP = { # Yamato (Japan)
 	color = { 194 53 60 }
@@ -772,7 +750,7 @@ KOR = { #Gojoseon, but is it Go when it exists in this timeline?
 	tier = principality
 	
 	cultures = { korean }
-	capital = STATE_SEOUL
+	capital = STATE_PYONGYANG
 }
 KTI = { # Kutai
 	color = { 137 88 58 }
@@ -803,7 +781,7 @@ KYR = { #Kirghiz (Kirgizia)
 	tier = principality
 	
 	cultures = { kirgiz }
-	capital = STATE_KIRGHIZIA
+	capital = STATE_TOMSK
 }
 LAN = { # Lanfang
 	color = { 141  89  174 }
@@ -943,16 +921,6 @@ MNP = { # Manipur
 	cultures = { manipuri }
 	
 	capital = STATE_ASSAM
-}
-MON = { #Dyrrachion (Montenegro)
-	color = { 39 108 140 }
-	
-	country_type = decentralized
-
-	tier = principality
-	
-	cultures = { albanian }
-	capital = STATE_ALBANIA
 }
 MOR = { #Morocco
 	color = { 224 146 113 }
@@ -1256,16 +1224,6 @@ SIN = { #Taghlibids (Sindh)
 	capital = STATE_SINDH
 	is_named_from_capital = yes
 }
-SKH = { # Ohtosk (Sakhalin)
-	color = { 54 102 190 }
-	
-	country_type = decentralized
-
-	tier = principality
-	
-	cultures = { ainu }
-	capital = STATE_SAKHALIN
-}
 SLO = { #Carantania (Slovenia)
 	color = { 65  91  126 }
 	
@@ -1379,7 +1337,7 @@ TGR = { #Tigray
 	tier = principality
 	
 	cultures = { tigray amhara }
-	capital = STATE_AMHARA
+	capital = STATE_GONDER
 }
 TIB = { #Tibet
 	color = { 65  127  186 }
@@ -1481,7 +1439,7 @@ WLO = { #Wello
 	tier = principality
 	
 	cultures = { amhara }
-	capital = STATE_AMHARA
+	capital = STATE_GONDER
 }
 WSG = { #Warsangali
 	color = { 18 97 128 }

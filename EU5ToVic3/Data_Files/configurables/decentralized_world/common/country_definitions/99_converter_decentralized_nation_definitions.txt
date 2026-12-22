@@ -6,7 +6,7 @@
 	religion = animist
 	
 	cultures = { yuanzhumin }
-	capital = STATE_FORMOSA
+	capital = STATE_RYUKYU_ISLANDS
 }
 A01 = { # Austergautland
 	color = { 25 19 40 }
@@ -182,7 +182,7 @@ A18 = { # Avam (Nganasan)
 	religion = animist
 	
 	cultures = { alan }# Converter Culture
-	capital = STATE_KUBAN
+	capital = STATE_ASTRAKHAN
 }
 A19 = { # Achinet (Tenerife)
 	color = { 56 42 59 }
@@ -400,7 +400,7 @@ B08 = { # Bahnar
 	tier = principality
 	
 	cultures = { bahnaric }
-	capital = STATE_MEKONG
+	capital = STATE_ANNAM
 }
 B09 = { # Bungku
 	color = { 235 52 146 }
@@ -483,24 +483,6 @@ B17 = { # Bindal
 	cultures = { aborigine }
 	capital = STATE_QUEENSLAND
 }
-B18 = { # Buryaad Ulas
-	color = { 123 21 74 }
-	country_type = decentralized
-
-	tier = principality
-	
-	cultures = { mongol }
-	capital = STATE_IRKUTSK
-}
-B19 = { # ??? (Was Bashkiria)
-	color = { 220 220 150 }
-	country_type = decentralized
-
-	tier = principality
-	
-	cultures = { cuman }
-	capital = STATE_SAMARA
-}
 B20 = { # Bolghars
 	color = { 94 83 70 }
 	country_type = decentralized
@@ -519,7 +501,7 @@ B21 = { # Burtas
 	religion = animist
 	
 	cultures = { alan }
-	capital = STATE_MOSCOW
+	capital = STATE_ORYOL
 }
 B22 = { # Brycheiniog
 	color = { 157 105 20 }
@@ -622,7 +604,7 @@ B32 = { # Banas
 	religion = hindu
 	
 	cultures = { oriya }
-	capital = STATE_ORISSA
+	capital = STATE_CENTRAL_PROVINCES
 }
 
 C01 = { # Chud
@@ -806,7 +788,7 @@ C18 = { # Cheremisa
 	tier = principality
 	
 	cultures = { ugrian }
-	capital = STATE_KAZAN
+	capital = STATE_TAMBOV
 }
 C19 = { # Caliu
 	color = { 106 140 235 }
@@ -902,7 +884,7 @@ C27 = { # Cedis
 	religion = hindu
 	
 	cultures = { bihari }
-	capital = STATE_MALWA
+	capital = STATE_CENTRAL_PROVINCES
 }
 C28 = { # Chakma
 	color = { 242 165 41 }
@@ -925,7 +907,7 @@ CD0 = { # Chenla Deikok
 	religion = hindu
 	
 	cultures = { khmer }
-	capital = STATE_CAMBODIA
+	capital = STATE_MEKONG
 }
 
 CT0 = { # Chenla Tuklich 
@@ -1078,7 +1060,7 @@ DR0 = { # Drevliania
 	religion = animist
 	
 	cultures = { ukrainian }
-	capital = STATE_UPPER_YENISEYSK
+	capital = STATE_KIEV
 }
 DR1 = { # Dhivehi Raajje (Maldives)
 	color = { 196 75 75 }
@@ -1218,7 +1200,7 @@ E04 = { # Ewenkī
 	tier = principality
 	
 	cultures = { yakut }
-	capital = STATE_OKHOTSK
+	capital = STATE_YAKUTSK
 }
 E05 = { # Enets
 	color = { 248 255 78 }
@@ -1487,7 +1469,7 @@ G15 = { # Gwynedd
 	religion = catholic
 	
 	cultures = { welsh }
-	capital = STATE_VICTORIA
+	capital = STATE_WALES
 }
 G16 = { # Glywysing
 	color = { 163 141 42 }
@@ -1975,17 +1957,6 @@ K01 = { # Kola
 	cultures = { sami }
 	capital = STATE_KOLA
 }
-K02 = { # ??? (Was Karelia)
-	color = { 37 31 19 }
-	
-	country_type = decentralized
-	
-	tier = principality
-	religion = animist
-	
-	cultures = { karelian }
-	capital = STATE_EAST_KARELIA
-}
 K03 = { # Ktunaxa
 	color = { 23 1 0 }
 	
@@ -2146,16 +2117,6 @@ K19 = { # Kimak
 	cultures = { cuman }
 	capital = STATE_SEMIRECHE
 }
-K20 = { # Kirghiz
-	color = { 155 140 78 }
-	country_type = decentralized
-
-	tier = principality
-	religion = animist
-	
-	cultures = { kirgiz }
-	capital = STATE_TOMSK
-}
 K21 = { # Khakas
 	color = { 79 202 99 }
 	country_type = decentralized
@@ -2163,7 +2124,7 @@ K21 = { # Khakas
 	tier = principality
 	
 	cultures = { tatar tuvan }
-	capital = STATE_TOMSK
+	capital = STATE_KRASNOYARSK
 }
 K22 = { # Kipchack
 	color = { 131 84 50 }
@@ -2172,7 +2133,7 @@ K22 = { # Kipchack
 	tier = principality
 	
 	cultures = { cuman }# Converter culture
-	capital = STATE_URALSK
+	capital = STATE_SYRDARYA
 }
 K23 = { # Karlukids
 	color = { 200 130 70 }
@@ -2219,7 +2180,7 @@ K27 = { # Kuyavia
 	religion = animist
 	
 	cultures = { polish }
-	capital = STATE_POSEN
+	capital = STATE_GREATER_POLAND
 }
 K28 = { # Krivichia
 	color = { 128 133 104 }
@@ -2490,7 +2451,7 @@ L05 = { # Laymones
 	tier = principality
 	
 	cultures = { hokan }
-	capital = STATE_ALASKA
+	capital = STATE_BAJA_CALIFORNIA
 }
 L06 = { # Larantuka
 	color = { 141 175 255 }
@@ -2552,7 +2513,7 @@ L11 = { # Ladoga
 	religion = animist
 	
 	cultures = { estonian }
-	capital = STATE_NOVGOROD
+	capital = STATE_INGRIA
 }
 L12 = { # Luki
 	color = { 154 170 110 }
@@ -2563,7 +2524,7 @@ L12 = { # Luki
 	religion = animist
 	
 	cultures = { byelorussian }
-	capital = STATE_NOVGOROD
+	capital = STATE_PSKOV
 }
 L13 = { # Leon [Breton]
 	color = { 166 67 14 }
@@ -2851,16 +2812,6 @@ M20 = { # Marrngu
 	cultures = { aborigine }
 	capital = STATE_WESTERN_AUSTRALIA
 }
-M21 = { # Mirning
-	color = { 175 99 64 }
-	
-	country_type = decentralized
-	
-	tier = principality
-	
-	cultures = { aborigine }
-	capital = STATE_WESTERN_AUSTRALIA
-}
 M22 = { # Murri
 	color = { 160 203 18 }
 	
@@ -2899,17 +2850,7 @@ M25 = { # Murom
 	tier = principality
 	
 	cultures = { ugrian }
-	capital = STATE_MOSCOW
-}
-M26 = { # Mordva
-	color = { 15 64 33 }
-	
-	country_type = decentralized
-	
-	tier = principality
-	
-	cultures = { ugrian }
-	capital = STATE_MOSCOW
+	capital = STATE_YAROSLAVL
 }
 M27 = { # Meshchera
 	color = { 151 71 41 }
@@ -2991,7 +2932,7 @@ M34 = { # Mazovia
 	religion = animist
 	
 	cultures = { polish }
-	capital = STATE_GREATER_POLAND
+	capital = STATE_MAZOVIA
 }
 M35 = { # Monkoka (Chiquitano)
 	color = { 252 252 15 }
@@ -3127,7 +3068,7 @@ M47 = { # Mundas
 	religion = hindu
 	
 	cultures = { bengali }
-	capital = STATE_CENTRAL_PROVINCES
+	capital = STATE_BUNDELKHAND
 }
 
 N00 = { # Nicobar/Cuilan
@@ -3217,7 +3158,7 @@ N08 = { # Netsilik
 	tier = principality
 	
 	cultures = { inuit }
-	capital = STATE_ALASKA
+	capital = STATE_NUNAVUT
 }
 N09 = { # Nitaskinan (Atikamekw)
 	color = { 128 128 255 }
@@ -3434,7 +3375,7 @@ NY2 = { # Ngarinyeric-Yithayithic
 	tier = principality
 	
 	cultures = { aborigine }
-	capital = STATE_WESTERN_AUSTRALIA
+	capital = STATE_VICTORIA
 }
 
 O00 = { # Obeikei/Ogasawara
@@ -3444,7 +3385,7 @@ O00 = { # Obeikei/Ogasawara
 	tier = principality
 	
 	cultures = { japanese yankee hawaiian }
-	capital = STATE_KYUSHU
+	capital = STATE_KANTO
 }
 O01 = { # Osage
 	color = { 57 86 14 }
@@ -3616,7 +3557,7 @@ P06 = { # Pamlico
 	tier = principality
 	
 	cultures = { algonquian }
-	capital = STATE_SOUTH_CAROLINA
+	capital = STATE_NORTH_CAROLINA
 }
 P07 = { # Pai
 	color = { 82 82 82 }
@@ -3636,7 +3577,7 @@ P08 = { # Pomo
 	tier = principality
 	
 	cultures = { hokan }
-	capital = STATE_ARIZONA
+	capital = STATE_CALIFORNIA
 }
 P09 = { # Pecha
 	color = { 179 227 225 }
@@ -3929,7 +3870,7 @@ R04 = { # Radimichia
 	religion = animist
 	
 	cultures = { russian }
-	capital = STATE_BREST
+	capital = STATE_MOGILEV
 }
 R05 = { # Rikbaktsa
 	color = { 78 154 173 }
@@ -3993,7 +3934,7 @@ S02 = { # Sunmære
 	tier = principality
 	
 	cultures = { norse }
-	capital = STATE_WESTERN_NORWAY
+	capital = STATE_NORTHERN_NORWAY
 }
 S03 = { # Savo
 	color = { 31 13 13 }
@@ -4027,17 +3968,6 @@ S05 = { # Syktyvkar
 	cultures = { ugrian }
 	capital = STATE_VOLOGDA
 }
-S06 = { # ??? (Was Yat'siminoli (Seminole))
-	color = { 95 54 16 }
-	
-	country_type = decentralized
-	
-	tier = principality
-	religion = animist
-	
-	cultures = { muskogean }
-	capital = STATE_FLORIDA
-}
 S07 = { # S'amala (Chumash)
 	color = { 78 85 100 }
 	
@@ -4057,16 +3987,6 @@ S08 = { # Siletz Confederacy
 	
 	cultures = { salish athabaskan }
 	capital = STATE_OREGON
-}
-S09 = { # ??? (WAS Salish)
-	color = { 5 49 46 }
-	
-	country_type = decentralized
-	
-	tier = principality
-	
-	cultures = { salish }
-	capital = STATE_WASHINGTON
 }
 S10 = { # Shawnee
 	color = { 17 49 94 }
@@ -4182,7 +4102,7 @@ S21 = { # Severia
 	religion = animist
 	
 	cultures = { russian }
-	capital = STATE_KIEV
+	capital = STATE_CHERNIHIV
 }
 S22 = { # Seisyllwg
 	color = { 240 167 91 }
@@ -4240,7 +4160,7 @@ S27 = { # Selija
 	religion = animist
 	
 	cultures = { latvian }
-	capital = STATE_RIGA
+	capital = STATE_LITHUANIA
 }
 S28 = { # Skalva
 	color = { 150 70 70 }
@@ -4260,7 +4180,7 @@ S29 = { # Slutsk
 	religion = animist
 	
 	cultures = { byelorussian ukrainian }
-	capital = STATE_BREST
+	capital = STATE_MOGILEV
 }
 S30 = { # Somavamsis
 	color = { 105 150 41 } #d_daksina_kosala
@@ -4290,7 +4210,7 @@ S32 = { # Shantidevas
 	religion = hindu
 	
 	cultures = { bengali }
-	capital = STATE_WEST_BENGAL
+	capital = STATE_EAST_BENGAL
 }
 S33 = { # Solon
 	color = { 6 78 194 }
@@ -4387,18 +4307,6 @@ SH2 = { # Shi-Wei
 	
 	cultures = { mongol }
 	capital = STATE_NORTHERN_MANCHURIA
-}
-
-SL1 = { # Savage Land
-	color = { 255 255 255 }
-	
-	country_type = decentralized
-	religion = catholic # Damn Vatican at it again
-	
-	tier = principality
-	
-	cultures = { dragon }# Reptoids!
-	capital = STATE_SOUTH_ATLANTIC_ISLANDS
 }
 
 SM1 = { # Satere-Mawe
@@ -4540,7 +4448,7 @@ T12 = { # Tlacuitlapan
 	tier = principality
 	
 	cultures = { oodham }
-	capital = STATE_SONORA
+	capital = STATE_ZACATECAS
 }
 T13 = { # Tohono
 	color = { 224 216 146 }
@@ -4570,7 +4478,7 @@ T15 = { # Tolupan
 	tier = principality
 	
 	cultures = { hokan miskito }
-	capital = STATE_GUATEMALA
+	capital = STATE_HONDURAS
 }
 T16 = { # Talamanca
 	color = { 71 230 220 }
@@ -4645,15 +4553,6 @@ T23 = { # Tui
 	
 	cultures = { ugrian }
 	capital = STATE_TOBOLSK
-}
-T24 = { # Traplandia
-	color = { 151 106 191 }
-	country_type = decentralized
-
-	tier = principality
-	
-	cultures = { equine }
-	capital = STATE_SOUTH_ATLANTIC_ISLANDS
 }
 T25 = { # Tivertsians
 	color = { 223 202 145 }
@@ -4735,7 +4634,7 @@ T33 = { # Tremembe
 	tier = principality
 	
 	cultures = { je }
-	capital = STATE_PARAIBA
+	capital = STATE_MARANHAO
 }
 T34 = { # Tenetehara
 	color = { 109 163 142 }
@@ -4762,7 +4661,7 @@ T36 = { # Timotes
 	tier = principality
 	
 	cultures = { amazonian }
-	capital = STATE_MINAS_GERAIS
+	capital = STATE_ANTIOQUIA
 }
 T37 = { # Taids
 	color = { 99 150 9 }
@@ -5027,7 +4926,7 @@ V02 = { # Vermaland
 	tier = principality
 	
 	cultures = { norse }
-	capital = STATE_GOTALAND
+	capital = STATE_SVEALAND
 }
 V03 = { # Vingulsmark
 	color = { 43 44 54 }
@@ -5057,7 +4956,7 @@ V05 = { # Vel
 	tier = principality
 	
 	cultures = { ugrian }
-	capital = STATE_PERM
+	capital = STATE_NENETSIA
 }
 V06 = { # Vologda
 	color = { 47 45 37 }
@@ -5087,7 +4986,7 @@ V08 = { # Vym
 	tier = principality
 	
 	cultures = { ugrian }
-	capital = STATE_PERM
+	capital = STATE_VOLOGDA
 }
 V09 = { # Vadul (Yukagir)
 	color = { 203 204 136 }
@@ -5097,7 +4996,7 @@ V09 = { # Vadul (Yukagir)
 	tier = principality
 	
 	cultures = { yakut }
-	capital = STATE_VICTORIA
+	capital = STATE_KOLYMA
 }
 V10 = { # Vasyugan
 	color = { 200 150 150 }
@@ -5129,7 +5028,7 @@ V12 = { # Vyatichia
 	religion = animist
 	
 	cultures = { byelorussian }
-	capital = STATE_BREST
+	capital = STATE_SMOLENSK
 }
 V13 = { # Volhynia
 	color = { 204 155 121 }
@@ -5257,16 +5156,6 @@ W09 = { # Waray
 	cultures = { filipino }
 	capital = STATE_VISAYAS
 }
-W10 = { # Wati
-	color = { 251 249 153 }
-	
-	country_type = decentralized
-	
-	tier = principality
-	
-	cultures = { aborigine }
-	capital = STATE_WESTERN_AUSTRALIA
-}
 W11 = { # Worrorran
 	color = { 153 151 49 }
 	
@@ -5386,7 +5275,7 @@ W22 = { # Waithali
 	religion = mahayana
 	
 	cultures = { burmese }
-	capital = STATE_PEGU
+	capital = STATE_ARAKAN
 }
 
 WK1 = { # Waka-Kabic
@@ -5590,7 +5479,7 @@ Y11 = { # Yabguid
 	religion = animist
 	
 	cultures = { turkmen }
-	capital = STATE_URALSK
+	capital = STATE_AKTOBE
 }
 Y12 = { # Yatvingia
 	color = { 149 97 97 }
@@ -5687,7 +5576,7 @@ YH1 = { # I hanNasich (Prince's Island in Hebrew) [Previously Y hnschm]
 	tier = principality
 	
 	cultures = { sephardic }
-	capital = STATE_NORTH_ANGOLA
+	capital = STATE_SOUTH_CAMEROON
 }
 
 YK1 = { # Yuin-Kuric
@@ -5730,7 +5619,7 @@ Z03 = { # Zemigallians
 	religion = animist
 	
 	cultures = { latvian }
-	capital = STATE_RIGA
+	capital = STATE_LITHUANIA
 }
 Z04 = { # Zemaiteje
 	color = { 166 81 81 }
@@ -5767,15 +5656,6 @@ Z06 = { # Zenu
 
 ###
 
-BA1 = { # Baipu
-	color = { 30 45 110 }
-	country_type = decentralized
-
-	tier = principality
-	
-	cultures = { zhuang miao vietnamese }
-	capital = STATE_YUNNAN
-}
 DVR = { # Dvaravati
 	color = { 134 115 161 }
 	country_type = decentralized
