@@ -1,4 +1,5 @@
 #include "ClayManager/ClayManager.h"
+#include "ClayManager/State/Province.h"
 #include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
 #include "CommonFunctions.h"
@@ -55,7 +56,7 @@ EU5Conversion prepConversion()
 	conversion.religionMapper.loadMappingRules(religionRules);
 	conversion.religionMapper.expandReligionMappings(conversion.religionLoader.getAllReligions());
 
-	std::stringstream tiers("city_state = { rank = rank_county size = 1 } kingdom = { rank = rank_kingdom }");
+	std::stringstream tiers("city_state = { size_provinces = 1 } kingdom = { rank = rank_kingdom }");
 	conversion.tierMapper.loadMappingRules(tiers);
 	return conversion;
 }
@@ -1059,6 +1060,30 @@ TEST(V3World_CountryTests, citizenshipLawDecidesWhoIsDiscriminated)
 	EXPECT_FALSE(discriminated(LEVEL::Multicultural, "sami"));
 	EXPECT_TRUE(discriminated(LEVEL::Unknown, "danish"));				  // no law, no mercy.
 	EXPECT_TRUE(discriminated(LEVEL::Racial_Segregation, "aliens")); // cultures we've never heard of share nothing.
+}
+
+TEST(V3World_CountryTests, OneProvinceMakesACityState)
+{
+	auto conversion = prepConversion();
+	const auto state = std::make_shared<V3::State>();
+	state->setStateName("STATE_TEST_1");
+
+	// A kingdom by EU5's word, but down to a single Vic3 province.
+	V3::Country city;
+	city.setTag("CIT");
+	city.setSourceCountry(prepEU5Country("CIT", "country_rank_history = { { country_rank = rank_kingdom } }"));
+	city.addSubState(std::make_shared<V3::SubState>(state, V3::ProvinceMap{{"x000001", std::make_shared<V3::Province>()}}));
+	convert(city, conversion);
+	EXPECT_EQ("city_state", city.getProcessedData().tier);
+
+	// Two provinces are a kingdom again.
+	V3::Country kingdom;
+	kingdom.setTag("KIN");
+	kingdom.setSourceCountry(prepEU5Country("KIN", "country_rank_history = { { country_rank = rank_kingdom } }"));
+	kingdom.addSubState(
+		 std::make_shared<V3::SubState>(state, V3::ProvinceMap{{"x000001", std::make_shared<V3::Province>()}, {"x000002", std::make_shared<V3::Province>()}}));
+	convert(kingdom, conversion);
+	EXPECT_EQ("kingdom", kingdom.getProcessedData().tier);
 }
 
 TEST(V3World_CountryTests, DownTieringTurnsEmpiresIntoKingdomsAndKeepsVanillaTiers)

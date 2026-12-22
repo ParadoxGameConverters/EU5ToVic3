@@ -1,0 +1,1049 @@
+﻿REPLACE_OR_CREATE:alan_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_alan_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:alan_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_alan_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:alan_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_alan_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:alan_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_alan_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:alan_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_alan_add = 1
+}
+
+REPLACE_OR_CREATE:alan_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_alan_add = 1
+}
+
+REPLACE_OR_CREATE:anglo_saxon_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_anglo_saxon_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:anglo_saxon_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_anglo_saxon_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:anglo_saxon_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_anglo_saxon_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:anglo_saxon_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_anglo_saxon_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:anglo_saxon_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_anglo_saxon_add = 1
+}
+
+REPLACE_OR_CREATE:anglo_saxon_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_anglo_saxon_add = 1
+}
+
+REPLACE_OR_CREATE:avar_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_avar_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:avar_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_avar_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:avar_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_avar_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:avar_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_avar_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:avar_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_avar_add = 1
+}
+
+REPLACE_OR_CREATE:avar_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_avar_add = 1
+}
+
+REPLACE_OR_CREATE:bahnaric_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_bahnaric_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:bahnaric_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_bahnaric_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:bahnaric_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_bahnaric_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:bahnaric_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_bahnaric_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:bahnaric_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_bahnaric_add = 1
+}
+
+REPLACE_OR_CREATE:bahnaric_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_bahnaric_add = 1
+}
+
+REPLACE_OR_CREATE:charruan_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_charruan_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:charruan_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_charruan_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:charruan_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_charruan_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:charruan_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_charruan_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:charruan_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_charruan_add = 1
+}
+
+REPLACE_OR_CREATE:charruan_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_charruan_add = 1
+}
+
+REPLACE_OR_CREATE:cuman_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_cuman_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:cuman_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_cuman_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:cuman_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_cuman_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:cuman_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_cuman_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:cuman_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_cuman_add = 1
+}
+
+REPLACE_OR_CREATE:cuman_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_cuman_add = 1
+}
+
+REPLACE_OR_CREATE:embera_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_embera_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:embera_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_embera_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:embera_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_embera_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:embera_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_embera_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:embera_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_embera_add = 1
+}
+
+REPLACE_OR_CREATE:embera_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_embera_add = 1
+}
+
+REPLACE_OR_CREATE:frankish_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_frankish_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:frankish_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_frankish_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:frankish_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_frankish_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:frankish_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_frankish_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:frankish_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_frankish_add = 1
+}
+
+REPLACE_OR_CREATE:frankish_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_frankish_add = 1
+}
+
+REPLACE_OR_CREATE:guaicurian_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_guaicurian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:guaicurian_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_guaicurian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:guaicurian_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_guaicurian_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:guaicurian_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_guaicurian_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:guaicurian_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_guaicurian_add = 1
+}
+
+REPLACE_OR_CREATE:guaicurian_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_guaicurian_add = 1
+}
+
+REPLACE_OR_CREATE:guaicuruan_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_guaicuruan_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:guaicuruan_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_guaicuruan_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:guaicuruan_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_guaicuruan_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:guaicuruan_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_guaicuruan_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:guaicuruan_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_guaicuruan_add = 1
+}
+
+REPLACE_OR_CREATE:guaicuruan_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_guaicuruan_add = 1
+}
+
+REPLACE_OR_CREATE:je_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_je_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:je_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_je_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:je_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_je_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:je_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_je_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:je_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_je_add = 1
+}
+
+REPLACE_OR_CREATE:je_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_je_add = 1
+}
+
+REPLACE_OR_CREATE:khazar_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_khazar_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:khazar_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_khazar_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:khazar_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_khazar_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:khazar_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_khazar_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:khazar_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_khazar_add = 1
+}
+
+REPLACE_OR_CREATE:khazar_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_khazar_add = 1
+}
+
+REPLACE_OR_CREATE:khitan_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_khitan_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:khitan_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_khitan_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:khitan_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_khitan_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:khitan_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_khitan_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:khitan_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_khitan_add = 1
+}
+
+REPLACE_OR_CREATE:khitan_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_khitan_add = 1
+}
+
+REPLACE_OR_CREATE:lokono_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_lokono_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:lokono_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_lokono_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:lokono_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_lokono_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:lokono_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_lokono_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:lokono_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_lokono_add = 1
+}
+
+REPLACE_OR_CREATE:lokono_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_lokono_add = 1
+}
+
+REPLACE_OR_CREATE:mascoian_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_mascoian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:mascoian_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_mascoian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:mascoian_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_mascoian_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:mascoian_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_mascoian_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:mascoian_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_mascoian_add = 1
+}
+
+REPLACE_OR_CREATE:mascoian_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_mascoian_add = 1
+}
+
+REPLACE_OR_CREATE:matacoan_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_matacoan_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:matacoan_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_matacoan_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:matacoan_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_matacoan_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:matacoan_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_matacoan_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:matacoan_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_matacoan_add = 1
+}
+
+REPLACE_OR_CREATE:matacoan_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_matacoan_add = 1
+}
+
+REPLACE_OR_CREATE:norse_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_norse_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:norse_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_norse_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:norse_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_norse_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:norse_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_norse_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:norse_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_norse_add = 1
+}
+
+REPLACE_OR_CREATE:norse_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_norse_add = 1
+}
+
+REPLACE_OR_CREATE:old_lombard_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_old_lombard_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:old_lombard_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_old_lombard_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:old_lombard_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_old_lombard_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:old_lombard_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_old_lombard_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:old_lombard_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_old_lombard_add = 1
+}
+
+REPLACE_OR_CREATE:old_lombard_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_old_lombard_add = 1
+}
+
+REPLACE_OR_CREATE:old_pommeranian_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_old_pommeranian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:old_pommeranian_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_old_pommeranian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:old_pommeranian_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_old_pommeranian_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:old_pommeranian_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_old_pommeranian_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:old_pommeranian_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_old_pommeranian_add = 1
+}
+
+REPLACE_OR_CREATE:old_pommeranian_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_old_pommeranian_add = 1
+}
+
+REPLACE_OR_CREATE:otomi_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_otomi_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:otomi_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_otomi_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:otomi_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_otomi_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:otomi_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_otomi_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:otomi_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_otomi_add = 1
+}
+
+REPLACE_OR_CREATE:otomi_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_otomi_add = 1
+}
+
+REPLACE_OR_CREATE:penutian_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_penutian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:penutian_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_penutian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:penutian_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_penutian_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:penutian_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_penutian_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:penutian_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_penutian_add = 1
+}
+
+REPLACE_OR_CREATE:penutian_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_penutian_add = 1
+}
+
+REPLACE_OR_CREATE:pictish_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_pictish_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:pictish_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_pictish_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:pictish_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_pictish_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:pictish_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_pictish_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:pictish_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_pictish_add = 1
+}
+
+REPLACE_OR_CREATE:pictish_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_pictish_add = 1
+}
+
+REPLACE_OR_CREATE:pruthenian_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_pruthenian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:pruthenian_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_pruthenian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:pruthenian_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_pruthenian_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:pruthenian_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_pruthenian_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:pruthenian_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_pruthenian_add = 1
+}
+
+REPLACE_OR_CREATE:pruthenian_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_pruthenian_add = 1
+}
+
+REPLACE_OR_CREATE:saka_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_saka_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:saka_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_saka_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:saka_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_saka_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:saka_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_saka_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:saka_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_saka_add = 1
+}
+
+REPLACE_OR_CREATE:saka_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_saka_add = 1
+}
+
+REPLACE_OR_CREATE:sogdian_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_sogdian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:sogdian_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_sogdian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:sogdian_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_sogdian_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:sogdian_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_sogdian_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:sogdian_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_sogdian_add = 1
+}
+
+REPLACE_OR_CREATE:sogdian_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_sogdian_add = 1
+}
+
+REPLACE_OR_CREATE:suebi_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_suebi_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:suebi_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_suebi_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:suebi_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_suebi_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:suebi_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_suebi_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:suebi_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_suebi_add = 1
+}
+
+REPLACE_OR_CREATE:suebi_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_suebi_add = 1
+}
+
+REPLACE_OR_CREATE:sumpa_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_sumpa_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:sumpa_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_sumpa_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:sumpa_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_sumpa_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:sumpa_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_sumpa_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:sumpa_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_sumpa_add = 1
+}
+
+REPLACE_OR_CREATE:sumpa_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_sumpa_add = 1
+}
+
+REPLACE_OR_CREATE:taino_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_taino_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:taino_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_taino_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:taino_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_taino_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:taino_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_taino_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:taino_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_taino_add = 1
+}
+
+REPLACE_OR_CREATE:taino_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_taino_add = 1
+}
+
+REPLACE_OR_CREATE:tangut_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_tangut_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:tangut_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_tangut_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:tangut_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_tangut_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:tangut_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_tangut_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:tangut_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_tangut_add = 1
+}
+
+REPLACE_OR_CREATE:tangut_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_tangut_add = 1
+}
+
+REPLACE_OR_CREATE:tlapanec_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_tlapanec_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:tlapanec_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_tlapanec_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:tlapanec_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_tlapanec_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:tlapanec_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_tlapanec_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:tlapanec_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_tlapanec_add = 1
+}
+
+REPLACE_OR_CREATE:tlapanec_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_tlapanec_add = 1
+}
+
+REPLACE_OR_CREATE:tocharian_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_tocharian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:tocharian_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_tocharian_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:tocharian_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_tocharian_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:tocharian_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_tocharian_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:tocharian_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_tocharian_add = 1
+}
+
+REPLACE_OR_CREATE:tocharian_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_tocharian_add = 1
+}
+
+REPLACE_OR_CREATE:visigothic_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_visigothic_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:visigothic_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_visigothic_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:visigothic_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_visigothic_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:visigothic_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_visigothic_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:visigothic_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_visigothic_add = 1
+}
+
+REPLACE_OR_CREATE:visigothic_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_visigothic_add = 1
+}
+
+REPLACE_OR_CREATE:waroid_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_waroid_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:waroid_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_waroid_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:waroid_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_waroid_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:waroid_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_waroid_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:waroid_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_waroid_add = 1
+}
+
+REPLACE_OR_CREATE:waroid_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_waroid_add = 1
+}
+
+REPLACE_OR_CREATE:zamucoan_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_zamucoan_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:zamucoan_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_zamucoan_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:zamucoan_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_zamucoan_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:zamucoan_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_zamucoan_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:zamucoan_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_zamucoan_add = 1
+}
+
+REPLACE_OR_CREATE:zamucoan_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_zamucoan_add = 1
+}
+
+REPLACE_OR_CREATE:zhangzhung_standard_of_living_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	state_zhangzhung_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:zhangzhung_standard_of_living_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	state_zhangzhung_standard_of_living_add = 1
+}
+
+REPLACE_OR_CREATE:zhangzhung_cultural_acceptance_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_zhangzhung_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:zhangzhung_cultural_acceptance_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_zhangzhung_cultural_acceptance_add = 1
+}
+
+REPLACE_OR_CREATE:zhangzhung_fervor_target_modifier_positive = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+	country_fervor_target_zhangzhung_add = 1
+}
+
+REPLACE_OR_CREATE:zhangzhung_fervor_target_modifier_negative = {
+	icon = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+	country_fervor_target_zhangzhung_add = 1
+}

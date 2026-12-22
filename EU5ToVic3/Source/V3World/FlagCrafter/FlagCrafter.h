@@ -16,15 +16,14 @@
  *
  * For every country, in order:
  *  1. Vanilla Vic3 tags with a flag (a flag definition list or a coat of arms named after the tag) keep it.
- *  2. A flag_code from country_mappings.txt that names a Vic3 coat of arms gets used.
- *  3. The EU5 country's own coat of arms: the save's flag key, through EU5's flag definition lists as far as we can evaluate them, into a
+ *  2. The EU5 country's own coat of arms: the save's flag key, through EU5's flag definition lists as far as we can evaluate them, into a
  *     coat of arms that we translate to Vic3 (and its subs' parents with it). If EU5 would show a different coat for a monarchy, a republic
  *     or a theocracy, those become Vic3 flag variants with Vic3's own government triggers. For the republic, EU5's revolutionary republic
  *     flag (Alba's Napoleonic tricolor rather than its civic cross) comes first, as Vic3's republics are 19th century ones. A country that
  *     is a revolutionary republic in the save uses that flag from the start anyway. Every carried coat gets the four Vic3 variants as
  *     well: monarchy and republic (EU5's own if it has one, otherwise a tricolor of the coat's colors with its main charge), and communist
  *     and fascist, crafted from the coat's colors and charge.
- *  4. Anyone still flagless (generated decentralized nations, broken saves) gets a plain coat made from their map color. Never nothing.
+ *  3. Anyone still flagless (generated decentralized nations, broken saves) gets a plain coat made from their map color. Never nothing.
  *
  * Translating a coat: patterns and emblems Vic3 has by name stay. If Vic3 has it under another extension (pattern_solid.dds vs .tga) we
  * use Vic3's. Otherwise we take EU5's own texture from the user's EU5 installation into the mod - only those our coats draw with, so
@@ -42,10 +41,6 @@ class EmblemInstance;
 class FlagDefinitionLoader;
 struct CoAContext;
 } // namespace EU5
-namespace mappers
-{
-class CountryMapper;
-}
 namespace V3
 {
 class Country;
@@ -67,7 +62,6 @@ class FlagCrafter
 	void loadAvailableFlags(const commonItems::ModFilesystem& modFS);
 	void loadEU5Textures(const commonItems::ModFilesystem& eu5FS);
 	void distributeAvailableFlags(const std::map<std::string, std::shared_ptr<Country>>& countries,
-		 const mappers::CountryMapper& countryMapper,
 		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
 		 const EU5::FlagDefinitionLoader& flagDefinitionLoader,
 		 const commonItems::Color::Factory& eu5ColorFactory,
@@ -80,7 +74,6 @@ class FlagCrafter
   private:
 	[[nodiscard]] static EmblemInstance translateInstance(const EU5::EmblemInstance& eu5Instance);
 	[[nodiscard]] static int getAgeNumber(const std::string& age);
-	[[nodiscard]] bool tryAssigningFlagViaValue(const std::shared_ptr<Country>& country, const std::string& value) const;
 	[[nodiscard]] bool tryAssigningEU5Flag(const std::shared_ptr<Country>& country,
 		 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
 		 const EU5::FlagDefinitionLoader& flagDefinitionLoader,

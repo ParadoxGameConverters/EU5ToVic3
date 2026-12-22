@@ -2,7 +2,6 @@
 #include "CoatOfArmsLoader/CoatOfArmsLoader.h"
 #include "CoatOfArmsLoader/FlagDefinitionLoader.h"
 #include "CountryManager/EU5Country.h"
-#include "CountryMapper/CountryMapper.h"
 #include "FlagNameLoader/FlagNameLoader.h"
 #include "Log.h"
 #include "PoliticalManager/Country/Country.h"
@@ -76,7 +75,6 @@ void V3::FlagCrafter::loadEU5Textures(const commonItems::ModFilesystem& eu5FS)
 }
 
 void V3::FlagCrafter::distributeAvailableFlags(const std::map<std::string, std::shared_ptr<Country>>& countries,
-	 const mappers::CountryMapper& countryMapper,
 	 const EU5::CoatOfArmsLoader& coatOfArmsLoader,
 	 const EU5::FlagDefinitionLoader& flagDefinitionLoader,
 	 const commonItems::Color::Factory& eu5ColorFactory,
@@ -90,7 +88,6 @@ void V3::FlagCrafter::distributeAvailableFlags(const std::map<std::string, std::
 	baseContext.currentDate = currentDate;
 
 	auto vanillaCounter = 0;
-	auto flagCodeCounter = 0;
 	auto eu5Counter = 0;
 	auto variantCounter = 0;
 	auto generatedEU5Counter = 0;
@@ -103,13 +100,6 @@ void V3::FlagCrafter::distributeAvailableFlags(const std::map<std::string, std::
 		if (knownFlagLists.contains(tag) || knownFlags.contains(tag))
 		{
 			++vanillaCounter;
-			continue;
-		}
-
-		// do we have a flagcode? That'd be super helpful.
-		if (const auto& flagCode = countryMapper.getFlagCode(tag); flagCode && tryAssigningFlagViaValue(country, *flagCode))
-		{
-			++flagCodeCounter;
 			continue;
 		}
 
@@ -140,10 +130,10 @@ void V3::FlagCrafter::distributeAvailableFlags(const std::map<std::string, std::
 	// Once every overlord has its own flag.
 	const auto cantonCounter = addOverlordCantons(countries, generatedColonies);
 
-	Log(LogLevel::Info) << "<> Distributed flags for " << countries.size() << " countries: " << vanillaCounter << " keep vanilla flags, " << flagCodeCounter
-							  << " via flag codes, " << eu5Counter << " carry their EU5 coat of arms (plus " << variantCounter << " government variants), "
-							  << generatedEU5Counter + generatedCounter << " got a generated one (" << generatedEU5Counter
-							  << " of them EU5 countries without a usable coat, " << cantonCounter << " colonies with their overlord's in the canton).";
+	Log(LogLevel::Info) << "<> Distributed flags for " << countries.size() << " countries: " << vanillaCounter << " keep vanilla flags, " << eu5Counter
+							  << " carry their EU5 coat of arms (plus " << variantCounter << " government variants), " << generatedEU5Counter + generatedCounter
+							  << " got a generated one (" << generatedEU5Counter << " of them EU5 countries without a usable coat, " << cantonCounter
+							  << " colonies with their overlord's in the canton).";
 	reportTextures();
 }
 
@@ -182,14 +172,6 @@ void V3::FlagCrafter::reportTextures() const
 		Log(LogLevel::Warning)
 			 << fallbackTextures
 			 << " EU5 textures are in neither Vic3 nor EU5, and share no word with a Vic3 one. Coats of arms that use them got plain stand-ins.";
-}
-
-bool V3::FlagCrafter::tryAssigningFlagViaValue(const std::shared_ptr<Country>& country, const std::string& value) const
-{
-	if (!knownFlags.contains(value))
-		return false;
-	country->addFlag(Default, value);
-	return true;
 }
 
 bool V3::FlagCrafter::tryAssigningEU5Flag(const std::shared_ptr<Country>& country,

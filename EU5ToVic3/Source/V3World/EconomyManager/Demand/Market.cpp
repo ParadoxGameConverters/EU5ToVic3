@@ -135,7 +135,7 @@ std::set<std::string> V3::Market::getTaboos(const std::string& culture,
 	{
 		return {};
 	}
-	const auto religion = cultures.at(culture).religion;
+	const auto religion = cultures.at(culture).religion.value_or("");
 	if (!religions.contains(religion))
 	{
 		if (!religionErrors.contains(religion))

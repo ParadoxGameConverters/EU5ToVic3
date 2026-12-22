@@ -1,5 +1,5 @@
-# Test tiers. First match wins, size is the MAX number of substates.
-city_state = { rank = rank_county size = 1 }
+# Test tiers. First match wins, size is the MAX number of substates, size_provinces the MAX number of Vic3 provinces.
+city_state = { size_provinces = 1 }
 principality = { rank = rank_county }
 grand_principality = { rank = rank_kingdom size = 3 }
 kingdom = { rank = rank_kingdom }

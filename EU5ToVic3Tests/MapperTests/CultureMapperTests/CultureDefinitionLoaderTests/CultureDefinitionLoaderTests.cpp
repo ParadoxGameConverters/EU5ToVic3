@@ -82,7 +82,7 @@ TEST(Mappers_CultureDefinitionLoaderTests, ReplaceOverwritesExistingCulture)
 
 	const auto& gondi = loader.getDefinitions().at("gondi");
 	EXPECT_EQ("religion_replaced", gondi.religion);
-	EXPECT_TRUE(gondi.heritage.empty());
+	EXPECT_FALSE(gondi.heritage);
 	EXPECT_TRUE(gondi.traditions.empty());
 	EXPECT_TRUE(gondi.maleCommonFirstNames.empty());
 	EXPECT_EQ("graphics_replaced", gondi.graphics);
@@ -281,6 +281,5 @@ TEST(Mappers_CultureDefinitionLoaderTests, VanillaCulturesCarry115Traits)
 	EXPECT_EQ("heritage_trait_1", vculture1.heritage);
 	EXPECT_EQ("language_trait_1", vculture1.language);
 	EXPECT_THAT(vculture1.traditions, testing::UnorderedElementsAre("tradition_trait_1"));
-	EXPECT_TRUE(vculture1.skipProcessing); // not a 99_ file
-	EXPECT_TRUE(vculture1.skipExport);		// vanilla, already in the game
+	EXPECT_TRUE(vculture1.skipExport); // vanilla, already in the game
 }

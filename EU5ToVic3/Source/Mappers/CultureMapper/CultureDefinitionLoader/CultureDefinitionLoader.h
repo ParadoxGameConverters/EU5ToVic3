@@ -4,7 +4,7 @@
 #include "ModLoader/ModFilesystem.h"
 #include "Parser.h"
 
-/* Vic3 culture definitions, from vanilla, Decentralized World and blankMod alike. Mods (and blankMod) are free to use the
+/* Vic3 culture definitions, from vanilla and blankMod (Decentralized World's among them) alike. Mods (and blankMod) are free to use the
  * INJECT:/REPLACE:/TRY_INJECT:/TRY_REPLACE:/INJECT_OR_CREATE:/REPLACE_OR_CREATE: prefixes on top of vanilla definitions,
  * and we apply those the way the game would, so what we hold is what the game will see.
  */
@@ -29,8 +29,6 @@ class CultureDefinitionLoader: commonItems::parser
 	void registerKeys();
 
 	std::map<std::string, CultureDef> cultureDefinitions;
-	bool skipProcessing = true; // skip processing for cultures not loaded from 99_<...>.txt!
-	bool skipExport = true;		 // skip export for cultures loaded from */blankMod/*
 };
 } // namespace mappers
 

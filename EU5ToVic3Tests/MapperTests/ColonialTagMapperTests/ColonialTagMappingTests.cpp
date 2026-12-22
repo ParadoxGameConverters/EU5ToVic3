@@ -162,5 +162,54 @@ TEST(Mappers_ColonialTagMappingTests, BrokenWholeRegionMappingsWarnAndFail)
 	std::cout.rdbuf(cout_buffer);
 
 	EXPECT_THAT(log.str(), testing::HasSubstr("There is an error with usa_south_colony mapping in colonial_tags.txt. No alone entry."));
-	EXPECT_THAT(log.str(), testing::HasSubstr("Attempting to colonial region match atlantis_colony which isn't defined in colonial_regions.txt!"));
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr("Colonial tag Atlantean in colonial_tags.txt wants atlantis_colony, which is neither in colonial_regions.txt nor a Vic3 region!"));
+}
+
+TEST(Mappers_ColonialTagMappingTests, AloneNameCanAskForVic3RegionsAndStates)
+{
+	// Not a colonial region, but a Vic3 region and a state: a colony must be present in all three of their states.
+	std::stringstream input("region = region_b region = STATE_TEST_4 alone = Floridian");
+	const mappers::ColonialTagMapping mapping(input);
+	const auto clayManager = prepClayManager();
+
+	V3::Country florida;
+	florida.addSubState(subStateIn("STATE_TEST_3"));
+	florida.addSubState(subStateIn("STATE_TEST_LAND3"));
+	florida.addSubState(subStateIn("STATE_TEST_4"));
+	V3::Country noFour;
+	noFour.addSubState(subStateIn("STATE_TEST_3"));
+	noFour.addSubState(subStateIn("STATE_TEST_LAND3"));
+
+	const auto& match = mapping.matchColonialTag(florida, {}, clayManager);
+	ASSERT_TRUE(match);
+	EXPECT_EQ("Floridian", *match);
+	EXPECT_FALSE(mapping.matchColonialTag(noFour, {}, clayManager));
+}
+
+TEST(Mappers_ColonialTagMappingTests, AnyListedRegionCanHoldTheCapitalOrTheLand)
+{
+	std::stringstream input("region = STATE_ALASKA region = STATE_BRITISH_COLUMBIA tag = COL");
+	const mappers::ColonialTagMapping mapping(input);
+
+	V3::Country alaska;
+	alaska.addSubState(subStateIn("STATE_ALASKA"));
+	V3::ProcessedData data;
+	data.capitalStateName = "STATE_ALASKA";
+	alaska.setProcessedData(data);
+	// Capital in Yukon, two of three states in the listed ones.
+	V3::Country yukon;
+	yukon.addSubState(subStateIn("STATE_YUKON_TERRITORY"));
+	yukon.addSubState(subStateIn("STATE_ALASKA"));
+	yukon.addSubState(subStateIn("STATE_BRITISH_COLUMBIA"));
+	data.capitalStateName = "STATE_YUKON_TERRITORY";
+	yukon.setProcessedData(data);
+
+	const auto& capitalMatch = mapping.matchColonialTag(alaska, {}, {});
+	ASSERT_TRUE(capitalMatch);
+	EXPECT_EQ("COL", *capitalMatch);
+	EXPECT_FALSE(mapping.matchColonialTag(yukon, {}, {}));
+	const auto& landMatch = mapping.matchColonialTagByLand(yukon, {});
+	ASSERT_TRUE(landMatch);
+	EXPECT_EQ("COL", *landMatch);
 }

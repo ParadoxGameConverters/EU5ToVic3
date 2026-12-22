@@ -640,8 +640,8 @@ std::map<std::string, V3::StatePops> V3::PopManager::injectReligionsIntoPops(con
 			for (const auto& pop: subStatePops.getPops())
 			{
 				auto newPop = pop;
-				if (pop.getReligion().empty() && cultureDefs.contains(pop.getCulture()))
-					newPop.setReligion(cultureDefs.at(pop.getCulture()).religion);
+				if (pop.getReligion().empty() && cultureDefs.contains(pop.getCulture()) && cultureDefs.at(pop.getCulture()).religion)
+					newPop.setReligion(*cultureDefs.at(pop.getCulture()).religion);
 
 				newSubStatePops.addPop(newPop);
 			}

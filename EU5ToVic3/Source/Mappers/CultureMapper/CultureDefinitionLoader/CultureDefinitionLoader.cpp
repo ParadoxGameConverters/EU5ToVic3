@@ -53,25 +53,19 @@ const char* toString(const Operation operation)
 
 	return "unknown operation";
 }
-
-void mergeLocalizations(std::map<std::string, std::string>& target, const std::map<std::string, std::string>& source)
-{
-	for (const auto& [key, value]: source)
-		target.insert_or_assign(key, value);
-}
 } // namespace
 
 void mappers::CultureDefinitionLoader::injectCultureDefinition(mappers::CultureDef& target, const mappers::CultureDef& source)
 {
-	if (source.hasColor)
+	if (source.color)
 		target.color = source.color;
-	if (source.hasReligion)
+	if (source.religion)
 		target.religion = source.religion;
-	if (source.hasLanguage)
+	if (source.language)
 		target.language = source.language;
-	if (source.hasHeritage)
+	if (source.heritage)
 		target.heritage = source.heritage;
-	if (source.hasGraphics)
+	if (source.graphics)
 		target.graphics = source.graphics;
 
 	target.obsessions.insert(source.obsessions.begin(), source.obsessions.end());
@@ -85,10 +79,6 @@ void mappers::CultureDefinitionLoader::injectCultureDefinition(mappers::CultureD
 	target.regalLastNames.insert(source.regalLastNames.begin(), source.regalLastNames.end());
 	target.ethnicities.insert(source.ethnicities.begin(), source.ethnicities.end());
 
-	target.skipProcessing = source.skipProcessing;
-	target.skipExport = source.skipExport;
-	mergeLocalizations(target.locBlock, source.locBlock);
-	mergeLocalizations(target.nameLocBlock, source.nameLocBlock);
 	target.operation = Operation::Assign;
 }
 
@@ -158,19 +148,6 @@ void mappers::CultureDefinitionLoader::loadDefinitions(const commonItems::ModFil
 	{
 		if (fileName.extension() != ".txt")
 			continue;
-
-		if (fileName.filename().string().starts_with("99_"))
-			skipProcessing = false;
-		else
-			skipProcessing = true;
-
-		// We don't replace common/cultures, so vanilla's (and blankMod's) definitions are in the game already. Decentralized World
-		// isn't, its cultures need exporting along with ours.
-		if (fileName.string().find("decentralized_world") != std::string::npos)
-			skipExport = false;
-		else
-			skipExport = true;
-
 		parseFile(fileName);
 	}
 	clearRegisteredKeywords();
@@ -188,7 +165,7 @@ void mappers::CultureDefinitionLoader::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& cultureNameStr, std::istream& theStream) {
 		// A "culture = none" from a broken mod comes to us as a lone value.
-		const CultureDefinitionEntry cultureEntry(theStream, skipProcessing, skipExport);
+		const CultureDefinitionEntry cultureEntry(theStream);
 		if (cultureEntry.foundScalar())
 		{
 			Log(LogLevel::Warning) << "Culture definition " << cultureNameStr << " is not a block (" << *cultureEntry.getScalar() << "). Ignoring.";
@@ -198,6 +175,7 @@ void mappers::CultureDefinitionLoader::registerKeys()
 		auto relDef = cultureEntry.getCultureDef();
 		relDef.operation = operation;
 		relDef.name = cultureName;
+		relDef.skipExport = true; // We don't replace common/cultures, whatever we read is in the game already.
 		applyDefinition(std::move(relDef));
 	});
 }

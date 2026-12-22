@@ -20,14 +20,5 @@ void mappers::CountryMapping::registerKeys()
 	registerKeyword("name", [this](std::istream& theStream) {
 		name = commonItems::getString(theStream);
 	});
-	registerKeyword("flag_code", [this](std::istream& theStream) {
-		flagCode = commonItems::getString(theStream);
-	});
-	registerKeyword("reform", [this](std::istream& theStream) {
-		reforms.insert(commonItems::getString(theStream));
-	});
-	registerKeyword("flag", [this](std::istream& theStream) {
-		flags.insert(commonItems::getString(theStream));
-	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

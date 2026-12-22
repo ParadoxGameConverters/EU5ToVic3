@@ -523,8 +523,8 @@ TEST(Mappers_CultureMapperTests, cultureDefsCanBeGenerated)
 	EXPECT_EQ("unmapped_culture", def2.name);
 	ASSERT_TRUE(def2.color);
 	EXPECT_EQ("= rgb { 254 61 136 }", (*def2.color).outputRgb()); // generated from the name
-	EXPECT_TRUE(def2.heritage.empty());
-	EXPECT_TRUE(def2.language.empty());
+	EXPECT_FALSE(def2.heritage);
+	EXPECT_FALSE(def2.language);
 	EXPECT_TRUE(def2.maleCommonFirstNames.empty());
 	EXPECT_TRUE(def2.femaleCommonFirstNames.empty());
 	EXPECT_TRUE(def2.nobleLastNames.empty());

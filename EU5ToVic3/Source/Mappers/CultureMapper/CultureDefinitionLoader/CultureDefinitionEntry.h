@@ -8,7 +8,7 @@ namespace mappers
 class CultureDefinitionEntry: commonItems::parser
 {
   public:
-	explicit CultureDefinitionEntry(std::istream& theStream, bool skipProcessing, bool skipExport);
+	explicit CultureDefinitionEntry(std::istream& theStream);
 
 	using commonItems::parser::foundScalar; // Did a mod give a lone value (culture = none) where the block should be?
 	using commonItems::parser::getScalar;
@@ -17,7 +17,7 @@ class CultureDefinitionEntry: commonItems::parser
 
   private:
 	void registerkeys();
-	void loadNames(std::istream& theStream, std::set<std::string>& target);
+	static void loadNames(std::istream& theStream, std::set<std::string>& target);
 
 	parser ethStripper;
 

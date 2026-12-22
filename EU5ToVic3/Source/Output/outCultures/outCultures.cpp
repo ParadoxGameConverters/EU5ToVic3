@@ -1,7 +1,6 @@
 #include "outCultures.h"
 #include "CommonFunctions.h"
 #include "Log.h"
-#include "OSCompatibilityLayer.h"
 #include <fstream>
 #include <ranges>
 
@@ -16,18 +15,6 @@ void outNames(std::ostream& output, const std::string& key, const std::set<std::
 		output << name << " ";
 	output << "}\n";
 }
-
-void copyFolder(const std::filesystem::path& source, const std::filesystem::path& target)
-{
-	if (!commonItems::DoesFolderExist(source))
-	{
-		Log(LogLevel::Warning) << "Can't find " << source.string() << ", not copying it.";
-		return;
-	}
-	std::filesystem::create_directories(target);
-	for (const auto& file: commonItems::GetAllFilesInFolder(source))
-		std::filesystem::copy_file(source / file, target / file, std::filesystem::copy_options::overwrite_existing);
-}
 } // namespace
 
 void OUT::outCulture(std::ostream& output, const mappers::CultureDef& culture)
@@ -35,12 +22,12 @@ void OUT::outCulture(std::ostream& output, const mappers::CultureDef& culture)
 	output << "REPLACE_OR_CREATE:" << culture.name << " = {\n";
 	if (culture.color)
 		output << "\tcolor " << *culture.color << "\n";
-	if (!culture.religion.empty())
-		output << "\treligion = \"" << culture.religion << "\"\n";
-	if (!culture.language.empty())
-		output << "\tlanguage = \"" << culture.language << "\"\n";
-	if (!culture.heritage.empty())
-		output << "\theritage = \"" << culture.heritage << "\"\n";
+	if (culture.religion)
+		output << "\treligion = \"" << *culture.religion << "\"\n";
+	if (culture.language)
+		output << "\tlanguage = \"" << *culture.language << "\"\n";
+	if (culture.heritage)
+		output << "\theritage = \"" << *culture.heritage << "\"\n";
 	if (!culture.traditions.empty())
 	{
 		output << "\ttraditions = { ";
@@ -63,8 +50,8 @@ void OUT::outCulture(std::ostream& output, const mappers::CultureDef& culture)
 			output << "\t\t" << counter++ << " = " << ethnicity << "\n";
 		output << "\t}\n";
 	}
-	if (!culture.graphics.empty())
-		output << "\tgraphics = " << culture.graphics << "\n";
+	if (culture.graphics)
+		output << "\tgraphics = " << *culture.graphics << "\n";
 	output << "}\n\n";
 }
 
@@ -146,8 +133,7 @@ void OUT::exportCultures(const std::filesystem::path& outputName, const std::map
 	auto counter = 0;
 	for (const auto& culture: cultures | std::views::values)
 	{
-		// Vanilla cultures stay as vanilla made them, statics and all. We write only those vanilla doesn't know: generated ones and
-		// Decentralized World's.
+		// Cultures in the game stay as the game has them, statics and all. We write only those we generated.
 		if (culture.skipExport)
 			continue;
 		outCulture(output, culture);
@@ -162,8 +148,4 @@ void OUT::exportCultures(const std::filesystem::path& outputName, const std::map
 	outputCultureModifierTypes << "\n";
 	outputCultureModifierTypes.close();
 	Log(LogLevel::Info) << "<< " << counter << " cultures written.";
-
-	// Copy over Decentralized World discrimination traits, which DW cultures need.
-	copyFolder("configurables/decentralized_world/common/discrimination_traits", "output" / outputName / "common/discrimination_traits");
-	copyFolder("configurables/decentralized_world/common/discrimination_trait_groups", "output" / outputName / "common/discrimination_trait_groups");
 }

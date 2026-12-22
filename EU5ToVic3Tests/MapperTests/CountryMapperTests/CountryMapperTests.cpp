@@ -9,13 +9,13 @@ TEST(Mappers_CountryMapperTests, rulesCanBeLoadedInOrder)
 	mappers::CountryMapper mapper;
 	mapper.loadMappingRules("TestFiles/configurables/country_mappings.txt");
 
-	EXPECT_EQ(13, mapper.getMappingRules().size());
+	EXPECT_EQ(6, mapper.getMappingRules().size());
 	const auto& rule1 = mapper.getMappingRules()[0];
 	EXPECT_EQ("TA1", *rule1.getEU5Tag());
 	EXPECT_EQ("GA1", *rule1.getV3Tag());
-	const auto& rule12 = mapper.getMappingRules()[11];
-	EXPECT_EQ("GA9", *rule12.getV3Tag());
-	EXPECT_EQ("Name10", *rule12.getName());
+	const auto& name10Rule = mapper.getMappingRules()[4];
+	EXPECT_EQ("GA9", *name10Rule.getV3Tag());
+	EXPECT_EQ("Name10", *name10Rule.getName());
 }
 
 TEST(Mappers_CountryMapperTests, TrivialMappingsWork)
@@ -62,111 +62,21 @@ TEST(Mappers_CountryMapperTests, SoloNameMappingsWork)
 	EXPECT_EQ("GA3", v3Tag);
 }
 
-TEST(Mappers_CountryMapperTests, SoloFlagMappingsWork)
+TEST(Mappers_CountryMapperTests, LinksWithoutTagOrNameAreIgnored)
 {
 	mappers::CountryMapper mapper;
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
 	mapper.loadMappingRules("TestFiles/configurables/country_mappings.txt");
-	// link = { flag = flag1 vic3 = GA4 }
+	std::cout.rdbuf(cout_buffer);
+	// link = { vic3 = GA4 }
 
 	const auto country = std::make_shared<EU5::Country>();
 	country->setTag("D99"); // this is invalid/unknown TAG.
-	country->addFlag("flag1");
 
-	const auto v3Tag = mapper.assignV3TagToEU5Country(country);
-
-	EXPECT_EQ("GA4", v3Tag);
-}
-
-TEST(Mappers_CountryMapperTests, MultipleFlagMatchingMappingsWork)
-{
-	mappers::CountryMapper mapper;
-	mapper.loadMappingRules("TestFiles/configurables/country_mappings.txt");
-	// link = { flag = flag1 flag = flag2 vic3 = GA4 }
-
-	const auto country = std::make_shared<EU5::Country>();
-	country->setTag("D99");		// this is invalid/unknown TAG.
-	country->addFlag("flag2"); // flag1 missing
-
-	const auto v3Tag = mapper.assignV3TagToEU5Country(country);
-
-	EXPECT_EQ("GA4", v3Tag);
-}
-
-TEST(Mappers_CountryMapperTests, SoloReformMappingsWork)
-{
-	mappers::CountryMapper mapper;
-	mapper.loadMappingRules("TestFiles/configurables/country_mappings.txt");
-	// link = { reform = reform1 vic3 = GA5 }
-
-	const auto country = std::make_shared<EU5::Country>();
-	country->setTag("D99"); // this is invalid/unknown TAG.
-	country->addReform("reform1");
-
-	const auto v3Tag = mapper.assignV3TagToEU5Country(country);
-
-	EXPECT_EQ("GA5", v3Tag);
-}
-
-TEST(Mappers_CountryMapperTests, MultipleReformMatchingMappingsWork)
-{
-	mappers::CountryMapper mapper;
-	mapper.loadMappingRules("TestFiles/configurables/country_mappings.txt");
-	// link = { reform = reform1 reform = reform2 vic3 = GA5 }
-
-	const auto country = std::make_shared<EU5::Country>();
-	country->setTag("D99");			 // this is invalid/unknown TAG.
-	country->addReform("reform2"); // reform1 missing
-
-	const auto v3Tag = mapper.assignV3TagToEU5Country(country);
-
-	EXPECT_EQ("GA5", v3Tag);
-}
-
-TEST(Mappers_CountryMapperTests, MixAndMatchFlagsAndReformsMappingsWork)
-{
-	mappers::CountryMapper mapper;
-	mapper.loadMappingRules("TestFiles/configurables/country_mappings.txt");
-	// link = { flag = flag1 reform = reform1 vic3 = GA6 }
-
-	const auto country = std::make_shared<EU5::Country>();
-	country->setTag("D99");			 // this is invalid/unknown TAG.
-	country->addFlag("flag1");		 // will trip on GA4 example if places after GA4 line. This is normal.
-	country->addReform("reform1"); // will trip on GA5 example if placed after GA5 line. This is normal.
-
-	const auto v3Tag = mapper.assignV3TagToEU5Country(country);
-
-	EXPECT_EQ("GA6", v3Tag);
-}
-
-TEST(Mappers_CountryMapperTests, NameFlagCodeRecordMappingsWork)
-{
-	mappers::CountryMapper mapper;
-	mapper.loadMappingRules("TestFiles/configurables/country_mappings.txt");
-	// link = { name = "Name7" flag_code = fc7 }
-
-	const auto country = std::make_shared<EU5::Country>();
-	country->setTag("D99"); // this is invalid/unknown TAG.
-	country->setLocalizationName("english", "Name7");
-
-	const auto v3Tag = mapper.assignV3TagToEU5Country(country);
-
-	EXPECT_EQ("X00", v3Tag);
-	EXPECT_EQ("fc7", *mapper.getFlagCode("X00"));
-}
-
-TEST(Mappers_CountryMapperTests, SourceTagFlagCodeRecordMappingsWork)
-{
-	mappers::CountryMapper mapper;
-	mapper.loadMappingRules("TestFiles/configurables/country_mappings.txt");
-	// link = { eu5 = TA8 flag_code = fc8 }
-
-	const auto country = std::make_shared<EU5::Country>();
-	country->setTag("TA8");
-
-	const auto v3Tag = mapper.assignV3TagToEU5Country(country);
-
-	EXPECT_EQ("X00", v3Tag);
-	EXPECT_EQ("fc8", *mapper.getFlagCode("X00"));
+	EXPECT_NE("GA4", mapper.assignV3TagToEU5Country(country));
+	EXPECT_THAT(log.str(), testing::HasSubstr("A link to GA4 in country_mappings.txt has neither eu5 nor name, ignoring it."));
 }
 
 TEST(Mappers_CountryMapperTests, ZeroMatchesAssignsTag)
@@ -233,55 +143,37 @@ TEST(Mappers_CountryMapperTests, CountryWontGetReservedTag)
 	EXPECT_EQ("X01", v3Tag2); // gets the next free tag.
 }
 
-TEST(Mappers_CountryMapperTests, tagIsDynamicWorksAsAdvertised)
+TEST(Mappers_CountryMapperTests, onlyTagsWeGeneratedAreDynamic)
 {
-	const mappers::CountryMapper mapper;
-	EXPECT_TRUE(mapper.tagIsDynamic("C01"));
-	EXPECT_FALSE(mapper.tagIsDynamic("CC1"));
-	EXPECT_FALSE(mapper.tagIsDynamic("CCC"));
-	EXPECT_FALSE(mapper.tagIsDynamic("0C0"));
-	EXPECT_FALSE(mapper.tagIsDynamic("0CC"));
-	EXPECT_FALSE(mapper.tagIsDynamic("00C"));
-}
+	mappers::CountryMapper mapper;
+	mapper.loadMappingRules("TestFiles/configurables/country_mappings.txt");
+	const auto mapped = std::make_shared<EU5::Country>();
+	mapped->setTag("TA9");
+	const auto unmapped = std::make_shared<EU5::Country>();
+	unmapped->setTag("ZZZ");
 
-TEST(Mappers_CountryMapperTests, tagIsNonCanonWorksAsAdvertised)
-{
-	const mappers::CountryMapper mapper;
-	EXPECT_TRUE(mapper.tagIsNonCanon("C01"));
-	EXPECT_TRUE(mapper.tagIsNonCanon("C0C"));
-	EXPECT_FALSE(mapper.tagIsNonCanon("CC1"));
-	EXPECT_FALSE(mapper.tagIsNonCanon("CCC"));
-	EXPECT_FALSE(mapper.tagIsNonCanon("0C0"));
-	EXPECT_FALSE(mapper.tagIsNonCanon("0CC"));
-	EXPECT_FALSE(mapper.tagIsNonCanon("00C"));
-}
+	const auto mappedTag = mapper.assignV3TagToEU5Country(mapped);
+	const auto generatedTag = mapper.assignV3TagToEU5Country(unmapped);
 
-TEST(Mappers_CountryMapperTests, nonAsciiTagsAreNeitherDynamicNorNonCanon)
-{
-	const mappers::CountryMapper mapper;
-	const std::string utf8Tag =
-		 "\xC3\x89"
-		 "0A"; // Some mod's idea of a tag, with an E-acute up front.
-	EXPECT_FALSE(mapper.tagIsDynamic(utf8Tag));
-	EXPECT_FALSE(mapper.tagIsNonCanon(utf8Tag));
+	EXPECT_FALSE(mapper.tagIsDynamic(mappedTag));
+	EXPECT_TRUE(mapper.tagIsDynamic(generatedTag));
+	EXPECT_FALSE(mapper.tagIsDynamic("C01")); // shaped like one, but not ours.
 }
 
 TEST(Mappers_CountryMapperTests, tagsCanBeRelinked)
 {
 	mappers::CountryMapper mapper;
 	mapper.loadMappingRules("TestFiles/configurables/country_mappings.txt");
-	// link = { eu5 = TA8 flag_code = fc8 }
+	// link = { eu5 = TA1 vic3 = GA1 }
 
 	const auto country = std::make_shared<EU5::Country>();
-	country->setTag("TA8");
+	country->setTag("TA1");
 	const auto v3Tag = mapper.assignV3TagToEU5Country(country);
-	mapper.relink("TA8", v3Tag, "NEW");
+	mapper.relink("TA1", v3Tag, "NEW");
 
-	EXPECT_EQ("NEW", *mapper.getV3Tag("TA8"));
-	EXPECT_EQ("TA8", *mapper.getEU5Tag("NEW"));
+	EXPECT_EQ("NEW", *mapper.getV3Tag("TA1"));
+	EXPECT_EQ("TA1", *mapper.getEU5Tag("NEW"));
 	EXPECT_FALSE(mapper.getEU5Tag(v3Tag));
-	EXPECT_EQ("fc8", *mapper.getFlagCode("NEW")); // flag code tags along.
-	EXPECT_FALSE(mapper.getFlagCode(v3Tag));
 }
 
 TEST(Mappers_CountryMapperTests, newTagCanBeRequested)
@@ -307,7 +199,7 @@ TEST(Mappers_CountryMapperTests, tagGeneratorMovesOnToLettersAfterDigits)
 
 	EXPECT_EQ("X0A", mapper.requestNewV3Tag()); // so on with a digit and a letter.
 	EXPECT_EQ("X0B", mapper.requestNewV3Tag());
-	EXPECT_TRUE(mapper.tagIsNonCanon("X0B"));
+	EXPECT_TRUE(mapper.tagIsDynamic("X0B"));
 }
 
 TEST(Mappers_CountryMapperTests, tagGeneratorThrowsAfterExhaustingValidPrefixes)

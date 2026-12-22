@@ -5,13 +5,13 @@
 TEST(Mappers_CultureDefinitionEntryTests, DefaultsDefaultToDefaults)
 {
 	std::stringstream input;
-	const mappers::CultureDefinitionEntry entry(input, false, false);
+	const mappers::CultureDefinitionEntry entry(input);
 
 	EXPECT_TRUE(entry.getCultureDef().name.empty());
 	EXPECT_FALSE(entry.getCultureDef().color);
-	EXPECT_TRUE(entry.getCultureDef().religion.empty());
-	EXPECT_TRUE(entry.getCultureDef().language.empty());
-	EXPECT_TRUE(entry.getCultureDef().heritage.empty());
+	EXPECT_FALSE(entry.getCultureDef().religion);
+	EXPECT_FALSE(entry.getCultureDef().language);
+	EXPECT_FALSE(entry.getCultureDef().heritage);
 	EXPECT_TRUE(entry.getCultureDef().traditions.empty());
 	EXPECT_TRUE(entry.getCultureDef().maleCommonFirstNames.empty());
 	EXPECT_TRUE(entry.getCultureDef().femaleCommonFirstNames.empty());
@@ -21,8 +21,7 @@ TEST(Mappers_CultureDefinitionEntryTests, DefaultsDefaultToDefaults)
 	EXPECT_TRUE(entry.getCultureDef().femaleRegalFirstNames.empty());
 	EXPECT_TRUE(entry.getCultureDef().regalLastNames.empty());
 	EXPECT_TRUE(entry.getCultureDef().ethnicities.empty());
-	EXPECT_TRUE(entry.getCultureDef().graphics.empty());
-	EXPECT_FALSE(entry.getCultureDef().skipProcessing);
+	EXPECT_FALSE(entry.getCultureDef().graphics);
 	EXPECT_FALSE(entry.getCultureDef().skipExport);
 }
 
@@ -46,7 +45,7 @@ TEST(Mappers_CultureDefinitionEntryTests, EntryCanBeLoaded)
 	input << "	1 = ethnotest\n";
 	input << "}\n";
 	input << "graphics = graphtest\n";
-	const mappers::CultureDefinitionEntry entry(input, true, true);
+	const mappers::CultureDefinitionEntry entry(input);
 
 	EXPECT_TRUE(entry.getCultureDef().name.empty());
 	EXPECT_EQ(commonItems::Color(std::array{1, 2, 3}), *entry.getCultureDef().color);
@@ -64,6 +63,5 @@ TEST(Mappers_CultureDefinitionEntryTests, EntryCanBeLoaded)
 	EXPECT_THAT(entry.getCultureDef().regalLastNames, testing::UnorderedElementsAre("rln1", "rln2"));
 	EXPECT_THAT(entry.getCultureDef().ethnicities, testing::UnorderedElementsAre("ethnotest"));
 	EXPECT_EQ("graphtest", entry.getCultureDef().graphics);
-	EXPECT_TRUE(entry.getCultureDef().skipProcessing);
-	EXPECT_TRUE(entry.getCultureDef().skipExport);
+	EXPECT_TRUE(entry.getCultureDef().nameLocBlock.empty()); // names are loc keys the game has
 }
