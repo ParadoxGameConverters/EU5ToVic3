@@ -29,7 +29,7 @@ std::optional<std::string> mappers::ColonialTagMapper::matchColonialTag(const V3
 	 const ColonialRegionMapper& colonialRegionMapper,
 	 const V3::ClayManager& clayManager) const
 {
-	// Don't replace tags which are alerady defined as colonial tags!
+	// Don't replace tags which are already defined as colonial tags!
 	// We got those through name or tag matches so leave them as they are!
 	if (knownColonialTags.contains(country.getTag()))
 		return std::nullopt;
