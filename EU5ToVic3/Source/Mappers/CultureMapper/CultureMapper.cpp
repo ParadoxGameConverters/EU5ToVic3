@@ -863,7 +863,7 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 	CultureDef newDef;
 	newDef.name = eu5CultureName;
 
-	// Who are we? EU5 cultures know their groups (several, most unique first), and their language or dialect.
+	// The mappers look for the culture by its name, dialect, language and groups. It can be in several groups, or in none.
 	const auto& groups = cultureLoader.getCultureGroups(eu5CultureName).value_or(std::vector<std::string>{});
 	const auto& language = cultureLoader.getLanguage(eu5CultureName).value_or("");
 	const auto& dialect = cultureLoader.getDialect(eu5CultureName).value_or("");

@@ -7,7 +7,7 @@
 # There can be as many cultures, dialects, languages and groups as needed. There must be a SINGLE heritage.
 #
 # Mapping Order: The converter first searches for EU5 cultures, then dialects, then languages, and only then culture groups, in the
-# order the culture lists them (most unique first). First match wins. Heritages must exist in Vic3 common/discrimination_traits.
+# order EU5 lists them for that culture. First match wins. Heritages must exist in Vic3 common/discrimination_traits.
 # Most entries mirror what culture_map.txt does with the same language, so a modded culture speaking german looks German in Vic3.
 
 # Generated cultures inside mapped languages
