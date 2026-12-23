@@ -4,12 +4,12 @@
 
 mappers::NameListMapping::NameListMapping(std::istream& theStream)
 {
-	registerkeys();
+	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
 }
 
-void mappers::NameListMapping::registerkeys()
+void mappers::NameListMapping::registerKeys()
 {
 	registerKeyword("eu5", [this](std::istream& theStream) {
 		cultures.emplace(commonItems::getString(theStream));

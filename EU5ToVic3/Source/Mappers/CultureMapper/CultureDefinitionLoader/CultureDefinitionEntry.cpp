@@ -1,10 +1,11 @@
 #include "CultureDefinitionEntry.h"
 #include "CommonRegexes.h"
+#include "Log.h"
 #include "ParserHelpers.h"
 
-mappers::CultureDefinitionEntry::CultureDefinitionEntry(std::istream& theStream)
+mappers::CultureDefinitionEntry::CultureDefinitionEntry(std::istream& theStream, const std::string& description)
 {
-	registerkeys();
+	registerKeys(description);
 	parseStream(theStream);
 	clearRegisteredKeywords();
 }
@@ -16,21 +17,21 @@ void mappers::CultureDefinitionEntry::loadNames(std::istream& theStream, std::se
 		target.emplace(name);
 }
 
-void mappers::CultureDefinitionEntry::registerkeys()
+void mappers::CultureDefinitionEntry::registerKeys(const std::string& description)
 {
 	ethStripper.registerRegex(R"(\d+)", [this](const std::string& unused, std::istream& theStream) {
 		cultureDef.ethnicities.emplace(commonItems::getString(theStream));
 	});
 	ethStripper.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
-	registerKeyword("color", [this](std::istream& theStream) {
+	registerKeyword("color", [this, &description](std::istream& theStream) {
 		try
 		{
 			cultureDef.color = commonItems::Color::Factory().getColor(theStream);
 		}
-		catch (std::exception&)
+		catch (const std::exception& e)
 		{
-			// Broken colors are a generator problem, not a parser problem. Someone downstream will make one up.
+			Log(LogLevel::Warning) << description << " color is broken: " << e.what();
 		}
 	});
 	registerKeyword("religion", [this](std::istream& theStream) {

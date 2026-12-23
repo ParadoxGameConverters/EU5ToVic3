@@ -4,12 +4,12 @@
 
 mappers::ReligionGroupMapping::ReligionGroupMapping(std::istream& theStream)
 {
-	registerkeys();
+	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
 }
 
-void mappers::ReligionGroupMapping::registerkeys()
+void mappers::ReligionGroupMapping::registerKeys()
 {
 	registerKeyword("vic3", [this](std::istream& theStream) {
 		heritage = commonItems::getString(theStream);

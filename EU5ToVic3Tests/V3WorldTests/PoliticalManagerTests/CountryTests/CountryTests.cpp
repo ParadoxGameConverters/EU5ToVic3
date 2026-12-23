@@ -1153,3 +1153,30 @@ TEST(V3World_CountryTests, AdjectiveFallsBackOnName)
 	country.setProcessedData(data);
 	EXPECT_EQ("Chunsan", country.getAdjective("french")); // an adjective, even in english, beats a name
 }
+
+TEST(V3World_CountryTests, BrokenVanillaColorsAreReportedAndLeftUnset)
+{
+	std::stringstream input;
+	input << "color = { 255 0 }\n";
+	input << "primary_unit_color = nonexistent_color\n";
+	input << "secondary_unit_color = { 1 }\n";
+	input << "tertiary_unit_color = { 7 8 9 }\n";
+	input << "tier = kingdom\n";
+
+	const std::stringstream log;
+	auto* coutBuffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	V3::Country country;
+	country.setTag("SWE");
+	country.initializeCountry(input);
+	std::cout.rdbuf(coutBuffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country SWE color is broken: Color has wrong number of components"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country SWE primary unit color is broken: nonexistent_color was not a cached color"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Country SWE secondary unit color is broken: Color has wrong number of components"));
+	EXPECT_FALSE(country.getVanillaData()->color);
+	EXPECT_FALSE(country.getVanillaData()->primaryUnitColor);
+	EXPECT_FALSE(country.getVanillaData()->secondaryUnitColor);
+	EXPECT_EQ(commonItems::Color(std::array{7, 8, 9}), country.getVanillaData()->tertiaryUnitColor);
+	EXPECT_EQ("kingdom", country.getVanillaData()->tier);
+}

@@ -17,7 +17,7 @@ class NameListMapping: commonItems::parser
 	[[nodiscard]] const auto& getNamePools() const { return namePools; }
 
   private:
-	void registerkeys();
+	void registerKeys();
 
 	std::set<std::string> cultures;
 	std::set<std::string> cultureGroups;

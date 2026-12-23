@@ -4,12 +4,12 @@
 
 mappers::NameListEntry::NameListEntry(std::istream& theStream)
 {
-	registerkeys();
+	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
 }
 
-void mappers::NameListEntry::registerkeys()
+void mappers::NameListEntry::registerKeys()
 {
 	registerKeyword("dynasty_names", [this](std::istream& theStream) {
 		for (const auto& name: commonItems::getStrings(theStream))

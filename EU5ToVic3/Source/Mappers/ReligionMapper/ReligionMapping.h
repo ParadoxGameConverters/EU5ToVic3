@@ -14,7 +14,7 @@ class ReligionMapping: commonItems::parser
 	[[nodiscard]] const auto& getEU5Religions() const { return eu5Religions; }
 
   private:
-	void registerkeys();
+	void registerKeys();
 
 	std::string v3Religion;
 	std::set<std::string> eu5Religions;

@@ -208,6 +208,18 @@ int V3::Country::getGovBuildingMax(const std::string& building, const std::map<s
 	return tech + laws;
 }
 
+void V3::Country::loadVanillaColor(std::istream& theStream, std::optional<commonItems::Color>& target, const std::string& colorName) const
+{
+	try
+	{
+		target = laFabricaDeColor.getColor(theStream);
+	}
+	catch (const std::exception& e)
+	{
+		Log(LogLevel::Warning) << "Country " << tag << " " << colorName << " is broken: " << e.what();
+	}
+}
+
 void V3::Country::registerKeys()
 {
 	registerKeyword("dynamic_country_definition", [this](std::istream& theStream) {
@@ -231,16 +243,16 @@ void V3::Country::registerKeys()
 		vanillaData->capitalStateName = commonItems::getString(theStream);
 	});
 	registerKeyword("color", [this](std::istream& theStream) {
-		vanillaData->color = laFabricaDeColor.getColor(theStream);
+		loadVanillaColor(theStream, vanillaData->color, "color");
 	});
 	registerKeyword("primary_unit_color", [this](std::istream& theStream) {
-		vanillaData->primaryUnitColor = laFabricaDeColor.getColor(theStream);
+		loadVanillaColor(theStream, vanillaData->primaryUnitColor, "primary unit color");
 	});
 	registerKeyword("secondary_unit_color", [this](std::istream& theStream) {
-		vanillaData->secondaryUnitColor = laFabricaDeColor.getColor(theStream);
+		loadVanillaColor(theStream, vanillaData->secondaryUnitColor, "secondary unit color");
 	});
 	registerKeyword("tertiary_unit_color", [this](std::istream& theStream) {
-		vanillaData->tertiaryUnitColor = laFabricaDeColor.getColor(theStream);
+		loadVanillaColor(theStream, vanillaData->tertiaryUnitColor, "tertiary unit color");
 	});
 	registerKeyword("is_named_from_capital", [this](const std::string& unused, std::istream& theStream) {
 		commonItems::ignoreItem(unused, theStream);

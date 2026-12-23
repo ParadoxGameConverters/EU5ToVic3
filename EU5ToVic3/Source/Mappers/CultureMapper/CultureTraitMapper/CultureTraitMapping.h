@@ -25,7 +25,7 @@ class CultureTraitMapping: commonItems::parser
 	void setTraditions(const std::set<std::string>& theTraditions) { traditions = theTraditions; }
 
   private:
-	void registerkeys();
+	void registerKeys();
 
 	// eu5 side
 	std::set<std::string> cultures;
