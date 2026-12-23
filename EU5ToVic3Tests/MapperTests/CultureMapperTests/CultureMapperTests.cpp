@@ -697,6 +697,29 @@ TEST(Mappers_CultureMapperTests, neoCulturesSharingAColonyAreNamedAfterTheirGrou
 	EXPECT_TRUE(namedFolk.maleCommonFirstNames.contains("eu5_Johann")); // names still come from named_culture, the first one in
 }
 
+TEST(Mappers_CultureMapperTests, neoCulturesTakeAfterTheirMostNumerousPeople)
+{
+	// twogroup_culture comes first, and has no names. named_culture has them.
+	const std::string neoCulture = "neo-usa_north_colony-named_group";
+	const auto isNamed = [&neoCulture](const double twogroupSize, const double namedSize) {
+		auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
+		culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+		for (const auto& culture: {"twogroup_culture", "named_culture"})
+			EXPECT_EQ(neoCulture, *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, culture, "", "STATE_TEST_1", "GAT", true));
+		culMapper.countNeoCulturePeople("twogroup_culture", neoCulture, twogroupSize);
+		culMapper.countNeoCulturePeople("named_culture", neoCulture, namedSize / 2); // they live in two places.
+		culMapper.countNeoCulturePeople("named_culture", neoCulture, namedSize / 2);
+		culMapper.countNeoCulturePeople("named_culture", "vculture1", 1000); // these didn't join.
+		generateDefinitions(culMapper, clayManager, cultureLoader, religionLoader);
+		return culMapper.getV3CultureDefinitions().at(neoCulture).maleCommonFirstNames.contains("eu5_Johann");
+	};
+
+	EXPECT_TRUE(isNamed(3, 4));
+	EXPECT_FALSE(isNamed(4, 3));
+	EXPECT_FALSE(isNamed(3, 3)); // on a tie the first one in stays.
+	EXPECT_FALSE(isNamed(0, 0));
+}
+
 TEST(Mappers_CultureMapperTests, unknownCulturesGetNoDefinitions)
 {
 	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();

@@ -98,6 +98,9 @@ class CultureMapper: commonItems::parser
 		 const std::string& eu5culture,
 		 const std::string& v3state) const;
 
+	// Tells us how many people of an EU5 culture joined a neoculture. The most numerous ones become its parent culture.
+	void countNeoCulturePeople(const std::string& eu5Culture, const std::string& v3Culture, double size);
+
 	void generateCultureDefinitions(const std::filesystem::path& nameListsPath,
 		 const std::filesystem::path& nameListMapPath,
 		 const std::filesystem::path& cultureHeritagesPath,
@@ -126,6 +129,7 @@ class CultureMapper: commonItems::parser
 	[[nodiscard]] bool isCultureNeoCulturallyOverridden(const std::string& culture) const;
 
   private:
+	void pickNeoCultureParents();
 	void claimNameKeys(); // EU5 names get keys that leave the game's texts alone
 	[[nodiscard]] const CultureDef* findRelatedGameCulture(const std::string& v3CultureName,
 		 const V3::ClayManager& clayManager,
@@ -213,7 +217,8 @@ class CultureMapper: commonItems::parser
 	std::map<std::string, CultureDef> v3CultureDefinitions;
 	std::map<std::string, TraitDef> v3TraitDefinitions;
 	std::map<std::string, std::map<std::string, std::string>> colonyNeoCultureTargets; // colony->[eu5 culture -> v3 neoculture]
-	std::map<std::string, std::pair<std::string, std::string>> neoCultureParents;		  // v3 neoculture -> [eu5 culture group, first eu5 culture in]
+	std::map<std::string, std::pair<std::string, std::string>> neoCultureParents;		  // v3 neoculture -> [eu5 culture group, parent eu5 culture]
+	std::map<std::string, std::map<std::string, double>> neoCulturePeople;				  // v3 neoculture -> [eu5 culture -> how many of them joined]
 	std::map<std::string, std::string> eu5CultureToClosestGroup;							  // serbian->south_slavic_group
 	std::map<std::string, std::set<std::string>> superRegionNativeGroups; // v3 superregion -> eu5 cultures and all their groups living there at start
 	std::map<std::string, std::set<std::string>> eu5ToVic3CultureRecord;	 // recording all targets a particular eu5 culture mapped to.

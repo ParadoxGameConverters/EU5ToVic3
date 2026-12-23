@@ -844,6 +844,7 @@ void V3::SubState::convertDemographics(const ClayManager& clayManager,
 			auto mappedPop = pop;
 			mappedPop.setCulture(theCache.at(eu5Pair).first);
 			mappedPop.setReligion(theCache.at(eu5Pair).second);
+			cultureMapper.countNeoCulturePeople(pop.getCulture(), mappedPop.getCulture(), pop.getSize());
 			newSourcePops.emplace_back(mappedPop);
 			demoSizes[std::pair(mappedPop.getCulture(), mappedPop.getReligion())] += mappedPop.getSize();
 		}

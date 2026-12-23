@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <cmath>
 #include <numeric>
 #include <ranges>
 #include <sstream>
@@ -511,7 +512,8 @@ std::string mappers::CultureMapper::getNeoCultureMatch(const std::string& eu5cul
 		return colonyNeoCultureTargets.at(*colony).at(eu5culture);
 	}
 
-	// One neoculture per colony and culture group. The first culture in sets the tone: its names, heritage and traditions.
+	// One neoculture per colony and culture group. Its names, traits and color come from a parent culture. That's the first culture in,
+	// until pickNeoCultureParents finds out who is the most numerous.
 	const auto& group = getClosestCultureGroup(eu5culture);
 	auto generated = "neo-" + *colony + "-" + group;
 
@@ -521,6 +523,41 @@ std::string mappers::CultureMapper::getNeoCultureMatch(const std::string& eu5cul
 	usedCultures.emplace(generated);
 	recordCultureMapping(eu5culture, generated);
 	return generated;
+}
+
+void mappers::CultureMapper::countNeoCulturePeople(const std::string& eu5Culture, const std::string& v3Culture, const double size)
+{
+	if (neoCultureParents.contains(v3Culture))
+		neoCulturePeople[v3Culture][eu5Culture] += size;
+}
+
+void mappers::CultureMapper::pickNeoCultureParents()
+{
+	for (auto& [neoCulture, groupAndParent]: neoCultureParents)
+	{
+		auto& parent = groupAndParent.second;
+		const auto& peopleItr = neoCulturePeople.find(neoCulture);
+		if (peopleItr == neoCulturePeople.end()) // nobody lives there, only a country or a character asked for it.
+			continue;
+
+		// On a tie, the first culture in remains the parent.
+		const auto& people = peopleItr->second;
+		const auto firstIn = parent;
+		auto most = people.contains(firstIn) ? people.at(firstIn) : 0.0;
+		auto total = 0.0;
+		for (const auto& [eu5Culture, size]: people)
+		{
+			total += size;
+			if (size > most)
+			{
+				parent = eu5Culture;
+				most = size;
+			}
+		}
+		if (total > 0)
+			Log(LogLevel::Debug) << "Neoculture " << neoCulture << " takes after " << parent << ", " << std::lround(most / total * 100)
+										<< "% of its people. First in: " << firstIn << ".";
+	}
 }
 
 void mappers::CultureMapper::expandCulturalMappings(const V3::ClayManager& clayManager,
@@ -572,6 +609,8 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 	nameListMapper.loadMappingRules(nameListMapPath);
 	CultureTraitMapper cultureTraitMapper;
 	cultureTraitMapper.loadMappingRules(cultureHeritagesPath, cultureLanguagesPath, cultureTraditionsPath);
+
+	pickNeoCultureParents();
 
 	// shove existing vanilla defs into the bin.
 	const auto& defCount = v3CultureDefinitions.size();
