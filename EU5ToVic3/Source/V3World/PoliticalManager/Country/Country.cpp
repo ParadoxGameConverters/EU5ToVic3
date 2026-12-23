@@ -42,6 +42,10 @@ constexpr double FULLY_WESTERNIZED_TECH_DEFICIT = 0.20;
 constexpr double UNWESTERNIZED_TECH_DEFICIT = 0.50;
 // Missing every institution the leader has costs half of the civLevel.
 constexpr double INSTITUTION_DEFICIT_WEIGHT = 50.0;
+// Literacy scores in westernization.txt: 5 leaves EU5's literacy alone. Each point below takes 20% of it, each point above adds 10%.
+constexpr int NEUTRAL_LITERACY_SCORE = 5;
+constexpr double LITERACY_PENALTY_PER_POINT = 0.2;
+constexpr double LITERACY_BONUS_PER_POINT = 0.1;
 
 // Every country gets this much bureaucracy for free (base_values in 00_code_static_modifiers.txt). Administration covers the rest.
 constexpr double FREE_BUREAUCRACY = 100.0;
@@ -1141,7 +1145,10 @@ void V3::Country::adjustLiteracy(const mappers::CultureMapper& cultureMapper, co
 	// EU5's literacy is that of its date and its people already, so it needs no cap by date or civLevel. All we do is the eurocentric
 	// cultural mod.
 	if (eurocentrism == Configuration::EUROCENTRISM::EuroCentric && !processedData.cultures.empty())
-		processedData.literacy *= 1 + (static_cast<double>(cultureMapper.getLiteracyScoreForCulture(*processedData.cultures.begin())) - 5.0) * 10.0 / 100.0;
+	{
+		const auto points = cultureMapper.getLiteracyScoreForCulture(*processedData.cultures.begin()) - NEUTRAL_LITERACY_SCORE;
+		processedData.literacy *= 1 + points * (points < 0 ? LITERACY_PENALTY_PER_POINT : LITERACY_BONUS_PER_POINT);
+	}
 	processedData.literacy = std::clamp(processedData.literacy, 0.0, 1.0);
 }
 

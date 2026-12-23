@@ -550,6 +550,29 @@ TEST(V3World_PoliticalManagerTests, EurocentrismOverridesTechWithCulture)
 	EXPECT_DOUBLE_EQ(2.0, politicalManager.getCountry("CCC")->getProcessedData().industryFactor);
 }
 
+TEST(V3World_PoliticalManagerTests, EurocentrismScalesLiteracyByCulture)
+{
+	// AAA is 55% literate in EU5. Points below 5 take 20% of that each, points above add 10%.
+	for (const auto& [score, literacy]: std::map<int, double>{{0, 0.0}, {3, 0.33}, {5, 0.55}, {10, 0.825}})
+	{
+		auto politicalManager = prepTechWorld();
+		mappers::CultureMapper cultureMapper;
+		std::stringstream rules("link = { westernization = 5 literacy = " + std::to_string(score) + " traits = { heritage_scored } }");
+		cultureMapper.loadWesternizationRules(rules);
+		mappers::CultureDef culture;
+		culture.name = "scored";
+		culture.heritage = "heritage_scored";
+		cultureMapper.setV3CultureDefinitions({{"scored", culture}});
+		auto data = politicalManager.getCountry("AAA")->getProcessedData();
+		data.cultures = {"scored"};
+		politicalManager.getCountry("AAA")->setProcessedData(data);
+
+		politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::EuroCentric);
+
+		EXPECT_NEAR(literacy, politicalManager.getCountry("AAA")->getProcessedData().literacy, 0.0001);
+	}
+}
+
 namespace
 {
 std::shared_ptr<V3::Country> prepLawCountry(const std::string& tag,

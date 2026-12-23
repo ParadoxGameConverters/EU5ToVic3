@@ -1,44 +1,37 @@
-# Everything in this file only applies when EUROCENTRISIM is enabled.
+# Eurocentrism: makes the world look like Vic3's 1836, with Europe literate and industrial and the rest of the world not.
+# In EU5 everyone researches the same advances and reads about as well, so without this most of the world would come out modern.
+# Only applies with "Make world Eurocentric?" on. Without it these scores are ignored.
 #
-# This file allows cultural traits to affect westernization of the country, should this option be enabled in the converter. 
-# This is done by describing a level of westernization, industry and literacy for a country with a culture (or multiples) that have these traits.
-# This file completely supercedes ANY EU4 tech levels.
-# 
-# Scale for westernization is 0 to 10 where:
-# 0 - These are stone-age people - ["euro-civlevel" zet to 0]
-# 5 - Uncivilized but not primitive tribes of north africa - ["euro-civlevel" zet to 50]
-# 10 - A modern tea-drinking Man-o-war sailing colonial empire - ["euro-civlevel" zet to 100]
+# Every link gives scores to cultural traits: heritages, languages or traditions. A country is scored by its first primary culture.
+# If several of its traits are linked, the highest of each score counts. So a trait can only raise a culture, never lower it:
+# link heritages, and add a tradition only where it should lift its cultures above their heritage (Turks above Azerbaijanis).
+# A culture without a linked trait scores 0 in everything.
 #
-# If the economy configuration is set to CIVLEVEL, westernization strongly influences the amount of buildings a country gets to build.
+# westernization, 0 to 10. Sets the country's civilization level (0 to 100):
+# 10 - always 100, whatever its EU5 advances. Only these countries are recognized.
+# 0-9 - never above score * 10, so never recognized. Below that the country keeps the level its EU5 advances earned,
+#	unless they earned less than 20. Then it gets score * 10, so bad tech doesn't make a state out to be a tribe.
+# The level by advances is 100 for up to 20% behind the world's leading countries and 0 for 50% behind. Missing institutions lower it
+# by up to 50.
+# What the level does:
+# - at 20 or less, EU5 tribes become decentralized. Other governments are always at least unrecognized.
+# - below 40, no urban buildings.
+# - it scales the sectors marked industrial in economy/national_budget.txt, and with the CivLevel economy also how much the country builds.
 #
-# You can also set increased or decreased literacy to a particular cultural trait, where:
-# 0 - These people are illiterate. - [literacy is capped by "euro-civlevel"% and then halved]
-# 5 - Standard levels of literacy for this group - [literacy is capped by "euro-civlevel"%]
-# 10 - Extraordinarily literate aliens from Atlantis - [literacy is capped by "euro-civlevel"% and then boosted 50%]
+# literacy, 0 to 10, 5 if not set. Changes the literacy of the country's EU5 people. Every point below 5 takes away 20%, every point
+# above adds 10%:
+# 0 - none can read
+# 3 - 40% less
+# 5 - as in EU5
+# 10 - half more
+# In EU5 even Africa is about 50% literate, so everyone Vic3 has as illiterate needs a low score here.
 #
-# You can also set increased or decreased industrial score to a particular cultural trait, where:
-# 0 - No industry - [industry is calculated for "euro-civlevel"% and then zeroed]
-# 5 - Standard levels of industry for this group - [industry is calculated for "euro-civlevel"%]
-# 10 - Extraordinarily industrial aliens from Atlantis - [industry is calculated for "euro-civlevel"% and then doubled]
-#
-# Industry score mainly effects those sectors marked industrial in configurables/economy/national_budget.txt
-# It does NOT effect the total number of buildings built, just the types.
-# Those with an Industry score below 2 will struggle to build any urban buildings
-#
-# So how does this work? Without westernization we use "civlevel" - which is basically
-# 	124 - missingTechs * 4 - missingInstitutions * 8, capped at 100.
-# meaning one can be 6 techs behind the world leader and will still be considered civilized. 
-# If the score is below 100, that's "unrecognized" territory.
-# If the score is below 20, that's "decentralized" territory.
-# 
-# With eurocentrism, we override that civlevel score with euro-civlevel 100 for westernization 10 countries, completely ignoring tech.
-# For others we have 2 cases:
-# - if civlevel (from tech) is >20 and <100, we take the minimum from civlevel and euro-civlevel, so there is greater variety
-# 	in technological levels across the world. This also means westernization [0,1] countries will always be decentralized.
-# - if civlevel <20 (horrible horrible tech, potentially "eurocentric institutions etc") we take the higher of civlevel and euro-civlevel,
-#	so that countries that's normally score higher get out of decentralized territory.
-
-# NOTE: trait can be anything related to a culture - a heritage, a language or a tradition.
+# industry, 0 to 10, 5 if not set. Scales the sectors marked industrial in economy/national_budget.txt. It changes what gets built, not how much:
+# 0 - none of them, no light industry and no urban buildings
+# below 3 - no heavy industry
+# below 4 - less food and arms industry
+# 5 - as is
+# 10 - double
 
 link = {
 	# western european
@@ -58,36 +51,47 @@ link = {
 	literacy = 4
 	industry = 4
 	traits = {
-		heritage_albanian heritage_armenian heritage_baltic heritage_caucasian heritage_east_slavic
-		heritage_georgian heritage_greek heritage_north_caucasian heritage_romanian heritage_sami heritage_south_slavic
-		heritage_tatar heritage_volga_uralic tradition_caucasian tradition_danubian tradition_helvetic
-		tradition_rumelian tradition_russosphere
+		heritage_albanian heritage_baltic heritage_east_slavic
+		heritage_greek heritage_romanian heritage_sami heritage_south_slavic
+		heritage_tatar heritage_volga_uralic tradition_danubian tradition_helvetic
 	}
 }
 
 link = {
-	# ottoman
+	# ottoman. By tradition, as azerbaijanis have the same heritage.
 	westernization = 10
+	literacy = 2
+	industry = 2
+	traits = {
+		tradition_rumelian
+	}
+}
+
+link = {
+	# caucasian
+	westernization = 7
 	literacy = 3
 	industry = 2
 	traits = {
-		heritage_anatolian
+		heritage_armenian heritage_caucasian heritage_georgian heritage_north_caucasian
 	}
 }
 
 link = {
 	# arabic/middle-eastern
 	westernization = 6
+	literacy = 2
 	industry = 2
 	traits = {
-		heritage_afghan heritage_afro_arab heritage_arab heritage_berber heritage_iranian heritage_kurdish
-		heritage_persian heritage_sephardic heritage_syriac tradition_persianate
+		heritage_afghan heritage_afro_arab heritage_anatolian heritage_arab heritage_berber heritage_iranian heritage_kurdish
+		heritage_persian heritage_sephardic heritage_syriac
 	}
 }
 
 link = {
 	# indian
 	westernization = 5
+	literacy = 2
 	industry = 2
 	traits = {
 		heritage_baluchi heritage_carnatic heritage_central heritage_deccani heritage_rajasthani
@@ -97,12 +101,23 @@ link = {
 }
 
 link = {
-	# east asian
+	# japanese
 	westernization = 4
+	literacy = 3
 	industry = 2
 	traits = {
-		heritage_ainu heritage_assamese heritage_burmese heritage_cambodian heritage_formosan heritage_han
-		heritage_japanese heritage_khmu heritage_korean heritage_manchu heritage_miao heritage_tai
+		heritage_japanese
+	}
+}
+
+link = {
+	# east asian
+	westernization = 4
+	literacy = 2
+	industry = 2
+	traits = {
+		heritage_assamese heritage_burmese heritage_cambodian heritage_eastern_highlands heritage_han
+		heritage_khmu heritage_korean heritage_manchu heritage_miao heritage_tai
 		heritage_tibetan heritage_vietnamese heritage_yi heritage_zhuang tradition_himalayan tradition_sinosphere
 	}
 }
@@ -110,6 +125,7 @@ link = {
 link = {
 	# ethiopian
 	westernization = 4
+	literacy = 1
 	industry = 0
 	traits = {
 		heritage_abyssinian heritage_african_diaspora heritage_somali
@@ -119,6 +135,7 @@ link = {
 link = {
 	# central asian/nomadic
 	westernization = 3
+	literacy = 1
 	industry = 1
 	traits = {
 		heritage_hazaran heritage_himalayan heritage_kipchak heritage_mongolian heritage_tajik heritage_turkmen
@@ -127,12 +144,23 @@ link = {
 }
 
 link = {
+	# aztecs, mayans, incans
+	westernization = 3
+	literacy = 1
+	industry = 1
+	traits = {
+		heritage_andean heritage_mesoamerican
+	}
+}
+
+link = {
 	# north american native
 	westernization = 2
+	literacy = 1
 	industry = 1
 	traits = {
 		heritage_californian_indian heritage_great_basin_indian heritage_northwest_coast_indian heritage_plains_indian
-		heritage_plateau_indian heritage_eastern_woodlands_indian heritage_eastern_highlands heritage_southeast_indian
+		heritage_plateau_indian heritage_eastern_woodlands_indian heritage_southeast_indian
 		heritage_southwest_indian heritage_subarctic_indian heritage_circumpolar
 	}
 }
@@ -140,6 +168,7 @@ link = {
 link = {
 	# subsaharan, east/central/south/west african
 	westernization = 2
+	literacy = 0
 	industry = 0
 	traits = {
 		heritage_congolese heritage_darfurian heritage_east_african heritage_eastern_bantu heritage_guinean heritage_khoisan heritage_kordofanian
@@ -148,11 +177,22 @@ link = {
 }
 
 link = {
-	# aboriginal, indigenous, natives...
-	westernization = 1
+	# east asian natives
+	westernization = 2
+	literacy = 0
 	industry = 0
 	traits = {
-		heritage_amazonian heritage_andean heritage_atlantic heritage_australian heritage_caribbean heritage_guarani
-		heritage_melanesian heritage_mesoamerican heritage_micronesian heritage_patagonian heritage_polynesian heritage_siberian
+		heritage_ainu heritage_formosan
+	}
+}
+
+link = {
+	# aboriginal, indigenous, natives...
+	westernization = 1
+	literacy = 0
+	industry = 0
+	traits = {
+		heritage_amazonian heritage_atlantic heritage_australian heritage_caribbean heritage_guarani
+		heritage_melanesian heritage_micronesian heritage_patagonian heritage_polynesian heritage_siberian
 	}
 }
