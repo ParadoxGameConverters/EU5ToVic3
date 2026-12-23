@@ -1384,7 +1384,10 @@ std::map<std::string, double> V3::EconomyManager::calcInvestorFractions(const st
 		totalWeight += investorData.weight;
 	}
 	if (totalWeight <= 0)
-		return {};
+	{
+		investorWeights.clear();
+		return investorWeights;
+	}
 
 	// Turn weights into fractions
 	for (const auto& type: investorWeights | std::views::keys)

@@ -85,14 +85,17 @@ std::map<std::string, int> mappers::AIStrategyMapper::filterStrategies(const std
 		if (value > 0)
 		{
 			if (strategy.isOverride()) // overrides means ignore whatever else, and return this instead.
-				return std::map<std::string, int>{{strategyName, 0}};
+			{
+				matchingStrategies.clear();
+				matchingStrategies.emplace(strategyName, 0);
+				return matchingStrategies;
+			}
 			matchingStrategies.emplace(strategyName, value);
 		}
 	}
 
 	// if we matched nothing, send whatever we have preset as default for this category.
 	if (matchingStrategies.empty() && !defaultStrategy.empty())
-		return std::map<std::string, int>{{defaultStrategy, 0}};
-	else
-		return matchingStrategies;
+		matchingStrategies.emplace(defaultStrategy, 0);
+	return matchingStrategies;
 }

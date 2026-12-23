@@ -92,18 +92,18 @@ std::vector<std::shared_ptr<V3::SubState>> V3::Country::topPercentileStatesByPop
 		return incorporatedStates;
 
 	// Ranks this country's substates by population then returns the top x% of them by population, the largest state will always be returned.
-	auto sortedSubStates = incorporatedStates;
-
 	// descending order
 	auto popComparison = [](const std::shared_ptr<SubState>& lhs, const std::shared_ptr<SubState>& rhs) {
 		return lhs->getSubStatePops().getPopCount() > rhs->getSubStatePops().getPopCount();
 	};
 
-	std::sort(sortedSubStates.begin(), sortedSubStates.end(), popComparison);
+	std::sort(incorporatedStates.begin(), incorporatedStates.end(), popComparison);
 
-	const int numTopSubStates = std::max(static_cast<int>(static_cast<double>(sortedSubStates.size()) * percentile), 1);
+	const int numTopSubStates = std::max(static_cast<int>(static_cast<double>(incorporatedStates.size()) * percentile), 1);
 
-	return std::vector<std::shared_ptr<SubState>>{sortedSubStates.begin(), sortedSubStates.begin() + numTopSubStates};
+	incorporatedStates.resize(numTopSubStates);
+
+	return incorporatedStates;
 }
 
 int V3::Country::getTechInfraCap(const std::map<std::string, Tech>& techMap) const
