@@ -467,6 +467,9 @@ TEST(V3World_PoliticalManagerTests, OnlyTribesGoDecentralized)
 	politicalManager.addCountry({"REP", prepTechCountry("REP", 0, 0, "", 0, 0, 10, "republic")});
 	politicalManager.addCountry({"THE", prepTechCountry("THE", 0, 0, "", 0, 0, 10, "theocracy")});
 	politicalManager.addCountry({"HRD", prepTechCountry("HRD", 0, 0, "", 0, 0, 10, "steppe_horde")});
+	const auto landlessTribe = prepTechCountry("LTR", 0, 0, "", 0, 0, 10, "tribe");
+	landlessTribe->setSubStates({});
+	politicalManager.addCountry({"LTR", landlessTribe}); // may be released later, and that makes it a country.
 	const mappers::CultureMapper cultureMapper;
 
 	politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::VanillaImport);
@@ -476,6 +479,7 @@ TEST(V3World_PoliticalManagerTests, OnlyTribesGoDecentralized)
 	EXPECT_EQ("unrecognized", politicalManager.getCountry("REP")->getProcessedData().type);
 	EXPECT_EQ("unrecognized", politicalManager.getCountry("THE")->getProcessedData().type);
 	EXPECT_EQ("unrecognized", politicalManager.getCountry("HRD")->getProcessedData().type);
+	EXPECT_EQ("unrecognized", politicalManager.getCountry("LTR")->getProcessedData().type);
 	// Only the chiefdom gets the decentralized setup.
 	EXPECT_THAT(politicalManager.getCountry("TRI")->getProcessedData().laws, testing::UnorderedElementsAre("law_debt_slavery"));
 	EXPECT_TRUE(politicalManager.getCountry("MON")->getProcessedData().laws.empty());
@@ -548,6 +552,31 @@ TEST(V3World_PoliticalManagerTests, EurocentrismOverridesTechWithCulture)
 
 	EXPECT_EQ("recognized", politicalManager.getCountry("CCC")->getProcessedData().type);
 	EXPECT_DOUBLE_EQ(2.0, politicalManager.getCountry("CCC")->getProcessedData().industryFactor);
+}
+
+TEST(V3World_PoliticalManagerTests, EurocentrismCapsCivLevelButNeverRaisesIt)
+{
+	// AAA leads the world and CCC knows nothing. Their culture's westernization is 6.
+	auto politicalManager = prepTechWorld();
+	mappers::CultureMapper cultureMapper;
+	std::stringstream rules("link = { westernization = 6 traits = { heritage_scored } }");
+	cultureMapper.loadWesternizationRules(rules);
+	mappers::CultureDef culture;
+	culture.name = "scored";
+	culture.heritage = "heritage_scored";
+	cultureMapper.setV3CultureDefinitions({{"scored", culture}});
+	for (const auto& tag: {"AAA", "CCC"})
+	{
+		auto data = politicalManager.getCountry(tag)->getProcessedData();
+		data.cultures = {"scored"};
+		politicalManager.getCountry(tag)->setProcessedData(data);
+	}
+
+	politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::EuroCentric);
+
+	EXPECT_DOUBLE_EQ(60.0, politicalManager.getCountry("AAA")->getProcessedData().civLevel);
+	EXPECT_FALSE(politicalManager.getCountry("AAA")->getProcessedData().westernized);
+	EXPECT_DOUBLE_EQ(0.0, politicalManager.getCountry("CCC")->getProcessedData().civLevel);
 }
 
 TEST(V3World_PoliticalManagerTests, EurocentrismScalesLiteracyByCulture)

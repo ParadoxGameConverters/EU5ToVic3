@@ -1074,8 +1074,10 @@ void V3::Country::determineCountryType()
 		// Only tribes go decentralized, and so does whatever has no government (modded, broken). A monarchy, republic, theocracy or horde
 		// with poor tech is still a state, and Vic3 has those as unrecognized (Kazakh hordes, Bukhara). A Kongo protestant monarchy holding
 		// Venice would come out a chiefdom.
+		// Landless tribes only enter the game if someone releases them, and then they are countries. Of vanilla's 394 releasables one is
+		// decentralized.
 		const auto& government = sourceCountry->getGovernmentType();
-		if (processedData.civLevel <= 20 && (government.empty() || government == "tribe"))
+		if (processedData.civLevel <= 20 && !subStates.empty() && (government.empty() || government == "tribe"))
 		{
 			processedData.type = "decentralized";
 			setDecentralizedEffects();
@@ -1101,7 +1103,7 @@ void V3::Country::calculateWesternization(const double topTech,
 	if (topInstitutions > 0)
 		processedData.civLevel -= (topInstitutions - static_cast<double>(sourceCountry->getInstitutions().size())) / topInstitutions * INSTITUTION_DEFICIT_WEIGHT;
 
-	// If we're eurocentric, we're *ignoring* tech deficits and artificially deflating whatever score was achieved earlier for non-western countries.
+	// If we're eurocentric, western cultures are westernized whatever their tech, and for everyone else the culture's score is a ceiling.
 	if (eurocentrism == Configuration::EUROCENTRISM::EuroCentric)
 	{
 		if (processedData.cultures.empty())
@@ -1110,17 +1112,9 @@ void V3::Country::calculateWesternization(const double topTech,
 		{
 			const auto eurociv = cultureMapper.getWesternizationScoreForCulture(*processedData.cultures.begin());
 			if (eurociv == 10)
-			{
 				processedData.civLevel = 100;
-			}
 			else
-			{
-				// Try to preserve eu5 centralized countries that suffer from *shit* tech.
-				if (processedData.civLevel >= 20)
-					processedData.civLevel = std::min(processedData.civLevel, eurociv * 10.0);
-				else
-					processedData.civLevel = std::max(processedData.civLevel, eurociv * 10.0);
-			}
+				processedData.civLevel = std::min(processedData.civLevel, eurociv * 10.0);
 			processedData.industryFactor = cultureMapper.getIndustryScoreForCulture(*processedData.cultures.begin()) / 5.0; // ranges 0.0-2.0
 		}
 	}

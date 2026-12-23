@@ -9,8 +9,7 @@
 #
 # westernization, 0 to 10. Sets the country's civilization level (0 to 100):
 # 10 - always 100, whatever its EU5 advances. Only these countries are recognized.
-# 0-9 - never above score * 10, so never recognized. Below that the country keeps the level its EU5 advances earned,
-#	unless they earned less than 20. Then it gets score * 10, so bad tech doesn't make a state out to be a tribe.
+# 0-9 - never above score * 10, so never recognized. Below that the country keeps the level its EU5 advances earned.
 # The level by advances is 100 for up to 20% behind the world's leading countries and 0 for 50% behind. Missing institutions lower it
 # by up to 50.
 # What the level does:
