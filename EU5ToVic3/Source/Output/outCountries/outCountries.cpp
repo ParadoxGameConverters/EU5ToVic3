@@ -204,6 +204,32 @@ void OUT::exportHistoryPopulations(const std::filesystem::path& outputName, cons
 	output.close();
 }
 
+void OUT::outStartingLiteracy(std::ostream& output, const V3::Country& country)
+{
+	for (const auto& effect: country.getProcessedData().populationEffects)
+		if (effect.contains("literacy"))
+			output << "\t\tc:" << country.getTag() << " ?= { " << effect << " = yes }\n";
+}
+
+void OUT::exportStartingLiteracies(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
+{
+	// The literacy set in population history doesn't last: in a Vic3 1.15.3 save of the very first day, pops already have what their
+	// schools give them, and next to none without schools. So we set it again once the game has started, for every country with a
+	// literacy effect, landless ones too, as ?= skips whoever isn't there.
+	std::filesystem::create_directories("output" / outputName / "common/on_actions");
+	std::ofstream output("output" / outputName / "common/on_actions/99_converted_literacy.txt");
+	if (!output.is_open())
+		throw std::runtime_error("Could not create " + outputName.string() + "/common/on_actions/99_converted_literacy.txt");
+
+	// Vanilla's on_action has an effect block, and there can be only one, so ours hangs off it as an on_action of its own.
+	output << commonItems::utf8BOM << "on_game_started_after_lobby = {\n\ton_actions = { converter_set_starting_literacy }\n}\n\n";
+	output << "converter_set_starting_literacy = {\n\teffect = {\n";
+	for (const auto& country: countries | std::views::values)
+		outStartingLiteracy(output, *country);
+	output << "\t}\n}\n";
+	output.close();
+}
+
 void OUT::exportReleasables(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
 {
 	std::filesystem::create_directories("output" / outputName / "common/country_creation");
