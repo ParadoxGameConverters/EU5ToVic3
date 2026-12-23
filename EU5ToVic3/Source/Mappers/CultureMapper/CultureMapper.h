@@ -112,7 +112,7 @@ class CultureMapper: commonItems::parser
 		 const EU5::EU5LocalizationLoader& eu5Locs);
 
 	void loadCultureDefinitions(const commonItems::ModFilesystem& modFS);
-	void setLocKeyRegistry(helpers::LocKeyRegistry& registry) { locKeys = &registry; }
+	void setLocKeyRegistry(const std::shared_ptr<helpers::LocKeyRegistry>& registry) { locKeys = registry; }
 	void loadTraitDefinitions(const commonItems::ModFilesystem& modFS);
 
 	void injectReligionsIntoCultureDefs(const V3::ClayManager& clayManager);
@@ -228,7 +228,7 @@ class CultureMapper: commonItems::parser
 	ColonialRegionMapper colonialRegionMapper;
 	WesternizationMapper westernizationMapper;
 
-	helpers::LocKeyRegistry* locKeys = nullptr;
+	std::shared_ptr<helpers::LocKeyRegistry> locKeys;
 };
 } // namespace mappers
 

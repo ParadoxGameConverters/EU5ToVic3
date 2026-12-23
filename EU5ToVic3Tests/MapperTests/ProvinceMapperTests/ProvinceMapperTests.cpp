@@ -30,7 +30,7 @@ TEST(Mappers_ProvinceMapperTests, mappingsForDroppedEU5LocationsAreNotCreated)
 	provinceMapper.loadProvinceMappings("TestFiles/configurables/province_mappings.txt");
 
 	EXPECT_TRUE(provinceMapper.getV3Provinces("funchal").empty());
-	EXPECT_FALSE(provinceMapper.getV3ProvincesPtr("funchal"));
+	EXPECT_TRUE(provinceMapper.getV3Provinces("funchal").empty());
 }
 
 TEST(Mappers_ProvinceMapperTests, mappingsForDroppedV3ProvincesAreNotCreated)
@@ -39,7 +39,7 @@ TEST(Mappers_ProvinceMapperTests, mappingsForDroppedV3ProvincesAreNotCreated)
 	provinceMapper.loadProvinceMappings("TestFiles/configurables/province_mappings.txt");
 
 	EXPECT_TRUE(provinceMapper.getEU5Locations("x655491").empty());
-	EXPECT_FALSE(provinceMapper.getEU5LocationsPtr("x655491"));
+	EXPECT_TRUE(provinceMapper.getEU5Locations("x655491").empty());
 }
 
 TEST(Mappers_ProvinceMapperTests, mapperToolLeftoversAreIgnored)

@@ -574,8 +574,8 @@ TEST(Mappers_CultureMapperTests, nameKeysLeaveTheGamesTextsAlone)
 {
 	// Should a game text share eu5_Berta's hash, Berta goes by eu5_Berta_ and keeps her text.
 	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
-	helpers::LocKeyRegistry registry;
-	registry.addKey("eu5_Berta");
+	const auto registry = std::make_shared<helpers::LocKeyRegistry>();
+	registry->addKey("eu5_Berta");
 	culMapper.setLocKeyRegistry(registry);
 	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
 	generateDefinitions(culMapper, clayManager, cultureLoader, religionLoader);

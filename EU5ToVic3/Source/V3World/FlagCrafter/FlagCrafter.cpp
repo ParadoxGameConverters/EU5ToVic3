@@ -620,7 +620,7 @@ void V3::FlagCrafter::translateEmblem(const EU5::Emblem& eu5Emblem,
 	if (eu5Emblem.getTexture().empty())
 		return;
 	Emblem emblem;
-	auto* target = folder == "textured_emblems" ? &coa.texturedEmblems : &coa.coloredEmblems;
+	auto isTextured = folder == "textured_emblems";
 	if (const auto& texture = translateTexture(folder, eu5Emblem.getTexture()); texture)
 	{
 		emblem.texture = *texture;
@@ -633,10 +633,10 @@ void V3::FlagCrafter::translateEmblem(const EU5::Emblem& eu5Emblem,
 		Log(LogLevel::Debug) << "EU5 coat of arms " << eu5Key << " has emblem " << eu5Emblem.getTexture()
 									<< " that neither Vic3 nor the EU5 installation has, nor a Vic3 one by name. Drawing " << *fallbackEmblem << " instead.";
 		emblem.texture = *fallbackEmblem;
-		if (folder == "textured_emblems")
+		if (isTextured)
 		{
 			emblem.colors.emplace("color1", "color2");
-			target = &coa.coloredEmblems;
+			isTextured = false;
 		}
 		else
 		{
@@ -654,7 +654,10 @@ void V3::FlagCrafter::translateEmblem(const EU5::Emblem& eu5Emblem,
 	emblem.mask = eu5Emblem.getMask();
 	for (const auto& instance: eu5Emblem.getInstances())
 		emblem.instances.emplace_back(translateInstance(instance));
-	target->emplace_back(emblem);
+	if (isTextured)
+		coa.texturedEmblems.emplace_back(emblem);
+	else
+		coa.coloredEmblems.emplace_back(emblem);
 }
 
 std::optional<std::string> V3::FlagCrafter::findKnownTexture(const std::string& folder, const std::string& texture) const

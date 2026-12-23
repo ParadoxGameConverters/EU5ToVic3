@@ -67,7 +67,7 @@ class World
 	FlagCrafter flagCrafter;
 	LocalizationLoader localizationLoader;
 	LocalizationLoader vanillaLocalizationLoader;
-	helpers::LocKeyRegistry locKeyRegistry;
+	std::shared_ptr<helpers::LocKeyRegistry> locKeyRegistry = std::make_shared<helpers::LocKeyRegistry>();
 	Vic3DefinesLoader definesLoader;
 
 	mappers::ProvinceMapper provinceMapper;

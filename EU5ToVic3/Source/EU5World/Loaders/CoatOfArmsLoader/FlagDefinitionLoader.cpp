@@ -68,10 +68,10 @@ std::optional<std::string> EU5::FlagDefinitionLoader::getCoAKey(const std::strin
 	collectDefinitions("DEFAULT", seenLists, definitions);
 
 	// Highest priority wins. On a tie, the first one written.
-	const FlagDefinition* winner = nullptr;
+	std::optional<FlagDefinition> winner;
 	for (const auto& definition: definitions)
 		if (definition.isValidFor(context) && (!winner || definition.getPriority() > winner->getPriority()))
-			winner = &definition;
+			winner = definition;
 
 	if (winner)
 		return winner->getCoA();
