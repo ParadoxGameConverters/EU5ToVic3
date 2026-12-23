@@ -131,7 +131,7 @@ class CultureMapper: commonItems::parser
   private:
 	void pickNeoCultureParents();
 	void claimNameKeys(); // EU5 names get keys that leave the game's texts alone
-	[[nodiscard]] const CultureDef* findRelatedGameCulture(const std::string& v3CultureName,
+	[[nodiscard]] std::optional<std::string> findRelatedGameCulture(const std::string& v3CultureName,
 		 const V3::ClayManager& clayManager,
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::ReligionLoader& religionLoader) const;
@@ -156,9 +156,8 @@ class CultureMapper: commonItems::parser
 		 const std::string& eu5CultureName,
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::EU5LocalizationLoader& eu5Locs);
-	[[nodiscard]] static const EU5::LanguageParser& findDialectParser(const EU5::LanguageParser& languageParser, const std::optional<std::string>& dialect);
-	[[nodiscard]] static const std::vector<std::string>& dialectFirst(const std::vector<std::string>& dialectNames,
-		 const std::vector<std::string>& languageNames);
+	[[nodiscard]] static EU5::LanguageParser findDialectParser(const EU5::LanguageParser& languageParser, const std::optional<std::string>& dialect);
+	[[nodiscard]] static std::vector<std::string> dialectFirst(const std::vector<std::string>& dialectNames, const std::vector<std::string>& languageNames);
 	static void importLocalizationForNeoCulture(CultureDef& newDef, const ColonialRegionMapping& colony, int colonialCulturesCount);
 	[[nodiscard]] static commonItems::Color generateCultureColors(const std::string& cultureName, const std::string& saltName);
 	[[nodiscard]] std::string getClosestCultureGroup(const std::string& eu5culture) const;

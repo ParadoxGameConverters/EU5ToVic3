@@ -154,12 +154,12 @@ bool mappers::CultureMapper::copyEU5Names(mappers::CultureDef& cultureDef,
 	const auto& languageParser = cultureLoader.getLanguages().at(*language);
 
 	const auto& dialect = cultureLoader.getDialect(eu5CultureName);
-	const auto& dialectParser = findDialectParser(languageParser, dialect);
+	const auto dialectParser = findDialectParser(languageParser, dialect);
 
-	const auto& maleNames = dialectFirst(dialectParser.getMaleNames(), languageParser.getMaleNames());
-	const auto& femaleNames = dialectFirst(dialectParser.getFemaleNames(), languageParser.getFemaleNames());
-	const auto& dynastyNames = dialectFirst(dialectParser.getDynastyNames(), languageParser.getDynastyNames());
-	const auto& lowbornNames = dialectFirst(dialectParser.getLowbornNames(), languageParser.getLowbornNames());
+	const auto maleNames = dialectFirst(dialectParser.getMaleNames(), languageParser.getMaleNames());
+	const auto femaleNames = dialectFirst(dialectParser.getFemaleNames(), languageParser.getFemaleNames());
+	const auto dynastyNames = dialectFirst(dialectParser.getDynastyNames(), languageParser.getDynastyNames());
+	const auto lowbornNames = dialectFirst(dialectParser.getLowbornNames(), languageParser.getLowbornNames());
 
 	const std::vector<std::string> qualifiers{eu5CultureName, dialect.value_or(""), *language};
 
@@ -178,7 +178,7 @@ bool mappers::CultureMapper::copyEU5Names(mappers::CultureDef& cultureDef,
 	return !cultureDef.maleCommonFirstNames.empty() || !cultureDef.femaleCommonFirstNames.empty();
 }
 
-const EU5::LanguageParser& mappers::CultureMapper::findDialectParser(const EU5::LanguageParser& languageParser, const std::optional<std::string>& dialect)
+EU5::LanguageParser mappers::CultureMapper::findDialectParser(const EU5::LanguageParser& languageParser, const std::optional<std::string>& dialect)
 {
 	// A culture without a (known) dialect speaks the language itself.
 	if (!dialect)
@@ -189,8 +189,7 @@ const EU5::LanguageParser& mappers::CultureMapper::findDialectParser(const EU5::
 	return *dialectItr->second;
 }
 
-const std::vector<std::string>& mappers::CultureMapper::dialectFirst(const std::vector<std::string>& dialectNames,
-	 const std::vector<std::string>& languageNames)
+std::vector<std::string> mappers::CultureMapper::dialectFirst(const std::vector<std::string>& dialectNames, const std::vector<std::string>& languageNames)
 {
 	return dialectNames.empty() ? languageNames : dialectNames;
 }
@@ -660,8 +659,8 @@ void mappers::CultureMapper::borrowMissingLastNames(const V3::ClayManager& clayM
 		if (definition.skipExport || !definition.commonLastNames.empty() || !definition.nobleLastNames.empty())
 			continue;
 
-		const auto* relative = findRelatedGameCulture(cultureName, clayManager, cultureLoader, religionLoader);
-		if (!relative)
+		const auto relativeName = findRelatedGameCulture(cultureName, clayManager, cultureLoader, religionLoader);
+		if (!relativeName)
 		{
 			Log(LogLevel::Debug) << "Culture " << cultureName << " has no last names in EU5, and no related Vic3 culture to borrow them from.";
 			++gaps.surnameless;
@@ -670,16 +669,17 @@ void mappers::CultureMapper::borrowMissingLastNames(const V3::ClayManager& clayM
 			definition.nobleLastNames = firstNames;
 			continue;
 		}
-		definition.commonLastNames = relative->commonLastNames;
-		definition.nobleLastNames = relative->nobleLastNames;
-		Log(LogLevel::Debug) << "Culture " << cultureName << " has no last names in EU5. Borrowing them from " << relative->name << ".";
+		const auto& relative = v3CultureDefinitions.at(*relativeName);
+		definition.commonLastNames = relative.commonLastNames;
+		definition.nobleLastNames = relative.nobleLastNames;
+		Log(LogLevel::Debug) << "Culture " << cultureName << " has no last names in EU5. Borrowing them from " << *relativeName << ".";
 		++borrowed;
 	}
 	if (borrowed > 0)
 		Log(LogLevel::Info) << "<> " << borrowed << " cultures borrowed last names from related Vic3 cultures.";
 }
 
-const mappers::CultureDef* mappers::CultureMapper::findRelatedGameCulture(const std::string& v3CultureName,
+std::optional<std::string> mappers::CultureMapper::findRelatedGameCulture(const std::string& v3CultureName,
 	 const V3::ClayManager& clayManager,
 	 const EU5::CultureLoader& cultureLoader,
 	 const EU5::ReligionLoader& religionLoader) const
@@ -697,9 +697,9 @@ const mappers::CultureDef* mappers::CultureMapper::findRelatedGameCulture(const 
 		if (definitionItr == v3CultureDefinitions.end() || !definitionItr->second.skipExport)
 			continue;
 		if (!definitionItr->second.commonLastNames.empty() || !definitionItr->second.nobleLastNames.empty())
-			return &definitionItr->second;
+			return *match;
 	}
-	return nullptr;
+	return std::nullopt;
 }
 
 void mappers::CultureMapper::claimNameKeys()
