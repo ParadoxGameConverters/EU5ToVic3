@@ -349,6 +349,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\ScriptValue.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\LocKeyRegistry.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\SortMap.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Helpers\DefinitionOperation.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\PMRule.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodEntry.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\ProductionMethodMapping.h" />

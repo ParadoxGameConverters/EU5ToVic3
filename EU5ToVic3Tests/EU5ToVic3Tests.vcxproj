@@ -137,6 +137,7 @@
     <ClCompile Include="HelperTests\ScriptValueTests.cpp" />
     <ClCompile Include="HelperTests\LocKeyRegistryTests.cpp" />
     <ClCompile Include="HelperTests\SortMapTests.cpp" />
+    <ClCompile Include="HelperTests\DefinitionOperationTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\ModLoaderTests\ModNamesTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\DefaultMapParserTests\DefaultMapParserTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests\CountrySetupTests.cpp" />

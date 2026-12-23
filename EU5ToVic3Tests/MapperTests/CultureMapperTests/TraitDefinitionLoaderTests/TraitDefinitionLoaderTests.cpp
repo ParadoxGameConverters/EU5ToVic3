@@ -48,3 +48,22 @@ TEST(Mappers_TraitDefinitionLoaderTests, TraitsCanBeRetrieved)
 	EXPECT_FALSE(loader.getDefinitions().contains("broken_trait"));
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Discrimination trait broken_trait is not a block (yes). Ignoring.)"));
 }
+
+TEST(Mappers_TraitDefinitionLoaderTests, ModsCanChangeTraitsWithPrefixes)
+{
+	mappers::TraitDefinitionLoader loader;
+	std::stringstream input;
+	input << "heritage_one = { type = heritage trait_group = group_one }\n";
+	input << "heritage_two = { type = heritage trait_group = group_one }\n";
+	input << "REPLACE:heritage_one = { type = heritage trait_group = group_two }\n";
+	input << "INJECT:heritage_two = { trait_group = group_two }\n";
+	input << "REPLACE_OR_CREATE:tradition_new = { type = tradition }\n";
+	loader.loadDefinitions(input);
+
+	EXPECT_EQ(3, loader.getDefinitions().size());
+	EXPECT_EQ("group_two", loader.getDefinitions().at("heritage_one").traitGroup);
+	EXPECT_EQ("group_two", loader.getDefinitions().at("heritage_two").traitGroup);
+	EXPECT_TRUE(loader.getDefinitions().at("heritage_two").isHeritage); // injecting a group leaves the type alone
+	EXPECT_EQ("tradition_new", loader.getDefinitions().at("tradition_new").name);
+	EXPECT_TRUE(loader.getDefinitions().at("tradition_new").isTradition);
+}

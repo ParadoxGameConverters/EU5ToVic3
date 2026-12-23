@@ -17,6 +17,7 @@ class TraitDefinitionLoader: commonItems::parser
 
   private:
 	void registerKeys();
+	static void injectTraitDefinition(TraitDef& target, const TraitDef& source);
 
 	std::map<std::string, TraitDef> traitDefinitions;
 };

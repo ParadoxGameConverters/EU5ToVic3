@@ -1,5 +1,6 @@
 #include "ReligionDefinitionLoader.h"
 #include "CommonRegexes.h"
+#include "Helpers/DefinitionOperation.h"
 #include "Log.h"
 #include "ParserHelpers.h"
 #include "ReligionDefinitionEntry.h"
@@ -28,10 +29,7 @@ void mappers::ReligionDefinitionLoader::loadDefinitions(std::istream& theStream)
 void mappers::ReligionDefinitionLoader::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& religionKey, std::istream& theStream) {
-		// blankMod ships REPLACE_OR_CREATE:nestorian and friends. The religion is still nestorian.
-		auto religionName = religionKey;
-		if (const auto colon = religionName.find(':'); colon != std::string::npos)
-			religionName = religionName.substr(colon + 1);
+		const auto [operation, religionName] = helpers::splitDefinitionKey(religionKey);
 		const ReligionDefinitionEntry religionEntry(theStream, "Religion " + religionName);
 		if (religionEntry.foundScalar())
 		{
@@ -40,9 +38,20 @@ void mappers::ReligionDefinitionLoader::registerKeys()
 		}
 		auto relDef = religionEntry.getReligionDef();
 		relDef.name = religionName;
-		relDef.skipExport = true;						  // Whatever we read from disk is in the game already.
-		religionDefinitions[religionName] = relDef; // Mods override.
+		relDef.skipExport = true; // Whatever we read from disk is in the game already.
+		helpers::applyDefinition(religionDefinitions, operation, relDef, injectReligionDefinition, "religion definition");
 	});
+}
+
+void mappers::ReligionDefinitionLoader::injectReligionDefinition(ReligionDef& target, const ReligionDef& source)
+{
+	if (!source.texture.empty())
+		target.texture = source.texture;
+	if (!source.heritage.empty())
+		target.heritage = source.heritage;
+	if (source.color)
+		target.color = source.color;
+	target.taboos.insert(source.taboos.begin(), source.taboos.end());
 }
 
 std::optional<mappers::ReligionDef> mappers::ReligionDefinitionLoader::getReligionDef(const std::string& religion) const

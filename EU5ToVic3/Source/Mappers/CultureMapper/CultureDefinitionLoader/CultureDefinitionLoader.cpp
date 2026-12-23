@@ -1,37 +1,11 @@
 #include "CultureDefinitionLoader.h"
 #include "CommonRegexes.h"
 #include "CultureDefinitionEntry.h"
+#include "Helpers/DefinitionOperation.h"
 #include "Log.h"
 #include "ParserHelpers.h"
-#include <array>
 #include <sstream>
 #include <string>
-#include <string_view>
-
-namespace
-{
-using Operation = mappers::CultureDefinitionOperation;
-
-constexpr std::array<std::pair<std::string_view, Operation>, 6> operationPrefixes{{
-	 {"INJECT:", Operation::Inject},
-	 {"REPLACE:", Operation::Replace},
-	 {"TRY_INJECT:", Operation::TryInject},
-	 {"TRY_REPLACE:", Operation::TryReplace},
-	 {"INJECT_OR_CREATE:", Operation::InjectOrCreate},
-	 {"REPLACE_OR_CREATE:", Operation::ReplaceOrCreate},
-}};
-
-std::pair<Operation, std::string> determineOperationAndName(const std::string& cultureNameStr)
-{
-	for (const auto& [prefix, operation]: operationPrefixes)
-	{
-		if (cultureNameStr.starts_with(prefix))
-			return {operation, cultureNameStr.substr(prefix.size())};
-	}
-
-	return {Operation::Assign, cultureNameStr};
-}
-} // namespace
 
 void mappers::CultureDefinitionLoader::loadDefinitions(const commonItems::ModFilesystem& modFS)
 {
@@ -57,7 +31,7 @@ void mappers::CultureDefinitionLoader::loadDefinitions(std::istream& theStream)
 void mappers::CultureDefinitionLoader::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& cultureNameStr, std::istream& theStream) {
-		const auto [operation, cultureName] = determineOperationAndName(cultureNameStr);
+		const auto [operation, cultureName] = helpers::splitDefinitionKey(cultureNameStr);
 		// A "culture = none" from a broken mod comes to us as a lone value.
 		const CultureDefinitionEntry cultureEntry(theStream, "Culture " + cultureName);
 		if (cultureEntry.foundScalar())
@@ -68,48 +42,8 @@ void mappers::CultureDefinitionLoader::registerKeys()
 		auto relDef = cultureEntry.getCultureDef();
 		relDef.name = cultureName;
 		relDef.skipExport = true; // We don't replace common/cultures, whatever we read is in the game already.
-		applyDefinition(operation, relDef);
+		helpers::applyDefinition(cultureDefinitions, operation, relDef, injectCultureDefinition, "culture definition");
 	});
-}
-
-void mappers::CultureDefinitionLoader::applyDefinition(const Operation operation, const CultureDef& cultureDefinition)
-{
-	switch (operation)
-	{
-		case Operation::Assign:
-		case Operation::ReplaceOrCreate:
-			cultureDefinitions.insert_or_assign(cultureDefinition.name, cultureDefinition);
-			return;
-		case Operation::InjectOrCreate:
-		case Operation::Inject:
-		case Operation::TryInject:
-			injectDefinition(operation, cultureDefinition);
-			return;
-		case Operation::Replace:
-		case Operation::TryReplace:
-			replaceDefinition(operation, cultureDefinition);
-			return;
-	}
-}
-
-void mappers::CultureDefinitionLoader::injectDefinition(const Operation operation, const CultureDef& cultureDefinition)
-{
-	// Into an existing definition. A missing one is created by INJECT_OR_CREATE, reported by INJECT and skipped by TRY_INJECT.
-	if (const auto& existingDefinition = cultureDefinitions.find(cultureDefinition.name); existingDefinition != cultureDefinitions.end())
-		injectCultureDefinition(existingDefinition->second, cultureDefinition);
-	else if (operation == Operation::InjectOrCreate)
-		cultureDefinitions.emplace(cultureDefinition.name, cultureDefinition);
-	else if (operation == Operation::Inject)
-		Log(LogLevel::Warning) << "INJECT requested for missing culture definition " << cultureDefinition.name << ".";
-}
-
-void mappers::CultureDefinitionLoader::replaceDefinition(const Operation operation, const CultureDef& cultureDefinition)
-{
-	// Over an existing definition. A missing one is reported by REPLACE and skipped by TRY_REPLACE.
-	if (const auto& existingDefinition = cultureDefinitions.find(cultureDefinition.name); existingDefinition != cultureDefinitions.end())
-		existingDefinition->second = cultureDefinition;
-	else if (operation == Operation::Replace)
-		Log(LogLevel::Warning) << "REPLACE requested for missing culture definition " << cultureDefinition.name << ".";
 }
 
 void mappers::CultureDefinitionLoader::injectCultureDefinition(mappers::CultureDef& target, const mappers::CultureDef& source)
