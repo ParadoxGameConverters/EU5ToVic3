@@ -214,6 +214,56 @@ TEST(Output_OutCountriesTests, OnlyCountriesWithStatesGetTheirTreasury)
 	EXPECT_EQ(expected.str(), contents.str());
 }
 
+TEST(Output_OutCountriesTests, StartingLiteracyIsWrittenWithoutWealth)
+{
+	auto country = prepCountry();
+	auto data = country.getProcessedData();
+	data.populationEffects = {"effect_starting_pop_literacy_high", "effect_starting_pop_wealth_low"};
+	country.setProcessedData(data);
+
+	std::stringstream output;
+	OUT::outStartingLiteracy(output, country);
+
+	EXPECT_EQ("\t\tc:SWE ?= { effect_starting_pop_literacy_high = yes }\n", output.str());
+}
+
+TEST(Output_OutCountriesTests, CountriesWithoutLiteracyGetNoStartingLiteracy)
+{
+	std::stringstream output;
+	OUT::outStartingLiteracy(output, prepCountry());
+
+	EXPECT_TRUE(output.str().empty());
+}
+
+TEST(Output_OutCountriesTests, StartingLiteracyIsSetOnGameStartForLandlessCountriesToo)
+{
+	V3::ProcessedData data;
+	data.populationEffects = {"effect_starting_pop_literacy_low"};
+	const auto onMap = std::make_shared<V3::Country>();
+	onMap->setTag("GEN");
+	onMap->setProcessedData(data);
+	onMap->addSubState(std::make_shared<V3::SubState>());
+	const auto landless = std::make_shared<V3::Country>();
+	landless->setTag("FUG");
+	landless->setProcessedData(data);
+
+	OUT::exportStartingLiteracies("literacyTest", {{"GEN", onMap}, {"FUG", landless}});
+
+	std::ifstream file("output/literacyTest/common/on_actions/99_converted_literacy.txt");
+	std::stringstream contents;
+	contents << file.rdbuf();
+	file.close();
+	std::filesystem::remove_all("output/literacyTest");
+
+	std::stringstream expected;
+	expected << commonItems::utf8BOM << "on_game_started_after_lobby = {\n\ton_actions = { converter_set_starting_literacy }\n}\n\n";
+	expected << "converter_set_starting_literacy = {\n\teffect = {\n";
+	expected << "\t\tc:FUG ?= { effect_starting_pop_literacy_low = yes }\n";
+	expected << "\t\tc:GEN ?= { effect_starting_pop_literacy_low = yes }\n";
+	expected << "\t}\n}\n";
+	EXPECT_EQ(expected.str(), contents.str());
+}
+
 TEST(Output_OutCountriesTests, ReleasableIsWrittenWithItsProvinces)
 {
 	V3::Country country;

@@ -104,6 +104,7 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	exportHistoryCountries(outputName, world.getPoliticalManager().getCountries());
 	exportHistoryPopulations(outputName, world.getPoliticalManager().getCountries());
 	exportHistoryTreasuries(outputName, world.getPoliticalManager().getCountries());
+	exportStartingLiteracies(outputName, world.getPoliticalManager().getCountries());
 	exportReleasables(outputName, world.getPoliticalManager().getCountries());
 	exportMajorFormables(outputName, world.getPoliticalManager().getMajorFormables());
 	exportColonialRenameDecisions(outputName, world.getPoliticalManager().getColonialRenames());
