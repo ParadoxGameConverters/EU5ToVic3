@@ -136,6 +136,7 @@
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp" />
     <ClCompile Include="HelperTests\ScriptValueTests.cpp" />
     <ClCompile Include="HelperTests\LocKeyRegistryTests.cpp" />
+    <ClCompile Include="HelperTests\MurmurHashTests.cpp" />
     <ClCompile Include="HelperTests\SortMapTests.cpp" />
     <ClCompile Include="HelperTests\DefinitionOperationTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\ModLoaderTests\ModNamesTests.cpp" />

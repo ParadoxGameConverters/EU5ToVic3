@@ -142,6 +142,9 @@
     <ClCompile Include="HelperTests\LocKeyRegistryTests.cpp">
       <Filter>HelperTests</Filter>
     </ClCompile>
+    <ClCompile Include="HelperTests\MurmurHashTests.cpp">
+      <Filter>HelperTests</Filter>
+    </ClCompile>
     <ClCompile Include="HelperTests\SortMapTests.cpp">
       <Filter>HelperTests</Filter>
     </ClCompile>
