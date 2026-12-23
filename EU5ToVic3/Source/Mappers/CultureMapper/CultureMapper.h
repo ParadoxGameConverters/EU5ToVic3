@@ -179,8 +179,7 @@ class CultureMapper: commonItems::parser
 		 const NameListLoader& nameListLoader,
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::EU5LocalizationLoader& eu5Locs,
-		 DefinitionGaps& gaps,
-		 const std::string& seedName = {});
+		 DefinitionGaps& gaps);
 	// Not every EU5 language has last names. Cultures without them share those of the Vic3 culture they're linked to in culture_map.txt.
 	// Those linked to nobody use their first names again: Vic3 leaves most people without a first name too if their culture has no last names.
 	void borrowMissingLastNames(const V3::ClayManager& clayManager,
@@ -192,9 +191,7 @@ class CultureMapper: commonItems::parser
 		 const NameListMapping& nameListMatch,
 		 const NameListLoader& nameListLoader,
 		 DefinitionGaps& gaps);
-	[[nodiscard]] static commonItems::Color pickCultureColor(const std::string& eu5CultureName,
-		 const EU5::CultureLoader& cultureLoader,
-		 const std::string& seedName);
+	[[nodiscard]] static commonItems::Color pickCultureColor(const std::string& eu5CultureName, const EU5::CultureLoader& cultureLoader);
 	[[nodiscard]] std::optional<CultureDef> generateNeoCultureDefinition(const std::string& neoCultureName,
 		 const CultureTraitMapper& cultureTraitMapper,
 		 const NameListMapper& nameListMapper,

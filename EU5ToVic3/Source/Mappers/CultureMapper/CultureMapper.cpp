@@ -752,9 +752,10 @@ std::optional<mappers::CultureDef> mappers::CultureMapper::generateNeoCultureDef
 					colonyNeoCultures.emplace(neoCulture);
 			}
 
-	auto newDef =
-		 generateCultureDefinition(actualEU5CultureName, cultureTraitMapper, nameListMapper, nameListLoader, cultureLoader, eu5Locs, gaps, neoCultureName);
+	auto newDef = generateCultureDefinition(actualEU5CultureName, cultureTraitMapper, nameListMapper, nameListLoader, cultureLoader, eu5Locs, gaps);
 	newDef.name = neoCultureName;
+	// With its parent's color, americans would look exactly like the english.
+	newDef.color = generateCultureColor(neoCultureName);
 	// The people are named after their group, South Slavic, not after whoever happened to arrive first.
 	if (const auto& groupLocs = eu5Locs.getTextInEachLanguage(cultureGroup); groupLocs)
 		for (const auto& [language, text]: *groupLocs)
@@ -857,8 +858,7 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 	 const NameListLoader& nameListLoader,
 	 const EU5::CultureLoader& cultureLoader,
 	 const EU5::EU5LocalizationLoader& eu5Locs,
-	 DefinitionGaps& gaps,
-	 const std::string& seedName)
+	 DefinitionGaps& gaps)
 {
 	CultureDef newDef;
 	newDef.name = eu5CultureName;
@@ -905,7 +905,7 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 	else
 		newDef.locBlock = *locMatch;
 
-	newDef.color = pickCultureColor(eu5CultureName, cultureLoader, seedName);
+	newDef.color = pickCultureColor(eu5CultureName, cultureLoader);
 	return newDef;
 }
 
@@ -951,13 +951,8 @@ bool mappers::CultureMapper::copyNameListNames(CultureDef& newDef,
 	return namesFound;
 }
 
-commonItems::Color mappers::CultureMapper::pickCultureColor(const std::string& eu5CultureName,
-	 const EU5::CultureLoader& cultureLoader,
-	 const std::string& seedName)
+commonItems::Color mappers::CultureMapper::pickCultureColor(const std::string& eu5CultureName, const EU5::CultureLoader& cultureLoader)
 {
-	// Neocultures need their own, or the americans would look exactly like the english.
-	if (!seedName.empty())
-		return generateCultureColor(seedName);
 	if (const auto& eu5Color = cultureLoader.getColor(eu5CultureName); eu5Color)
 		return *eu5Color;
 	return generateCultureColor(eu5CultureName);
