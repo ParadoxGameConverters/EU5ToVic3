@@ -4,9 +4,9 @@
 #include "Parser.h"
 #include <filesystem>
 
-/* EU5 keeps names on languages, so a generated culture normally borrows the names of the language (or dialect) it speaks.
- * This mapper is the exception list: cultures, dialects, languages or groups whose EU5 names we don't have or don't like,
- * and which get a name pool from name_lists.txt instead. Same order of specificity as the trait maps.
+/* When we make a Vic3 culture out of an EU5 one, its people get the names of the EU5 language (or dialect) they speak.
+ * name_list_map.txt is for the exceptions: it links cultures, dialects, languages or culture groups to lists in name_lists.txt, and
+ * those names replace the EU5 ones. We look for a link in the same order as CultureTraitMapper.
  */
 
 namespace mappers
@@ -25,9 +25,6 @@ class NameListMapper: commonItems::parser
 
   private:
 	void registerKeys();
-
-	using Listing = const std::set<std::string>& (NameListMapping::*)() const;
-	[[nodiscard]] std::optional<NameListMapping> findListing(const std::string& key, const Listing& listing) const;
 
 	std::vector<NameListMapping> mappings;
 };
