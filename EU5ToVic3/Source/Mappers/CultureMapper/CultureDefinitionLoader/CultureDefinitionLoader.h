@@ -11,6 +11,17 @@
 
 namespace mappers
 {
+enum class CultureDefinitionOperation
+{
+	Assign,
+	Inject,
+	Replace,
+	TryInject,
+	TryReplace,
+	InjectOrCreate,
+	ReplaceOrCreate
+};
+
 class CultureDefinitionLoader: commonItems::parser
 {
   public:
@@ -21,12 +32,11 @@ class CultureDefinitionLoader: commonItems::parser
 	[[nodiscard]] const auto& getDefinitions() const { return cultureDefinitions; }
 
   private:
-	static void injectCultureDefinition(CultureDef& target, const CultureDef& source);
-	static void materializeCultureDefinition(CultureDef& cultureDefinition);
-	void applyDefinition(CultureDef cultureDefinition);
-	void injectDefinition(CultureDef cultureDefinition);
-	void replaceDefinition(CultureDef cultureDefinition);
 	void registerKeys();
+	void applyDefinition(CultureDefinitionOperation operation, const CultureDef& cultureDefinition);
+	void injectDefinition(CultureDefinitionOperation operation, const CultureDef& cultureDefinition);
+	void replaceDefinition(CultureDefinitionOperation operation, const CultureDef& cultureDefinition);
+	static void injectCultureDefinition(CultureDef& target, const CultureDef& source);
 
 	std::map<std::string, CultureDef> cultureDefinitions;
 };

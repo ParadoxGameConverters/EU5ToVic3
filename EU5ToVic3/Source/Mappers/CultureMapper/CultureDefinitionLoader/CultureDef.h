@@ -8,20 +8,8 @@
 
 namespace mappers
 {
-enum class CultureDefinitionOperation
-{
-	Assign,
-	Inject,
-	Replace,
-	TryInject,
-	TryReplace,
-	InjectOrCreate,
-	ReplaceOrCreate
-};
-
 struct CultureDef
 {
-	CultureDefinitionOperation operation = CultureDefinitionOperation::Assign;
 	std::string name;
 	std::optional<commonItems::Color> color;
 	std::optional<std::string> religion;

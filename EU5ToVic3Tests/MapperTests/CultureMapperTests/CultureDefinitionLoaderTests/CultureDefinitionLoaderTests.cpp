@@ -270,6 +270,19 @@ TEST(Mappers_CultureDefinitionLoaderTests, InjectOnMissingCultureWarns)
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] INJECT requested for missing culture definition missing_culture.)"));
 }
 
+TEST(Mappers_CultureDefinitionLoaderTests, ReplaceOnMissingCultureWarns)
+{
+	mappers::CultureDefinitionLoader loader;
+
+	std::stringstream log;
+	std::streambuf* coutBuffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	loadDefinition(loader, R"(REPLACE:missing_culture = { religion = religion_replaced })");
+	std::cout.rdbuf(coutBuffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] REPLACE requested for missing culture definition missing_culture.)"));
+}
+
 TEST(Mappers_CultureDefinitionLoaderTests, VanillaCulturesCarry115Traits)
 {
 	// Vic3 1.15 cultures have heritage, language and traditions instead of the old traits block.
