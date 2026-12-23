@@ -633,6 +633,52 @@ TEST(Mappers_CultureMapperTests, neoCulturesGetGeneratedDefinitions)
 	ASSERT_TRUE(def.color);
 }
 
+TEST(Mappers_CultureMapperTests, culturesWithoutLastNamesBorrowThemFromRelatedGameCultures)
+{
+	// pioneer and islander have no last names in EU5. Only pioneers have kin in the game.
+	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
+	const commonItems::Color::Factory colorFactory;
+	std::stringstream language;
+	language << "island_language = { male_names = { name_john } female_names = { name_berta } }";
+	cultureLoader.loadLanguages(language, colorFactory);
+	std::stringstream culture;
+	culture << "islander = { language = island_language culture_groups = { lost_group } }";
+	cultureLoader.loadCultures(culture, colorFactory);
+	std::stringstream rule;
+	rule << "link = { vic3 = vculture2 eu5 = pioneer eu5religion = religion_1 }\n"; // only some pioneers, so not kin.
+	rule << "link = { vic3 = vculture1 eu5 = pioneer }\n";
+	culMapper.loadMappingRules(rule);
+	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+	ASSERT_EQ("neo-usa_north_colony-colonial_group",
+		 *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "pioneer", "", "STATE_TEST_1", "GAT", true));
+	ASSERT_EQ("neo-usa_north_colony-named_group",
+		 *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "named_culture", "", "STATE_TEST_1", "GAT", true));
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	generateDefinitions(culMapper, clayManager, cultureLoader, religionLoader);
+	std::cout.rdbuf(cout_buffer);
+
+	const auto& pioneers = culMapper.getV3CultureDefinitions().at("neo-usa_north_colony-colonial_group");
+	EXPECT_THAT(pioneers.commonLastNames, testing::UnorderedElementsAre("cln1", "cln2"));
+	EXPECT_THAT(pioneers.nobleLastNames, testing::UnorderedElementsAre("nln1", "nln2"));
+	EXPECT_TRUE(pioneers.maleCommonFirstNames.empty()); // last names are all we borrow
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr("[DEBUG]     Culture neo-usa_north_colony-colonial_group has no last names in EU5. Borrowing them from vculture1."));
+
+	// Those with last names of their own keep them.
+	const auto& namedFolk = culMapper.getV3CultureDefinitions().at("neo-usa_north_colony-named_group");
+	EXPECT_THAT(namedFolk.commonLastNames, testing::UnorderedElementsAre("eu5_Muller", "eu5_Kant"));
+
+	// And those without kin use their first names again.
+	const auto& islanders = culMapper.getV3CultureDefinitions().at("islander");
+	EXPECT_THAT(islanders.commonLastNames, testing::UnorderedElementsAre("eu5_John"));
+	EXPECT_THAT(islanders.nobleLastNames, testing::UnorderedElementsAre("eu5_John"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     Culture islander has no last names in EU5, and no related Vic3 culture to borrow them from."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("cultures have no last names, in EU5 or in a related Vic3 culture. First names stand in for them."));
+}
+
 TEST(Mappers_CultureMapperTests, neoCulturesSharingAColonyAreNamedAfterTheirGroups)
 {
 	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();

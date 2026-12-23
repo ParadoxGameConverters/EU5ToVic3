@@ -14,7 +14,8 @@
  *
  * The rules in culture_map.txt go first, first match wins. Whatever no rule catches passes through under its own EU5 name, and
  * gets a Vic3 definition generated for it: heritage, language and traditions from the culture_trait_*_map.txt files, names from
- * the EU5 language (or dialect) it speaks unless name_list_map.txt says otherwise, color from EU5 and localization from EU5.
+ * the EU5 language (or dialect) it speaks unless name_list_map.txt says otherwise, last names from a related Vic3 culture if that
+ * language has none, color from EU5 and localization from EU5.
  *
  * Newcomers in a colonial region turn into neocultures, unless a regional rule already knows what to do with them (castilians in
  * Mexico are mexicans). A newcomer is anyone none of whose culture groups was living in that Vic3 superregion when the EU5 world was made
@@ -126,6 +127,10 @@ class CultureMapper: commonItems::parser
 
   private:
 	void claimNameKeys(); // EU5 names get keys that leave the game's texts alone
+	[[nodiscard]] const CultureDef* findRelatedGameCulture(const std::string& v3CultureName,
+		 const V3::ClayManager& clayManager,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader) const;
 	[[nodiscard]] static std::string resolveReferences(const std::string& text, const EU5::EU5LocalizationLoader& eu5Locs);
 	static void copyNamePoolNames(CultureDef& cultureDef, const NameListEntry& namePool);
 	[[nodiscard]] static std::string localizeName(const std::string& name,
@@ -161,6 +166,7 @@ class CultureMapper: commonItems::parser
 		int languageless = 0;
 		int brokenNamePools = 0;
 		int nameless = 0;
+		int surnameless = 0;
 		int unlocalized = 0;
 		int unknown = 0; // in use, but EU5 doesn't know them
 	};
@@ -172,6 +178,12 @@ class CultureMapper: commonItems::parser
 		 const EU5::EU5LocalizationLoader& eu5Locs,
 		 DefinitionGaps& gaps,
 		 const std::string& seedName = {});
+	// Not every EU5 language has last names. Cultures without them share those of the Vic3 culture they're linked to in culture_map.txt.
+	// Those linked to nobody use their first names again: Vic3 leaves most people without a first name too if their culture has no last names.
+	void borrowMissingLastNames(const V3::ClayManager& clayManager,
+		 const EU5::CultureLoader& cultureLoader,
+		 const EU5::ReligionLoader& religionLoader,
+		 DefinitionGaps& gaps);
 	static void applyTraits(CultureDef& newDef, const CultureTraitMapping& traits, const std::string& eu5Language, DefinitionGaps& gaps);
 	[[nodiscard]] static bool copyNameListNames(CultureDef& newDef,
 		 const NameListMapping& nameListMatch,

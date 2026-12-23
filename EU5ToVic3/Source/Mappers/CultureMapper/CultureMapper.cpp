@@ -603,9 +603,64 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 		v3CultureDefinitions.emplace(eu5CultureName, newDef);
 	}
 
+	borrowMissingLastNames(clayManager, cultureLoader, religionLoader, gaps);
 	claimNameKeys();
 	Log(LogLevel::Info) << "-> Generated " << v3CultureDefinitions.size() - defCount << " culture definitions.";
 	reportDefinitionGaps(gaps);
+}
+
+void mappers::CultureMapper::borrowMissingLastNames(const V3::ClayManager& clayManager,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader,
+	 DefinitionGaps& gaps)
+{
+	auto borrowed = 0;
+	for (auto& [cultureName, definition]: v3CultureDefinitions)
+	{
+		// Cultures already in the game aren't ours to change.
+		if (definition.skipExport || !definition.commonLastNames.empty() || !definition.nobleLastNames.empty())
+			continue;
+
+		const auto* relative = findRelatedGameCulture(cultureName, clayManager, cultureLoader, religionLoader);
+		if (!relative)
+		{
+			Log(LogLevel::Debug) << "Culture " << cultureName << " has no last names in EU5, and no related Vic3 culture to borrow them from.";
+			++gaps.surnameless;
+			const auto& firstNames = definition.maleCommonFirstNames.empty() ? definition.femaleCommonFirstNames : definition.maleCommonFirstNames;
+			definition.commonLastNames = firstNames;
+			definition.nobleLastNames = firstNames;
+			continue;
+		}
+		definition.commonLastNames = relative->commonLastNames;
+		definition.nobleLastNames = relative->nobleLastNames;
+		Log(LogLevel::Debug) << "Culture " << cultureName << " has no last names in EU5. Borrowing them from " << relative->name << ".";
+		++borrowed;
+	}
+	if (borrowed > 0)
+		Log(LogLevel::Info) << "<> " << borrowed << " cultures borrowed last names from related Vic3 cultures.";
+}
+
+const mappers::CultureDef* mappers::CultureMapper::findRelatedGameCulture(const std::string& v3CultureName,
+	 const V3::ClayManager& clayManager,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader) const
+{
+	// Neocultures go by the EU5 culture they came from. Other generated cultures kept their EU5 names.
+	const auto& parentsItr = neoCultureParents.find(v3CultureName);
+	const auto& eu5CultureName = parentsItr == neoCultureParents.end() ? v3CultureName : parentsItr->second.second;
+
+	for (const auto& rule: cultureMapRules)
+	{
+		const auto& match = rule.cultureNonRegionalNonReligiousMatch(clayManager, cultureLoader, religionLoader, eu5CultureName, "", "", "");
+		if (!match)
+			continue;
+		const auto& definitionItr = v3CultureDefinitions.find(*match);
+		if (definitionItr == v3CultureDefinitions.end() || !definitionItr->second.skipExport)
+			continue;
+		if (!definitionItr->second.commonLastNames.empty() || !definitionItr->second.nobleLastNames.empty())
+			return &definitionItr->second;
+	}
+	return nullptr;
 }
 
 void mappers::CultureMapper::claimNameKeys()
@@ -691,6 +746,8 @@ void mappers::CultureMapper::reportDefinitionGaps(const DefinitionGaps& gaps) co
 		Log(LogLevel::Warning) << gaps.brokenNamePools << " namepools named in name_list_map.txt don't exist. Their cultures use EU5 names.";
 	if (gaps.nameless > 0)
 		Log(LogLevel::Warning) << gaps.nameless << " EU5 cultures have no names, in EU5 or in name_list_map.txt. Their people are nameless.";
+	if (gaps.surnameless > 0)
+		Log(LogLevel::Warning) << gaps.surnameless << " cultures have no last names, in EU5 or in a related Vic3 culture. First names stand in for them.";
 	if (gaps.unlocalized > 0)
 		Log(LogLevel::Warning) << gaps.unlocalized << " EU5 cultures have no localization in EU5.";
 
