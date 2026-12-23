@@ -159,7 +159,7 @@ class CultureMapper: commonItems::parser
 	[[nodiscard]] static EU5::LanguageParser findDialectParser(const EU5::LanguageParser& languageParser, const std::optional<std::string>& dialect);
 	[[nodiscard]] static std::vector<std::string> dialectFirst(const std::vector<std::string>& dialectNames, const std::vector<std::string>& languageNames);
 	static void importLocalizationForNeoCulture(CultureDef& newDef, const ColonialRegionMapping& colony, int colonialCulturesCount);
-	[[nodiscard]] static commonItems::Color generateCultureColors(const std::string& cultureName, const std::string& saltName);
+	[[nodiscard]] static commonItems::Color generateCultureColor(const std::string& cultureName);
 	[[nodiscard]] std::string getClosestCultureGroup(const std::string& eu5culture) const;
 	[[nodiscard]] std::string getNeoCultureMatch(const std::string& eu5culture, const std::string& v3state, const V3::ClayManager& clayManager);
 	// What generated definitions had to go without. Each case is a debug line, each count one warning at the end.

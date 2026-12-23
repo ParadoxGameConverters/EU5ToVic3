@@ -6,6 +6,7 @@
 #include "CultureDefinitionLoader/CultureDefinitionLoader.h"
 #include "CultureLoader/CultureLoader.h"
 #include "CultureTraitMapper/CultureTraitMapper.h"
+#include "Helpers/MurmurHash.h"
 #include "Loaders/SuperRegionLoader/V3SuperRegion.h"
 #include "LocalizationLoader/EU5LocalizationLoader.h"
 #include "Log.h"
@@ -19,7 +20,6 @@
 #include <array>
 #include <cctype>
 #include <cmath>
-#include <numeric>
 #include <ranges>
 #include <sstream>
 
@@ -226,24 +226,14 @@ void mappers::CultureMapper::importLocalizationForNeoCulture(mappers::CultureDef
 	}
 }
 
-commonItems::Color mappers::CultureMapper::generateCultureColors(const std::string& cultureName, const std::string& saltName)
+commonItems::Color mappers::CultureMapper::generateCultureColor(const std::string& cultureName)
 {
-	const auto salt = std::accumulate(saltName.begin(), saltName.end(), 0, [](int sum, const char letter) {
-		return sum + static_cast<int>(static_cast<unsigned char>(letter));
-	});
-
-	if (cultureName.size() < 3)
-		return commonItems::Color{std::array{200, 164, 213}};		  // I just like these numbers.
-	int r = (static_cast<int>(cultureName[0]) * 29 + salt) % 256; // should be random enough.
-	int g = (static_cast<int>(cultureName[1]) * 17 + salt) % 256;
-	int b = (static_cast<int>(cultureName[2]) * 23 + salt) % 256;
-	if (r < 50) // make them brighter.
-		r += 50;
-	if (g < 50)
-		g += 50;
-	if (b < 50)
-		b += 50;
-	return commonItems::Color{std::array{r, g, b}};
+	// The same name always gets the same color. Nothing goes under 50, so they aren't too dark.
+	const auto hash = helpers::murmurHash(cultureName);
+	const auto channel = [hash](const unsigned int shift) {
+		return static_cast<int>(50 + ((hash >> shift) & 0xFFU) % 206);
+	};
+	return commonItems::Color{std::array{channel(0), channel(8), channel(16)}};
 }
 
 void mappers::CultureMapper::loadMappingRules(std::istream& theStream)
@@ -967,10 +957,10 @@ commonItems::Color mappers::CultureMapper::pickCultureColor(const std::string& e
 {
 	// Neocultures need their own, or the americans would look exactly like the english.
 	if (!seedName.empty())
-		return generateCultureColors(eu5CultureName, seedName);
+		return generateCultureColor(seedName);
 	if (const auto& eu5Color = cultureLoader.getColor(eu5CultureName); eu5Color)
 		return *eu5Color;
-	return generateCultureColors(eu5CultureName, eu5CultureName);
+	return generateCultureColor(eu5CultureName);
 }
 
 bool mappers::CultureMapper::isCultureInHeritageGroup(const std::string& culture, const std::string& heritageGroup) const

@@ -522,7 +522,7 @@ TEST(Mappers_CultureMapperTests, cultureDefsCanBeGenerated)
 	const auto& def2 = culMapper.getV3CultureDefinitions().at("unmapped_culture");
 	EXPECT_EQ("unmapped_culture", def2.name);
 	ASSERT_TRUE(def2.color);
-	EXPECT_EQ("= rgb { 254 61 136 }", (*def2.color).outputRgb()); // generated from the name
+	EXPECT_EQ("= rgb { 91 251 103 }", (*def2.color).outputRgb()); // generated from the name
 	EXPECT_FALSE(def2.heritage);
 	EXPECT_FALSE(def2.language);
 	EXPECT_TRUE(def2.maleCommonFirstNames.empty());
@@ -631,6 +631,7 @@ TEST(Mappers_CultureMapperTests, neoCulturesGetGeneratedDefinitions)
 	EXPECT_EQ("testtrait8", def.heritage);						// from colonial_group, same as the parent
 	EXPECT_EQ("Appalachian", def.locBlock.at("english")); // alone in the colony
 	ASSERT_TRUE(def.color);
+	EXPECT_EQ("= rgb { 244 228 191 }", (*def.color).outputRgb()); // from its own name, not the parent's
 }
 
 TEST(Mappers_CultureMapperTests, culturesWithoutLastNamesBorrowThemFromRelatedGameCultures)
