@@ -119,7 +119,10 @@ link = { vic3 = kazak eu5 = uzbek_culture eu5 = nogai eu5 = yerle_qaliq_culture 
 link = { vic3 = kalmyk eu5 = oirat_culture region = STATE_KALMYKIA region = STATE_ASTRAKHAN }
 
 # Generated on purpose: their language maps elsewhere, but Vic3 has nobody like them.
+link = { vic3 = domari_culture eu5 = domari_culture }
+link = { vic3 = lomari_culture eu5 = lomari_culture }
 link = { vic3 = pruthenian eu5 = pruthenian }
+link = { vic3 = romani_culture eu5 = romani_culture }
 link = { vic3 = sudovian eu5 = sudovian }
 
 # Single cultures, where a language is spoken by several Vic3 cultures
@@ -282,11 +285,10 @@ link = { vic3 = dutch eu5dialect = dutch_dialect }
 link = { vic3 = estonian eu5dialect = estonian_dialect }
 link = { vic3 = finnish eu5dialect = finnish_dialect }
 link = { vic3 = francoprovencal eu5dialect = arpitan_dialect }
-link = { vic3 = french eu5dialect = angevin_dialect eu5dialect = burgundian_dialect eu5dialect = francique_dialect eu5dialect = french_language eu5dialect = norman_dialect eu5dialect = poitevin_dialect }
+link = { vic3 = french eu5dialect = angevin_dialect eu5dialect = burgundian_dialect eu5dialect = francique_dialect eu5dialect = norman_dialect eu5dialect = poitevin_dialect }
 link = { vic3 = galician eu5dialect = galician_dialect }
-link = { vic3 = greek eu5dialect = greek_language eu5dialect = koine_dialect }
+link = { vic3 = greek eu5dialect = koine_dialect }
 link = { vic3 = han eu5dialect = northern_mandarin_dialect eu5dialect = southern_mandarin_dialect }
-link = { vic3 = hindustani eu5dialect = hindustani_language }
 link = { vic3 = icelandic eu5dialect = icelandic_dialect }
 link = { vic3 = irish eu5dialect = irish_dialect }
 link = { vic3 = lao eu5dialect = lao_dialect }
@@ -380,16 +382,18 @@ link = { vic3 = equatorial_bantu eu5language = bassa_language eu5language = tsog
 link = { vic3 = evenki eu5language = evenk_language eu5language = lamut_language eu5language = nanai_language eu5language = nivkh_language eu5language = udege_language eu5language = yeniseian_language }
 link = { vic3 = finnish eu5language = finnish_language }
 link = { vic3 = fluvian_bantu eu5language = bangi_language }
+link = { vic3 = french eu5language = french_language }
 link = { vic3 = fur eu5language = daju_language }
 link = { vic3 = georgian eu5language = georgian_language }
 link = { vic3 = gondi eu5language = gondi_language eu5language = munda_language eu5language = north_dravidian_language }
 link = { vic3 = guarani eu5language = lule_language eu5language = maskoy_language eu5language = mataco_guaicuru_language eu5language = zamuco_language }
+link = { vic3 = greek eu5language = greek_language }
 link = { vic3 = gujarati eu5language = gujarati_language }
 link = { vic3 = hakka eu5language = kejia_language }
 link = { vic3 = han eu5language = classical_chinese_language eu5language = gan_language eu5language = huizhou_language eu5language = jin_language eu5language = mandarin_language eu5language = shu_language eu5language = wu_language eu5language = xiang_language }
 link = { vic3 = hausa eu5language = hausa_language }
 link = { vic3 = hawaiian eu5language = olelo_hawaii_language }
-link = { vic3 = hindustani eu5language = sanskrit_language }
+link = { vic3 = hindustani eu5language = hindustani_language eu5language = sanskrit_language }
 link = { vic3 = hokan eu5language = algic_language eu5language = chumashan_language eu5language = hokan_language eu5language = penutian_language eu5language = takic_language eu5language = yuki_language }
 link = { vic3 = hungarian eu5language = hungarian_language }
 link = { vic3 = ibibio eu5language = ijaw_language }
@@ -586,4 +590,4 @@ link = { vic3 = iroquoian eu5group = wendat_group }
 link = { vic3 = yakut eu5group = yukaghir_group }
 link = { vic3 = inuit eu5group = yupik_group }
 
-# Not mapped on purpose, generated: speakers of andamanese_language, church_dialect, latin_language, nicobarese_language, roman_dialect, romani_dialect, western_baltic_dialect.
+# Not mapped on purpose, generated: speakers of andamanese_language, church_dialect, latin_language, nicobarese_language, roman_dialect, western_baltic_dialect.
