@@ -330,6 +330,7 @@ class Country: commonItems::parser
 		 const EU5::CultureLoader& cultureLoader,
 		 const EU5::ReligionLoader& religionLoader);
 	void addCensusCultures(const std::map<std::string, double>& census);
+	[[nodiscard]] bool isVanillaEmpire() const;
 	void convertTier(const mappers::CountryTierMapper& countryTierMapper, bool downTiers);
 	[[nodiscard]] std::optional<int> countProvinces() const;
 	void calculateBaseLiteracy();

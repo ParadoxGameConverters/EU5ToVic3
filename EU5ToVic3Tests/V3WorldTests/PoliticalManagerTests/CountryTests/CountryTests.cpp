@@ -858,23 +858,6 @@ TEST(V3World_CountryTests, EU5CountryIgnoresForcedDecentralizedVanillaData)
 	EXPECT_EQ("STATE_TEST_4", data.capitalStateName); // a landless definition may borrow a capital, it takes nobody's land.
 }
 
-TEST(V3World_CountryTests, DownTieredCountryTakesVic3TierAndNotTheOneOfItsDecentralizedVersion)
-{
-	auto conversion = prepConversion();
-	std::stringstream dwDefinition("country_type = decentralized tier = principality");
-	std::stringstream vanillaDefinition("country_type = recognized tier = empire");
-	V3::Country country;
-	country.setTag("FRA");
-	country.initializeCountry(dwDefinition);
-	country.storeVanillaCountryType(vanillaDefinition);
-	const auto eu5Country = prepEU5Country("FRA", "");
-	country.setSourceCountry(eu5Country);
-
-	convertDownTiered(country, conversion);
-
-	EXPECT_EQ("empire", country.getProcessedData().tier);
-}
-
 TEST(V3World_CountryTests, VanillaTypeSurvivesHsv360Colors)
 {
 	// ignoreItem used to stumble over hsv360{} and took every later country_type in the file with it. commonItems knows it now.
@@ -1121,7 +1104,7 @@ TEST(V3World_CountryTests, OneProvinceMakesACityState)
 	EXPECT_EQ("kingdom", kingdom.getProcessedData().tier);
 }
 
-TEST(V3World_CountryTests, DownTieringTurnsEmpiresIntoKingdomsAndKeepsVanillaTiers)
+TEST(V3World_CountryTests, DownTieringTurnsEmpiresIntoKingdomsUnlessVic3HasThemAsEmpires)
 {
 	auto conversion = prepConversion();
 
@@ -1133,25 +1116,37 @@ TEST(V3World_CountryTests, DownTieringTurnsEmpiresIntoKingdomsAndKeepsVanillaTie
 	convertDownTiered(hre, conversion);
 	EXPECT_EQ("kingdom", hre.getProcessedData().tier);
 
-	// Sweden is a kingdom in EU5 but Vic3 has it as a grand principality. Downtiered, Vic3's word counts.
+	// Not downtiered, it stays the empire EU5 says.
+	V3::Country hre2;
+	hre2.setTag("HRE");
+	hre2.setSourceCountry(prepEU5Country("HRE", "country_rank_history = { { country_rank = rank_empire } }"));
+	hre2.addSubState(makeSubState("STATE_TEST_1", {people("vic3culture", "vic3protestant", 10)}, true));
+	std::stringstream empires("empire = { rank = rank_empire }");
+	conversion.tierMapper.loadMappingRules(empires);
+	convert(hre2, conversion);
+	EXPECT_EQ("empire", hre2.getProcessedData().tier);
+
+	// Decentralized World has a tribal China, but in Vic3 itself it's an empire. Downtiered, it still is one.
+	V3::Country chi;
+	chi.setTag("CHI");
+	std::stringstream dwDefinition("country_type = decentralized tier = principality");
+	std::stringstream vanillaDefinition("country_type = unrecognized tier = empire");
+	chi.initializeCountry(dwDefinition);
+	chi.storeVanillaCountryType(vanillaDefinition);
+	chi.setSourceCountry(prepEU5Country("CHI", "country_rank_history = { { country_rank = rank_empire } }"));
+	chi.addSubState(makeSubState("STATE_TEST_1", {people("vic3culture", "vic3protestant", 10)}, true));
+	convertDownTiered(chi, conversion);
+	EXPECT_EQ("empire", chi.getProcessedData().tier);
+
+	// Sweden is a kingdom in EU5 but Vic3 has it as a grand principality. EU5's word counts.
 	V3::Country swe;
 	swe.setTag("SWE");
-	std::stringstream vanillaDefinition("tier = grand_principality");
-	swe.initializeCountry(vanillaDefinition);
+	std::stringstream vanillaSweden("tier = grand_principality");
+	swe.initializeCountry(vanillaSweden);
 	swe.setSourceCountry(prepEU5Country("SWE", "country_rank_history = { { country_rank = rank_kingdom } }"));
 	swe.addSubState(makeSubState("STATE_TEST_1", {people("vic3culture", "vic3protestant", 10)}, true));
 	convertDownTiered(swe, conversion);
-	EXPECT_EQ("grand_principality", swe.getProcessedData().tier);
-
-	// Not downtiered, Sweden is the kingdom EU5 says.
-	V3::Country swe2;
-	swe2.setTag("SWE");
-	std::stringstream vanillaDefinition2("tier = grand_principality");
-	swe2.initializeCountry(vanillaDefinition2);
-	swe2.setSourceCountry(prepEU5Country("SWE", "country_rank_history = { { country_rank = rank_kingdom } }"));
-	swe2.addSubState(makeSubState("STATE_TEST_1", {people("vic3culture", "vic3protestant", 10)}, true));
-	convert(swe2, conversion);
-	EXPECT_EQ("kingdom", swe2.getProcessedData().tier);
+	EXPECT_EQ("kingdom", swe.getProcessedData().tier);
 }
 
 TEST(V3World_CountryTests, AdjectiveFallsBackOnName)
