@@ -24,9 +24,8 @@ void EU5::Subunit::registerKeys()
 		commonItems::ignoreItem("levies", theStream);
 		levy = true;
 	});
-	registerKeyword("mercenary", [this](std::istream& theStream) {
-		commonItems::ignoreItem("mercenary", theStream);
-		mercenary = true;
+	registerKeyword("strength", [this](std::istream& theStream) {
+		strength = commonItems::getDouble(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
