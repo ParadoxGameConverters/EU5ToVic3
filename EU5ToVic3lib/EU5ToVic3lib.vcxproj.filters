@@ -241,6 +241,9 @@
     <Filter Include="Vic3World\Loaders\MajorFormablesLoader">
       <UniqueIdentifier>{81618771-6dd0-4ea5-b2fb-42f24c876c17}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Vic3World\Loaders\ReleasablesLoader">
+      <UniqueIdentifier>{134819eb-3b49-496c-b151-9cb573d6cb36}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Vic3World\Loaders\PopLoader">
       <UniqueIdentifier>{31e60ece-a380-44ff-8cae-d334432a59e8}</UniqueIdentifier>
     </Filter>
@@ -702,6 +705,9 @@
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\MajorFormablesLoader\MajorFormablesLoader.cpp">
       <Filter>Vic3World\Loaders\MajorFormablesLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\ReleasablesLoader\ReleasablesLoader.cpp">
+      <Filter>Vic3World\Loaders\ReleasablesLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopEntry.cpp">
       <Filter>Vic3World\Loaders\PopLoader</Filter>
@@ -1479,6 +1485,9 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\MajorFormablesLoader\MajorFormablesLoader.h">
       <Filter>Vic3World\Loaders\MajorFormablesLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\ReleasablesLoader\ReleasablesLoader.h">
+      <Filter>Vic3World\Loaders\ReleasablesLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopEntry.h">
       <Filter>Vic3World\Loaders\PopLoader</Filter>

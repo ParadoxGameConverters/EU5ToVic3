@@ -159,6 +159,7 @@
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\LocLoader\LocalizationLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\MajorFormablesLoader\MajorFormablesEntry.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\MajorFormablesLoader\MajorFormablesLoader.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\ReleasablesLoader\ReleasablesLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopEntry.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopTypeLoader.cpp" />
@@ -426,6 +427,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\LocLoader\LocalizationLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\MajorFormablesLoader\MajorFormablesEntry.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\MajorFormablesLoader\MajorFormablesLoader.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\ReleasablesLoader\ReleasablesLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopEntry.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopTypeLoader.h" />

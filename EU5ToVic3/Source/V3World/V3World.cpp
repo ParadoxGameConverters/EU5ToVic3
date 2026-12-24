@@ -104,6 +104,7 @@ void V3::World::loadPoliticalRules(const commonItems::ModFilesystem& allFS)
 	politicalManager.loadPoliticalDefines("configurables/political_defines.txt");
 	politicalManager.loadDiplomaticRules(allFS);
 	politicalManager.loadMajorFormables(allFS);
+	politicalManager.loadReleasables(allFS);
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
 	politicalManager.loadSecessionNationMapperRules("configurables/secession_nations.txt");
 }

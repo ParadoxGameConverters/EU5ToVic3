@@ -217,6 +217,7 @@
     <ClCompile Include="V3WorldTests\LoaderTests\LocLoaderTests\LocalizationLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\MajorFormablesLoaderTests\MajorFormablesEntryTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\MajorFormablesLoaderTests\MajorFormablesLoaderTests.cpp" />
+    <ClCompile Include="V3WorldTests\LoaderTests\ReleasablesLoaderTests\ReleasablesLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\PopLoaderTests\PopEntryTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\PopLoaderTests\PopLoaderTests.cpp" />
     <ClCompile Include="V3WorldTests\LoaderTests\PopLoaderTests\PopTypeLoaderTests.cpp" />
@@ -736,6 +737,9 @@
     </CopyFileToFolders>
   </ItemGroup>
   <ItemGroup>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\country_creation\00_releasable_countries.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/vic3installation/game/common/country_creation</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\country_formation\00_major_formables.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/vic3installation/game/common/country_formation</DestinationFolders>
     </CopyFileToFolders>

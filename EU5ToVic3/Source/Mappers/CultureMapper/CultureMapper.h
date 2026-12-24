@@ -98,6 +98,8 @@ class CultureMapper: commonItems::parser
 		 const std::string& eu5culture,
 		 const std::string& v3state) const;
 
+	[[nodiscard]] bool isNeoCulture(const std::string& v3Culture) const { return neoCultureParents.contains(v3Culture); }
+
 	// Tells us how many people of an EU5 culture joined a neoculture. The most numerous ones become its parent culture.
 	void countNeoCulturePeople(const std::string& eu5Culture, const std::string& v3Culture, double size);
 

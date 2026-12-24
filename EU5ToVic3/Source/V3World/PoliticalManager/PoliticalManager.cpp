@@ -717,7 +717,7 @@ void V3::PoliticalManager::generateSecessionNations(const ClayManager& clayManag
 	}
 
 	const auto census = takeCultureCensus(clayManager);
-	const auto culturesWithNations = getCulturesWithNations();
+	const auto culturesWithNations = getCulturesWithNations(cultureMapper);
 	auto founded = 0;
 	auto named = 0;
 	for (const auto& [culture, homelandStates]: getHomelandStates(clayManager))
@@ -749,14 +749,27 @@ V3::PoliticalManager::CultureCensus V3::PoliticalManager::takeCultureCensus(cons
 	return census;
 }
 
-std::set<std::string> V3::PoliticalManager::getCulturesWithNations() const
+std::set<std::string> V3::PoliticalManager::getCulturesWithNations(const mappers::CultureMapper& cultureMapper) const
 {
-	// Landless ones count too: dead vanilla nations still stand for their cultures. Decentralized ones don't, Vic3 won't rally behind them.
+	// Decentralized nations don't count, Vic3 won't rally behind them. Landless ones do if they can be released: Icelanders want an Iceland,
+	// not a Scandinavia that can only be formed. Settlers have no old nation to bring back, so any landless one will do for a neoculture.
 	std::set<std::string> cultures;
 	for (const auto& country: countries | std::views::values)
-		if (country->getProcessedData().type != "decentralized")
-			cultures.insert(country->getProcessedData().cultures.begin(), country->getProcessedData().cultures.end());
+	{
+		if (country->getProcessedData().type == "decentralized")
+			continue;
+		const auto standsForAll = isLandedOrReleasable(*country);
+		for (const auto& culture: country->getProcessedData().cultures)
+			if (standsForAll || cultureMapper.isNeoCulture(culture))
+				cultures.emplace(culture);
+	}
 	return cultures;
+}
+
+bool V3::PoliticalManager::isLandedOrReleasable(const Country& country) const
+{
+	// We make a landless country releasable if it has cores somewhere (see expandReleasablesFootprint), the game has its own list.
+	return !country.getSubStates().empty() || !country.getUnownedCoreSubStates().empty() || releasablesLoader.getReleasables().contains(country.getTag());
 }
 
 std::map<std::string, std::vector<std::string>> V3::PoliticalManager::getHomelandStates(const ClayManager& clayManager)

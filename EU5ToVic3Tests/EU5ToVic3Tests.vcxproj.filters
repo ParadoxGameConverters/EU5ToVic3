@@ -316,6 +316,9 @@
     <ClCompile Include="V3WorldTests\LoaderTests\MajorFormablesLoaderTests\MajorFormablesLoaderTests.cpp">
       <Filter>V3WorldTests\LoaderTests\MajorFormablesLoaderTests</Filter>
     </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\ReleasablesLoaderTests\ReleasablesLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\ReleasablesLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="V3WorldTests\LoaderTests\PopLoaderTests\PopEntryTests.cpp">
       <Filter>V3WorldTests\LoaderTests\PopLoaderTests</Filter>
     </ClCompile>
@@ -981,6 +984,9 @@
     <Filter Include="TestFiles\vic3installation\game\common\technology\technologies">
       <UniqueIdentifier>{3e9a6b9e-d057-4e9b-8279-eed2b240fa8a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="TestFiles\vic3installation\game\common\country_creation">
+      <UniqueIdentifier>{63ecf4f3-f351-4aec-add6-d9f7c5468525}</UniqueIdentifier>
+    </Filter>
     <Filter Include="TestFiles\vic3installation\game\common\country_formation">
       <UniqueIdentifier>{37062f10-3781-4b51-8f35-db9a56c5f65e}</UniqueIdentifier>
     </Filter>
@@ -1217,6 +1223,9 @@
     </Filter>
     <Filter Include="V3WorldTests\LoaderTests\MajorFormablesLoaderTests">
       <UniqueIdentifier>{7dcdd744-0f8b-4922-b814-79a6ce5fdd75}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\ReleasablesLoaderTests">
+      <UniqueIdentifier>{4db7e5f6-380c-486b-8eb6-6f755fecdddd}</UniqueIdentifier>
     </Filter>
     <Filter Include="V3WorldTests\LoaderTests\PopLoaderTests">
       <UniqueIdentifier>{21acbe62-6e4d-474f-bbf6-ebdac4f6a33c}</UniqueIdentifier>
@@ -1621,6 +1630,9 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\technology\technologies\test_tech.txt">
       <Filter>TestFiles\vic3installation\game\common\technology\technologies</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\country_creation\00_releasable_countries.txt">
+      <Filter>TestFiles\vic3installation\game\common\country_creation</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\country_formation\00_major_formables.txt">
       <Filter>TestFiles\vic3installation\game\common\country_formation</Filter>
