@@ -273,6 +273,11 @@ void V3::Country::registerVanillaTypeKeys()
 			vanillaData = VanillaCommonCountryData();
 		vanillaData->vanillaType = commonItems::getString(theStream);
 	});
+	registerKeyword("tier", [this](std::istream& theStream) {
+		if (!vanillaData)
+			vanillaData = VanillaCommonCountryData();
+		vanillaData->vanillaTier = commonItems::getString(theStream);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
@@ -722,17 +727,20 @@ void V3::Country::addCensusCultures(const std::map<std::string, double>& census)
 				processedData.cultures.emplace(culture);
 }
 
+bool V3::Country::isVanillaEmpire() const
+{
+	if (!vanillaData)
+		return false;
+	// Decentralized World makes tribal principalities out of the likes of France and China, so ask vanilla first.
+	const auto& tier = vanillaData->vanillaTier.empty() ? vanillaData->tier : vanillaData->vanillaTier;
+	return tier == "empire" || tier == "hegemony";
+}
+
 void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMapper, const bool downTiers)
 {
-	// Downtiering: a country Vic3 knows keeps Vic3's tier, and an empire is but a kingdom. Both make them eligible to form something.
-	if (downTiers && vanillaData && !vanillaData->tier.empty())
-	{
-		processedData.tier = vanillaData->tier;
-		return;
-	}
-
 	auto rank = sourceCountry->getCountryRank();
-	if (downTiers && rank == "rank_empire")
+	// Downtiering: an empire steps down to a kingdom so it can form something, unless it's an empire in Vic3 as well.
+	if (downTiers && rank == "rank_empire" && !isVanillaEmpire())
 		rank = "rank_kingdom";
 	if (const auto& match = countryTierMapper.matchCountryTier(rank, static_cast<int>(subStates.size()), countProvinces()); match)
 	{
