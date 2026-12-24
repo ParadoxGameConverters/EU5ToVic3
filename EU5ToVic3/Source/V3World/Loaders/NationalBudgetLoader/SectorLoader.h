@@ -29,6 +29,7 @@ class SectorLoader: commonItems::parser
 	double weight = 0;
 	std::set<std::string> buildings;
 	bool industrial = false;
+	double landlessBonus = 0;	 // raises the weight by this much times the share of people without land.
 	bool ownBudgetOnly = false; // its buildings are never built with what other sectors have left.
 
 	std::vector<AddScript> adders;

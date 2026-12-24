@@ -194,6 +194,7 @@
     <ClCompile Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\PopType.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\StatePops.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\SubStatePops.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\PopManager\LandSettler.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\V3World.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outStates\outCommonHistoryStates.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outPops\outPops.cpp" />
@@ -462,6 +463,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\PopType.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\StatePops.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\SubStatePops.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\LandSettler.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\V3World.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outStates\outCommonHistoryStates.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outPops\outPops.h" />

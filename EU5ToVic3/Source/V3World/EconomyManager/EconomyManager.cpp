@@ -19,6 +19,7 @@
 #include "Packet.h"
 #include "PoliticalManager/Country/Country.h"
 #include "PoliticalManager/PoliticalManager.h"
+#include "PopManager/LandSettler.h"
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
@@ -68,6 +69,51 @@ void V3::EconomyManager::loadMappersAndConfigs(const commonItems::ModFilesystem&
 	loadTechMap(modFS);
 	loadDemand(modFS);
 	loadPopTypes(modFS);
+}
+
+void V3::EconomyManager::settleLandless(const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const std::map<std::string, Law>& lawsMap,
+	 const Vic3DefinesLoader& defines,
+	 const bool resettle) const
+{
+	Log(LogLevel::Info) << "-> Finding land for the landless.";
+	if (!buildings.contains("building_manor_house"))
+		return; // buildBuildings complains about it.
+	const MarketTracker market(demand.getGoodsMap(), buildings.at("building_manor_house").getPMGroups(), PMGroups, PMs);
+
+	double moved = 0;
+	double landless = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		if (!country || country->getPopCount() <= 0)
+			continue;
+		const auto basicPMs = estimateBasicPMs(*country);
+		const auto womenJobRate = Market::calcAddedWorkingPopFraction(country->getProcessedData().laws, lawsMap);
+		std::vector<std::pair<std::shared_ptr<SubState>, double>> landCapacities;
+		for (const auto& subState: country->getSubStates())
+			landCapacities.emplace_back(subState,
+				 market.calcLandCapacity(*subState,
+					  defines.getWorkingAdultRatioBase(),
+					  womenJobRate,
+					  basicPMs,
+					  PMs,
+					  PMGroups,
+					  popTypeLoader.getPopTypes(),
+					  buildings));
+
+		LandSettler::Settlement settlement;
+		if (resettle)
+			settlement = LandSettler::settle(landCapacities);
+		else
+			settlement.landless = LandSettler::countLandless(landCapacities);
+		country->setLandlessShare(settlement.landless / country->getPopCount());
+		moved += settlement.moved;
+		landless += settlement.landless;
+		if (settlement.moved > 0 || settlement.landless > 0)
+			Log(LogLevel::Debug) << std::fixed << std::setprecision(0) << country->getTag() << " of " << country->getPopCount() << " people resettles "
+										<< settlement.moved << ", " << settlement.landless << " remain landless.";
+	}
+	Log(LogLevel::Info) << std::fixed << std::setprecision(0) << "<> " << moved << " people moved to free land, " << landless << " found none.";
 }
 
 void V3::EconomyManager::establishBureaucracy(const Country& country,

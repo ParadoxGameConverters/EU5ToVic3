@@ -110,6 +110,7 @@ struct ProcessedData
 	std::map<std::string, std::shared_ptr<Sector>> industrySectors;
 	double productionTechPercentile = 0;
 	double perCapitaDev = 0;
+	double landlessShare = 0;	  // share of its people the country has no land for.
 	double treasuryHeadroom = 0; // GBP a week of projected income not yet spoken for by government-funded buildings.
 	double treasuryYears = 0;	  // EU5 gold less loans, in years of EU5 income. Vic3 adds that many years of its own income to the treasury.
 	double prestige = 0;			  // Vic3 prestige inherited from EU5, fading away.
@@ -217,6 +218,7 @@ class Country: commonItems::parser
 	[[nodiscard]] const auto& getIndustryWeight() const { return processedData.industryWeight; }
 	[[nodiscard]] const auto& getCPBudget() const { return processedData.CPBudget; }
 	void setIndustryWeight(const double theIndustryWeight) { processedData.industryWeight = theIndustryWeight; }
+	void setLandlessShare(const double theShare) { processedData.landlessShare = theShare; }
 	void setCPBudget(const int theBudget) { processedData.CPBudget = theBudget; }
 	void setProductionTechPercentile(const double productionScore) { processedData.productionTechPercentile = productionScore; }
 	void setPerCapitaDev(const double pDev) { processedData.perCapitaDev = pDev; }

@@ -451,6 +451,9 @@
     <ClCompile Include="V3WorldTests\PopManagerTests\SubStatePopsTests.cpp">
       <Filter>V3WorldTests\PopManagerTests</Filter>
     </ClCompile>
+    <ClCompile Include="V3WorldTests\PopManagerTests\LandSettlerTests.cpp">
+      <Filter>V3WorldTests\PopManagerTests</Filter>
+    </ClCompile>
     <ClCompile Include="V3WorldTests\PopManagerTests\PopTests\PopTypeTests.cpp">
       <Filter>V3WorldTests\PopManagerTests\PopTests</Filter>
     </ClCompile>

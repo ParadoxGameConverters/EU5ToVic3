@@ -76,6 +76,19 @@ double V3::MarketJobs::createJobs(const std::map<std::string, double>& rgoUnitEm
 	return hireFromWorseJobs(totalPlaced, defaultRatio, womenJobRate, popTypes, subsistenceUnitEmployment, subState);
 }
 
+std::map<std::string, double> V3::MarketJobs::calcSubsistencePeople(const std::map<std::string, double>& subsistenceUnitEmployment,
+	 const double defaultRatio,
+	 const double womenJobRate,
+	 const std::map<std::string, PopType>& popTypes) const
+{
+	std::map<std::string, double> unitEmployment = subsistenceUnitEmployment;
+	for (const auto& [job, amount]: manorHouseRoster) // Peasants create manor house jobs.
+		unitEmployment[job] += amount;
+	for (auto& [job, amount]: unitEmployment) // Track Dependents
+		amount = getWorkersPlusDependents(amount, popTypes.at(job), defaultRatio, womenJobRate);
+	return unitEmployment;
+}
+
 // post: The given subState's job estimate is initialized with the 0 buildings version of local employment.
 // Returns number of subsistence building levels filled.
 double V3::MarketJobs::createSubsistence(const std::map<std::string, double>& subsistenceUnitEmployment,
@@ -85,21 +98,7 @@ double V3::MarketJobs::createSubsistence(const std::map<std::string, double>& su
 	 const std::map<std::string, PopType>& popTypes,
 	 const std::shared_ptr<V3::SubState>& subState)
 {
-	std::map<std::string, double> unitEmployment;
-
-	for (const auto& [job, amount]: subsistenceUnitEmployment)
-	{
-		unitEmployment[job] += amount;
-	}
-	for (const auto& [job, amount]: manorHouseRoster) // Peasants create manor house jobs.
-	{
-		unitEmployment[job] += amount;
-	}
-	for (const auto& [job, amount]: unitEmployment) // Track Dependents
-	{
-		unitEmployment[job] = getWorkersPlusDependents(amount, popTypes.at(job), defaultRatio, womenJobRate);
-	}
-
+	const auto unitEmployment = calcSubsistencePeople(subsistenceUnitEmployment, defaultRatio, womenJobRate, popTypes);
 	double unitEmploymentPop = std::accumulate(unitEmployment.begin(), unitEmployment.end(), 0.0, [](double sum, const auto& pair) {
 		return sum + pair.second;
 	});

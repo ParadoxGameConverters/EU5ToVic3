@@ -22,6 +22,7 @@
 #    weight = 4 # Base weight of the sector
 #    industrial = yes # weight is modified by civlevel and industry score (see configurables/westernization.txt)
 #
+#    landless_bonus = 8 # weight is raised by this much times the share of the country's people its arable land can't employ
 #    own_budget_only = yes # its buildings are never built with what other sectors have left
 #
 #    building_1 # Anytime a state builds building_1, the cost is taken from example_sector budget
@@ -60,8 +61,11 @@ infrastructure = {
 # No military sector. Vic3 1.15 barracks employ nobody themselves: their soldiers come with the combat units of military formations,
 # which we don't convert yet. Barracks would cost us nothing to build and the player a fortune to fill, so we leave them out entirely.
 
+# Peasants buy 5% of their needs on the market, everyone else all of them. People without land to work therefore drain a country's food:
+# in the 1828 save, wherever supply was under half of demand, about 90% starved. Food sectors have a landless_bonus for those countries.
 farming = {
 	weight = 17.5 # This is not a mistake. It's just unfortunate.
+	landless_bonus = 8
 
 	building_rye_farm
 	building_wheat_farm
@@ -73,6 +77,7 @@ farming = {
 
 farming_livestock = {
 	weight = 7.5
+	landless_bonus = 8
 
 	building_livestock_ranch
 }
@@ -90,6 +95,7 @@ extraction = {
 
 fishing = {
 	weight = 4 # Apart from logging camps, or those take it all: they fit every state, wharves only the coast.
+	landless_bonus = 8
 
 	building_fishing_wharf
 }

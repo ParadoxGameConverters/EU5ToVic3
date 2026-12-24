@@ -844,6 +844,9 @@
     <ClCompile Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\SubStatePops.cpp">
       <Filter>Vic3World\PopManager\Pops</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\PopManager\LandSettler.cpp">
+      <Filter>Vic3World\PopManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapping.cpp">
       <Filter>Mappers\ColonialRegionMapper</Filter>
     </ClCompile>
@@ -1635,6 +1638,9 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\Pops\SubStatePops.h">
       <Filter>Vic3World\PopManager\Pops</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\PopManager\LandSettler.h">
+      <Filter>Vic3World\PopManager</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\ColonialRegionMapper\ColonialRegionMapping.h">
       <Filter>Mappers\ColonialRegionMapper</Filter>

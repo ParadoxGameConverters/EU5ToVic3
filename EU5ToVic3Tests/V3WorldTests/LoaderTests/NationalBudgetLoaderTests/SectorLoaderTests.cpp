@@ -42,3 +42,17 @@ TEST(V3World_SectorLoaderTests, SectorLoaderCanLoadSector)
 	EXPECT_DOUBLE_EQ(7.8, sectorBlueprint.calculateWeight(country));
 	EXPECT_THAT(sectorBlueprint.getBuildings(), testing::UnorderedElementsAre("building_barracks", "building_fort"));
 }
+
+TEST(V3World_SectorLoaderTests, LandlessPeopleRaiseWeight)
+{
+	std::stringstream input;
+	input << "weight = 10 landless_bonus = 3 building_wheat_farm";
+	V3::SectorLoader farming;
+	farming.loadSector(input);
+	V3::Country country;
+
+	EXPECT_DOUBLE_EQ(10, farming.calculateWeight(country));
+
+	country.setLandlessShare(0.5);
+	EXPECT_DOUBLE_EQ(25, farming.calculateWeight(country));
+}

@@ -284,6 +284,11 @@ void V3::World::buildEconomy()
 {
 	// Place starting buildings for all centralized countries
 	Log(LogLevel::Progress) << "71 %";
+	// Vanilla population already lives where vanilla land can feed it.
+	economyManager.settleLandless(politicalManager.getCountries(),
+		 politicalManager.getLawsMap(),
+		 definesLoader,
+		 configBlock.population == Configuration::POPULATION::Save);
 	economyManager.loadCentralizedStates(politicalManager.getCountries());
 	Log(LogLevel::Progress) << "72 %";
 	economyManager.assignCountryCPBudgets(politicalManager, configBlock.economy);

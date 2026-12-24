@@ -75,6 +75,11 @@ class EconomyManager
 	void loadCentralizedStates(const std::map<std::string, std::shared_ptr<Country>>& countries);
 	void loadMappersAndConfigs(const commonItems::ModFilesystem& modFS, const std::filesystem::path& filePath = "");
 
+	// Finds people without land to work, and with resettle moves them to where their country has some left.
+	void settleLandless(const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 const std::map<std::string, Law>& lawsMap,
+		 const Vic3DefinesLoader& defines,
+		 bool resettle) const;
 	void assignCountryCPBudgets(const PoliticalManager& politicalManager, Configuration::ECONOMY economyType = Configuration::ECONOMY::CivLevel) const;
 	void assignSubStateCPBudgets(Configuration::ECONOMY economyType = Configuration::ECONOMY::CivLevel) const;
 	void balanceNationalBudgets() const;
