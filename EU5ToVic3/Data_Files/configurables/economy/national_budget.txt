@@ -76,15 +76,20 @@ farming_livestock = {
 }
 
 extraction = {
-	weight = 1
+	weight = 0.3
 
 	building_logging_camp
-	building_fishing_wharf
 
 	multiply = {
 		value = 3
 		vic3_law = law_serfdom
 	}
+}
+
+fishing = {
+	weight = 4 # Apart from logging camps, or those take it all: they fit every state, wharves only the coast.
+
+	building_fishing_wharf
 }
 
 industrial_mining = {
@@ -117,7 +122,7 @@ military_mining = {
 }
 
 plantation = {
-	weight = 25.5
+	weight = 23
 
 	building_coffee_plantation
 	building_cotton_plantation
@@ -127,7 +132,6 @@ plantation = {
 	building_tobacco_plantation
 	building_sugar_plantation
 	building_banana_plantation
-	building_silk_plantation
 
 	multiply = {
 		value = 1.5
@@ -137,6 +141,12 @@ plantation = {
 		value = 2.5
 		is_trade_company = yes
 	}
+}
+
+silk = {
+	weight = 4.1 # Apart from other plantations: EU5 grows silk in far more places than vanilla 1836 does.
+
+	building_silk_plantation
 }
 
 whaling = {
@@ -214,7 +224,7 @@ tooling_industry = {
 scholarly = {
 	industrial = yes
 
-	weight = 2.8
+	weight = 0.7 # Art academies mostly. Universities come from EU5 schools, see schools_per_university in econ_defines.txt.
 
 	building_art_academy
 	building_university

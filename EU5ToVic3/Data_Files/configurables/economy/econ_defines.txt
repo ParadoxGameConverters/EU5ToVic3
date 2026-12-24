@@ -78,7 +78,8 @@ budget_margin = 0.1
 
 ## Universities (EconomyManager::foundUniversities). Founded before anything else, where EU5 kept its schools: universities, madrasas,
 ## confucian schools and the like, see buildings_map.txt. One Vic3 level per this many EU5 school levels in a state.
-schools_per_university = 2
+# 3 turns the 1828 save's schools into 68 levels.
+schools_per_university = 3
 # And no more than this many levels in one state. Vanilla 1836 has 74 levels in 42 states, five at most.
 max_universities_per_state = 3
 

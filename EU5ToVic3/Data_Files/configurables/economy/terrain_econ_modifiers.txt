@@ -118,7 +118,7 @@ plains = {
     building_millet_farm = 0.5
     building_rice_farm = 0.5
     building_dye_plantation = 0.25
-    building_cotton_plantation = 0.2
+    building_cotton_plantation = 0.1
     building_silk_plantation = 0.3
     building_tea_plantation = 0.3
     building_tobacco_plantation = 0.15
@@ -199,5 +199,5 @@ wetland = {
     building_munition_plant = 0.05
     building_dye_plantation = 0.1
     building_silk_plantation = 0.1
-    building_cotton_plantation = 0.1
+    building_cotton_plantation = 0.05
 }
