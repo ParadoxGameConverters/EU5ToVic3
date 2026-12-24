@@ -96,6 +96,21 @@ TEST(Mappers_LawMapperTests, DrawGoesToTheLessProgressiveLaw)
 	EXPECT_EQ("law_serfdom", mapper.grantLawFromGroup("lawgroup_land_reform", *makeCountry("monarchy")));
 }
 
+TEST(Mappers_LawMapperTests, FullDrawGoesByName)
+{
+	std::stringstream rules;
+	rules << "lawgroup_army_model = {\n";
+	rules << "\tlaw_professional_army = { privileges = { noble_serfdom_rights } }\n";
+	rules << "\tlaw_national_militia = { values = { free_subjects } }\n";
+	rules << "}\n";
+	mappers::LawMapper mapper;
+	mapper.loadMappingRules(rules);
+	mapper.loadLawDefinitions({{"law_professional_army", makeLaw("law_professional_army", "lawgroup_army_model", 0)},
+		 {"law_national_militia", makeLaw("law_national_militia", "lawgroup_army_model", 0)}});
+
+	EXPECT_EQ("law_national_militia", mapper.grantLawFromGroup("lawgroup_army_model", *makeCountry("monarchy")));
+}
+
 TEST(Mappers_LawMapperTests, BlockedLawsAreSkipped)
 {
 	// Parliamentary republic gets the votes, but needs democracy, which we don't have, and can't live with autocracy, which we have.
