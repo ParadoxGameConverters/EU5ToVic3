@@ -95,6 +95,9 @@ theocratic_leadership = { # the law every theocracy has
 dop_favor_the_nobles = {
 	ig = ig_landowners
 }
+dop_favor_the_clergy = {
+	ig = ig_devout
+}
 dop_favor_the_clergy_catholic = {
 	ig = ig_devout
 }
@@ -113,15 +116,24 @@ maritime_society = {
 civil_society = {
 	adm = 1
 }
-pietism_society = {
-	ig = ig_devout
+pietism_society = { # Prussian Virtues, leads to humanist
+	ig = ig_intelligentsia
 }
-strict_censorship = {
-	noig = ig_intelligentsia
-	literacy = -2
-}
+# No strict_censorship here: by 1828 nearly everyone has it, so it says nothing about anyone. What they do with the press does.
 no_censorship = {
 	literacy = 1
+}
+free_press = {
+	ig = ig_intelligentsia
+}
+state_press_only = {
+	noig = ig_intelligentsia
+}
+clerical_institutions = {
+	ig = ig_devout
+}
+theocratic_education = {
+	ig = ig_devout
 }
 education_of_the_people = {
 	literacy = 4
@@ -133,6 +145,9 @@ secular_education = {
 forums_of_thought = {
 	literacy = 2
 	adm = 1
+}
+military_rulership_policy = { # generals running a republic
+	ig = ig_armed_forces
 }
 mercenary_army_policy = {
 	ig = ig_armed_forces
