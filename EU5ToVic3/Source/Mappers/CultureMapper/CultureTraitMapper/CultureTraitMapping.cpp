@@ -4,12 +4,12 @@
 
 mappers::CultureTraitMapping::CultureTraitMapping(std::istream& theStream)
 {
-	registerkeys();
+	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
 }
 
-void mappers::CultureTraitMapping::registerkeys()
+void mappers::CultureTraitMapping::registerKeys()
 {
 	registerKeyword("eu5", [this](std::istream& theStream) {
 		cultures.emplace(commonItems::getString(theStream));

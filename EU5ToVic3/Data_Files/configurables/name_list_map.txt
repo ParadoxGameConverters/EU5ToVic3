@@ -12,5 +12,8 @@
 link = { eu5language = gothic_language name_pool = name_list_gothic }
 link = { eu5language = sami_language name_pool = name_list_sami }
 
-# Romani dialects have no names, and hindustani names would be a stretch for Balkan Roma.
+# Romani dialects have no names, and hindustani names would be a stretch. Domari live in Anatolia, Lomari in the Caucasus, and the rest in the
+# Balkans, so they take the names of their neighbors.
+link = { eu5 = domari_culture name_pool = name_list_turkish }
+link = { eu5 = lomari_culture name_pool = name_list_armenian }
 link = { eu5dialect = romani_dialect name_pool = name_list_romanian name_pool = name_list_hungarian }

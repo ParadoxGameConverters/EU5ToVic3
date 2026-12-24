@@ -16,7 +16,7 @@ class ReligionGroupMapping: commonItems::parser
 	[[nodiscard]] const auto& getIcon() const { return icon; }
 
   private:
-	void registerkeys();
+	void registerKeys();
 
 	std::string heritage;
 	std::set<std::string> eu5groups;

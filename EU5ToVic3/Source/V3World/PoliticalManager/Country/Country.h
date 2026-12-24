@@ -303,6 +303,7 @@ class Country: commonItems::parser
   private:
 	[[nodiscard]] static commonItems::Color generateDecentralizedColors(const std::string& tag);
 	void registerKeys();
+	void loadVanillaColor(std::istream& theStream, std::optional<commonItems::Color>& target, const std::string& colorName) const;
 	void registerVanillaTypeKeys();
 
 	void generateDecentralizedLocs(const LocalizationLoader& v3LocLoader, const EU5::EU5LocalizationLoader& eu5LocLoader);

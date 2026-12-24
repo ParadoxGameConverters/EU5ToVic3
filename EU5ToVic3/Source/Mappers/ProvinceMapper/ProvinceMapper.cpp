@@ -63,32 +63,16 @@ void mappers::ProvinceMapper::createMappings()
 
 std::vector<std::string> mappers::ProvinceMapper::getEU5Locations(const std::string& v3Province) const
 {
-	if (const auto eu5Locations = getEU5LocationsPtr(v3Province); eu5Locations)
-		return *eu5Locations;
+	if (const auto& eu5Locations = V3ToEU5LocationMap.find(v3Province); eu5Locations != V3ToEU5LocationMap.end())
+		return eu5Locations->second;
 
 	return {};
 }
 
 std::vector<std::string> mappers::ProvinceMapper::getV3Provinces(const std::string& eu5Location) const
 {
-	if (const auto v3Provinces = getV3ProvincesPtr(eu5Location); v3Provinces)
-		return *v3Provinces;
+	if (const auto& v3Provinces = EU5ToVic3ProvinceMap.find(eu5Location); v3Provinces != EU5ToVic3ProvinceMap.end())
+		return v3Provinces->second;
 
 	return {};
-}
-
-const std::vector<std::string>* mappers::ProvinceMapper::getEU5LocationsPtr(const std::string& v3Province) const
-{
-	if (const auto eu5Locations = V3ToEU5LocationMap.find(v3Province); eu5Locations != V3ToEU5LocationMap.end())
-		return &eu5Locations->second;
-
-	return nullptr;
-}
-
-const std::vector<std::string>* mappers::ProvinceMapper::getV3ProvincesPtr(const std::string& eu5Location) const
-{
-	if (const auto v3Provinces = EU5ToVic3ProvinceMap.find(eu5Location); v3Provinces != EU5ToVic3ProvinceMap.end())
-		return &v3Provinces->second;
-
-	return nullptr;
 }

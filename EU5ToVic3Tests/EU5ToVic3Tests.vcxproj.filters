@@ -142,7 +142,13 @@
     <ClCompile Include="HelperTests\LocKeyRegistryTests.cpp">
       <Filter>HelperTests</Filter>
     </ClCompile>
+    <ClCompile Include="HelperTests\MurmurHashTests.cpp">
+      <Filter>HelperTests</Filter>
+    </ClCompile>
     <ClCompile Include="HelperTests\SortMapTests.cpp">
+      <Filter>HelperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="HelperTests\DefinitionOperationTests.cpp">
       <Filter>HelperTests</Filter>
     </ClCompile>
     <ClCompile Include="..\commonItems\external\googletest\googletest\src\gtest_main.cc" />

@@ -5,7 +5,7 @@
 TEST(Mappers_CultureDefinitionEntryTests, DefaultsDefaultToDefaults)
 {
 	std::stringstream input;
-	const mappers::CultureDefinitionEntry entry(input);
+	const mappers::CultureDefinitionEntry entry(input, "Culture french");
 
 	EXPECT_TRUE(entry.getCultureDef().name.empty());
 	EXPECT_FALSE(entry.getCultureDef().color);
@@ -45,7 +45,7 @@ TEST(Mappers_CultureDefinitionEntryTests, EntryCanBeLoaded)
 	input << "	1 = ethnotest\n";
 	input << "}\n";
 	input << "graphics = graphtest\n";
-	const mappers::CultureDefinitionEntry entry(input);
+	const mappers::CultureDefinitionEntry entry(input, "Culture french");
 
 	EXPECT_TRUE(entry.getCultureDef().name.empty());
 	EXPECT_EQ(commonItems::Color(std::array{1, 2, 3}), *entry.getCultureDef().color);
@@ -64,4 +64,19 @@ TEST(Mappers_CultureDefinitionEntryTests, EntryCanBeLoaded)
 	EXPECT_THAT(entry.getCultureDef().ethnicities, testing::UnorderedElementsAre("ethnotest"));
 	EXPECT_EQ("graphtest", entry.getCultureDef().graphics);
 	EXPECT_TRUE(entry.getCultureDef().nameLocBlock.empty()); // names are loc keys the game has
+}
+
+TEST(Mappers_CultureDefinitionEntryTests, BrokenColorIsReportedAndLeftUnset)
+{
+	std::stringstream input("color = rgb { 255 0 }\nheritage = testheritage\n");
+
+	const std::stringstream log;
+	auto* coutBuffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const mappers::CultureDefinitionEntry entry(input, "Culture french");
+	std::cout.rdbuf(coutBuffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Culture french color is broken: Color has wrong number of components"));
+	EXPECT_FALSE(entry.getCultureDef().color);
+	EXPECT_EQ("testheritage", entry.getCultureDef().heritage);
 }

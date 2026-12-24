@@ -7,12 +7,69 @@
 # There can be as many cultures, dialects, languages and groups as needed. There must be a SINGLE heritage.
 #
 # Mapping Order: The converter first searches for EU5 cultures, then dialects, then languages, and only then culture groups, in the
-# order the culture lists them (most unique first). First match wins. Heritages must exist in Vic3 common/discrimination_traits.
+# order EU5 lists them for that culture. First match wins. Heritages must exist in Vic3 common/discrimination_traits.
 # Most entries mirror what culture_map.txt does with the same language, so a modded culture speaking german looks German in Vic3.
 
 # Generated cultures inside mapped languages
-link = { eu5 = pruthenian heritage = heritage_baltic ethnicity = caucasian graphics = european }
+link = { eu5 = pruthenian heritage = heritage_baltic ethnicity = slavic graphics = european }
 link = { eu5 = sudovian heritage = heritage_baltic ethnicity = caucasian graphics = european }
+
+# Cultures culture_map.txt links to a different Vic3 culture than the rest of their language. Their neocultures take after that one.
+link = { eu5 = ashenika_culture eu5 = awaete_culture eu5 = guayupe_culture eu5 = ikpeng_culture eu5 = kagwahiva_culture eu5 = kambeba_culture eu5 = kawaiwete_culture eu5 = makurap_culture eu5 = matsigenka_culture eu5 = nomatsigenga_culture eu5 = paiter_culture eu5 = panatahuas_culture eu5 = satere_mawe_culture eu5 = yanesha_culture eu5 = yuri_culture eu5 = zoe_culture heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas } # amazonian
+link = { eu5 = hende_culture eu5 = inde_culture eu5 = lepai_nde_culture eu5 = naadahende_culture eu5 = tinde_culture eu5 = toboso_culture eu5 = xumani_culture eu5 = yattinde_culture heritage = heritage_plains_indian ethnicity = native_american graphics = decentralised_americas } # apache
+link = { eu5 = karbi_culture heritage = heritage_assamese ethnicity = indian graphics = south_asian } # assamese
+link = { eu5 = adhari_culture eu5 = qashqai_culture heritage = heritage_anatolian ethnicity = arab graphics = arabic } # azerbaijani
+link = { eu5 = bagheli heritage = heritage_central ethnicity = indian graphics = south_asian } # bageli
+link = { eu5 = brahui_culture eu5 = dehwar_culture heritage = heritage_iranian ethnicity = indian graphics = south_asian } # baluchi
+link = { eu5 = chiyalik_culture heritage = heritage_tatar ethnicity = central_asian graphics = east_asian } # bashkir
+link = { eu5 = hassaniya heritage = heritage_berber ethnicity = african graphics = african } # bidan
+link = { eu5 = bundeli heritage = heritage_central ethnicity = indian graphics = south_asian } # bundeli
+link = { eu5 = balkar_culture eu5 = karachay_culture eu5 = kumyk_culture eu5 = nogai heritage = heritage_north_caucasian ethnicity = north_caucasian graphics = arabic } # caucasian_turk
+link = { eu5 = nsenga heritage = heritage_eastern_bantu ethnicity = african graphics = african } # chewa
+link = { eu5 = chhattisgarhi heritage = heritage_central ethnicity = indian graphics = south_asian } # chhattisgarhi
+link = { eu5 = kaigwu_culture eu5 = kuhtsutuuka_culture eu5 = kusiutta_culture eu5 = penkwitikka_culture eu5 = yapahruka_culture heritage = heritage_plains_indian ethnicity = native_american graphics = decentralised_americas } # comanche
+link = { eu5 = crimean heritage = heritage_tatar ethnicity = central_asian graphics = arabic } # crimean_tatar
+link = { eu5 = bulu_culture eu5 = fang_culture eu5 = fang_gabun heritage = heritage_guinean ethnicity = african graphics = african } # fang
+link = { eu5 = fur_culture eu5 = maba_africa_culture eu5 = masalit_culture eu5 = runga_culture eu5 = tunjur_culture heritage = heritage_darfurian ethnicity = african graphics = african } # fur
+link = { eu5 = ache_culture eu5 = ava_culture eu5 = guarasugwe_culture eu5 = tapiiete_culture heritage = heritage_guarani ethnicity = native_american graphics = decentralised_americas } # guarani
+link = { eu5 = gbari eu5 = nupe heritage = heritage_sahelian ethnicity = african graphics = african } # hausa
+link = { eu5 = hazara_culture heritage = heritage_hazaran ethnicity = central_asian graphics = east_asian } # hazara
+link = { eu5 = hupa_culture eu5 = mattole_culture eu5 = nongatl_culture eu5 = tolowa_culture eu5 = tsnungwe_culture eu5 = tututni_culture heritage = heritage_californian_indian ethnicity = native_american graphics = decentralised_americas } # hokan
+link = { eu5 = jasz_culture heritage = heritage_magyar ethnicity = slavic graphics = balkan } # hungarian
+link = { eu5 = bjarmian eu5 = ingrian eu5 = karelian eu5 = vepsian eu5 = votian heritage = heritage_nordic ethnicity = circumpolar graphics = european } # karelian
+link = { eu5 = chitrali eu5 = nuristani_culture eu5 = pashayi_culture heritage = heritage_kashmiri ethnicity = arab graphics = arabic } # kho
+link = { eu5 = kyrgyz_culture heritage = heritage_kipchak ethnicity = central_asian graphics = east_asian } # kirgiz
+link = { eu5 = curonian heritage = heritage_baltic ethnicity = slavic graphics = european } # latvian
+link = { eu5 = boruca_culture eu5 = botos_culture eu5 = cabecar_culture eu5 = chorotega_culture eu5 = cueva_culture eu5 = guna_culture eu5 = huetar_culture eu5 = maleku_culture eu5 = naso_culture eu5 = ngabe_culture eu5 = pech_culture eu5 = rama_culture eu5 = tolupan_culture heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas } # miskito
+link = { eu5 = alor_culture eu5 = bunak_culture eu5 = fataluku_culture eu5 = makasae_culture heritage = heritage_insulindian ethnicity = asian graphics = east_asian } # moluccan
+link = { eu5 = dine_culture heritage = heritage_southwest_indian ethnicity = native_american graphics = decentralised_americas } # navajo
+link = { eu5 = gurung_culture eu5 = kirati_culture eu5 = limbu_culture eu5 = magar_culture eu5 = newar_culture eu5 = sherpa_culture eu5 = tamang_culture heritage = heritage_himalayan ethnicity = asian graphics = east_asian } # nepali
+link = { eu5 = ewksikni_culture eu5 = koyoongkawi_culture eu5 = modokni_culture eu5 = nimiipuu_culture eu5 = palouse_culture eu5 = sahaptin_culture eu5 = willetpoos_culture eu5 = yakama_culture heritage = heritage_plateau_indian ethnicity = native_american graphics = decentralised_americas } # nez_perce
+link = { eu5 = gumuz_culture heritage = heritage_nilotic ethnicity = african graphics = african } # nilotic
+link = { eu5 = kadu_culture eu5 = nuba eu5 = nyimang_culture heritage = heritage_kordofanian ethnicity = african graphics = african } # nuba
+link = { eu5 = rukwa_culture heritage = heritage_eastern_bantu ethnicity = african graphics = african } # nyamwezi
+link = { eu5 = hohokam_culture heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas } # oodham
+link = { eu5 = timbisha_culture heritage = heritage_great_basin_indian ethnicity = native_american graphics = decentralised_americas } # paiute
+link = { eu5 = ancestral_pueblo_culture heritage = heritage_southwest_indian ethnicity = native_american graphics = decentralised_americas } # pueblo
+link = { eu5 = huancapampa_culture eu5 = palta_culture heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas } # quechua
+link = { eu5 = alsea_culture eu5 = chinook_culture eu5 = coos_culture eu5 = kalapuyan_culture eu5 = molalla_culture eu5 = takelma_culture eu5 = tlingit_culture heritage = heritage_northwest_coast_indian ethnicity = native_american graphics = decentralised_americas } # salish
+link = { eu5 = norn_culture heritage = heritage_british ethnicity = caucasian graphics = european } # scottish
+link = { eu5 = sena_culture heritage = heritage_southern_bantu ethnicity = african graphics = african } # sena
+link = { eu5 = italki eu5 = kalimi eu5 = mizrahi eu5 = mustaarabi eu5 = romanyoti eu5 = teimani heritage = heritage_sephardic ethnicity = caucasian graphics = european } # sephardic
+link = { eu5 = harla_culture heritage = heritage_somali ethnicity = east_african graphics = african } # somali
+link = { eu5 = funj_culture eu5 = sudanese_arab heritage = heritage_afro_arab ethnicity = african graphics = african } # sudanese
+link = { eu5 = szekely_culture heritage = heritage_magyar ethnicity = slavic graphics = european } # szekely
+link = { eu5 = pamiri_culture eu5 = tajik_culture heritage = heritage_iranian ethnicity = central_asian graphics = east_asian } # tajik
+link = { eu5 = kunama_culture heritage = heritage_abyssinian ethnicity = east_african graphics = african } # tigray
+link = { eu5 = tonga heritage = heritage_southern_bantu ethnicity = african graphics = african } # tonga
+link = { eu5 = tuareg heritage = heritage_berber ethnicity = african graphics = african } # tuareg
+link = { eu5 = turkoman_culture heritage = heritage_anatolian ethnicity = arab graphics = arabic } # turkish
+link = { eu5 = besermyan heritage = heritage_volga_uralic ethnicity = central_asian graphics = east_asian } # udmurt
+link = { eu5 = salar_culture eu5 = uyghur_culture heritage = heritage_uighur ethnicity = central_asian graphics = east_asian } # uighur
+link = { eu5 = uzbek_culture eu5 = yerle_qaliq_culture heritage = heritage_uzbek ethnicity = central_asian graphics = east_asian } # uzbek
+link = { eu5 = walloon heritage = heritage_netherlandish ethnicity = caucasian graphics = european } # wallonian
+link = { eu5 = cornish heritage = heritage_british ethnicity = caucasian graphics = european } # welsh
+link = { eu5 = sakha_culture heritage = heritage_siberian ethnicity = circumpolar graphics = east_asian } # yakut
 
 # Dialects
 link = { eu5dialect = achenese_dialect heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
@@ -48,14 +105,11 @@ link = { eu5dialect = english_dialect heritage = heritage_british ethnicity = ca
 link = { eu5dialect = estonian_dialect heritage = heritage_baltic ethnicity = slavic graphics = european }
 link = { eu5dialect = finnish_dialect heritage = heritage_nordic ethnicity = caucasian graphics = european }
 link = { eu5dialect = francique_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french }
-link = { eu5dialect = french_language heritage = heritage_gallic ethnicity = caucasian graphics = french }
 link = { eu5dialect = galician_dialect heritage = heritage_iberian ethnicity = caucasian graphics = european }
 link = { eu5dialect = gascon_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french }
-link = { eu5dialect = greek_language heritage = heritage_greek ethnicity = slavic graphics = balkan }
 link = { eu5dialect = hiberno_english_dialect heritage = heritage_british ethnicity = caucasian graphics = european }
 link = { eu5dialect = highland_cushitic_dialect heritage = heritage_abyssinian ethnicity = east_african graphics = african }
 link = { eu5dialect = hiligaynon_dialect heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
-link = { eu5dialect = hindustani_language heritage = heritage_gangetic ethnicity = indian graphics = south_asian }
 link = { eu5dialect = iban_dialect heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5dialect = icelandic_dialect heritage = heritage_nordic ethnicity = caucasian graphics = european }
 link = { eu5dialect = iraqi_dialect heritage = heritage_arab ethnicity = arab graphics = arabic }
@@ -274,6 +328,7 @@ link = { eu5language = evenk_language heritage = heritage_siberian ethnicity = c
 link = { eu5language = fas_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = finnish_language heritage = heritage_nordic ethnicity = caucasian graphics = european }
 link = { eu5language = formosan_language heritage = heritage_formosan ethnicity = polynesian graphics = polynesian }
+link = { eu5language = french_language heritage = heritage_gallic ethnicity = caucasian graphics = french }
 link = { eu5language = frisian_language heritage = heritage_netherlandish ethnicity = caucasian graphics = european }
 link = { eu5language = futuna_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = fwai_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
@@ -291,6 +346,7 @@ link = { eu5language = gogodala_language heritage = heritage_melanesian ethnicit
 link = { eu5language = gondi_language heritage = heritage_central ethnicity = indian graphics = south_asian }
 link = { eu5language = gorontalo_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5language = gothic_language heritage = heritage_germanic ethnicity = caucasian graphics = european }
+link = { eu5language = greek_language heritage = heritage_greek ethnicity = slavic graphics = balkan }
 link = { eu5language = guahibo_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = guhu_oro_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = gujarati_language heritage = heritage_gujarati ethnicity = indian graphics = south_asian }
@@ -304,6 +360,7 @@ link = { eu5language = haudenosaunee_language heritage = heritage_eastern_woodla
 link = { eu5language = hausa_language heritage = heritage_sahelian ethnicity = african graphics = african }
 link = { eu5language = hebrew_language heritage = heritage_arab ethnicity = arab graphics = arabic }
 link = { eu5language = henia_kamiare_language heritage = heritage_patagonian ethnicity = native_american graphics = decentralised_americas }
+link = { eu5language = hindustani_language heritage = heritage_gangetic ethnicity = indian graphics = south_asian }
 link = { eu5language = hinonoeitiit_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = hlai_language heritage = heritage_tai ethnicity = asian graphics = east_asian }
 link = { eu5language = hmong_language heritage = heritage_miao ethnicity = asian graphics = east_asian }
@@ -492,7 +549,7 @@ link = { eu5language = panzaleo_language heritage = heritage_andean ethnicity = 
 link = { eu5language = paumotu_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = pemon_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = penutian_language heritage = heritage_californian_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = permic_language heritage = heritage_siberian ethnicity = circumpolar graphics = decentralised_americas }
+link = { eu5language = permic_language heritage = heritage_volga_uralic ethnicity = central_asian graphics = east_asian }
 link = { eu5language = persian_language heritage = heritage_iranian ethnicity = arab graphics = arabic }
 link = { eu5language = pijao_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = ping_language heritage = heritage_han ethnicity = asian_east graphics = east_asian }
@@ -716,6 +773,7 @@ link = { eu5group = finnic_group heritage = heritage_nordic ethnicity = circumpo
 link = { eu5group = french_group heritage = heritage_gallic ethnicity = caucasian graphics = french }
 link = { eu5group = german_group heritage = heritage_germanic ethnicity = caucasian graphics = european }
 link = { eu5group = great_lakes_kingdoms_group heritage = heritage_eastern_bantu ethnicity = african graphics = african }
+link = { eu5group = greek_group heritage = heritage_greek ethnicity = slavic graphics = balkan }
 link = { eu5group = guahibo_group heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5group = haida_group heritage = heritage_northwest_coast_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5group = haudenosaunee_group heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }

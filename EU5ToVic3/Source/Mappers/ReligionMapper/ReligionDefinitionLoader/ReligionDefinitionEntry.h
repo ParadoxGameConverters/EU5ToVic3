@@ -8,7 +8,7 @@ namespace mappers
 class ReligionDefinitionEntry: commonItems::parser
 {
   public:
-	explicit ReligionDefinitionEntry(std::istream& theStream);
+	ReligionDefinitionEntry(std::istream& theStream, const std::string& description); // "Religion catholic", for warnings
 
 	using commonItems::parser::foundScalar; // Did a mod give a lone value (religion = none) where the block should be?
 	using commonItems::parser::getScalar;
@@ -16,7 +16,7 @@ class ReligionDefinitionEntry: commonItems::parser
 	[[nodiscard]] const auto& getReligionDef() const { return religionDef; }
 
   private:
-	void registerkeys();
+	void registerKeys(const std::string& description);
 
 	ReligionDef religionDef;
 };

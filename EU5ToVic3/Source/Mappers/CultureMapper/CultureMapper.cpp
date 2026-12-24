@@ -6,6 +6,7 @@
 #include "CultureDefinitionLoader/CultureDefinitionLoader.h"
 #include "CultureLoader/CultureLoader.h"
 #include "CultureTraitMapper/CultureTraitMapper.h"
+#include "Helpers/MurmurHash.h"
 #include "Loaders/SuperRegionLoader/V3SuperRegion.h"
 #include "LocalizationLoader/EU5LocalizationLoader.h"
 #include "Log.h"
@@ -18,7 +19,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
-#include <numeric>
+#include <cmath>
 #include <ranges>
 #include <sstream>
 
@@ -153,12 +154,12 @@ bool mappers::CultureMapper::copyEU5Names(mappers::CultureDef& cultureDef,
 	const auto& languageParser = cultureLoader.getLanguages().at(*language);
 
 	const auto& dialect = cultureLoader.getDialect(eu5CultureName);
-	const auto& dialectParser = findDialectParser(languageParser, dialect);
+	const auto dialectParser = findDialectParser(languageParser, dialect);
 
-	const auto& maleNames = dialectFirst(dialectParser.getMaleNames(), languageParser.getMaleNames());
-	const auto& femaleNames = dialectFirst(dialectParser.getFemaleNames(), languageParser.getFemaleNames());
-	const auto& dynastyNames = dialectFirst(dialectParser.getDynastyNames(), languageParser.getDynastyNames());
-	const auto& lowbornNames = dialectFirst(dialectParser.getLowbornNames(), languageParser.getLowbornNames());
+	const auto maleNames = dialectFirst(dialectParser.getMaleNames(), languageParser.getMaleNames());
+	const auto femaleNames = dialectFirst(dialectParser.getFemaleNames(), languageParser.getFemaleNames());
+	const auto dynastyNames = dialectFirst(dialectParser.getDynastyNames(), languageParser.getDynastyNames());
+	const auto lowbornNames = dialectFirst(dialectParser.getLowbornNames(), languageParser.getLowbornNames());
 
 	const std::vector<std::string> qualifiers{eu5CultureName, dialect.value_or(""), *language};
 
@@ -177,7 +178,7 @@ bool mappers::CultureMapper::copyEU5Names(mappers::CultureDef& cultureDef,
 	return !cultureDef.maleCommonFirstNames.empty() || !cultureDef.femaleCommonFirstNames.empty();
 }
 
-const EU5::LanguageParser& mappers::CultureMapper::findDialectParser(const EU5::LanguageParser& languageParser, const std::optional<std::string>& dialect)
+EU5::LanguageParser mappers::CultureMapper::findDialectParser(const EU5::LanguageParser& languageParser, const std::optional<std::string>& dialect)
 {
 	// A culture without a (known) dialect speaks the language itself.
 	if (!dialect)
@@ -188,8 +189,7 @@ const EU5::LanguageParser& mappers::CultureMapper::findDialectParser(const EU5::
 	return *dialectItr->second;
 }
 
-const std::vector<std::string>& mappers::CultureMapper::dialectFirst(const std::vector<std::string>& dialectNames,
-	 const std::vector<std::string>& languageNames)
+std::vector<std::string> mappers::CultureMapper::dialectFirst(const std::vector<std::string>& dialectNames, const std::vector<std::string>& languageNames)
 {
 	return dialectNames.empty() ? languageNames : dialectNames;
 }
@@ -226,24 +226,14 @@ void mappers::CultureMapper::importLocalizationForNeoCulture(mappers::CultureDef
 	}
 }
 
-commonItems::Color mappers::CultureMapper::generateCultureColors(const std::string& cultureName, const std::string& saltName)
+commonItems::Color mappers::CultureMapper::generateCultureColor(const std::string& cultureName)
 {
-	const auto salt = std::accumulate(saltName.begin(), saltName.end(), 0, [](int sum, const char letter) {
-		return sum + static_cast<int>(static_cast<unsigned char>(letter));
-	});
-
-	if (cultureName.size() < 3)
-		return commonItems::Color{std::array{200, 164, 213}};		  // I just like these numbers.
-	int r = (static_cast<int>(cultureName[0]) * 29 + salt) % 256; // should be random enough.
-	int g = (static_cast<int>(cultureName[1]) * 17 + salt) % 256;
-	int b = (static_cast<int>(cultureName[2]) * 23 + salt) % 256;
-	if (r < 50) // make them brighter.
-		r += 50;
-	if (g < 50)
-		g += 50;
-	if (b < 50)
-		b += 50;
-	return commonItems::Color{std::array{r, g, b}};
+	// The same name always gets the same color. Nothing goes under 50, so they aren't too dark.
+	const auto hash = helpers::murmurHash(cultureName);
+	const auto channel = [hash](const unsigned int shift) {
+		return static_cast<int>(50 + ((hash >> shift) & 0xFFU) % 206);
+	};
+	return commonItems::Color{std::array{channel(0), channel(8), channel(16)}};
 }
 
 void mappers::CultureMapper::loadMappingRules(std::istream& theStream)
@@ -511,7 +501,8 @@ std::string mappers::CultureMapper::getNeoCultureMatch(const std::string& eu5cul
 		return colonyNeoCultureTargets.at(*colony).at(eu5culture);
 	}
 
-	// One neoculture per colony and culture group. The first culture in sets the tone: its names, heritage and traditions.
+	// One neoculture per colony and culture group. Its names, traits and color come from a parent culture. That's the first culture in,
+	// until pickNeoCultureParents finds out who is the most numerous.
 	const auto& group = getClosestCultureGroup(eu5culture);
 	auto generated = "neo-" + *colony + "-" + group;
 
@@ -521,6 +512,41 @@ std::string mappers::CultureMapper::getNeoCultureMatch(const std::string& eu5cul
 	usedCultures.emplace(generated);
 	recordCultureMapping(eu5culture, generated);
 	return generated;
+}
+
+void mappers::CultureMapper::countNeoCulturePeople(const std::string& eu5Culture, const std::string& v3Culture, const double size)
+{
+	if (neoCultureParents.contains(v3Culture))
+		neoCulturePeople[v3Culture][eu5Culture] += size;
+}
+
+void mappers::CultureMapper::pickNeoCultureParents()
+{
+	for (auto& [neoCulture, groupAndParent]: neoCultureParents)
+	{
+		auto& parent = groupAndParent.second;
+		const auto& peopleItr = neoCulturePeople.find(neoCulture);
+		if (peopleItr == neoCulturePeople.end()) // nobody lives there, only a country or a character asked for it.
+			continue;
+
+		// On a tie, the first culture in remains the parent.
+		const auto& people = peopleItr->second;
+		const auto firstIn = parent;
+		auto most = people.contains(firstIn) ? people.at(firstIn) : 0.0;
+		auto total = 0.0;
+		for (const auto& [eu5Culture, size]: people)
+		{
+			total += size;
+			if (size > most)
+			{
+				parent = eu5Culture;
+				most = size;
+			}
+		}
+		if (total > 0)
+			Log(LogLevel::Debug) << "Neoculture " << neoCulture << " takes after " << parent << ", " << std::lround(most / total * 100)
+										<< "% of its people. First in: " << firstIn << ".";
+	}
 }
 
 void mappers::CultureMapper::expandCulturalMappings(const V3::ClayManager& clayManager,
@@ -573,6 +599,8 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 	CultureTraitMapper cultureTraitMapper;
 	cultureTraitMapper.loadMappingRules(cultureHeritagesPath, cultureLanguagesPath, cultureTraditionsPath);
 
+	pickNeoCultureParents();
+
 	// shove existing vanilla defs into the bin.
 	const auto& defCount = v3CultureDefinitions.size();
 	DefinitionGaps gaps;
@@ -603,9 +631,65 @@ void mappers::CultureMapper::generateCultureDefinitions(const std::filesystem::p
 		v3CultureDefinitions.emplace(eu5CultureName, newDef);
 	}
 
+	borrowMissingLastNames(clayManager, cultureLoader, religionLoader, gaps);
 	claimNameKeys();
 	Log(LogLevel::Info) << "-> Generated " << v3CultureDefinitions.size() - defCount << " culture definitions.";
 	reportDefinitionGaps(gaps);
+}
+
+void mappers::CultureMapper::borrowMissingLastNames(const V3::ClayManager& clayManager,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader,
+	 DefinitionGaps& gaps)
+{
+	auto borrowed = 0;
+	for (auto& [cultureName, definition]: v3CultureDefinitions)
+	{
+		// Cultures already in the game aren't ours to change.
+		if (definition.skipExport || !definition.commonLastNames.empty() || !definition.nobleLastNames.empty())
+			continue;
+
+		const auto relativeName = findRelatedGameCulture(cultureName, clayManager, cultureLoader, religionLoader);
+		if (!relativeName)
+		{
+			Log(LogLevel::Debug) << "Culture " << cultureName << " has no last names in EU5, and no related Vic3 culture to borrow them from.";
+			++gaps.surnameless;
+			const auto& firstNames = definition.maleCommonFirstNames.empty() ? definition.femaleCommonFirstNames : definition.maleCommonFirstNames;
+			definition.commonLastNames = firstNames;
+			definition.nobleLastNames = firstNames;
+			continue;
+		}
+		const auto& relative = v3CultureDefinitions.at(*relativeName);
+		definition.commonLastNames = relative.commonLastNames;
+		definition.nobleLastNames = relative.nobleLastNames;
+		Log(LogLevel::Debug) << "Culture " << cultureName << " has no last names in EU5. Borrowing them from " << *relativeName << ".";
+		++borrowed;
+	}
+	if (borrowed > 0)
+		Log(LogLevel::Info) << "<> " << borrowed << " cultures borrowed last names from related Vic3 cultures.";
+}
+
+std::optional<std::string> mappers::CultureMapper::findRelatedGameCulture(const std::string& v3CultureName,
+	 const V3::ClayManager& clayManager,
+	 const EU5::CultureLoader& cultureLoader,
+	 const EU5::ReligionLoader& religionLoader) const
+{
+	// Neocultures go by the EU5 culture they came from. Other generated cultures kept their EU5 names.
+	const auto& parentsItr = neoCultureParents.find(v3CultureName);
+	const auto& eu5CultureName = parentsItr == neoCultureParents.end() ? v3CultureName : parentsItr->second.second;
+
+	for (const auto& rule: cultureMapRules)
+	{
+		const auto& match = rule.cultureNonRegionalNonReligiousMatch(clayManager, cultureLoader, religionLoader, eu5CultureName, "", "", "");
+		if (!match)
+			continue;
+		const auto& definitionItr = v3CultureDefinitions.find(*match);
+		if (definitionItr == v3CultureDefinitions.end() || !definitionItr->second.skipExport)
+			continue;
+		if (!definitionItr->second.commonLastNames.empty() || !definitionItr->second.nobleLastNames.empty())
+			return *match;
+	}
+	return std::nullopt;
 }
 
 void mappers::CultureMapper::claimNameKeys()
@@ -668,9 +752,10 @@ std::optional<mappers::CultureDef> mappers::CultureMapper::generateNeoCultureDef
 					colonyNeoCultures.emplace(neoCulture);
 			}
 
-	auto newDef =
-		 generateCultureDefinition(actualEU5CultureName, cultureTraitMapper, nameListMapper, nameListLoader, cultureLoader, eu5Locs, gaps, neoCultureName);
+	auto newDef = generateCultureDefinition(actualEU5CultureName, cultureTraitMapper, nameListMapper, nameListLoader, cultureLoader, eu5Locs, gaps);
 	newDef.name = neoCultureName;
+	// With its parent's color, americans would look exactly like the english.
+	newDef.color = generateCultureColor(neoCultureName);
 	// The people are named after their group, South Slavic, not after whoever happened to arrive first.
 	if (const auto& groupLocs = eu5Locs.getTextInEachLanguage(cultureGroup); groupLocs)
 		for (const auto& [language, text]: *groupLocs)
@@ -691,6 +776,8 @@ void mappers::CultureMapper::reportDefinitionGaps(const DefinitionGaps& gaps) co
 		Log(LogLevel::Warning) << gaps.brokenNamePools << " namepools named in name_list_map.txt don't exist. Their cultures use EU5 names.";
 	if (gaps.nameless > 0)
 		Log(LogLevel::Warning) << gaps.nameless << " EU5 cultures have no names, in EU5 or in name_list_map.txt. Their people are nameless.";
+	if (gaps.surnameless > 0)
+		Log(LogLevel::Warning) << gaps.surnameless << " cultures have no last names, in EU5 or in a related Vic3 culture. First names stand in for them.";
 	if (gaps.unlocalized > 0)
 		Log(LogLevel::Warning) << gaps.unlocalized << " EU5 cultures have no localization in EU5.";
 
@@ -771,13 +858,12 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 	 const NameListLoader& nameListLoader,
 	 const EU5::CultureLoader& cultureLoader,
 	 const EU5::EU5LocalizationLoader& eu5Locs,
-	 DefinitionGaps& gaps,
-	 const std::string& seedName)
+	 DefinitionGaps& gaps)
 {
 	CultureDef newDef;
 	newDef.name = eu5CultureName;
 
-	// Who are we? EU5 cultures know their groups (several, most unique first), and their language or dialect.
+	// The mappers look for the culture by its name, dialect, language and groups. It can be in several groups, or in none.
 	const auto& groups = cultureLoader.getCultureGroups(eu5CultureName).value_or(std::vector<std::string>{});
 	const auto& language = cultureLoader.getLanguage(eu5CultureName).value_or("");
 	const auto& dialect = cultureLoader.getDialect(eu5CultureName).value_or("");
@@ -819,7 +905,7 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 	else
 		newDef.locBlock = *locMatch;
 
-	newDef.color = pickCultureColor(eu5CultureName, cultureLoader, seedName);
+	newDef.color = pickCultureColor(eu5CultureName, cultureLoader);
 	return newDef;
 }
 
@@ -865,16 +951,11 @@ bool mappers::CultureMapper::copyNameListNames(CultureDef& newDef,
 	return namesFound;
 }
 
-commonItems::Color mappers::CultureMapper::pickCultureColor(const std::string& eu5CultureName,
-	 const EU5::CultureLoader& cultureLoader,
-	 const std::string& seedName)
+commonItems::Color mappers::CultureMapper::pickCultureColor(const std::string& eu5CultureName, const EU5::CultureLoader& cultureLoader)
 {
-	// Neocultures need their own, or the americans would look exactly like the english.
-	if (!seedName.empty())
-		return generateCultureColors(eu5CultureName, seedName);
 	if (const auto& eu5Color = cultureLoader.getColor(eu5CultureName); eu5Color)
 		return *eu5Color;
-	return generateCultureColors(eu5CultureName, eu5CultureName);
+	return generateCultureColor(eu5CultureName);
 }
 
 bool mappers::CultureMapper::isCultureInHeritageGroup(const std::string& culture, const std::string& heritageGroup) const

@@ -2,6 +2,7 @@
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include <algorithm>
 
 void mappers::NameListMapper::loadMappingRules(const std::filesystem::path& filePath)
 {
@@ -34,26 +35,34 @@ std::optional<mappers::NameListMapping> mappers::NameListMapper::getNamesForCult
 	 const std::string& eu5Language,
 	 const std::string& eu5Dialect) const
 {
-	// From the most specific to the least, as with culture traits.
-	if (const auto& match = findListing(eu5Culture, &NameListMapping::getCultures); match)
+	const auto findFirst = [this](const auto& fits) -> std::optional<NameListMapping> {
+		if (const auto& mappingItr = std::ranges::find_if(mappings, fits); mappingItr != mappings.end())
+			return *mappingItr;
+		return std::nullopt;
+	};
+
+	// Look for the culture by name, then by its dialect, then by its language, and finally by its culture groups, in the order the
+	// culture lists them. The first link found is the one we use.
+	if (const auto& match = findFirst([&eu5Culture](const auto& mapping) {
+			 return mapping.getCultures().contains(eu5Culture);
+		 });
+		 match)
 		return match;
-	if (const auto& match = findListing(eu5Dialect, &NameListMapping::getDialects); match)
+	if (const auto& match = findFirst([&eu5Dialect](const auto& mapping) {
+			 return mapping.getDialects().contains(eu5Dialect);
+		 });
+		 match)
 		return match;
-	if (const auto& match = findListing(eu5Language, &NameListMapping::getLanguages); match)
+	if (const auto& match = findFirst([&eu5Language](const auto& mapping) {
+			 return mapping.getLanguages().contains(eu5Language);
+		 });
+		 match)
 		return match;
 	for (const auto& group: eu5CultureGroups)
-		if (const auto& match = findListing(group, &NameListMapping::getCultureGroups); match)
+		if (const auto& match = findFirst([&group](const auto& mapping) {
+				 return mapping.getCultureGroups().contains(group);
+			 });
+			 match)
 			return match;
-	return std::nullopt;
-}
-
-std::optional<mappers::NameListMapping> mappers::NameListMapper::findListing(const std::string& key, const Listing& listing) const
-{
-	// The first mapping whose listing (cultures, dialects...) holds the key. An empty key matches nothing.
-	if (key.empty())
-		return std::nullopt;
-	for (const auto& mapping: mappings)
-		if ((mapping.*listing)().contains(key))
-			return mapping;
 	return std::nullopt;
 }

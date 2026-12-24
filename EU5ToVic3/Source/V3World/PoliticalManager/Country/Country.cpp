@@ -42,6 +42,10 @@ constexpr double FULLY_WESTERNIZED_TECH_DEFICIT = 0.20;
 constexpr double UNWESTERNIZED_TECH_DEFICIT = 0.50;
 // Missing every institution the leader has costs half of the civLevel.
 constexpr double INSTITUTION_DEFICIT_WEIGHT = 50.0;
+// Literacy scores in westernization.txt: 5 leaves EU5's literacy alone. Each point below takes 20% of it, each point above adds 10%.
+constexpr int NEUTRAL_LITERACY_SCORE = 5;
+constexpr double LITERACY_PENALTY_PER_POINT = 0.2;
+constexpr double LITERACY_BONUS_PER_POINT = 0.1;
 
 // Every country gets this much bureaucracy for free (base_values in 00_code_static_modifiers.txt). Administration covers the rest.
 constexpr double FREE_BUREAUCRACY = 100.0;
@@ -92,18 +96,18 @@ std::vector<std::shared_ptr<V3::SubState>> V3::Country::topPercentileStatesByPop
 		return incorporatedStates;
 
 	// Ranks this country's substates by population then returns the top x% of them by population, the largest state will always be returned.
-	auto sortedSubStates = incorporatedStates;
-
 	// descending order
 	auto popComparison = [](const std::shared_ptr<SubState>& lhs, const std::shared_ptr<SubState>& rhs) {
 		return lhs->getSubStatePops().getPopCount() > rhs->getSubStatePops().getPopCount();
 	};
 
-	std::sort(sortedSubStates.begin(), sortedSubStates.end(), popComparison);
+	std::sort(incorporatedStates.begin(), incorporatedStates.end(), popComparison);
 
-	const int numTopSubStates = std::max(static_cast<int>(static_cast<double>(sortedSubStates.size()) * percentile), 1);
+	const int numTopSubStates = std::max(static_cast<int>(static_cast<double>(incorporatedStates.size()) * percentile), 1);
 
-	return std::vector<std::shared_ptr<SubState>>{sortedSubStates.begin(), sortedSubStates.begin() + numTopSubStates};
+	incorporatedStates.resize(numTopSubStates);
+
+	return incorporatedStates;
 }
 
 int V3::Country::getTechInfraCap(const std::map<std::string, Tech>& techMap) const
@@ -208,6 +212,18 @@ int V3::Country::getGovBuildingMax(const std::string& building, const std::map<s
 	return tech + laws;
 }
 
+void V3::Country::loadVanillaColor(std::istream& theStream, std::optional<commonItems::Color>& target, const std::string& colorName) const
+{
+	try
+	{
+		target = laFabricaDeColor.getColor(theStream);
+	}
+	catch (const std::exception& e)
+	{
+		Log(LogLevel::Warning) << "Country " << tag << " " << colorName << " is broken: " << e.what();
+	}
+}
+
 void V3::Country::registerKeys()
 {
 	registerKeyword("dynamic_country_definition", [this](std::istream& theStream) {
@@ -231,16 +247,16 @@ void V3::Country::registerKeys()
 		vanillaData->capitalStateName = commonItems::getString(theStream);
 	});
 	registerKeyword("color", [this](std::istream& theStream) {
-		vanillaData->color = laFabricaDeColor.getColor(theStream);
+		loadVanillaColor(theStream, vanillaData->color, "color");
 	});
 	registerKeyword("primary_unit_color", [this](std::istream& theStream) {
-		vanillaData->primaryUnitColor = laFabricaDeColor.getColor(theStream);
+		loadVanillaColor(theStream, vanillaData->primaryUnitColor, "primary unit color");
 	});
 	registerKeyword("secondary_unit_color", [this](std::istream& theStream) {
-		vanillaData->secondaryUnitColor = laFabricaDeColor.getColor(theStream);
+		loadVanillaColor(theStream, vanillaData->secondaryUnitColor, "secondary unit color");
 	});
 	registerKeyword("tertiary_unit_color", [this](std::istream& theStream) {
-		vanillaData->tertiaryUnitColor = laFabricaDeColor.getColor(theStream);
+		loadVanillaColor(theStream, vanillaData->tertiaryUnitColor, "tertiary unit color");
 	});
 	registerKeyword("is_named_from_capital", [this](const std::string& unused, std::istream& theStream) {
 		commonItems::ignoreItem(unused, theStream);
@@ -1058,8 +1074,10 @@ void V3::Country::determineCountryType()
 		// Only tribes go decentralized, and so does whatever has no government (modded, broken). A monarchy, republic, theocracy or horde
 		// with poor tech is still a state, and Vic3 has those as unrecognized (Kazakh hordes, Bukhara). A Kongo protestant monarchy holding
 		// Venice would come out a chiefdom.
+		// Landless tribes only enter the game if someone releases them, and then they are countries. Of vanilla's 394 releasables one is
+		// decentralized.
 		const auto& government = sourceCountry->getGovernmentType();
-		if (processedData.civLevel <= 20 && (government.empty() || government == "tribe"))
+		if (processedData.civLevel <= 20 && !subStates.empty() && (government.empty() || government == "tribe"))
 		{
 			processedData.type = "decentralized";
 			setDecentralizedEffects();
@@ -1085,7 +1103,7 @@ void V3::Country::calculateWesternization(const double topTech,
 	if (topInstitutions > 0)
 		processedData.civLevel -= (topInstitutions - static_cast<double>(sourceCountry->getInstitutions().size())) / topInstitutions * INSTITUTION_DEFICIT_WEIGHT;
 
-	// If we're eurocentric, we're *ignoring* tech deficits and artificially deflating whatever score was achieved earlier for non-western countries.
+	// If we're eurocentric, western cultures are westernized whatever their tech, and for everyone else the culture's score is a ceiling.
 	if (eurocentrism == Configuration::EUROCENTRISM::EuroCentric)
 	{
 		if (processedData.cultures.empty())
@@ -1094,17 +1112,9 @@ void V3::Country::calculateWesternization(const double topTech,
 		{
 			const auto eurociv = cultureMapper.getWesternizationScoreForCulture(*processedData.cultures.begin());
 			if (eurociv == 10)
-			{
 				processedData.civLevel = 100;
-			}
 			else
-			{
-				// Try to preserve eu5 centralized countries that suffer from *shit* tech.
-				if (processedData.civLevel >= 20)
-					processedData.civLevel = std::min(processedData.civLevel, eurociv * 10.0);
-				else
-					processedData.civLevel = std::max(processedData.civLevel, eurociv * 10.0);
-			}
+				processedData.civLevel = std::min(processedData.civLevel, eurociv * 10.0);
 			processedData.industryFactor = cultureMapper.getIndustryScoreForCulture(*processedData.cultures.begin()) / 5.0; // ranges 0.0-2.0
 		}
 	}
@@ -1129,7 +1139,10 @@ void V3::Country::adjustLiteracy(const mappers::CultureMapper& cultureMapper, co
 	// EU5's literacy is that of its date and its people already, so it needs no cap by date or civLevel. All we do is the eurocentric
 	// cultural mod.
 	if (eurocentrism == Configuration::EUROCENTRISM::EuroCentric && !processedData.cultures.empty())
-		processedData.literacy *= 1 + (static_cast<double>(cultureMapper.getLiteracyScoreForCulture(*processedData.cultures.begin())) - 5.0) * 10.0 / 100.0;
+	{
+		const auto points = cultureMapper.getLiteracyScoreForCulture(*processedData.cultures.begin()) - NEUTRAL_LITERACY_SCORE;
+		processedData.literacy *= 1 + points * (points < 0 ? LITERACY_PENALTY_PER_POINT : LITERACY_BONUS_PER_POINT);
+	}
 	processedData.literacy = std::clamp(processedData.literacy, 0.0, 1.0);
 }
 

@@ -284,21 +284,21 @@ void V3::ClayManager::generateChunks(const mappers::ProvinceMapper& provinceMapp
 		if (processedEU5Locations.contains(locationName))
 			continue; // We already grabbed this location earlier in some other mapping. Skip.
 
-		const auto* v3provinceIDs = provinceMapper.getV3ProvincesPtr(locationName);
-		if (!v3provinceIDs || v3provinceIDs->empty())
+		const auto v3provinceIDs = provinceMapper.getV3Provinces(locationName);
+		if (v3provinceIDs.empty())
 			continue; // This location is mapped into nothing. Skip.
 
-		const auto* eu5LocationNames = provinceMapper.getEU5LocationsPtr(v3provinceIDs->front());
-		if (!eu5LocationNames || eu5LocationNames->empty())
+		const auto eu5LocationNames = provinceMapper.getEU5Locations(v3provinceIDs.front());
+		if (eu5LocationNames.empty())
 			continue;
 		auto chunk = std::make_shared<Chunk>();
 
-		addChunkSourceLocations(*chunk, *eu5LocationNames, provinceManager, processedEU5Locations);
+		addChunkSourceLocations(*chunk, eu5LocationNames, provinceManager, processedEU5Locations);
 		// If no viable sources survive, bail on this chunk.
 		if (chunk->getSourceProvinceData().empty())
 			continue;
 
-		addChunkProvinces(*chunk, *v3provinceIDs, processedV3IDs);
+		addChunkProvinces(*chunk, v3provinceIDs, processedV3IDs);
 		// If we don't have a single target province, bail on this chunk.
 		if (chunk->getProvinces().empty())
 			continue;

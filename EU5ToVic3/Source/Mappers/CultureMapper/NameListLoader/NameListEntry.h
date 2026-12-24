@@ -14,7 +14,7 @@ class NameListEntry: commonItems::parser
 	[[nodiscard]] const auto& getFemaleNames() const { return femaleNames; }
 
   private:
-	void registerkeys();
+	void registerKeys();
 
 	std::set<std::string> dynastyNames;
 	std::set<std::string> maleNames;

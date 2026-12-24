@@ -522,7 +522,7 @@ TEST(Mappers_CultureMapperTests, cultureDefsCanBeGenerated)
 	const auto& def2 = culMapper.getV3CultureDefinitions().at("unmapped_culture");
 	EXPECT_EQ("unmapped_culture", def2.name);
 	ASSERT_TRUE(def2.color);
-	EXPECT_EQ("= rgb { 254 61 136 }", (*def2.color).outputRgb()); // generated from the name
+	EXPECT_EQ("= rgb { 91 251 103 }", (*def2.color).outputRgb()); // generated from the name
 	EXPECT_FALSE(def2.heritage);
 	EXPECT_FALSE(def2.language);
 	EXPECT_TRUE(def2.maleCommonFirstNames.empty());
@@ -574,8 +574,8 @@ TEST(Mappers_CultureMapperTests, nameKeysLeaveTheGamesTextsAlone)
 {
 	// Should a game text share eu5_Berta's hash, Berta goes by eu5_Berta_ and keeps her text.
 	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
-	helpers::LocKeyRegistry registry;
-	registry.addKey("eu5_Berta");
+	const auto registry = std::make_shared<helpers::LocKeyRegistry>();
+	registry->addKey("eu5_Berta");
 	culMapper.setLocKeyRegistry(registry);
 	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
 	generateDefinitions(culMapper, clayManager, cultureLoader, religionLoader);
@@ -631,6 +631,53 @@ TEST(Mappers_CultureMapperTests, neoCulturesGetGeneratedDefinitions)
 	EXPECT_EQ("testtrait8", def.heritage);						// from colonial_group, same as the parent
 	EXPECT_EQ("Appalachian", def.locBlock.at("english")); // alone in the colony
 	ASSERT_TRUE(def.color);
+	EXPECT_EQ("= rgb { 244 228 191 }", (*def.color).outputRgb()); // from its own name, not the parent's
+}
+
+TEST(Mappers_CultureMapperTests, culturesWithoutLastNamesBorrowThemFromRelatedGameCultures)
+{
+	// pioneer and islander have no last names in EU5. Only pioneers have kin in the game.
+	auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
+	const commonItems::Color::Factory colorFactory;
+	std::stringstream language;
+	language << "island_language = { male_names = { name_john } female_names = { name_berta } }";
+	cultureLoader.loadLanguages(language, colorFactory);
+	std::stringstream culture;
+	culture << "islander = { language = island_language culture_groups = { lost_group } }";
+	cultureLoader.loadCultures(culture, colorFactory);
+	std::stringstream rule;
+	rule << "link = { vic3 = vculture2 eu5 = pioneer eu5religion = religion_1 }\n"; // only some pioneers, so not kin.
+	rule << "link = { vic3 = vculture1 eu5 = pioneer }\n";
+	culMapper.loadMappingRules(rule);
+	culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+	ASSERT_EQ("neo-usa_north_colony-colonial_group",
+		 *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "pioneer", "", "STATE_TEST_1", "GAT", true));
+	ASSERT_EQ("neo-usa_north_colony-named_group",
+		 *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, "named_culture", "", "STATE_TEST_1", "GAT", true));
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	generateDefinitions(culMapper, clayManager, cultureLoader, religionLoader);
+	std::cout.rdbuf(cout_buffer);
+
+	const auto& pioneers = culMapper.getV3CultureDefinitions().at("neo-usa_north_colony-colonial_group");
+	EXPECT_THAT(pioneers.commonLastNames, testing::UnorderedElementsAre("cln1", "cln2"));
+	EXPECT_THAT(pioneers.nobleLastNames, testing::UnorderedElementsAre("nln1", "nln2"));
+	EXPECT_TRUE(pioneers.maleCommonFirstNames.empty()); // last names are all we borrow
+	EXPECT_THAT(log.str(),
+		 testing::HasSubstr("[DEBUG]     Culture neo-usa_north_colony-colonial_group has no last names in EU5. Borrowing them from vculture1."));
+
+	// Those with last names of their own keep them.
+	const auto& namedFolk = culMapper.getV3CultureDefinitions().at("neo-usa_north_colony-named_group");
+	EXPECT_THAT(namedFolk.commonLastNames, testing::UnorderedElementsAre("eu5_Muller", "eu5_Kant"));
+
+	// And those without kin use their first names again.
+	const auto& islanders = culMapper.getV3CultureDefinitions().at("islander");
+	EXPECT_THAT(islanders.commonLastNames, testing::UnorderedElementsAre("eu5_John"));
+	EXPECT_THAT(islanders.nobleLastNames, testing::UnorderedElementsAre("eu5_John"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[DEBUG]     Culture islander has no last names in EU5, and no related Vic3 culture to borrow them from."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("cultures have no last names, in EU5 or in a related Vic3 culture. First names stand in for them."));
 }
 
 TEST(Mappers_CultureMapperTests, neoCulturesSharingAColonyAreNamedAfterTheirGroups)
@@ -649,6 +696,29 @@ TEST(Mappers_CultureMapperTests, neoCulturesSharingAColonyAreNamedAfterTheirGrou
 	const auto& namedFolk = culMapper.getV3CultureDefinitions().at("neo-usa_north_colony-named_group");
 	EXPECT_EQ("Named Folk-American", namedFolk.locBlock.at("english"));
 	EXPECT_TRUE(namedFolk.maleCommonFirstNames.contains("eu5_Johann")); // names still come from named_culture, the first one in
+}
+
+TEST(Mappers_CultureMapperTests, neoCulturesTakeAfterTheirMostNumerousPeople)
+{
+	// twogroup_culture comes first, and has no names. named_culture has them.
+	const std::string neoCulture = "neo-usa_north_colony-named_group";
+	const auto isNamed = [&neoCulture](const double twogroupSize, const double namedSize) {
+		auto [culMapper, clayManager, cultureLoader, religionLoader] = prepMappers();
+		culMapper.expandCulturalMappings(clayManager, cultureLoader, religionLoader);
+		for (const auto& culture: {"twogroup_culture", "named_culture"})
+			EXPECT_EQ(neoCulture, *culMapper.cultureMatch(clayManager, cultureLoader, religionLoader, culture, "", "STATE_TEST_1", "GAT", true));
+		culMapper.countNeoCulturePeople("twogroup_culture", neoCulture, twogroupSize);
+		culMapper.countNeoCulturePeople("named_culture", neoCulture, namedSize / 2); // they live in two places.
+		culMapper.countNeoCulturePeople("named_culture", neoCulture, namedSize / 2);
+		culMapper.countNeoCulturePeople("named_culture", "vculture1", 1000); // these didn't join.
+		generateDefinitions(culMapper, clayManager, cultureLoader, religionLoader);
+		return culMapper.getV3CultureDefinitions().at(neoCulture).maleCommonFirstNames.contains("eu5_Johann");
+	};
+
+	EXPECT_TRUE(isNamed(3, 4));
+	EXPECT_FALSE(isNamed(4, 3));
+	EXPECT_FALSE(isNamed(3, 3)); // on a tie the first one in stays.
+	EXPECT_FALSE(isNamed(0, 0));
 }
 
 TEST(Mappers_CultureMapperTests, unknownCulturesGetNoDefinitions)

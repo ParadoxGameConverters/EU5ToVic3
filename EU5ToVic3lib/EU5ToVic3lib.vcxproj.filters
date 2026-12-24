@@ -1323,7 +1323,13 @@
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\LocKeyRegistry.h">
       <Filter>Helpers</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Helpers\MurmurHash.h">
+      <Filter>Helpers</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\SortMap.h">
+      <Filter>Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Helpers\DefinitionOperation.h">
       <Filter>Helpers</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Output\outWorld.h">

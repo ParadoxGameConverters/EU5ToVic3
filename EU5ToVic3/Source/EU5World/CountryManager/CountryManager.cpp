@@ -671,7 +671,7 @@ std::optional<std::string> EU5::CountryManager::resolveReference(const std::stri
 	if (!replacement && key == "ADJ" && !base.empty())
 		replacement = lookUpText(base, language, localizationLoader);
 	if (replacement && replacement->find('$') != std::string::npos)
-		return std::nullopt; // references within references we leave out
+		replacement.reset(); // references within references we leave out
 	return replacement;
 }
 

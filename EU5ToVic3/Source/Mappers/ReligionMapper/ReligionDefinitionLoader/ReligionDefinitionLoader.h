@@ -18,6 +18,7 @@ class ReligionDefinitionLoader: commonItems::parser
 
   private:
 	void registerKeys();
+	static void injectReligionDefinition(ReligionDef& target, const ReligionDef& source);
 
 	std::map<std::string, ReligionDef> religionDefinitions;
 };

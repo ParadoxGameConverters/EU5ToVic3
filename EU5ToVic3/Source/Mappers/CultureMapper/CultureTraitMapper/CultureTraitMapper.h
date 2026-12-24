@@ -4,9 +4,18 @@
 #include "Parser.h"
 #include <filesystem>
 
-/* EU5 cultures are flat, sit in any number of culture groups (most unique first), and speak a language or a dialect of one.
- * We look for traits in that order of specificity: culture, dialect, language, then the groups one by one. First hit wins.
- * Heritage is mandatory for a match, language falls back to something (anything) so the game won't choke, traditions are optional.
+/* When we make a Vic3 culture out of an EU5 one, it needs Vic3 traits: a heritage, a language and possibly some traditions. They come
+ * from three files, culture_trait_heritage_map.txt, culture_trait_language_map.txt and culture_trait_tradition_map.txt.
+ *
+ * Each file is searched separately, by whatever we know about the EU5 culture. Take mizrahi, who speak levantine_dialect, a dialect of
+ * arabic_language, and belong to arabic_group and jewish_group. We look for:
+ *		1. eu5 = mizrahi
+ *		2. eu5dialect = levantine_dialect
+ *		3. eu5language = arabic_language
+ *		4. eu5group = arabic_group, then eu5group = jewish_group
+ * and stop at the first one we find.
+ *
+ * A culture without a heritage gets no traits at all. One without a language or traditions gets the rest.
  */
 
 namespace mappers
@@ -26,18 +35,14 @@ class CultureTraitMapper: commonItems::parser
 		 const std::string& eu5Dialect = {}) const;
 
   private:
+	void registerHeritageKeys();
+	void registerLanguageKeys();
+	void registerTraditionKeys();
 	[[nodiscard]] static std::optional<CultureTraitMapping> findMapping(const std::vector<CultureTraitMapping>& mappings,
 		 const std::string& eu5Culture,
 		 const std::vector<std::string>& eu5CultureGroups,
 		 const std::string& eu5Language,
 		 const std::string& eu5Dialect);
-	using Listing = const std::set<std::string>& (CultureTraitMapping::*)() const;
-	[[nodiscard]] static std::optional<CultureTraitMapping> findListing(const std::vector<CultureTraitMapping>& mappings,
-		 const std::string& key,
-		 const Listing& listing);
-	void registerHeritageKeys();
-	void registerLanguageKeys();
-	void registerTraditionKeys();
 
 	std::vector<CultureTraitMapping> heritageMappings;
 	std::vector<CultureTraitMapping> languageMappings;

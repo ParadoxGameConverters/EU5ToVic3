@@ -16,8 +16,6 @@ class ProvinceMapper: commonItems::parser
 
 	[[nodiscard]] std::vector<std::string> getEU5Locations(const std::string& v3Province) const;
 	[[nodiscard]] std::vector<std::string> getV3Provinces(const std::string& eu5Location) const;
-	[[nodiscard]] const std::vector<std::string>* getEU5LocationsPtr(const std::string& v3Province) const;
-	[[nodiscard]] const std::vector<std::string>* getV3ProvincesPtr(const std::string& eu5Location) const;
 	[[nodiscard]] const auto& getMappings() const { return mappings; }
 
   private:

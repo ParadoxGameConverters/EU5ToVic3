@@ -74,7 +74,7 @@ void V3::World::loadMappersAndRules(const Configuration& configuration,
 	cultureMapper.catalogueNativeCultures(sourceWorld.getCultureLoader(), provinceMapper, clayManager);
 	localizationLoader.scrapeLocalizations(dwFS);
 	vanillaLocalizationLoader.scrapeLocalizations(blankModFS);
-	vanillaLocalizationLoader.registerKeys(locKeyRegistry); // the game's texts, and blankMod's
+	vanillaLocalizationLoader.registerKeys(*locKeyRegistry); // the game's texts, and blankMod's
 	countryMapper->setLocKeyRegistry(locKeyRegistry);
 	cultureMapper.setLocKeyRegistry(locKeyRegistry);
 	cultureMapper.loadCultureDefinitions(allFS);

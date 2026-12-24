@@ -1,15 +1,16 @@
 #include "ReligionDefinitionEntry.h"
 #include "CommonRegexes.h"
+#include "Log.h"
 #include "ParserHelpers.h"
 
-mappers::ReligionDefinitionEntry::ReligionDefinitionEntry(std::istream& theStream)
+mappers::ReligionDefinitionEntry::ReligionDefinitionEntry(std::istream& theStream, const std::string& description)
 {
-	registerkeys();
+	registerKeys(description);
 	parseStream(theStream);
 	clearRegisteredKeywords();
 }
 
-void mappers::ReligionDefinitionEntry::registerkeys()
+void mappers::ReligionDefinitionEntry::registerKeys(const std::string& description)
 {
 	registerKeyword("icon", [this](std::istream& theStream) {
 		religionDef.texture = commonItems::getString(theStream);
@@ -17,14 +18,14 @@ void mappers::ReligionDefinitionEntry::registerkeys()
 	registerKeyword("heritage", [this](std::istream& theStream) {
 		religionDef.heritage = commonItems::getString(theStream);
 	});
-	registerKeyword("color", [this](std::istream& theStream) {
+	registerKeyword("color", [this, &description](std::istream& theStream) {
 		try
 		{
 			religionDef.color = commonItems::Color::Factory().getColor(theStream);
 		}
-		catch (std::exception&)
+		catch (const std::exception& e)
 		{
-			// A religion without a color is still a religion.
+			Log(LogLevel::Warning) << description << " color is broken: " << e.what();
 		}
 	});
 	registerKeyword("taboos", [this](std::istream& theStream) {
