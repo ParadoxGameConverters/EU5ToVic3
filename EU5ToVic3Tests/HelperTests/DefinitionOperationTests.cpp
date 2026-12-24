@@ -17,10 +17,13 @@ struct Thing
 std::map<std::string, Thing> apply(const helpers::DefinitionOperation operation, const std::string& name)
 {
 	std::map<std::string, Thing> things{{"old", {"old", 1}}};
+	Thing thing;
+	thing.name = name;
+	thing.value = 10;
 	helpers::applyDefinition(
 		 things,
 		 operation,
-		 Thing{name, 10},
+		 thing,
 		 [](Thing& target, const Thing& source) {
 			 target.value += source.value;
 		 },
