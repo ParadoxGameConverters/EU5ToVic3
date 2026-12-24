@@ -30,7 +30,13 @@ void mappers::NationMergeMapper::registerKeys()
 	registerKeyword("shogunate_master", [this](std::istream& theStream) {
 		shogunateMaster = commonItems::getString(theStream);
 	});
-	registerRegex(commonItems::catchallRegex, [this](const std::string& unused, std::istream& theStream) {
-		mergeBlocks.emplace_back(theStream);
+	registerRegex(commonItems::catchallRegex, [this](const std::string& key, std::istream& theStream) {
+		const MergeBlock mergeBlock(theStream);
+		if (mergeBlock.foundScalar())
+		{
+			Log(LogLevel::Warning) << "Merge nations: " << key << " is neither a block nor a setting we know. Skipping.";
+			return;
+		}
+		mergeBlocks.emplace_back(mergeBlock);
 	});
 }

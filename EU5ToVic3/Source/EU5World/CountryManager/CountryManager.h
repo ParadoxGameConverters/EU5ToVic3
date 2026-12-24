@@ -123,6 +123,11 @@ class CountryManager: commonItems::parser
 		 const std::set<std::string>& masters,
 		 const ProvinceManager& provinceManager,
 		 const RegionManager& regionManager) const;
+	[[nodiscard]] std::vector<std::shared_ptr<Country>> findSmallFry(const mappers::MergeBlock& mergeBlock,
+		 const Country& master,
+		 size_t masterSize,
+		 const std::set<std::string>& masters,
+		 const RegionManager& regionManager) const;
 	[[nodiscard]] static bool hasCapitalInBlock(const Country& country, const mappers::MergeBlock& mergeBlock, const RegionManager& regionManager);
 	void uniteShogunate(const std::string& shogunateMaster,
 		 const ProvinceManager& provinceManager,

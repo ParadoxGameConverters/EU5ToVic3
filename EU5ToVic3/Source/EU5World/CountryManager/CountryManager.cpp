@@ -772,21 +772,35 @@ void EU5::CountryManager::mergeBlockIntoMaster(const mappers::MergeBlock& mergeB
 			Log(LogLevel::Debug) << "Country " << slaveTag << " in configurables/merge_nations.txt isn't around in the save. Skipping.";
 	}
 
-	// The small fry: whoever has their capital in our regions, is smaller than us, and answers to nobody else.
+	// The small fry's own subjects are ours once their overlord is eaten, so we look again until nobody is left. We measure them all by
+	// our size from before the meal.
+	const auto masterSize = master.getLocations().size();
+	for (auto smallFry = findSmallFry(mergeBlock, master, masterSize, masters, regionManager); !smallFry.empty();
+		 smallFry = findSmallFry(mergeBlock, master, masterSize, masters, regionManager))
+		for (const auto& country: smallFry)
+			eatCountry(master, *country, provinceManager);
+}
+
+std::vector<std::shared_ptr<EU5::Country>> EU5::CountryManager::findSmallFry(const mappers::MergeBlock& mergeBlock,
+	 const Country& master,
+	 const size_t masterSize,
+	 const std::set<std::string>& masters,
+	 const RegionManager& regionManager) const
+{
+	// Whoever has their capital in our regions, is smaller than us, and answers to nobody else.
 	std::vector<std::shared_ptr<Country>> smallFry;
 	for (const auto& country: countries | std::views::values)
 	{
 		if (masters.contains(country->getTag()) || country->getLocations().empty())
 			continue;
-		if (country->getLocations().size() >= master.getLocations().size())
+		if (country->getLocations().size() >= masterSize)
 			continue;
 		if (!country->getOverlord().empty() && country->getOverlord() != master.getTag())
 			continue;
 		if (hasCapitalInBlock(*country, mergeBlock, regionManager))
 			smallFry.emplace_back(country);
 	}
-	for (const auto& country: smallFry)
-		eatCountry(master, *country, provinceManager);
+	return smallFry;
 }
 
 bool EU5::CountryManager::hasCapitalInBlock(const Country& country, const mappers::MergeBlock& mergeBlock, const RegionManager& regionManager)
