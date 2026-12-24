@@ -6,6 +6,7 @@
 #include "EconomyManager/EconomyManager.h"
 #include "Loaders/BuildingLoader/BuildingLoader.h"
 #include "PoliticalManager/Country/Country.h"
+#include "PoliticalManager/PoliticalManager.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
 
@@ -88,6 +89,34 @@ TEST(V3World_EconomyManagerTests, wealthTierFollowsStartingWealthEffect)
 	data.populationEffects = {"effect_starting_pop_literacy_baseline", "effect_starting_pop_wealth_very_high"};
 	country.setProcessedData(data);
 	EXPECT_EQ(3, V3::EconomyManager::getWealthTier(country));
+}
+
+TEST(V3World_EconomyManagerTests, constructionPointsFollowCivilizationTechAndWealth)
+{
+	// 100000 CP for 10 million people, so 1000 for the 100k of each of these at their best.
+	const auto makeBuilder = [](const std::string& tag, const double civLevel, const double techPercentile, const std::string& wealth) {
+		const auto country = makeCountry(tag, {makeSubState("STATE_" + tag, 100000)});
+		V3::ProcessedData data;
+		data.civLevel = civLevel;
+		data.productionTechPercentile = techPercentile;
+		data.populationEffects.emplace(wealth);
+		country->setProcessedData(data);
+		return country;
+	};
+	const auto leader = makeBuilder("AAA", 100, 100, "effect_starting_pop_wealth_low");
+	const auto average = makeBuilder("BBB", 100, 40, "effect_starting_pop_wealth_low");
+	const auto clueless = makeBuilder("CCC", 100, 0, "effect_starting_pop_wealth_low");
+	const auto uncivilized = makeBuilder("DDD", 50, 100, "effect_starting_pop_wealth_low");
+	const auto wealthy = makeBuilder("EEE", 100, 100, "effect_starting_pop_wealth_high");
+	const auto economyManager = prepEconomy({{"AAA", leader}, {"BBB", average}, {"CCC", clueless}, {"DDD", uncivilized}, {"EEE", wealthy}});
+
+	economyManager.assignCountryCPBudgets(V3::PoliticalManager());
+
+	EXPECT_EQ(1000, leader->getCPBudget());
+	EXPECT_EQ(500, average->getCPBudget());
+	EXPECT_EQ(167, clueless->getCPBudget());
+	EXPECT_EQ(500, uncivilized->getCPBudget());
+	EXPECT_EQ(1500, wealthy->getCPBudget());
 }
 
 TEST(V3World_EconomyManagerTests, budgetTaxesPeopleAndPaysOnlyForGovernmentFundedBuildings)

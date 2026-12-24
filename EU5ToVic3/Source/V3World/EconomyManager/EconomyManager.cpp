@@ -280,7 +280,6 @@ void V3::EconomyManager::assignCountryCPBudgets(const PoliticalManager& politica
 	std::vector<double> perCapitaDevs;
 	for (const auto& country: centralizedCountries)
 	{
-		const double techFactor = (std::min(0.5, country->getProcessedData().productionTechPercentile) + 0.2) / 0.7;
 		// How industrial a country is: its westernization, or how built-up it is for its people.
 		double civFactor = std::clamp(country->getProcessedData().civLevel / 100.0, 0.1, 1.0);
 		if (economyType != Configuration::ECONOMY::CivLevel)
@@ -292,12 +291,15 @@ void V3::EconomyManager::assignCountryCPBudgets(const PoliticalManager& politica
 			perCapitaDevs.emplace_back(country->getProcessedData().perCapitaDev);
 			civFactor = getDensityFactor(country->getProcessedData().perCapitaDev);
 		}
-		const double wealthFactor = 1 + econDefines.getWealthTaxStep() * getWealthTier(*country);
-		const double weight = country->getPopCount() * civFactor * techFactor * wealthFactor;
+		const double weight = country->getPopCount() * calcIndustryFactor(*country, civFactor);
 
 		country->setIndustryWeight(weight);
 		country->setCPBudget(static_cast<int>(std::round(cpPerCapita * weight)));
 		totalCP += country->getCPBudget();
+		// For tuning global_construction_points in econ_defines.txt.
+		Log(LogLevel::Debug) << std::fixed << std::setprecision(2) << country->getTag() << " gets " << country->getCPBudget() << " CP for "
+									<< country->getPopCount() << " people: civilization " << civFactor << ", production tech percentile "
+									<< country->getProcessedData().productionTechPercentile << ", wealth tier " << getWealthTier(*country) << ".";
 	}
 	if (!perCapitaDevs.empty())
 	{
@@ -307,6 +309,14 @@ void V3::EconomyManager::assignCountryCPBudgets(const PoliticalManager& politica
 								  << perCapitaDevs[perCapitaDevs.size() / 2] << " (median) to " << perCapitaDevs.back() << ".";
 	}
 	Log(LogLevel::Info) << std::fixed << std::setprecision(0) << "<> The world has " << totalCP << " CP to spend on industry.";
+}
+
+double V3::EconomyManager::calcIndustryFactor(const Country& country, const double civFactor) const
+{
+	// Percentiles run 0 to 100. Knowing nothing still leaves a sixth, people build with what they have.
+	const double techFactor = (std::clamp(country.getProcessedData().productionTechPercentile / 100.0, 0.0, 1.0) + 0.2) / 1.2;
+	const double wealthFactor = 1 + econDefines.getWealthTaxStep() * getWealthTier(country);
+	return civFactor * techFactor * wealthFactor;
 }
 
 void V3::EconomyManager::assignSubStateCPBudgets(const Configuration::ECONOMY economyType) const

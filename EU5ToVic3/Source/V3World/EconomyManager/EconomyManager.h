@@ -100,6 +100,7 @@ class EconomyManager
 	static std::map<std::string, double> calcInvestorFractions(const std::map<std::string, OwnershipData>& buildingOwnershipMap, const Country& country);
 
 	[[nodiscard]] double getBaseSubStateWeight(const std::shared_ptr<SubState>& subState, Configuration::ECONOMY economyType) const;
+	[[nodiscard]] double calcIndustryFactor(const Country& country, double civFactor) const;
 	[[nodiscard]] double getDensityFactor(double perCapitaDev) const;
 	[[nodiscard]] std::string pickBureaucracyPM(const Country& country) const;
 	[[nodiscard]] double calculateTerrainMultiplier(const std::shared_ptr<SubState>& subState) const;
