@@ -273,6 +273,11 @@ void V3::Country::registerVanillaTypeKeys()
 			vanillaData = VanillaCommonCountryData();
 		vanillaData->vanillaType = commonItems::getString(theStream);
 	});
+	registerKeyword("tier", [this](std::istream& theStream) {
+		if (!vanillaData)
+			vanillaData = VanillaCommonCountryData();
+		vanillaData->vanillaTier = commonItems::getString(theStream);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
@@ -727,7 +732,8 @@ void V3::Country::convertTier(const mappers::CountryTierMapper& countryTierMappe
 	// Downtiering: a country Vic3 knows keeps Vic3's tier, and an empire is but a kingdom. Both make them eligible to form something.
 	if (downTiers && vanillaData && !vanillaData->tier.empty())
 	{
-		processedData.tier = vanillaData->tier;
+		// Decentralized World makes tribal principalities out of the likes of France and China. A country from EU5 is no such tribe.
+		processedData.tier = vanillaData->vanillaTier.empty() ? vanillaData->tier : vanillaData->vanillaTier;
 		return;
 	}
 

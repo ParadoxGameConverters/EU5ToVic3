@@ -858,6 +858,23 @@ TEST(V3World_CountryTests, EU5CountryIgnoresForcedDecentralizedVanillaData)
 	EXPECT_EQ("STATE_TEST_4", data.capitalStateName); // a landless definition may borrow a capital, it takes nobody's land.
 }
 
+TEST(V3World_CountryTests, DownTieredCountryTakesVic3TierAndNotTheOneOfItsDecentralizedVersion)
+{
+	auto conversion = prepConversion();
+	std::stringstream dwDefinition("country_type = decentralized tier = principality");
+	std::stringstream vanillaDefinition("country_type = recognized tier = empire");
+	V3::Country country;
+	country.setTag("FRA");
+	country.initializeCountry(dwDefinition);
+	country.storeVanillaCountryType(vanillaDefinition);
+	const auto eu5Country = prepEU5Country("FRA", "");
+	country.setSourceCountry(eu5Country);
+
+	convertDownTiered(country, conversion);
+
+	EXPECT_EQ("empire", country.getProcessedData().tier);
+}
+
 TEST(V3World_CountryTests, VanillaTypeSurvivesHsv360Colors)
 {
 	// ignoreItem used to stumble over hsv360{} and took every later country_type in the file with it. commonItems knows it now.
