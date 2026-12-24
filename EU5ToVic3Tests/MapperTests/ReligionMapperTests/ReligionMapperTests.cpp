@@ -107,6 +107,24 @@ TEST(Mappers_ReligionMapperTests, ReligiousDefsCanBeGenerated)
 	EXPECT_FALSE(mapper.getV3ReligionDefinitions().contains("broken_religion"));
 }
 
+TEST(Mappers_ReligionMapperTests, OneKnownEU5ReligionInARuleIsEnough)
+{
+	const auto religionLoader = prepReligionLoader();
+	std::stringstream input;
+	input << "link = { vic3 = new_faith eu5 = a_missing_heresy eu5 = eu5_heresy }";
+	mappers::ReligionMapper mapper;
+	mapper.loadMappingRules(input);
+
+	std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	mapper.generateReligionDefinitions(modFS, "TestFiles/configurables/religion_group_map.txt", religionLoader.getAllReligions(), EU5::EU5LocalizationLoader());
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_EQ("religiontrait_3", mapper.getV3ReligionDefinitions().at("new_faith").heritage);
+	EXPECT_THAT(log.str(), testing::Not(testing::HasSubstr("new_faith")));
+}
+
 TEST(Mappers_ReligionMapperTests, BrokenReligionsGetFallbacksAndWarnings)
 {
 	const auto religionLoader = prepReligionLoader();

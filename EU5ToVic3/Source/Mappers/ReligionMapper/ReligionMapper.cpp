@@ -77,6 +77,7 @@ void mappers::ReligionMapper::generateReligionDefinitions(const commonItems::Mod
 	ReligionGroupMapper religionGroupMapper;
 	religionGroupMapper.loadMappingRules(groupMapPath);
 	auto ungrouped = 0;
+	std::map<std::string, std::string> unknownSources; // vic3 religion -> eu5 religion that doesn't exist
 
 	for (const auto& [eu5ReligionName, v3ReligionName]: eu5ToV3ReligionMap)
 	{
@@ -90,11 +91,10 @@ void mappers::ReligionMapper::generateReligionDefinitions(const commonItems::Mod
 			continue;
 		}
 
-		// A rule pointing at a Vic3 religion that doesn't exist, for an EU5 religion that doesn't exist either. Nothing to build from.
+		// A rule pointing at a Vic3 religion that doesn't exist, for an EU5 religion that doesn't exist either. Another one in the rule may.
 		if (!eu5Religions.contains(eu5ReligionName))
 		{
-			Log(LogLevel::Warning) << "Religion " << v3ReligionName << " (from EU5 " << eu5ReligionName
-										  << ") has neither a Vic3 definition nor an EU5 one to generate it from. Check religion_map.txt.";
+			unknownSources.emplace(v3ReligionName, eu5ReligionName);
 			continue;
 		}
 
@@ -103,6 +103,11 @@ void mappers::ReligionMapper::generateReligionDefinitions(const commonItems::Mod
 			 generateReligionDefinition(v3ReligionName, religionGroupMapper, religionDefinitionLoader, eu5Religions.at(eu5ReligionName), eu5Locs, ungrouped);
 		vic3ReligionDefinitions.emplace(v3ReligionName, newDef);
 	}
+
+	for (const auto& [v3ReligionName, eu5ReligionName]: unknownSources)
+		if (!vic3ReligionDefinitions.contains(v3ReligionName))
+			Log(LogLevel::Warning) << "Religion " << v3ReligionName << " (from EU5 " << eu5ReligionName
+										  << ") has neither a Vic3 definition nor an EU5 one to generate it from. Check religion_map.txt.";
 
 	// Do we have excess religions in vic3 we don't reference? (atheist?)
 	for (const auto& [v3ReligionName, religionDef]: religionDefinitionLoader.getReligionDefs())
