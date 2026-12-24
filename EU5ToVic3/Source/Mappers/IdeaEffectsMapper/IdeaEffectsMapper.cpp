@@ -1,7 +1,6 @@
 #include "IdeaEffectsMapper.h"
 #include "CommonRegexes.h"
 #include "Log.h"
-#include <optional>
 
 void mappers::IdeaEffectsMapper::loadMappingRules(const std::filesystem::path& filePath)
 {
@@ -48,10 +47,17 @@ mappers::IdeaEffect mappers::IdeaEffectsMapper::getEffectForIdeas(const std::set
 	}
 
 	// No bolstering or suppression: Vic3 1.15 only bolsters and suppresses political movements, and there are none in history files.
+	auto mostPoints = 0;
 	for (const auto& [ig, count]: interestGroupCounter)
 	{
-		if (count >= 2)
-			effect.rulingInterestGroups.emplace(ig);
+		if (count < 2)
+			continue;
+		effect.rulingInterestGroups.emplace(ig);
+		if (count > mostPoints)
+		{
+			mostPoints = count;
+			effect.strongestInterestGroup = ig;
+		}
 	}
 
 	return effect;

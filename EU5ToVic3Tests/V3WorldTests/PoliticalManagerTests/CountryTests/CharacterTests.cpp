@@ -109,7 +109,8 @@ TEST(V3World_CharacterTests, OnlyElectedRulersLeadTheirInterestGroup)
 		V3::ProcessedData data;
 		data.laws = laws;
 		data.cultures = {culture};
-		data.ideaEffect.rulingInterestGroups = {"ig_industrialists"};
+		data.ideaEffect.rulingInterestGroups = {"ig_devout", "ig_industrialists"};
+		data.ideaEffect.strongestInterestGroup = "ig_industrialists";
 		country.setProcessedData(data);
 		country.convertCharacters(world.traitMapper,
 			 0,

@@ -34,6 +34,7 @@ TEST(Mappers_IdeaEffectsMapperTests, effectCanBeCalculatedFromEU5GovernmentEleme
 	EXPECT_EQ(-2, effect.mil);
 	// Nobody is liked twice, so nobody rules.
 	EXPECT_TRUE(effect.rulingInterestGroups.empty());
+	EXPECT_FALSE(effect.strongestInterestGroup);
 }
 
 TEST(Mappers_IdeaEffectsMapperTests, doubleBoostedInterestGroupBecomesRuling)
@@ -47,4 +48,19 @@ TEST(Mappers_IdeaEffectsMapperTests, doubleBoostedInterestGroupBecomesRuling)
 	const auto effect = mapper.getEffectForIdeas({"aristocracy", "primacy_of_nobility"});
 
 	EXPECT_THAT(effect.rulingInterestGroups, testing::UnorderedElementsAre("iggroup1"));
+}
+
+TEST(Mappers_IdeaEffectsMapperTests, StrongestInterestGroupHasTheMostPointsNotTheFirstName)
+{
+	mappers::IdeaEffectsMapper mapper;
+	std::stringstream input;
+	input << "aristocracy = { ig = ig_landowners ig = ig_devout }\n";
+	input << "serfdom = { ig = ig_landowners ig = ig_devout }\n";
+	input << "primacy_of_nobility = { ig = ig_landowners }\n";
+	mapper.loadMappingRules(input);
+
+	const auto effect = mapper.getEffectForIdeas({"aristocracy", "serfdom", "primacy_of_nobility"});
+
+	EXPECT_THAT(effect.rulingInterestGroups, testing::UnorderedElementsAre("ig_devout", "ig_landowners"));
+	EXPECT_EQ("ig_landowners", effect.strongestInterestGroup);
 }

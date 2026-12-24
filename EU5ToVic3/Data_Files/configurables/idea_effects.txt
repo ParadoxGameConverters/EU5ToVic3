@@ -18,13 +18,14 @@
 # adm, dip, mil = <+-number> <- these count as extra (or missing) techs in this category (society, production, military).
 # This is relevant when scoring nations to assign starting tech. One tech is worth 3 age-weighted EU5 advances.
 #
-# ig = <group> <- having this means you are bolstering these guys.
-# noig = <group> <- this would suppress this interest group.
-# If an IG gets bolstered two or more times (more ig than noig), it also becomes one of the ruling IGs.
+# ig = <group> <- a point for this interest group.
+# noig = <group> <- a point against it.
+# Interest groups left with two or more points (every noig cancels out an ig) start in government, and the ruler belongs to the one
+# with the most points.
 # Vic3 1.15 interest groups: ig_landowners ig_devout ig_industrialists ig_petty_bourgeoisie ig_intelligentsia ig_armed_forces
 # ig_rural_folk ig_trade_unions
 #
-# Keep it lean. Bolstering costs authority in Vic3, and a country bolstering everyone bolsters no one.
+# Keep it lean. A country where everyone is in government favors no one.
 
 # Government types
 

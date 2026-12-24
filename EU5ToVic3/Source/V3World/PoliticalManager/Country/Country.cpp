@@ -967,8 +967,8 @@ void V3::Country::convertCharacters(const mappers::CharacterTraitMapper& charact
 		auto character = makeCharacter(*eu5Ruler);
 		character.ruler = true;
 		character.married = married;
-		if (!processedData.ideaEffect.rulingInterestGroups.empty())
-			character.interestGroup = *processedData.ideaEffect.rulingInterestGroups.begin();
+		if (processedData.ideaEffect.strongestInterestGroup)
+			character.interestGroup = *processedData.ideaEffect.strongestInterestGroup;
 		processedData.characters.emplace_back(character);
 	}
 	if (eu5Heir && !eu5Heir->isDead() && (!eu5Ruler || eu5Heir->getID() != eu5Ruler->getID()))
