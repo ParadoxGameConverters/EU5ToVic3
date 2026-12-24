@@ -21,7 +21,6 @@ class Pop
 	[[nodiscard]] const auto& getReligion() const { return religion; }
 	[[nodiscard]] const auto& getType() const { return type; }
 	[[nodiscard]] auto getSize() const { return size; }
-	[[nodiscard]] auto isMinority() const { return minority; }
 
 	void setCulture(const std::string& theCulture) { culture = theCulture; }
 	void setReligion(const std::string& theReligion) { religion = theReligion; }
@@ -29,14 +28,12 @@ class Pop
 	void setSize(int theSize) { size = theSize; }
 	void blankReligion() { religion.clear(); }
 	void blankCulture() { culture.clear(); }
-	void setMinority() { minority = true; }
 
   private:
 	std::string culture;
 	std::string religion;
 	std::string type;
 	int size = 0;
-	bool minority = false; // Minorities tend to persist unaltered.
 };
 } // namespace V3
 #endif // POP_H

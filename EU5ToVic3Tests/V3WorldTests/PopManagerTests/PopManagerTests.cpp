@@ -4,6 +4,7 @@
 #include "CountryManager/EU5Country.h"
 #include "CountryMapper/CountryMapper.h"
 #include "CultureLoader/CultureLoader.h"
+#include "CultureMapper/CultureDefinitionLoader/CultureDef.h"
 #include "CultureMapper/CultureMapper.h"
 #include "PoliticalManager/Country/Country.h"
 #include "PoliticalManager/PoliticalManager.h"
@@ -376,6 +377,37 @@ TEST(V3World_PopManagerTests, popManagerCanGenerateVanillaPops)
 	const auto& land4 = getStatePops(clayManager, "STATE_TEST_LAND4");
 	EXPECT_EQ(V3::Pop("culture3", "anglican", "", 0), land4[0]);
 	EXPECT_EQ(1000, land4[0].getSize());
+}
+
+TEST(V3World_PopManagerTests, vanillaMinoritiesPersistAmongEU5People)
+{
+	auto [popManager, politicalManager, clayManager] = prepPopManager();
+	mappers::CultureDef swedish;
+	swedish.religion = "lutheran";
+	mappers::CultureDef finnish;
+	finnish.religion = "lutheran";
+	mappers::CultureDef ashkenazi;
+	ashkenazi.religion = "jewish";
+	popManager.injectReligionsIntoVanillaPops({{"swedish", swedish}, {"finnish", finnish}, {"ashkenazi", ashkenazi}});
+	popManager.loadMinorityPopRules("TestFiles/configurables/minority_pops.txt"); // jewish of any culture, finnish of any religion
+
+	popManager.generatePops(clayManager, Configuration::POPULATION::Vanilla, 1.0);
+
+	// STATE_TEST_LAND1 has 600 people: 100 swedish, 200 finnish, 300 ashkenazi. EU5 people take the place of swedish only.
+	const auto& land1 = getStatePops(clayManager, "STATE_TEST_LAND1");
+	ASSERT_EQ(4, land1.size());
+	EXPECT_EQ(V3::Pop("culture1", "catholic", "", 0), land1[0]);
+	EXPECT_EQ(91, land1[0].getSize()); // 91 = 10/11 * 100
+	EXPECT_EQ(V3::Pop("culture2", "protestant", "", 0), land1[1]);
+	EXPECT_EQ(9, land1[1].getSize());									// 9 = 1/11 * 100
+	EXPECT_EQ(V3::Pop("finnish", "catholic", "", 0), land1[2]); // took the dominant religion
+	EXPECT_EQ(200, land1[2].getSize());
+	EXPECT_EQ(V3::Pop("culture1", "jewish", "", 0), land1[3]); // took the dominant culture
+	EXPECT_EQ(300, land1[3].getSize());
+
+	// Nobody got lost or counted twice.
+	EXPECT_EQ(600, clayManager.getStates().at("STATE_TEST_LAND1")->getStatePopCount());
+	EXPECT_EQ(3000, clayManager.getStates().at("STATE_TEST_LAND2")->getStatePopCount());
 }
 
 TEST(V3World_PopManagerTests, vanillaPopsIgnoreEU5Sizes)

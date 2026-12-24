@@ -1,0 +1,2 @@
+minority = { religion = jewish }
+minority = { culture = finnish }

@@ -1517,6 +1517,9 @@
     <CopyFileToFolders Include="TestFiles\configurables\law_map.txt">
       <Filter>TestFiles\configurables</Filter>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\minority_pops.txt">
+      <Filter>TestFiles\configurables</Filter>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\diplomatic_map.txt">
       <Filter>TestFiles\configurables</Filter>
     </CopyFileToFolders>

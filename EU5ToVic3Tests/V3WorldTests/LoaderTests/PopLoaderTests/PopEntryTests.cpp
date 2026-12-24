@@ -8,7 +8,6 @@ TEST(V3World_PopEntryTests, DefaultsDefaultToDefaults)
 	EXPECT_TRUE(popEntry.getPop().getCulture().empty());
 	EXPECT_TRUE(popEntry.getPop().getReligion().empty());
 	EXPECT_TRUE(popEntry.getPop().getType().empty());
-	EXPECT_FALSE(popEntry.getPop().isMinority());
 	EXPECT_EQ(0, popEntry.getPop().getSize());
 }
 
@@ -25,6 +24,5 @@ TEST(V3World_PopEntryTests, PopCanBeLoaded)
 	EXPECT_EQ("cul", popEntry.getPop().getCulture());
 	EXPECT_EQ("rel", popEntry.getPop().getReligion());
 	EXPECT_EQ("typ", popEntry.getPop().getType());
-	EXPECT_FALSE(popEntry.getPop().isMinority());
 	EXPECT_EQ(10, popEntry.getPop().getSize());
 }
