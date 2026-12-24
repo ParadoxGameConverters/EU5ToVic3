@@ -1,5 +1,6 @@
 #include "MergeBlock.h"
 #include "CommonRegexes.h"
+#include "Log.h"
 #include "ParserHelpers.h"
 
 mappers::MergeBlock::MergeBlock(std::istream& theStream)
@@ -23,5 +24,8 @@ void mappers::MergeBlock::registerKeys()
 	registerKeyword("merge", [this](std::istream& theStream) {
 		merge = commonItems::getString(theStream) == "yes";
 	});
-	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	registerRegex(commonItems::catchallRegex, [](const std::string& key, std::istream& theStream) {
+		Log(LogLevel::Warning) << "Merge nations: a block has " << key << ", which we don't know. Skipping.";
+		commonItems::ignoreItem(key, theStream);
+	});
 }

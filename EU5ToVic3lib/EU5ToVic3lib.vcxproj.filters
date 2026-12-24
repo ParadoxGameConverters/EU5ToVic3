@@ -1765,6 +1765,9 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceEntry.h">
       <Filter>EU5World\Loaders\AdvanceLoader</Filter>
     </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffect.h">
+      <Filter>Mappers\IdeaEffectsMapper</Filter>
+    </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapper.h">
       <Filter>Mappers\IdeaEffectsMapper</Filter>
     </ClInclude>

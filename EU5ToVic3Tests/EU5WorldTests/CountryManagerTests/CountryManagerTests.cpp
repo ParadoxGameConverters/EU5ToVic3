@@ -555,6 +555,53 @@ TEST(EU5World_CountryManagerTests, theBiggestIndependentMastersABlockWhoseMaster
 	EXPECT_EQ(3, countryManager.getCountry("MKL")->getLocations().size());
 }
 
+TEST(EU5World_CountryManagerTests, subjectsOfTheEatenAreEatenAsWell)
+{
+	std::stringstream countryInput;
+	countryInput << "tags={ 1=BRA 2=POM 3=RUG 4=STO }\n";
+	countryInput << "database={ 1={ country_name=BRA capital=1 } 2={ country_name=POM capital=3 }\n";
+	countryInput << "\t3={ country_name=RUG capital=4 } 4={ country_name=STO capital=5 } }\n";
+	EU5::CountryManager countryManager;
+	countryManager.loadCountries(countryInput);
+
+	EU5::ProvinceManager provinceManager;
+	const std::vector<std::string> names{"berlin", "potsdam", "stettin", "stralsund", "stockholm"};
+	for (auto id = 1; id <= 5; ++id)
+		provinceManager.registerLocation(id, names[id - 1]);
+	std::stringstream locationInput("locations={ 1={ owner=1 } 2={ owner=1 } 3={ owner=2 } 4={ owner=3 } 5={ owner=4 } }");
+	provinceManager.loadProvinces(locationInput);
+	provinceManager.linkCountries(countryManager);
+	countryManager.linkLocations(provinceManager);
+
+	// Both are Pomerania's vassals, one in the block's regions and one outside.
+	std::stringstream diplomacyInput;
+	diplomacyInput << "dependency={ first=2 second=3 named_targets={ { flag=subject_type target={ type=subject_type object=vassal } } } }\n";
+	diplomacyInput << "dependency={ first=2 second=4 named_targets={ { flag=subject_type target={ type=subject_type object=vassal } } } }\n";
+	EU5::DiplomacyManager diplomacyManager;
+	diplomacyManager.loadDiplomacy(diplomacyInput);
+	diplomacyManager.linkCountries(countryManager);
+	countryManager.linkDiplomacy(diplomacyManager);
+
+	EU5::RegionManager regionManager;
+	std::stringstream regionInput;
+	regionInput << "europe = { western_europe = { north_german_region = { brandenburg_area = { mark_province = { berlin potsdam } }\n";
+	regionInput << "\tpomerania_area = { pomerania_province = { stettin stralsund } } }\n";
+	regionInput << "\tscandinavian_region = { svealand_area = { uppland_province = { stockholm } } } } }\n";
+	regionManager.loadRegions(regionInput);
+
+	std::stringstream mergeInput("prussia = { merge = yes master = BRA region = brandenburg_area region = pomerania_area }");
+	mappers::NationMergeMapper nationMergeMapper;
+	nationMergeMapper.loadNationMerge(mergeInput);
+
+	countryManager.mergeNations(nationMergeMapper, provinceManager, regionManager, EU5::InternationalOrganizationManager{}, diplomacyManager);
+
+	EXPECT_EQ(4, countryManager.getCountry("BRA")->getLocations().size());
+	EXPECT_TRUE(countryManager.getCountry("POM")->getLocations().empty());
+	EXPECT_TRUE(countryManager.getCountry("RUG")->getLocations().empty());
+	EXPECT_EQ(1, countryManager.getCountry("STO")->getLocations().size());
+	EXPECT_EQ("BRA", countryManager.getCountry("STO")->getOverlord());
+}
+
 TEST(EU5World_CountryManagerTests, eatenCountriesHandTheirSubjectsOver)
 {
 	std::stringstream countryInput;

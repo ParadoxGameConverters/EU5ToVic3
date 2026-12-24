@@ -216,6 +216,8 @@ void OUT::exportStartingLiteracies(const std::filesystem::path& outputName, cons
 	// The literacy set in population history doesn't last: in a Vic3 1.15.3 save of the very first day, pops already have what their
 	// schools give them, and next to none without schools. So we set it again once the game has started, for every country with a
 	// literacy effect, landless ones too, as ?= skips whoever isn't there.
+	// Wealth doesn't last either, but that one we leave to the game. It works wealth out from what pops earn, and pops set above that
+	// fall back within months: with wealth set here as well, the 1828 save had 65 million radicals by July instead of 37.
 	std::filesystem::create_directories("output" / outputName / "common/on_actions");
 	std::ofstream output("output" / outputName / "common/on_actions/99_converted_literacy.txt");
 	if (!output.is_open())

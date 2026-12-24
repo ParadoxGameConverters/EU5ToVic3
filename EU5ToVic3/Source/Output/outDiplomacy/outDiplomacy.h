@@ -5,6 +5,7 @@
 #include <map>
 #include <memory>
 #include <ostream>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -19,7 +20,7 @@
 
 namespace OUT
 {
-void outSubjects(std::ostream& output, const std::vector<V3::Agreement>& agreements);
+void outSubjects(std::ostream& output, const std::vector<V3::Agreement>& agreements, const std::set<std::string>& subjectTypes);
 void outEmbargoes(std::ostream& output, const std::vector<V3::Agreement>& agreements);
 void outRelations(std::ostream& output, const std::map<std::string, std::shared_ptr<V3::Country>>& countries);
 void outRivals(std::ostream& output, const std::map<std::string, std::shared_ptr<V3::Country>>& countries);

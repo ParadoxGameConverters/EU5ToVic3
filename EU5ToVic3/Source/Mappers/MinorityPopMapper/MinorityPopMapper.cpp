@@ -21,7 +21,7 @@ void mappers::MinorityPopMapper::registerKeys()
 {
 	registerKeyword("minority", [this](std::istream& theStream) {
 		const MinorityPop minPop(theStream);
-		minorityPopMap.emplace_back(std::make_pair(minPop.getCulture(), minPop.getReligion()));
+		minorityPopMap.emplace_back(minPop.getCulture(), minPop.getReligion());
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
@@ -34,21 +34,18 @@ bool mappers::MinorityPopMapper::blankMajorityFromMinority(V3::Pop& pop) const
 	{
 		if (pop.getCulture() == minorityCulture && pop.getReligion() == minorityReligion)
 		{
-			pop.setMinority();
 			return true;
 		}
 
 		if (minorityCulture.empty() && pop.getReligion() == minorityReligion)
 		{
 			pop.blankCulture();
-			pop.setMinority();
 			return true;
 		}
 
 		if (pop.getCulture() == minorityCulture && minorityReligion.empty())
 		{
 			pop.blankReligion();
-			pop.setMinority();
 			return true;
 		}
 	}

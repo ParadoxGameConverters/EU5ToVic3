@@ -4,8 +4,9 @@
 #include "Parser.h"
 #include <vector>
 
-/* merge_nations.txt glues EU5 countries together before anything else happens to them. Each block names one master, and whom it eats:
- * slaves by tag, and every lesser country whose capital lies in one of its regions. merge_shogunate is special: it folds the
+/* merge_nations.txt glues EU5 countries together before anything else happens to them. Each block lists who may master it,
+ * though the biggest independent country of its regions masters instead if it's bigger. The master eats slaves by tag, and every lesser
+ * country with its capital in one of the block's regions, unless it answers to somebody else. merge_shogunate is special: it folds the
  * japanese_shogunate international organization (shogun, emperor, daimyos and all) into Japan.
  */
 

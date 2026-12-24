@@ -20,6 +20,6 @@ class MinorityPopMapper: commonItems::parser
 
 	std::vector<std::pair<std::string, std::string>> minorityPopMap;
 };
-}; // namespace mappers
+} // namespace mappers
 
 #endif // MINORITY_POP_MAPPER_H

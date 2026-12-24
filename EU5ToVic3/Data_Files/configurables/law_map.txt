@@ -42,7 +42,7 @@
 #										Asians) for lawgroup_caste_hegemony, edo_system (Japanese and Ryukyuan) for lawgroup_edo_social_system.
 #	literate_fallback = law				Countries at least literate_country literate (political_defines.txt) that would get no law
 #										of the group, or one without an institution, get this one. EU5 policies rarely speak of schools, so
-#										most literate countries would get none, and with them no literacy: they get the church's schools,
+#										most literate countries would get none, and lose their literacy: they get the church's schools,
 #										the cheapest ones, and what most of the literate world had in the early 1800s.
 # A citizenship law may say how it treats other cultures, which decides which states are incorporated:
 #	discrimination = ethnostate|national_supremacy|racial_segregation|cultural_exclusion|multicultural
@@ -76,8 +76,8 @@ lawgroup_distribution_of_power = {
 	law_oligarchy = {
 		gov = { republic tribe }
 		policies = {
-			dop_traditional_distribution_of_power dop_favor_the_nobles dop_favor_the_clergy_catholic dop_favor_the_burghers
-			consolidated_power political_dynasties_policy dynastic_rule_policy board_of_admirals_policy jurchen_council
+			dop_traditional_distribution_of_power dop_favor_the_nobles dop_favor_the_clergy dop_favor_the_clergy_catholic
+			dop_favor_the_burghers consolidated_power political_dynasties_policy dynastic_rule_policy board_of_admirals_policy jurchen_council
 		}
 		reforms = { merchant_republic signoria_reform dynastic_signoria_reform council_of_ten council_of_forty diarchy_republic }
 		values = { aristocracy }
@@ -255,7 +255,7 @@ lawgroup_economic_system = {
 		values = { mercantilism }
 	}
 	law_laissez_faire = { # needs international_trade
-		policies = { free_trade_policy lockean_proviso_policy embrace_the_economic_theory_policy }
+		policies = { free_trade_policy embrace_the_economic_theory_policy }
 		values = { free_trade }
 	}
 	law_agrarianism = { # needs romanticism
@@ -382,8 +382,8 @@ lawgroup_migration = {
 	law_migration_controls = {
 		gov = { monarchy republic theocracy tribe steppe_horde }
 	}
-	law_no_migration_controls = {
-		policies = { open_borders_law }
+	law_no_migration_controls = { # Not by open_borders_law: nearly every EU5 country has it, so it says nothing about anyone.
+		values = { liberalism outward }
 	}
 }
 
@@ -414,7 +414,7 @@ lawgroup_labour_associations = {
 		policies = { arti_minori arti_mediane arti_maggiori }
 	}
 	law_combination_acts = {
-		policies = { free_trade_policy lockean_proviso_policy }
+		policies = { free_trade_policy }
 	}
 }
 
@@ -429,8 +429,8 @@ lawgroup_free_speech = {
 		gov = { monarchy republic theocracy tribe steppe_horde }
 		policies = { no_censorship free_press }
 	}
-	law_censorship = { # needs law_enforcement
-		policies = { limited_censorship censored_press }
+	law_censorship = { # needs law_enforcement. Also for those who would outlaw dissent but lack the tech.
+		policies = { limited_censorship censored_press strict_censorship state_press_only de_heretico_comburendo }
 	}
 	law_outlawed_dissent = { # needs political_agitation
 		policies = { strict_censorship state_press_only de_heretico_comburendo }

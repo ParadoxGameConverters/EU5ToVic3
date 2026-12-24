@@ -59,3 +59,26 @@ TEST(Mappers_NationMergeMapperTests, mergeBlocksCanBeLoaded)
 	EXPECT_TRUE(ireland.getRegions().empty());
 	EXPECT_FALSE(ireland.shouldMerge());
 }
+
+TEST(Mappers_NationMergeMapperTests, misspelledKeysAreReportedAndSkipped)
+{
+	std::stringstream input;
+	input << "merge_shogunat = yes\n";
+	input << "shogunate_master = JAP\n";
+	input << "france = { merge = yes master = FRA regoin = france_region slave = ALE }\n";
+	mappers::NationMergeMapper mapper;
+
+	const std::stringstream log;
+	std::streambuf* cout_buffer = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	mapper.loadNationMerge(input);
+	std::cout.rdbuf(cout_buffer);
+
+	EXPECT_THAT(log.str(), testing::HasSubstr("merge_shogunat is neither a block nor a setting we know"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("a block has regoin, which we don't know"));
+	EXPECT_FALSE(mapper.getMergeShogunate());
+	EXPECT_EQ("JAP", mapper.getShogunateMaster());
+	ASSERT_EQ(1, mapper.getMergeBlocks().size());
+	EXPECT_TRUE(mapper.getMergeBlocks()[0].getRegions().empty());
+	EXPECT_THAT(mapper.getMergeBlocks()[0].getSlaves(), testing::UnorderedElementsAre("ALE"));
+}

@@ -12,6 +12,7 @@ class MergeBlock: commonItems::parser
 	MergeBlock() = default;
 	explicit MergeBlock(std::istream& theStream);
 
+	using commonItems::parser::foundScalar;								  // a lone value instead of a block
 	[[nodiscard]] const auto& getMasters() const { return masters; } // the first one alive is the master
 	[[nodiscard]] const auto& getSlaves() const { return slaves; }
 	[[nodiscard]] const auto& getRegions() const { return regions; }

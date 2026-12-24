@@ -18,6 +18,6 @@ class MinorityPop: commonItems::parser
 	std::string religion;
 	std::string culture;
 };
-}; // namespace mappers
+} // namespace mappers
 
 #endif // MINORITY_POP_H

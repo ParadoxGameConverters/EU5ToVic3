@@ -1,5 +1,6 @@
 # EU5 subject types and diplomatic relations map onto Vic3 ones.
-# You can list a certain EU5 agreement in multiple categories (both types and boosts), but only the first type that lists it counts.
+# You can list a certain EU5 agreement in multiple categories (both types and boosts), but only one type counts, the
+# alphabetically first.
 # Since all agreements will break on poor relations (unlike eu5), we don't have agreement penalties.
 #
 # EU5 sources:
@@ -23,6 +24,8 @@ personal_union = { personal_union }
 
 crown_land = { }
 
+protectorate = { }
+
 puppet = { appanage march familial_governor }
 
 colony = { colonial_nation conquistador }
@@ -36,10 +39,10 @@ chartered_company = { trade_company }
 power_bloc = { hanseatic_member imperial_free_city direct_imperial_free_city }
 
 # What a subject becomes under an overlord of each kind (valid_overlord_country_types in Vic3 1.15's common/subject_types): vassals and
-# tributaries for unrecognized overlords, the rest for everyone else. 1.15 has no protectorates. An EU5 colonizer moved out of the
-# old world (a Padua ruling from Kongo) is unrecognized, and keeps its colonies as vassals.
-unrecognized_overlords = { puppet = vassal dominion = vassal colony = vassal chartered_company = vassal crown_land = vassal }
-other_overlords = { vassal = puppet tributary = puppet }
+# tributaries for unrecognized overlords, the rest for everyone else. An EU5 colonizer moved out of the old world (a Padua ruling from
+# Kongo) is unrecognized, and keeps its colonies as vassals.
+unrecognized_overlords = { puppet = vassal protectorate = tributary dominion = vassal colony = vassal chartered_company = vassal crown_land = vassal }
+other_overlords = { vassal = puppet tributary = protectorate }
 
 # What a subject of a type has to give up, law for law. A union's junior partner or a crown land can't be a parliamentary republic in
 # Vic3, which would make it a monarchy at start anyway.
@@ -78,12 +81,14 @@ ignore = {
 	# Trade. Vic3 trade privileges are about market access in 1836 and have nothing to do with these.
 	trade_access exclusive_trade_rights_with_isolated fondaco_rights tariff_exemption enforced_tariff_exemption divert_trade
 	forced_divert_trade deny_market_access food_access sound_toll_exemption block_foreign_building
+	# Access for fleets only. Vic3's military access is about armies.
+	fleet_basing_rights
 	# Meddling, sponsorship, support and family ties between courts. Vic3 has no standing pacts for them.
 	agitate_for_liberty sow_discontent corrupt_officials support_heir support_military send_officers military_sponsorship
 	wako_sponsorship knowledge_sharing anti_piracy_agreement anti_coalition_treaty strengthen_family_ties inheritance_contract
 	# Subject and situation specific arrangements.
 	appanage_grant_admin_autonomy curb_pronoia_military_action parias_payments scutage union_of_crowns_pact iberian_wedding_pact
-	italian_wars_forced_access
+	italian_wars_forced_access rein_in_junior_diplomacy support_loyalists
 }
 
 # RELATIONSHIP BOOSTS:

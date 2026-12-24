@@ -17,16 +17,15 @@ std::vector<std::string> sortLaws(const std::map<std::string, std::pair<double, 
 	for (const auto& theElement: theMap)
 		pairs.emplace_back(theElement);
 
-	std::sort(pairs.begin(),
-		 pairs.end(),
-		 [=](const std::pair<std::string, std::pair<double, double>>& a, const std::pair<std::string, std::pair<double, double>>& b) {
-			 if (a.second.first > b.second.first)
-				 return true;
-			 if (b.second.first > a.second.first)
-				 return false;
-			 // A draw goes to the less progressive law. The more progressive one tends to need institutions the country can't afford.
-			 return a.second.second < b.second.second;
-		 });
+	// Stable, so that full draws go by name on every platform.
+	std::ranges::stable_sort(pairs, [](const std::pair<std::string, std::pair<double, double>>& a, const std::pair<std::string, std::pair<double, double>>& b) {
+		if (a.second.first > b.second.first)
+			return true;
+		if (b.second.first > a.second.first)
+			return false;
+		// A draw goes to the less progressive law. The more progressive one tends to need institutions the country can't afford.
+		return a.second.second < b.second.second;
+	});
 
 	for (const auto& key: pairs | std::views::keys)
 		sorted.emplace_back(key);
