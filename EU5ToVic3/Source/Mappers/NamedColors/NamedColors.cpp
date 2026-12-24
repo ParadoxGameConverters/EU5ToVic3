@@ -1,36 +1,41 @@
 #include "NamedColors.h"
 #include "CommonRegexes.h"
+#include "Log.h"
 #include "ParserHelpers.h"
 
-void mappers::NamedColors::loadColors(std::istream& theStream)
+void mappers::NamedColors::loadColors(const commonItems::ModFilesystem& modFS)
 {
-	registerKeys();
+	for (const auto& file: modFS.GetAllFilesInFolder("common/named_colors"))
+	{
+		if (file.extension() != ".txt")
+			continue;
+		registerKeys(file.filename().string());
+		parseFile(file);
+		clearRegisteredKeywords();
+	}
+}
+
+void mappers::NamedColors::loadColors(std::istream& theStream, const std::string& fileName)
+{
+	registerKeys(fileName);
 	parseStream(theStream);
 	clearRegisteredKeywords();
 }
 
-void mappers::NamedColors::loadColors(const std::filesystem::path& filepath)
+void mappers::NamedColors::registerKeys(const std::string& fileName)
 {
-	registerKeys();
-	parseFile(filepath);
-	clearRegisteredKeywords();
-}
-
-void mappers::NamedColors::registerKeys()
-{
-	// If we get a color named "colors", we're f--d.
-	registerKeyword("colors", [](const std::string& unused, std::istream& theStream) {
-		auto loadedColors = NamedColors();
-		loadedColors.loadColors(theStream);
+	// Every file wraps its colors in a colors block.
+	registerKeyword("colors", [fileName](std::istream& theStream) {
+		NamedColors().loadColors(theStream, fileName);
 	});
-	registerRegex(commonItems::catchallRegex, [](const std::string& colorName, std::istream& theStream) {
+	registerRegex(commonItems::catchallRegex, [fileName](const std::string& colorName, std::istream& theStream) {
 		try
 		{
 			laFabricaDeColor.addNamedColor(colorName, theStream);
 		}
-		catch (std::exception& e)
+		catch (const std::exception& e)
 		{
-			Log(LogLevel::Warning) << "Issue parsing named colors: " << colorName << " : " << e.what();
+			Log(LogLevel::Warning) << "Vic3 named color " << colorName << " in " << fileName << " is broken (" << e.what() << "). Skipping.";
 		}
 	});
 }

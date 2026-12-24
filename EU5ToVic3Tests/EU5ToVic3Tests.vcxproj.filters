@@ -1047,6 +1047,9 @@
     <Filter Include="TestFiles\eu5installation\game\main_menu\common">
       <UniqueIdentifier>{d21b4f4b-986f-4243-b607-f74c28b4fec1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="TestFiles\vic3installation\game\common\named_colors">
+      <UniqueIdentifier>{5d0c1b7e-3f0a-4a53-9c1e-7b2f6e48a913}</UniqueIdentifier>
+    </Filter>
     <Filter Include="TestFiles\eu5installation\game\main_menu\common\named_colors">
       <UniqueIdentifier>{68fea0de-c5cb-4b16-9b0c-837120971872}</UniqueIdentifier>
     </Filter>
@@ -1516,6 +1519,12 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\law_map.txt">
       <Filter>TestFiles\configurables</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\named_colors\00_test_colors.txt">
+      <Filter>TestFiles\vic3installation\game\common\named_colors</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\named_colors\ignored.file">
+      <Filter>TestFiles\vic3installation\game\common\named_colors</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\configurables\minority_pops.txt">
       <Filter>TestFiles\configurables</Filter>

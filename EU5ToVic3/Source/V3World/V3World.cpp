@@ -48,7 +48,7 @@ void V3::World::loadMappersAndRules(const Configuration& configuration,
 {
 	Log(LogLevel::Progress) << "45 %";
 	Log(LogLevel::Info) << "* Soaking up the shine *";
-	primeLaFabricaDeColor(configuration);
+	primeLaFabricaDeColor(allFS);
 	clayManager.loadAdjacencies("configurables/province_adjacencies.txt");
 	clayManager.loadHarbors(dwFS);
 	// The game's state regions are blankMod's, with impassable land opened up. Substates split arable land by passable provinces.
@@ -303,14 +303,9 @@ void V3::World::buildEconomy()
 	economyManager.inheritTreasuriesAndPrestige(politicalManager.getCountries());
 }
 
-void V3::World::primeLaFabricaDeColor(const Configuration& configuration)
+void V3::World::primeLaFabricaDeColor(const commonItems::ModFilesystem& modFS)
 {
 	Log(LogLevel::Info) << "-> Loading colors.";
-	for (const auto& file: commonItems::GetAllFilesInFolder(configuration.getVic3Path() / "common/named_colors"))
-	{
-		if (file.extension() != ".txt")
-			continue;
-		namedColors.loadColors(configuration.getVic3Path() / "common/named_colors" / file);
-	}
+	namedColors.loadColors(modFS);
 	Log(LogLevel::Info) << "<> Loaded " << laFabricaDeColor.getRegisteredColors().size() << " colors.";
 }

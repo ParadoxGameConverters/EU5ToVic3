@@ -1,0 +1,4 @@
+colors = {
+	named_colors_test_mud = rgb { 1 2 }
+	named_colors_test_gold = rgb { 255 215 0 }
+}

@@ -1,0 +1,3 @@
+colors = {
+	named_colors_test_ignored = rgb { 1 2 3 }
+}

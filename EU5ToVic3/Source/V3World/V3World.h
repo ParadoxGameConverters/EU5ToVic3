@@ -53,7 +53,7 @@ class World
 	void convertCharactersAndFlags(const EU5::World& sourceWorld, const commonItems::ModFilesystem& allFS);
 	void fitCountriesToTheWorld(const EU5::World& sourceWorld);
 	void buildEconomy();
-	void primeLaFabricaDeColor(const Configuration& configuration);
+	void primeLaFabricaDeColor(const commonItems::ModFilesystem& modFS);
 
 	std::filesystem::path V3Path;
 	Configuration::ConfigBlock configBlock;
