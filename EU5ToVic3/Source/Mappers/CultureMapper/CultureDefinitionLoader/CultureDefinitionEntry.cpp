@@ -51,6 +51,10 @@ void mappers::CultureDefinitionEntry::registerKeys(const std::string& descriptio
 		for (const auto& obsession: commonItems::getStrings(theStream))
 			cultureDef.obsessions.emplace(obsession);
 	});
+	registerKeyword("taboos", [this](std::istream& theStream) {
+		for (const auto& taboo: commonItems::getStrings(theStream))
+			cultureDef.taboos.emplace(taboo);
+	});
 	registerKeyword("male_common_first_names", [this](std::istream& theStream) {
 		loadNames(theStream, cultureDef.maleCommonFirstNames);
 	});

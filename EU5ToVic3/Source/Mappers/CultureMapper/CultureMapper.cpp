@@ -912,6 +912,7 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 void mappers::CultureMapper::applyTraits(CultureDef& newDef, const CultureTraitMapping& traits, const std::string& eu5Language, DefinitionGaps& gaps)
 {
 	newDef.traditions.insert(traits.getTraditions().begin(), traits.getTraditions().end());
+	newDef.obsessions.insert(traits.getObsessions().begin(), traits.getObsessions().end());
 	if (!traits.getHeritage().empty())
 		newDef.heritage = traits.getHeritage();
 	if (!traits.getLanguage().empty())

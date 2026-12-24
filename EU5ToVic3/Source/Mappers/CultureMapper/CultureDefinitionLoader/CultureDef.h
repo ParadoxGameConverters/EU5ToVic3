@@ -16,6 +16,7 @@ struct CultureDef
 	std::optional<std::string> language;
 	std::optional<std::string> heritage;
 	std::set<std::string> obsessions;
+	std::set<std::string> taboos; // if there are any, the religion's don't count
 	std::set<std::string> traditions;
 	std::set<std::string> maleCommonFirstNames;
 	std::set<std::string> femaleCommonFirstNames;

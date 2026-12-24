@@ -16,6 +16,7 @@ class CultureTraitMapping: commonItems::parser
 	[[nodiscard]] const auto& getLanguages() const { return languages; }
 	[[nodiscard]] const auto& getDialects() const { return dialects; }
 	[[nodiscard]] const auto& getTraditions() const { return traditions; }
+	[[nodiscard]] const auto& getObsessions() const { return obsessions; }
 	[[nodiscard]] const auto& getHeritage() const { return heritage; }
 	[[nodiscard]] const auto& getLanguage() const { return language; }
 	[[nodiscard]] const auto& getEthnicity() const { return ethnicity; }
@@ -35,6 +36,7 @@ class CultureTraitMapping: commonItems::parser
 
 	// vic3 side
 	std::set<std::string> traditions;
+	std::set<std::string> obsessions;
 	std::string heritage;
 	std::string language;
 	std::string ethnicity;

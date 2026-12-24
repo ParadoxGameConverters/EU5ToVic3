@@ -6,13 +6,13 @@
 
 namespace
 {
-void outNames(std::ostream& output, const std::string& key, const std::set<std::string>& names)
+void outList(std::ostream& output, const std::string& key, const std::set<std::string>& entries)
 {
-	if (names.empty())
+	if (entries.empty())
 		return;
 	output << "\t" << key << " = { ";
-	for (const auto& name: names)
-		output << name << " ";
+	for (const auto& entry: entries)
+		output << entry << " ";
 	output << "}\n";
 }
 } // namespace
@@ -28,20 +28,15 @@ void OUT::outCulture(std::ostream& output, const mappers::CultureDef& culture)
 		output << "\tlanguage = \"" << *culture.language << "\"\n";
 	if (culture.heritage)
 		output << "\theritage = \"" << *culture.heritage << "\"\n";
-	if (!culture.traditions.empty())
-	{
-		output << "\ttraditions = { ";
-		for (const auto& tradition: culture.traditions)
-			output << tradition << " ";
-		output << "}\n";
-	}
-	outNames(output, "male_common_first_names", culture.maleCommonFirstNames);
-	outNames(output, "female_common_first_names", culture.femaleCommonFirstNames);
-	outNames(output, "noble_last_names", culture.nobleLastNames);
-	outNames(output, "common_last_names", culture.commonLastNames);
-	outNames(output, "male_regal_first_names", culture.maleRegalFirstNames);
-	outNames(output, "female_regal_first_names", culture.femaleRegalFirstNames);
-	outNames(output, "regal_last_names", culture.regalLastNames);
+	outList(output, "traditions", culture.traditions);
+	outList(output, "obsessions", culture.obsessions);
+	outList(output, "male_common_first_names", culture.maleCommonFirstNames);
+	outList(output, "female_common_first_names", culture.femaleCommonFirstNames);
+	outList(output, "noble_last_names", culture.nobleLastNames);
+	outList(output, "common_last_names", culture.commonLastNames);
+	outList(output, "male_regal_first_names", culture.maleRegalFirstNames);
+	outList(output, "female_regal_first_names", culture.femaleRegalFirstNames);
+	outList(output, "regal_last_names", culture.regalLastNames);
 	if (!culture.ethnicities.empty())
 	{
 		output << "\tethnicities = {\n";
