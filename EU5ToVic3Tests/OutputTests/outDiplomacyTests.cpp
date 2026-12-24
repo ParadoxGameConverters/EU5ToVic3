@@ -12,7 +12,7 @@ TEST(Output_OutDiplomacyTests, SubjectsAreGuardedAndCarryTheirLibertyDesire)
 	const V3::Agreement hansa("SWE", "LUB", "power_bloc", date("1300.1.1")); // only a bloc thing, no pact.
 
 	std::stringstream output;
-	OUT::outSubjects(output, {puppet, union_, embargo, hansa});
+	OUT::outSubjects(output, {puppet, union_, embargo, hansa}, {"puppet", "personal_union"});
 
 	std::stringstream expected;
 	expected << "DIPLOMACY = {\n";

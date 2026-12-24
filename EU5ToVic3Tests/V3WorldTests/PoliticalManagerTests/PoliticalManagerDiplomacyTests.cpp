@@ -48,8 +48,9 @@ V3::PoliticalManager prepPoliticalManager(const std::map<std::string, std::share
 	diplomaticRules << "25 = { personal_union royal_marriage }\n";
 	diplomaticRules << "50 = { alliance }\n";
 	diplomaticRules << "ignore = { trade_access }\n";
-	diplomaticRules << "unrecognized_overlords = { puppet = vassal dominion = vassal colony = vassal chartered_company = vassal crown_land = vassal }\n";
-	diplomaticRules << "other_overlords = { vassal = puppet tributary = puppet }\n";
+	diplomaticRules << "unrecognized_overlords = { puppet = vassal protectorate = tributary dominion = vassal colony = vassal chartered_company = vassal "
+							 "crown_land = vassal }\n";
+	diplomaticRules << "other_overlords = { vassal = puppet tributary = protectorate }\n";
 	diplomaticRules << "subject_law_swaps = { personal_union = { law_parliamentary_republic = law_monarchy } }\n";
 	diplomaticRules << "delete_subject_ruler = { personal_union }\n";
 	diplomaticRules << "article_strength = { alliance defensive_pact guarantee_independence }\n";
@@ -61,7 +62,7 @@ V3::PoliticalManager prepPoliticalManager(const std::map<std::string, std::share
 
 	// The game's, as of 1.15.
 	std::stringstream subjectTypes;
-	for (const auto& type: {"tributary", "dominion", "chartered_company"})
+	for (const auto& type: {"protectorate", "tributary", "dominion", "chartered_company"})
 		subjectTypes << "subject_type_" << type << " = { can_start_own_diplomatic_plays = yes }\n";
 	for (const auto& type: {"puppet", "vassal", "colony", "personal_union", "crown_land"})
 		subjectTypes << "subject_type_" << type << " = { can_start_own_diplomatic_plays = no }\n";
@@ -191,9 +192,9 @@ TEST(V3World_PoliticalManagerTests, SubjectTypesFollowTheOverlordsWesternization
 	const auto& agreements = politicalManager.getAgreements();
 	ASSERT_EQ(4, agreements.size());
 	EXPECT_EQ("tributary", agreements[0].type);
-	EXPECT_EQ("vassal", agreements[1].type); // unrecognized overlords have no puppets,
-	EXPECT_EQ("puppet", agreements[2].type); // recognized ones no tributaries,
-	EXPECT_EQ("vassal", agreements[3].type); // and only recognized ones keep colonies.
+	EXPECT_EQ("vassal", agreements[1].type);		  // unrecognized overlords have no puppets,
+	EXPECT_EQ("protectorate", agreements[2].type); // recognized ones no tributaries,
+	EXPECT_EQ("vassal", agreements[3].type);		  // and only recognized ones keep colonies.
 }
 
 TEST(V3World_PoliticalManagerTests, PersonalUnionJuniorsLeaveTheRulerToTheirSenior)

@@ -6,8 +6,6 @@
 
 namespace
 {
-const std::set<std::string> subjectTypes = {"dominion", "tributary", "personal_union", "puppet", "vassal", "colony", "chartered_company", "crown_land"};
-
 void outAgreement(std::ostream& output, const V3::Agreement& agreement)
 {
 	output << "\tc:" << agreement.first << " ?= {\n";
@@ -152,7 +150,7 @@ std::ofstream openHistoryFile(const std::filesystem::path& outputName, const std
 }
 } // namespace
 
-void OUT::outSubjects(std::ostream& output, const std::vector<V3::Agreement>& agreements)
+void OUT::outSubjects(std::ostream& output, const std::vector<V3::Agreement>& agreements, const std::set<std::string>& subjectTypes)
 {
 	output << "DIPLOMACY = {\n";
 	for (const auto& agreement: agreements)
@@ -242,7 +240,7 @@ void OUT::outDiplomaticPlays(std::ostream& output, const std::vector<V3::Diploma
 void OUT::exportDiplomacy(const std::filesystem::path& outputName, const V3::PoliticalManager& politicalManager)
 {
 	auto subjects = openHistoryFile(outputName, "diplomacy", "00_subject_relationships.txt");
-	outSubjects(subjects, politicalManager.getAgreements());
+	outSubjects(subjects, politicalManager.getAgreements(), politicalManager.getSubjectTypes());
 	subjects.close();
 
 	auto embargoes = openHistoryFile(outputName, "diplomacy", "00_embargos.txt");

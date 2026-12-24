@@ -144,6 +144,7 @@ class PoliticalManager
 
 	void convertDiplomacy(const std::vector<EU5::Agreement>& eu5Agreements, const date& conversionDate);
 	[[nodiscard]] const auto& getAgreements() const { return agreements; }
+	[[nodiscard]] const auto& getSubjectTypes() const { return subjectTypeLoader.getSubjectTypes(); } // the game's, not only those in use
 	[[nodiscard]] const auto& getTreaties() const { return treaties; }
 	void createPowerBlocs();
 	void createHREPowerBloc(bool HREexists, bool decentralized, const std::map<std::string, std::string>& HRELocalizations);
