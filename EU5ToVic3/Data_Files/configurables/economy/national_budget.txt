@@ -22,6 +22,8 @@
 #    weight = 4 # Base weight of the sector
 #    industrial = yes # weight is modified by civlevel and industry score (see configurables/westernization.txt)
 #
+#    own_budget_only = yes # its buildings are never built with what other sectors have left
+#
 #    building_1 # Anytime a state builds building_1, the cost is taken from example_sector budget
 #    building_2 # Anytime a state builds building_2, the cost is taken from example_sector budget
 #
@@ -50,7 +52,7 @@ infrastructure = {
 	building_railway
 
 	add = {
-		value = 2
+		value = 40
 		vic3_tech = railways
 	}
 }
@@ -191,20 +193,49 @@ light_industry = {
 western_industry = {
 	industrial = yes
 
-	weight = 17
+	weight = 9.5
 
 	building_food_industry
-	building_arms_industry
-	building_artillery_foundry
 
 	# No effect if no EuroCentrism
 	add = {
-		value = -2
+		value = -1
 		industry_score_less_than = 4
 	}
 	add = {
-		value = -3
+		value = -1.5
 		industry_score_less_than = 3
+	}
+}
+
+arms_industry = {
+	industrial = yes
+
+	weight = 7
+
+	building_arms_industry
+
+	# No effect if no EuroCentrism
+	add = {
+		value = -1
+		industry_score_less_than = 4
+	}
+	add = {
+		value = -1.5
+		industry_score_less_than = 3
+	}
+}
+
+artillery_industry = {
+	industrial = yes
+
+	weight = 0 # Vanilla has foundries in its great and major powers only.
+
+	building_artillery_foundry
+
+	add = {
+		value = 6
+		is_eu5_gp = yes
 	}
 }
 
@@ -224,26 +255,64 @@ tooling_industry = {
 scholarly = {
 	industrial = yes
 
-	weight = 0.7 # Art academies mostly. Universities come from EU5 schools, see schools_per_university in econ_defines.txt.
+	weight = 0.7 # Universities come from EU5 schools, see schools_per_university in econ_defines.txt.
 
-	building_art_academy
 	building_university
 }
 
+arts = {
+	industrial = yes
+	own_budget_only = yes # Leftovers of other sectors alone built 30 academies in the 1828 save.
+
+	weight = 0 # Vanilla 1836 has nine of them, in Britain, France, Russia, Austria and Bavaria.
+
+	building_art_academy
+
+	add = {
+		value = 3
+		is_eu5_gp = yes
+	}
+}
+
+steel_industry = {
+	industrial = yes
+
+	weight = 0
+
+	building_steel_mill
+
+	add = {
+		value = 14
+		is_eu5_gp = yes
+	}
+	multiply = {
+		value = 0
+		industry_score_less_than = 3
+	}
+}
+
+# Goes by what a country knows, not by its rank: the most advanced countries of an EU5 world needn't be its great powers.
 heavy_industry = {
 	industrial = yes
 
 	weight = 0
 
 	building_chemical_plant
-	building_steel_mill
 	building_motor_industry
 	building_munition_plant
 	building_explosives_factory
 
-	add = {
-		value = 17
-		is_eu5_gp = yes
+	add = { # Chemical plants, explosives factories.
+		value = 11
+		vic3_tech = intensive_agriculture
+	}
+	add = { # Munition plants.
+		value = 11
+		vic3_tech = percussion_cap
+	}
+	add = { # Motor industries.
+		value = 11
+		vic3_tech = atmospheric_engine
 	}
 	multiply = {
 		value = 0

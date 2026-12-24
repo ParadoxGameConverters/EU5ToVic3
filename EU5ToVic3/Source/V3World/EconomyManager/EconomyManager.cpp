@@ -1066,7 +1066,7 @@ bool V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subS
 	if (sectors.empty())
 		return false;
 	const auto& biggestSector = getSectorWithMostBudget(sectors);
-	if (const auto& favorite = pickFavoriteBuilding(*subState, *biggestSector); favorite)
+	if (const auto& favorite = pickFavoriteBuilding(*subState, *biggestSector, sectors); favorite)
 	{
 		buildBuilding(favorite, subState, biggestSector, lawsMap, subStates, estimatedPMs, estimatedOwnershipFracs, defaultRatio, market);
 		return true;
@@ -1076,20 +1076,26 @@ bool V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subS
 	return false;
 }
 
-std::shared_ptr<V3::Building> V3::EconomyManager::pickFavoriteBuilding(const SubState& subState, const Sector& biggestSector) const
+std::shared_ptr<V3::Building> V3::EconomyManager::pickFavoriteBuilding(const SubState& subState,
+	 const Sector& biggestSector,
+	 const std::map<std::string, std::shared_ptr<Sector>>& sectors) const
 {
 	std::shared_ptr<Building> favorite;
 	for (const auto& building: subState.getBuildings())
 	{
 		if (building->getWeight() < 0 || buildingGroups.isGovernmentFunded(building->getBuildingGroup()))
 			continue;
-		if (!favorite)
-			favorite = building;
-		if (nationalBudgets.getSectorName(building->getName()) == biggestSector.getName())
+		const auto& sectorName = nationalBudgets.getSectorName(building->getName());
+		if (sectorName == biggestSector.getName())
 		{
 			favorite = building;
 			break;
 		}
+		// Art academies and such are not what a country builds with money it had meant for something else.
+		if (sectorName && sectors.contains(*sectorName) && sectors.at(*sectorName)->isOwnBudgetOnly())
+			continue;
+		if (!favorite)
+			favorite = building;
 	}
 	return favorite;
 }

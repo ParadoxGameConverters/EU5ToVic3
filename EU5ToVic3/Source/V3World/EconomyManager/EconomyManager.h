@@ -163,7 +163,9 @@ class EconomyManager
 		 const std::map<std::string, std::map<std::string, double>>& estimatedOwnershipFracs,
 		 const Vic3DefinesLoader& defines,
 		 MarketTracker& market) const;
-	[[nodiscard]] std::shared_ptr<Building> pickFavoriteBuilding(const SubState& subState, const Sector& biggestSector) const;
+	[[nodiscard]] std::shared_ptr<Building> pickFavoriteBuilding(const SubState& subState,
+		 const Sector& biggestSector,
+		 const std::map<std::string, std::shared_ptr<Sector>>& sectors) const;
 	[[nodiscard]] static std::shared_ptr<Sector> getSectorWithMostBudget(const std::map<std::string, std::shared_ptr<Sector>>& sectors);
 	void buildBuilding(const std::shared_ptr<Building>& building,
 		 const std::shared_ptr<SubState>& subState,
