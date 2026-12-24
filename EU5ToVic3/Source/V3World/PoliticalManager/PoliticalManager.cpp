@@ -522,7 +522,7 @@ std::string V3::PoliticalManager::getDominantDemographic(const std::vector<Demog
 			cultureScores.emplace(demo.culture, demo.lowerRatio);
 	}
 
-	const auto highest = std::max_element(std::begin(cultureScores), std::end(cultureScores), [](const auto& p1, const auto& p2) {
+	const auto highest = std::ranges::max_element(cultureScores, [](const auto& p1, const auto& p2) {
 		return p1.second < p2.second;
 	});
 

@@ -3,6 +3,8 @@
 #include "Parser.h"
 #include <filesystem>
 #include <set>
+#include <string>
+#include <string_view>
 
 /* secession_nations.txt: where the nations we found for secessions are recognized. Everywhere else they are unrecognized, never
  * decentralized: whoever just broke away is no tribe. From the file:
@@ -25,7 +27,7 @@ class SecessionNationMapper: commonItems::parser
 
 	[[nodiscard]] const auto& getRecognizedRegions() const { return recognizedRegions; }
 
-	[[nodiscard]] std::string getType(const V3::ClayManager& clayManager, const std::string& state) const;
+	[[nodiscard]] std::string_view getType(const V3::ClayManager& clayManager, const std::string& state) const;
 
   private:
 	void registerKeys();

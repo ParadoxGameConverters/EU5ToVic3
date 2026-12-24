@@ -811,7 +811,7 @@ void mappers::CultureMapper::injectReligionsIntoCultureDefs(const V3::ClayManage
 			continue;
 		if (religionPopSizeMap.empty())
 			continue;
-		const auto dominantReligion = std::max_element(std::begin(religionPopSizeMap), std::end(religionPopSizeMap), [](const auto& p1, const auto& p2) {
+		const auto dominantReligion = std::ranges::max_element(religionPopSizeMap, [](const auto& p1, const auto& p2) {
 			return p1.second < p2.second;
 		});
 		v3CultureDefinitions.at(culture).religion = dominantReligion->first;

@@ -46,7 +46,7 @@ double V3::TechValues::getProductionTechPercentile(const std::string& tag) const
 	if (!productionScores.contains(tag))
 		return 0;
 
-	const auto it = std::find(productionOrder.begin(), productionOrder.end(), tag);
+	const auto it = std::ranges::find(productionOrder, tag);
 	const auto index = std::distance(productionOrder.begin(), it);
 	return (static_cast<double>(index) + 1) / static_cast<double>(productionOrder.size()) * 100;
 }
@@ -56,7 +56,7 @@ double V3::TechValues::getMilitaryTechPercentile(const std::string& tag) const
 	if (!militaryScores.contains(tag))
 		return 0;
 
-	const auto it = std::find(militaryOrder.begin(), militaryOrder.end(), tag);
+	const auto it = std::ranges::find(militaryOrder, tag);
 	const auto index = std::distance(militaryOrder.begin(), it);
 	return (static_cast<double>(index) + 1) / static_cast<double>(militaryOrder.size()) * 100;
 }
@@ -66,7 +66,7 @@ double V3::TechValues::getSocietyTechPercentile(const std::string& tag) const
 	if (!societyScores.contains(tag))
 		return 0;
 
-	const auto it = std::find(societyOrder.begin(), societyOrder.end(), tag);
+	const auto it = std::ranges::find(societyOrder, tag);
 	const auto index = std::distance(societyOrder.begin(), it);
 	return (static_cast<double>(index) + 1) / static_cast<double>(societyOrder.size()) * 100;
 }

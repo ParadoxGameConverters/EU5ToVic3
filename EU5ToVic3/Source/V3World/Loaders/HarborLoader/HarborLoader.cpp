@@ -36,7 +36,7 @@ void V3::HarborLoader::registerKeys()
 			nodeParser.parseStream(blobStream);
 			if (nodeType == "harbor" && nodeProvince.size() == 7)
 			{
-				std::transform(nodeProvince.begin(), nodeProvince.end(), nodeProvince.begin(), ::toupper);
+				std::ranges::transform(nodeProvince, nodeProvince.begin(), ::toupper);
 				harborProvinces.emplace("x" + nodeProvince.substr(1));
 			}
 			nodeProvince.clear(); // for the next node, which may lack either.

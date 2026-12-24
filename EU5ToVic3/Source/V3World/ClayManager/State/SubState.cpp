@@ -38,7 +38,7 @@ std::optional<std::string> V3::SubState::getDominantToken(const std::map<std::st
 	if (census.empty())
 		return std::nullopt;
 
-	const auto highest = std::max_element(std::begin(census), std::end(census), [](const auto& p1, const auto& p2) {
+	const auto highest = std::ranges::max_element(census, [](const auto& p1, const auto& p2) {
 		return p1.second < p2.second;
 	});
 	return highest->first;

@@ -35,7 +35,7 @@ std::optional<std::string> V3::SubStatePops::getDominantCulture() const
 	if (cultureCounts.empty())
 		return std::nullopt;
 
-	const auto highest = std::max_element(std::begin(cultureCounts), std::end(cultureCounts), [](const auto& p1, const auto& p2) {
+	const auto highest = std::ranges::max_element(cultureCounts, [](const auto& p1, const auto& p2) {
 		return p1.second < p2.second;
 	});
 
@@ -56,7 +56,7 @@ std::optional<std::string> V3::SubStatePops::getDominantReligion() const
 	if (religionCounts.empty())
 		return std::nullopt;
 
-	const auto highest = std::max_element(std::begin(religionCounts), std::end(religionCounts), [](const auto& p1, const auto& p2) {
+	const auto highest = std::ranges::max_element(religionCounts, [](const auto& p1, const auto& p2) {
 		return p1.second < p2.second;
 	});
 

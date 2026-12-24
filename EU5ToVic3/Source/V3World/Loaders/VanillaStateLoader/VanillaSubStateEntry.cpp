@@ -2,6 +2,7 @@
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include <algorithm>
 
 V3::VanillaSubStateEntry::VanillaSubStateEntry(std::istream& theStream)
 {
@@ -27,7 +28,7 @@ void V3::VanillaSubStateEntry::registerKeys()
 		for (const auto& province: theProvinces)
 		{
 			auto theProvinceName = province;
-			std::transform(theProvinceName.begin(), theProvinceName.end(), theProvinceName.begin(), ::toupper);
+			std::ranges::transform(theProvinceName, theProvinceName.begin(), ::toupper);
 			if (theProvinceName.starts_with("X") && theProvinceName.size() == 7)
 				theProvinceName = "x" + theProvinceName.substr(1, theProvinceName.length() - 1); // from "x12345a" to x12345A
 			else

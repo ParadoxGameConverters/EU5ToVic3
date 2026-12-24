@@ -2,6 +2,7 @@
 #include "ClayManager/State/SubState.h"
 #include "CommonFunctions.h"
 #include "PoliticalManager/Country/Country.h"
+#include <algorithm>
 #include <fstream>
 #include <ranges>
 
@@ -118,7 +119,7 @@ void OUT::exportBuildings(const std::filesystem::path& outputName, const std::ma
 	for (const auto& state: states | std::views::values)
 	{
 		const auto& subs = state->getSubStates();
-		if (std::all_of(subs.begin(), subs.end(), [](const auto& subState) {
+		if (std::ranges::all_of(subs, [](const auto& subState) {
 				 return subState->getBuildings().empty() && subState->getVanillaBuildingElements().empty();
 			 }))
 		{

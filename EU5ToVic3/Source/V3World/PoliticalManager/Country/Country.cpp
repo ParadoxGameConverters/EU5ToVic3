@@ -101,7 +101,7 @@ std::vector<std::shared_ptr<V3::SubState>> V3::Country::topPercentileStatesByPop
 		return lhs->getSubStatePops().getPopCount() > rhs->getSubStatePops().getPopCount();
 	};
 
-	std::sort(incorporatedStates.begin(), incorporatedStates.end(), popComparison);
+	std::ranges::sort(incorporatedStates, popComparison);
 
 	const int numTopSubStates = std::max(static_cast<int>(static_cast<double>(incorporatedStates.size()) * percentile), 1);
 
