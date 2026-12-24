@@ -471,6 +471,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\Output\outLocalizations\outLocalizations.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\AdvanceLoader\AdvanceEntry.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffect.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapper.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\IdeaEffectsMapper\IdeaEffectsMapping.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\PoliticalManager\TechValues\TechValues.h" />

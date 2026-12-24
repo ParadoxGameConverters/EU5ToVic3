@@ -46,7 +46,7 @@ mappers::IdeaEffect mappers::IdeaEffectsMapper::getEffectForIdeas(const std::set
 			--interestGroupCounter[noIg];
 	}
 
-	// No bolstering or suppression: Vic3 1.15 only bolsters and suppresses political movements, and there are none in history files.
+	// The points only decide who governs. Vic3 1.15 bolsters and suppresses political movements, not interest groups.
 	auto mostPoints = 0;
 	for (const auto& [ig, count]: interestGroupCounter)
 	{
