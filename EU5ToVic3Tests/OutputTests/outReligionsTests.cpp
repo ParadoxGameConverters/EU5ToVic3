@@ -24,19 +24,6 @@ TEST(Output_OutReligionsTests, ReligionIsWrittenAsReplaceOrCreate)
 	EXPECT_EQ(expected.str(), output.str());
 }
 
-TEST(Output_OutReligionsTests, BlankReligionGetsPlaceholderIconAndHeritage)
-{
-	mappers::ReligionDef religion;
-	religion.name = "mystery";
-
-	std::stringstream output;
-	OUT::outReligion(output, religion);
-
-	EXPECT_THAT(output.str(), testing::HasSubstr("icon = \"gfx/interface/icons/religion_icons/animist.dds\""));
-	EXPECT_THAT(output.str(), testing::HasSubstr("heritage = \"heritage_indigenous\""));
-	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr("color")));
-}
-
 TEST(Output_OutReligionsTests, StaticModifierHasModifierType)
 {
 	mappers::ReligionDef religion;

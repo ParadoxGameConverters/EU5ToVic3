@@ -1,5 +1,6 @@
 #include "Configuration.h"
 #include "ConverterVersion.h"
+#include "DatingData.h"
 #include "gtest/gtest.h"
 #include <chrono>
 #include <filesystem>
@@ -491,4 +492,13 @@ TEST(ConfigurationTests, RemoveTypeDefaultsToDeadCoresAndCanBeSet)
 
 	EXPECT_EQ(Configuration::DEADCORES::DeadCores, configuration.configBlock.removeType);
 	EXPECT_EQ(Configuration::DEADCORES::AllCores, configuration2.configBlock.removeType);
+}
+
+TEST(ConfigurationTests, Vic3StartsIn1836OrWhereEU5Ended)
+{
+	DatingData datingData;
+	datingData.lastEU5Date = date("1337.4.1");
+
+	EXPECT_EQ(date("1836.1.1"), datingData.getVic3StartDate(Configuration::STARTDATE::Vanilla));
+	EXPECT_EQ(date("1337.4.1"), datingData.getVic3StartDate(Configuration::STARTDATE::Dynamic));
 }

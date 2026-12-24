@@ -4,7 +4,6 @@
 #include "ModLoader/ModFilesystem.h"
 #include <map>
 #include <optional>
-#include <set>
 #include <string>
 
 namespace V3
@@ -27,8 +26,6 @@ class LocalizationLoader
 	[[nodiscard]] static std::pair<std::string, std::string> determineKeyLocalizationPair(const std::string& text);
 
 	std::map<std::string, LocMap> localizations;
-
-	std::set<std::string> knownLanguages;
 };
 } // namespace V3
 

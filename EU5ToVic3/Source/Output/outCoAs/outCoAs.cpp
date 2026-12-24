@@ -1,7 +1,6 @@
 #include "outCoAs.h"
-#include "CommonFunctions.h"
 #include "Log.h"
-#include <fstream>
+#include "ModFile.h"
 
 namespace
 {
@@ -85,11 +84,7 @@ void OUT::outCoatsOfArms(std::ostream& output, const std::map<std::string, V3::C
 
 void OUT::exportCoAs(const std::filesystem::path& outputName, const std::map<std::string, V3::CoatOfArms>& coatsOfArms)
 {
-	std::filesystem::create_directories("output" / outputName / "common/coat_of_arms/coat_of_arms");
-	std::ofstream output("output" / outputName / "common/coat_of_arms/coat_of_arms/99_converted_coas.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/coat_of_arms/coat_of_arms/99_converted_coas.txt");
-	output << commonItems::utf8BOM;
+	auto output = helpers::createScriptFile(outputName, "common/coat_of_arms/coat_of_arms/99_converted_coas.txt");
 	outCoatsOfArms(output, coatsOfArms);
 	output.close();
 	Log(LogLevel::Info) << "<< " << coatsOfArms.size() << " coats of arms written.";

@@ -1,6 +1,5 @@
 #include "outStrategies.h"
-#include "CommonFunctions.h"
-#include <fstream>
+#include "ModFile.h"
 #include <ranges>
 
 namespace
@@ -46,12 +45,8 @@ void OUT::outStrategies(std::ostream& output, const std::map<std::string, std::s
 
 void OUT::exportStrategies(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
 {
-	std::filesystem::create_directories("output" / outputName / "common/history/ai");
-	std::ofstream output("output" / outputName / "common/history/ai/99_converter_strategy.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/history/ai/99_converter_strategy.txt");
+	auto output = helpers::createScriptFile(outputName, "common/history/ai/99_converter_strategy.txt");
 
-	output << commonItems::utf8BOM;
 	outStrategies(output, countries);
 	output.close();
 }

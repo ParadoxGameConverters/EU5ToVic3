@@ -1,8 +1,7 @@
 #include "outCommonHistoryStates.h"
 #include "ClayManager/State/SubState.h"
-#include "CommonFunctions.h"
+#include "ModFile.h"
 #include <algorithm>
-#include <fstream>
 #include <ranges>
 
 namespace
@@ -21,8 +20,7 @@ void outSubState(std::ostream& output, const V3::SubState& substate)
 		output << provinceID << " ";
 	output << "}\n";
 	for (const auto& stateType: substate.getSubStateTypes())
-		if (stateType != "treaty_port") // Not a state type since 1.15: a treaty makes those.
-			output << "\t\t\tstate_type = " << stateType << "\n";
+		output << "\t\t\tstate_type = " << stateType << "\n";
 
 	output << "\t\t}\n";
 }
@@ -58,12 +56,8 @@ void OUT::outCommonHistoryStates(std::ostream& output, const std::map<std::strin
 
 void OUT::exportCommonHistoryStates(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::State>>& states)
 {
-	std::filesystem::create_directories("output" / outputName / "common/history/states");
-	std::ofstream output("output" / outputName / "common/history/states/99_converter_states.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/history/states/99_converter_states.txt");
+	auto output = helpers::createScriptFile(outputName, "common/history/states/99_converter_states.txt");
 
-	output << commonItems::utf8BOM;
 	outCommonHistoryStates(output, states);
 	output.close();
 }

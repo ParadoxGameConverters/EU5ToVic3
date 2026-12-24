@@ -93,6 +93,7 @@
     <ClCompile Include="EU5WorldTests\LoaderTests\UnitTypeLoaderTests\UnitCategoryTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\UnitTypeLoaderTests\UnitTypeLoaderTests.cpp" />
     <ClCompile Include="MapperTests\UnitTypeMapperTests\UnitTypeMapperTests.cpp" />
+    <ClCompile Include="V3WorldTests\LocalizationManagerTests\LocalizationManagerTests.cpp" />
     <ClCompile Include="V3WorldTests\MilitaryManagerTests\MilitaryManagerTests.cpp" />
     <ClCompile Include="OutputTests\outMilitaryTests.cpp" />
     <ClCompile Include="EU5WorldTests\WarManagerTests\WarManagerTests.cpp" />
@@ -137,6 +138,7 @@
     <ClCompile Include="HelperTests\ScriptValueTests.cpp" />
     <ClCompile Include="HelperTests\LocKeyRegistryTests.cpp" />
     <ClCompile Include="HelperTests\MurmurHashTests.cpp" />
+    <ClCompile Include="HelperTests\ModFileTests.cpp" />
     <ClCompile Include="HelperTests\SortMapTests.cpp" />
     <ClCompile Include="HelperTests\DefinitionOperationTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\ModLoaderTests\ModNamesTests.cpp" />
@@ -256,6 +258,7 @@
     <ClCompile Include="V3WorldTests\PopManagerTests\LandSettlerTests.cpp" />
     <ClCompile Include="OutputTests\outCountriesTests.cpp" />
     <ClCompile Include="OutputTests\outCulturesTests.cpp" />
+    <ClCompile Include="OutputTests\outBuildingsTests.cpp" />
     <ClCompile Include="OutputTests\outLocalizationsTests.cpp" />
     <ClCompile Include="OutputTests\outPopsTests.cpp" />
     <ClCompile Include="OutputTests\outReligionsTests.cpp" />

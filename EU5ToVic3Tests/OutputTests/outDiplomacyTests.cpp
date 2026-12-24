@@ -124,12 +124,9 @@ TEST(Output_OutDiplomacyTests, TreatiesListTheirArticlesAndWrapDLCOnes)
 	investment.bindingYears = 10;
 	investment.articles = {{"foreign_investment_rights", "POR", "GBR"}};
 	investment.dlcFeatures = {"foreign_investment", "mp1_treaties"};
-	V3::Treaty empty; // whatever was in it fell out.
-	empty.first = "AAA";
-	empty.second = "BBB";
 
 	std::stringstream output;
-	OUT::outTreaties(output, {alliance, investment, empty});
+	OUT::outTreaties(output, {alliance, investment});
 
 	std::stringstream expected;
 	expected << "TREATIES = {\n";

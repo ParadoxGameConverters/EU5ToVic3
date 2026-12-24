@@ -145,6 +145,9 @@
     <ClCompile Include="HelperTests\MurmurHashTests.cpp">
       <Filter>HelperTests</Filter>
     </ClCompile>
+    <ClCompile Include="HelperTests\ModFileTests.cpp">
+      <Filter>HelperTests</Filter>
+    </ClCompile>
     <ClCompile Include="HelperTests\SortMapTests.cpp">
       <Filter>HelperTests</Filter>
     </ClCompile>
@@ -252,6 +255,9 @@
     </ClCompile>
     <ClCompile Include="MapperTests\UnitTypeMapperTests\UnitTypeMapperTests.cpp">
       <Filter>MapperTests\UnitTypeMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LocalizationManagerTests\LocalizationManagerTests.cpp">
+      <Filter>V3WorldTests\LocalizationManagerTests</Filter>
     </ClCompile>
     <ClCompile Include="V3WorldTests\MilitaryManagerTests\MilitaryManagerTests.cpp">
       <Filter>V3WorldTests\MilitaryManagerTests</Filter>
@@ -559,6 +565,9 @@
     <ClCompile Include="OutputTests\outCulturesTests.cpp">
       <Filter>OutputTests</Filter>
     </ClCompile>
+    <ClCompile Include="OutputTests\outBuildingsTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
     <ClCompile Include="OutputTests\outLocalizationsTests.cpp">
       <Filter>OutputTests</Filter>
     </ClCompile>
@@ -746,6 +755,9 @@
     </Filter>
     <Filter Include="MapperTests\UnitTypeMapperTests">
       <UniqueIdentifier>{260211a5-2682-4538-8ce9-f4de2d756526}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LocalizationManagerTests">
+      <UniqueIdentifier>{740ceb57-cde1-44e2-bc21-57b459e39f25}</UniqueIdentifier>
     </Filter>
     <Filter Include="V3WorldTests\MilitaryManagerTests">
       <UniqueIdentifier>{d08f16af-a439-4b07-99d5-a19491516447}</UniqueIdentifier>

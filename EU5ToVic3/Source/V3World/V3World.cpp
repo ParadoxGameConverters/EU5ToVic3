@@ -35,6 +35,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	convertCharactersAndFlags(sourceWorld, allFS);
 	fitCountriesToTheWorld(sourceWorld);
 	buildEconomy();
+	localize();
 
 	Log(LogLevel::Info) << "*** Goodbye, Vicky 3, and godspeed. ***";
 }
@@ -307,6 +308,15 @@ void V3::World::buildEconomy()
 	economyManager.balanceTreasuries(); // after PMs, they decide what a level costs; before investment, which needs final levels.
 	economyManager.investCapital(politicalManager.getCountries());
 	economyManager.inheritTreasuriesAndPrestige(politicalManager.getCountries());
+	economyManager.dropUnbuiltBuildings();
+}
+
+void V3::World::localize()
+{
+	localizationManager.localizeCountries(politicalManager.getCountries(), vanillaLocalizationLoader);
+	localizationManager.localizeReligions(religionMapper.getV3ReligionDefinitions(), vanillaLocalizationLoader);
+	localizationManager.localizeCultures(cultureMapper.getV3CultureDefinitions(), vanillaLocalizationLoader);
+	localizationManager.localizeCharacters(politicalManager.getCountries(), vanillaLocalizationLoader);
 }
 
 void V3::World::primeLaFabricaDeColor(const commonItems::ModFilesystem& modFS)

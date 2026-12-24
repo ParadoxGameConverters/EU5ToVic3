@@ -826,12 +826,12 @@ void V3::EconomyManager::setPMs() const
 
 int V3::EconomyManager::getWealthTier(const Country& country)
 {
-	const auto& effects = country.getProcessedData().populationEffects;
-	if (effects.contains("effect_starting_pop_wealth_very_high"))
+	const auto& effect = country.getProcessedData().wealthEffect;
+	if (effect == "effect_starting_pop_wealth_very_high")
 		return 3;
-	if (effects.contains("effect_starting_pop_wealth_high"))
+	if (effect == "effect_starting_pop_wealth_high")
 		return 2;
-	if (effects.contains("effect_starting_pop_wealth_medium"))
+	if (effect == "effect_starting_pop_wealth_medium")
 		return 1;
 	return 0;
 }
@@ -1258,6 +1258,13 @@ void V3::EconomyManager::investCapital(const std::map<std::string, std::shared_p
 	Log(LogLevel::Info) << "<> Pops invested in " << investedLevels << " shares of " << investedBuildings << " buildings world-wide.";
 }
 
+void V3::EconomyManager::dropUnbuiltBuildings() const
+{
+	for (const auto& country: centralizedCountries)
+		for (const auto& subState: country->getSubStates())
+			subState->dropUnbuiltBuildings();
+}
+
 std::optional<int> V3::EconomyManager::investInBuilding(const Country& country, const SubState& subState, Building& building, InvestmentLedger& ledger) const
 {
 	// First assemble the investor weights conditional on the country's state-space
@@ -1265,7 +1272,7 @@ std::optional<int> V3::EconomyManager::investInBuilding(const Country& country, 
 	const auto& investorFractions = calcInvestorFractions(ownershipMap, country);
 	if (investorFractions.empty())
 	{
-		Log(LogLevel::Warning) << building.getName() << " has no ownership rules. Check ownership.txt.";
+		Log(LogLevel::Warning) << building.getName() << " has no ownership rules, and the game ignores buildings nobody owns. Check ownership.txt.";
 		return std::nullopt;
 	}
 

@@ -96,7 +96,8 @@ struct ProcessedData
 	std::optional<commonItems::Color> tertiaryUnitColor;
 	bool is_named_from_capital = false;
 	std::set<std::string> effects;
-	std::set<std::string> populationEffects;
+	std::string literacyEffect; // effect_starting_pop_literacy_...
+	std::string wealthEffect;	 // effect_starting_pop_wealth_...
 	std::set<std::string> laws;
 	std::map<std::string, int> institutions;
 	std::string socialHierarchy; // british_indian_caste_system, edo_system, or nothing for vanilla's default.

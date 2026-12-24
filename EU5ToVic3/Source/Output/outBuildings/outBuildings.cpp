@@ -1,9 +1,8 @@
 #include "outBuildings.h"
 #include "ClayManager/State/SubState.h"
-#include "CommonFunctions.h"
+#include "ModFile.h"
 #include "PoliticalManager/Country/Country.h"
 #include <algorithm>
-#include <fstream>
 #include <ranges>
 
 namespace
@@ -21,59 +20,32 @@ void outShareholders(std::ostream& output, const V3::Building& building)
 {
 	for (const auto& shareholder: building.getShareholders())
 	{
-		if (shareholder.level == 0)
-		{
-			Log(LogLevel::Warning) << shareholder.type << " ghost shareholder found in a lvl " << building.getLevel() << " " << building.getName()
-										  << ". The shareholder is based in " << shareholder.tag << ": " << shareholder.state << ".";
-		}
-
 		output << "\t\t\t\tadd_ownership = {\n";
 		if (shareholder.type == "national" || shareholder.type == "national_service")
 		{
 			output << "\t\t\t\t\tcountry = {\n";
 			output << "\t\t\t\t\t\tcountry = c:" << shareholder.tag << "\n";
 			output << "\t\t\t\t\t\tlevels = " << shareholder.level << "\n";
-			output << "\t\t\t\t\t}\n";
 		}
-		if (shareholder.type == "local")
+		else
 		{
+			// Local owners are the building's own workers. The rest own it from another building: a manor house, a financial district.
 			output << "\t\t\t\t\tbuilding = {\n";
-			output << "\t\t\t\t\t\ttype = " << building.getName() << "\n";
+			output << "\t\t\t\t\t\ttype = " << (shareholder.type == "local" ? building.getName() : shareholder.type) << "\n";
 			output << "\t\t\t\t\t\tcountry = c:" << shareholder.tag << "\n";
 			output << "\t\t\t\t\t\tlevels = " << shareholder.level << "\n";
 			output << "\t\t\t\t\t\tregion = " << shareholder.state << "\n";
-			output << "\t\t\t\t\t}\n";
 		}
-		if (shareholder.type == "building_financial_district")
-		{
-			output << "\t\t\t\t\tbuilding = {\n";
-			output << "\t\t\t\t\t\ttype = building_financial_district\n";
-			output << "\t\t\t\t\t\tcountry = c:" << shareholder.tag << "\n";
-			output << "\t\t\t\t\t\tlevels = " << shareholder.level << "\n";
-			output << "\t\t\t\t\t\tregion = " << shareholder.state << "\n";
-			output << "\t\t\t\t\t}\n";
-		}
-		if (shareholder.type == "building_manor_house")
-		{
-			output << "\t\t\t\t\tbuilding = {\n";
-			output << "\t\t\t\t\t\ttype = building_manor_house\n";
-			output << "\t\t\t\t\t\tcountry = c:" << shareholder.tag << "\n";
-			output << "\t\t\t\t\t\tlevels = " << shareholder.level << "\n";
-			output << "\t\t\t\t\t\tregion = " << shareholder.state << "\n";
-			output << "\t\t\t\t\t}\n";
-		}
+		output << "\t\t\t\t\t}\n";
 		output << "\t\t\t\t}\n";
 	}
 }
+
 void outBuilding(std::ostream& output, const V3::Building& building)
 {
 	output << "\t\t\tcreate_building = {\n";
 	output << "\t\t\t\tbuilding = \"" << building.getName() << "\"\n";
 
-	if (building.getShareholders().empty())
-	{
-		Log(LogLevel::Warning) << "Building " << building.getName() << " will be ignored by the game engine, no investor data.";
-	}
 	outShareholders(output, building);
 
 	output << "\t\t\t\treserves = " << 1 << "\n";
@@ -88,10 +60,7 @@ void outSubStateBuildings(std::ostream& output, const V3::SubState& subState)
 		return;
 	output << "\t\tregion_state:" << subState.getOwner()->getTag() << " = {\n";
 	for (const auto& building: subState.getBuildings())
-	{
-		if (building->getLevel() > 0)
-			outBuilding(output, *building);
-	}
+		outBuilding(output, *building);
 	for (const auto& element: subState.getVanillaBuildingElements())
 		output << "\t\t\t" << element << "\n";
 	output << "\t\t}\n";
@@ -109,13 +78,9 @@ void outStateBuildings(std::ostream& output, const V3::State& state)
 }
 } // namespace
 
-void OUT::exportBuildings(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::State>>& states)
+void OUT::outBuildings(std::ostream& output, const std::map<std::string, std::shared_ptr<V3::State>>& states)
 {
-	std::ofstream output("output" / outputName / "common/history/buildings/99_converted_buildings.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/history/buildings/99_converted_buildings.txt");
-
-	output << commonItems::utf8BOM << "BUILDINGS = {\n";
+	output << "BUILDINGS = {\n";
 	for (const auto& state: states | std::views::values)
 	{
 		const auto& subs = state->getSubStates();
@@ -129,5 +94,12 @@ void OUT::exportBuildings(const std::filesystem::path& outputName, const std::ma
 		outStateBuildings(output, *state);
 	}
 	output << "}\n";
+}
+
+void OUT::exportBuildings(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::State>>& states)
+{
+	auto output = helpers::createScriptFile(outputName, "common/history/buildings/99_converted_buildings.txt");
+
+	outBuildings(output, states);
 	output.close();
 }

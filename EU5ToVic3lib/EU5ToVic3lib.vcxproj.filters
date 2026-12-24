@@ -346,6 +346,9 @@
     <Filter Include="Mappers\UnitTypeMapper">
       <UniqueIdentifier>{fee909c7-3f20-444b-8c10-862145b71f5b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Vic3World\LocalizationManager">
+      <UniqueIdentifier>{cfd48c88-d267-417f-bf99-c980e63e133c}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Vic3World\MilitaryManager">
       <UniqueIdentifier>{84c69dc1-63d0-4154-b9ad-c97c37831351}</UniqueIdentifier>
     </Filter>
@@ -1048,6 +1051,9 @@
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.cpp">
       <Filter>Mappers\UnitTypeMapper</Filter>
     </ClCompile>
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\LocalizationManager\LocalizationManager.cpp">
+      <Filter>Vic3World\LocalizationManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\EU5ToVic3\Source\V3World\MilitaryManager\MilitaryManager.cpp">
       <Filter>Vic3World\MilitaryManager</Filter>
     </ClCompile>
@@ -1333,6 +1339,12 @@
       <Filter>Helpers</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\MurmurHash.h">
+      <Filter>Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Helpers\ModFile.h">
+      <Filter>Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\Helpers\Vic3Languages.h">
       <Filter>Helpers</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\SortMap.h">
@@ -1854,6 +1866,9 @@
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.h">
       <Filter>Mappers\UnitTypeMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\LocalizationManager\LocalizationManager.h">
+      <Filter>Vic3World\LocalizationManager</Filter>
     </ClInclude>
     <ClInclude Include="..\EU5ToVic3\Source\V3World\MilitaryManager\MilitaryManager.h">
       <Filter>Vic3World\MilitaryManager</Filter>

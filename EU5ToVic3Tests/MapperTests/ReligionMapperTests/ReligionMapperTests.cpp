@@ -153,7 +153,7 @@ TEST(Mappers_ReligionMapperTests, BrokenReligionsGetFallbacksAndWarnings)
 	// A group pointing to an icon of a religion that doesn't exist.
 	const auto& iconless = mapper.getV3ReligionDefinitions().at("iconless_heresy");
 	EXPECT_EQ("religiontrait_4", iconless.heritage);
-	EXPECT_TRUE(iconless.texture.empty());
+	EXPECT_EQ("gfx/interface/icons/religion_icons/animist.dds", iconless.texture);
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Religion iconless_heresy has a misdefined icon!)"));
 
 	// A rule pointing to nothing on either side.

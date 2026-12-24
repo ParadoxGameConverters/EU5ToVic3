@@ -25,7 +25,7 @@ V3::Country prepCountry()
 	data.capitalStateName = "STATE_SVEALAND";
 	data.effects = {"effect_starting_politics_traditional"};
 	data.laws = {"law_monarchy"};
-	data.populationEffects = {"effect_starting_pop_wealth_low"};
+	data.wealthEffect = "effect_starting_pop_wealth_low";
 	country.setProcessedData(data);
 	return country;
 }
@@ -218,7 +218,8 @@ TEST(Output_OutCountriesTests, StartingLiteracyIsWrittenWithoutWealth)
 {
 	auto country = prepCountry();
 	auto data = country.getProcessedData();
-	data.populationEffects = {"effect_starting_pop_literacy_high", "effect_starting_pop_wealth_low"};
+	data.literacyEffect = "effect_starting_pop_literacy_high";
+	data.wealthEffect = "effect_starting_pop_wealth_low";
 	country.setProcessedData(data);
 
 	std::stringstream output;
@@ -238,7 +239,7 @@ TEST(Output_OutCountriesTests, CountriesWithoutLiteracyGetNoStartingLiteracy)
 TEST(Output_OutCountriesTests, StartingLiteracyIsSetOnGameStartForLandlessCountriesToo)
 {
 	V3::ProcessedData data;
-	data.populationEffects = {"effect_starting_pop_literacy_low"};
+	data.literacyEffect = "effect_starting_pop_literacy_low";
 	const auto onMap = std::make_shared<V3::Country>();
 	onMap->setTag("GEN");
 	onMap->setProcessedData(data);

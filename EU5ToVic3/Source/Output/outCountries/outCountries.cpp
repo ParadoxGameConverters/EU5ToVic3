@@ -1,10 +1,9 @@
 #include "outCountries.h"
 #include "ClayManager/State/SubState.h"
-#include "CommonFunctions.h"
 #include "Log.h"
+#include "ModFile.h"
 #include "ScriptValue.h"
 #include <cmath>
-#include <fstream>
 #include <ranges>
 
 namespace
@@ -115,9 +114,12 @@ void OUT::outHistoryCountry(std::ostream& output, const V3::Country& country)
 void OUT::outHistoryPopulation(std::ostream& output, const V3::Country& country)
 {
 	output << "\tc:" << country.getTag() << " ?= {\n";
-	for (const auto& effect: country.getProcessedData().populationEffects)
-		output << "\t\t" << effect << " = yes\n";
-	for (const auto& element: country.getProcessedData().vanillaPopulationElements)
+	const auto& data = country.getProcessedData();
+	if (!data.literacyEffect.empty())
+		output << "\t\t" << data.literacyEffect << " = yes\n";
+	if (!data.wealthEffect.empty())
+		output << "\t\t" << data.wealthEffect << " = yes\n";
+	for (const auto& element: data.vanillaPopulationElements)
 		output << "\t\t" << element << "\n";
 	output << "\t}\n";
 }
@@ -135,12 +137,8 @@ void OUT::outReleasableCountry(std::ostream& output, const V3::Country& country)
 
 void OUT::exportCommonCountries(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
 {
-	std::filesystem::create_directories("output" / outputName / "common/country_definitions");
-	std::ofstream output("output" / outputName / "common/country_definitions/99_converted_countries.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/country_definitions/99_converted_countries.txt");
+	auto output = helpers::createScriptFile(outputName, "common/country_definitions/99_converted_countries.txt");
 
-	output << commonItems::utf8BOM;
 	for (const auto& country: countries | std::views::values)
 		outCommonCountry(output, *country);
 	output.close();
@@ -148,12 +146,9 @@ void OUT::exportCommonCountries(const std::filesystem::path& outputName, const s
 
 void OUT::exportHistoryCountries(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
 {
-	std::filesystem::create_directories("output" / outputName / "common/history/countries");
-	std::ofstream output("output" / outputName / "common/history/countries/99_converted_countries.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/history/countries/99_converted_countries.txt");
+	auto output = helpers::createScriptFile(outputName, "common/history/countries/99_converted_countries.txt");
 
-	output << commonItems::utf8BOM << "COUNTRIES = {\n";
+	output << "COUNTRIES = {\n";
 	for (const auto& country: countries | std::views::values)
 		if (!country->getSubStates().empty())
 			outHistoryCountry(output, *country);
@@ -175,12 +170,9 @@ void OUT::exportHistoryTreasuries(const std::filesystem::path& outputName, const
 {
 	// Global history runs last, once buildings and pops are in and a country has an income to measure the treasury by. Vanilla does
 	// the same for its Haitian and Latin American debts.
-	std::filesystem::create_directories("output" / outputName / "common/history/global");
-	std::ofstream output("output" / outputName / "common/history/global/99_converted_treasuries.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/history/global/99_converted_treasuries.txt");
+	auto output = helpers::createScriptFile(outputName, "common/history/global/99_converted_treasuries.txt");
 
-	output << commonItems::utf8BOM << "GLOBAL = {\n";
+	output << "GLOBAL = {\n";
 	for (const auto& country: countries | std::views::values)
 		if (!country->getSubStates().empty() && std::abs(country->getProcessedData().treasuryYears) >= 0.01)
 			outHistoryTreasury(output, *country);
@@ -190,25 +182,23 @@ void OUT::exportHistoryTreasuries(const std::filesystem::path& outputName, const
 
 void OUT::exportHistoryPopulations(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
 {
-	std::filesystem::create_directories("output" / outputName / "common/history/population");
-	std::ofstream output("output" / outputName / "common/history/population/99_converted_countries.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/history/population/99_converted_countries.txt");
+	auto output = helpers::createScriptFile(outputName, "common/history/population/99_converted_countries.txt");
 
-	output << commonItems::utf8BOM << "POPULATION = {\n";
+	output << "POPULATION = {\n";
 	for (const auto& country: countries | std::views::values)
-		if (!country->getSubStates().empty() &&
-			 (!country->getProcessedData().populationEffects.empty() || !country->getProcessedData().vanillaPopulationElements.empty()))
+	{
+		const auto& data = country->getProcessedData();
+		if (!country->getSubStates().empty() && (!data.literacyEffect.empty() || !data.wealthEffect.empty() || !data.vanillaPopulationElements.empty()))
 			outHistoryPopulation(output, *country);
+	}
 	output << "}\n";
 	output.close();
 }
 
 void OUT::outStartingLiteracy(std::ostream& output, const V3::Country& country)
 {
-	for (const auto& effect: country.getProcessedData().populationEffects)
-		if (effect.contains("literacy"))
-			output << "\t\tc:" << country.getTag() << " ?= { " << effect << " = yes }\n";
+	if (const auto& effect = country.getProcessedData().literacyEffect; !effect.empty())
+		output << "\t\tc:" << country.getTag() << " ?= { " << effect << " = yes }\n";
 }
 
 void OUT::exportStartingLiteracies(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
@@ -218,13 +208,10 @@ void OUT::exportStartingLiteracies(const std::filesystem::path& outputName, cons
 	// literacy effect, landless ones too, as ?= skips whoever isn't there.
 	// Wealth doesn't last either, but that one we leave to the game. It works wealth out from what pops earn, and pops set above that
 	// fall back within months: with wealth set here as well, the 1828 save had 65 million radicals by July instead of 37.
-	std::filesystem::create_directories("output" / outputName / "common/on_actions");
-	std::ofstream output("output" / outputName / "common/on_actions/99_converted_literacy.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/on_actions/99_converted_literacy.txt");
+	auto output = helpers::createScriptFile(outputName, "common/on_actions/99_converted_literacy.txt");
 
 	// Vanilla's on_action has an effect block, and there can be only one, so ours hangs off it as an on_action of its own.
-	output << commonItems::utf8BOM << "on_game_started_after_lobby = {\n\ton_actions = { converter_set_starting_literacy }\n}\n\n";
+	output << "on_game_started_after_lobby = {\n\ton_actions = { converter_set_starting_literacy }\n}\n\n";
 	output << "converter_set_starting_literacy = {\n\teffect = {\n";
 	for (const auto& country: countries | std::views::values)
 		outStartingLiteracy(output, *country);
@@ -234,12 +221,8 @@ void OUT::exportStartingLiteracies(const std::filesystem::path& outputName, cons
 
 void OUT::exportReleasables(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
 {
-	std::filesystem::create_directories("output" / outputName / "common/country_creation");
-	std::ofstream output("output" / outputName / "common/country_creation/99_converted_releasables.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/country_creation/99_converted_releasables.txt");
+	auto output = helpers::createScriptFile(outputName, "common/country_creation/99_converted_releasables.txt");
 
-	output << commonItems::utf8BOM;
 	for (const auto& country: countries | std::views::values)
 		if (country->getSubStates().empty() && !country->getUnownedProvinces().empty())
 			outReleasableCountry(output, *country);
@@ -272,12 +255,8 @@ void OUT::exportMajorFormables(const std::filesystem::path& outputName, const st
 	// Same name as vanilla's, so ours replaces it whole.
 	if (formables.empty())
 		return;
-	std::filesystem::create_directories("output" / outputName / "common/country_formation");
-	std::ofstream output("output" / outputName / "common/country_formation/00_major_formables.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/country_formation/00_major_formables.txt");
+	auto output = helpers::createScriptFile(outputName, "common/country_formation/00_major_formables.txt");
 
-	output << commonItems::utf8BOM;
 	for (const auto& [tag, formable]: formables)
 		outMajorFormable(output, tag, formable);
 	output.close();
@@ -308,12 +287,8 @@ void OUT::exportColonialRenameDecisions(const std::filesystem::path& outputName,
 {
 	if (colonialRenames.empty())
 		return;
-	std::filesystem::create_directories("output" / outputName / "common/decisions");
-	std::ofstream output("output" / outputName / "common/decisions/converted_colonial_renames.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/decisions/converted_colonial_renames.txt");
+	auto output = helpers::createScriptFile(outputName, "common/decisions/converted_colonial_renames.txt");
 
-	output << commonItems::utf8BOM;
 	for (const auto& [tag, colonialTag]: colonialRenames)
 		outColonialRenameDecision(output, tag, colonialTag);
 	output.close();

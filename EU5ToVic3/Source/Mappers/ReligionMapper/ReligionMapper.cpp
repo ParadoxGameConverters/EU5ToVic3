@@ -161,9 +161,18 @@ mappers::ReligionDef mappers::ReligionMapper::generateReligionDefinition(const s
 		if (const auto& targetDef = religionDefinitionLoader.getReligionDef(icon))
 			religionDef.texture = targetDef->texture;
 
-	// If all else fails, eh, it's their problem.
 	if (religionDef.texture.empty())
-		Log(LogLevel::Warning) << "Religion " << v3ReligionName << " has a misdefined icon!";
+	{
+		Log(LogLevel::Warning) << "Religion " << v3ReligionName << " has a misdefined icon! It gets that of " << fallbackIcon << ".";
+		if (const auto& fallbackDef = religionDefinitionLoader.getReligionDef(fallbackIcon))
+			religionDef.texture = fallbackDef->texture;
+	}
+	if (religionDef.heritage.empty())
+	{
+		Log(LogLevel::Warning) << "Religion " << v3ReligionName << " has no heritage, as religion_group_map.txt gives none to EU5 religion group \""
+									  << eu5Religion.group << "\". Making it " << fallbackHeritage << ".";
+		religionDef.heritage = fallbackHeritage;
+	}
 
 	return religionDef;
 }

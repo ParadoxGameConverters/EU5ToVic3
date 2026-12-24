@@ -1,7 +1,6 @@
 #include "outCultures.h"
-#include "CommonFunctions.h"
 #include "Log.h"
-#include <fstream>
+#include "ModFile.h"
 #include <ranges>
 
 namespace
@@ -109,22 +108,13 @@ void OUT::outCultureModifierTypeDefs(std::ostream& output, const mappers::Cultur
 
 void OUT::exportCultures(const std::filesystem::path& outputName, const std::map<std::string, mappers::CultureDef>& cultures)
 {
-	std::filesystem::create_directories("output" / outputName / "common/cultures");
-	std::filesystem::create_directories("output" / outputName / "common/static_modifiers");
-	std::filesystem::create_directories("output" / outputName / "common/modifier_type_definitions");
-	std::ofstream output("output" / outputName / "common/cultures/99_converted_cultures.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/cultures/99_converted_cultures.txt");
-	std::ofstream outputCultureStatics("output" / outputName / "common/static_modifiers/99_converted_cultures_static_modifiers.txt");
-	if (!outputCultureStatics.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/static_modifiers/99_converted_cultures_static_modifiers.txt");
-	std::ofstream outputCultureModifierTypes("output" / outputName / "common/modifier_type_definitions/99_converted_cultures_modifier_type_defs.txt");
-	if (!outputCultureModifierTypes.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/modifier_type_definitions/99_converted_cultures_modifier_type_defs.txt");
+	auto output = helpers::createScriptFile(outputName, "common/cultures/99_converted_cultures.txt");
+	auto outputCultureStatics = helpers::createScriptFile(outputName, "common/static_modifiers/99_converted_cultures_static_modifiers.txt");
+	auto outputCultureModifierTypes = helpers::createScriptFile(outputName, "common/modifier_type_definitions/99_converted_cultures_modifier_type_defs.txt");
 
-	output << commonItems::utf8BOM << "\n";
-	outputCultureStatics << commonItems::utf8BOM << "\n";
-	outputCultureModifierTypes << commonItems::utf8BOM << "\n";
+	output << "\n";
+	outputCultureStatics << "\n";
+	outputCultureModifierTypes << "\n";
 	auto counter = 0;
 	for (const auto& culture: cultures | std::views::values)
 	{

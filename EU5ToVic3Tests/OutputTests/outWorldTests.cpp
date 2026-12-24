@@ -1,29 +1,14 @@
-#include "CommonFunctions.h"
 #include "Output/outMetadataFile/outMetadataFile.h"
 #include "Output/outWorld.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
 
-TEST(Output_OutWorldTests, VanillaBookmarkStartsIn1836)
+TEST(Output_OutWorldTests, BookmarkIsTheStartDate)
 {
-	DatingData datingData;
-	datingData.lastEU5Date = date("1337.4.1");
-
 	std::stringstream output;
-	OUT::outBookmark(output, Configuration::STARTDATE::Vanilla, datingData);
+	OUT::outBookmark(output, date("1337.4.1"));
 
-	EXPECT_EQ(std::string(commonItems::utf8BOM) + "NGame = { START_DATE = \"1836.1.1\" }\n", output.str());
-}
-
-TEST(Output_OutWorldTests, DynamicBookmarkStartsWhereEU5Ended)
-{
-	DatingData datingData;
-	datingData.lastEU5Date = date("1337.4.1");
-
-	std::stringstream output;
-	OUT::outBookmark(output, Configuration::STARTDATE::Dynamic, datingData);
-
-	EXPECT_EQ(std::string(commonItems::utf8BOM) + "NGame = { START_DATE = \"1337.4.1\" }\n", output.str());
+	EXPECT_EQ("NGame = { START_DATE = \"1337.4.1\" }\n", output.str());
 }
 
 TEST(Output_OutMetadataFileTests, MetadataTargets115AndLeavesCulturesAndReligionsAlone)

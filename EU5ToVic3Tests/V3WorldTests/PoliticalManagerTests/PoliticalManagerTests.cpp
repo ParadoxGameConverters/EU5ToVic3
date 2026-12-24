@@ -515,9 +515,11 @@ TEST(V3World_PoliticalManagerTests, LiteracyAndWealthComeFromEU5PopsAndDevelopme
 
 	const auto& aaa = politicalManager.getCountry("AAA")->getProcessedData();
 	EXPECT_DOUBLE_EQ(0.55, aaa.literacy);
-	EXPECT_THAT(aaa.populationEffects, testing::UnorderedElementsAre("effect_literacy_high", "effect_wealth_high"));
+	EXPECT_EQ("effect_literacy_high", aaa.literacyEffect);
+	EXPECT_EQ("effect_wealth_high", aaa.wealthEffect);
 	const auto& ddd = politicalManager.getCountry("DDD")->getProcessedData();
-	EXPECT_THAT(ddd.populationEffects, testing::UnorderedElementsAre("effect_literacy_low", "effect_wealth_low"));
+	EXPECT_EQ("effect_literacy_low", ddd.literacyEffect);
+	EXPECT_EQ("effect_wealth_low", ddd.wealthEffect);
 }
 
 TEST(V3World_PoliticalManagerTests, WealthComparesDevelopmentToTheWorlds)
@@ -533,7 +535,7 @@ TEST(V3World_PoliticalManagerTests, WealthComparesDevelopmentToTheWorlds)
 
 		politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::VanillaImport);
 
-		EXPECT_TRUE(politicalManager.getCountry("AAA")->getProcessedData().populationEffects.contains(expectedEffect));
+		EXPECT_EQ(expectedEffect, politicalManager.getCountry("AAA")->getProcessedData().wealthEffect);
 	}
 }
 
