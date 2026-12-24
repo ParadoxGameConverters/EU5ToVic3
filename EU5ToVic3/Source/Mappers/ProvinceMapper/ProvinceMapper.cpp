@@ -11,7 +11,7 @@ void mappers::ProvinceMapper::loadProvinceMappings(const std::filesystem::path& 
 	parseFile(fileName);
 	clearRegisteredKeywords();
 	createMappings();
-	Log(LogLevel::Info) << "<> " << mappings.size() << " rules loaded.";
+	Log(LogLevel::Info) << "<> " << mappings.size() << " rules loaded, mappings version " << version << ".";
 }
 
 void mappers::ProvinceMapper::loadProvinceMappings(std::istream& theStream)
@@ -24,16 +24,16 @@ void mappers::ProvinceMapper::loadProvinceMappings(std::istream& theStream)
 
 void mappers::ProvinceMapper::registerKeys()
 {
-	registerRegex(commonItems::catchallRegex, [this](const std::string& unused, std::istream& theStream) {
-		// We support only a single, current version, so eu4-vic2 style multiple versions
-		// have been cut (for now). There should only be a single, some.name={} block inside province_mappings.txt
+	// Blocks are named by the game versions they map, Vic3 first: 1.15-1.4 = { ... }. Only the first one with any links is used.
+	registerRegex(commonItems::catchallRegex, [this](const std::string& theVersion, std::istream& theStream) {
 		if (mappings.empty())
 		{
 			mappings = ProvinceMappingsVersion(theStream).getMappings();
+			version = theVersion;
 		}
 		else
 		{
-			commonItems::ignoreItem(unused, theStream);
+			commonItems::ignoreItem(theVersion, theStream);
 		}
 	});
 }

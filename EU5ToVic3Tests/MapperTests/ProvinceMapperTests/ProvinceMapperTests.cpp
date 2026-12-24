@@ -7,6 +7,7 @@ TEST(Mappers_ProvinceMapperTests, mappingsCanBeLoadedAndCreated)
 	mappers::ProvinceMapper provinceMapper;
 	provinceMapper.loadProvinceMappings("TestFiles/configurables/province_mappings.txt");
 
+	EXPECT_EQ("1.15-1.4", provinceMapper.getVersion()); // not the obsolete one after it.
 	EXPECT_EQ(4, provinceMapper.getMappings().size());
 
 	EXPECT_THAT(provinceMapper.getEU5Locations("xA2E8C5"), testing::UnorderedElementsAre("sal"));
