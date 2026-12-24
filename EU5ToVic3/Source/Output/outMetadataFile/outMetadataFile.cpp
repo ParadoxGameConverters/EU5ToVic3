@@ -5,16 +5,16 @@
 #include <ostream>
 #include <stdexcept>
 
-void OUT::outMetadataFile(std::ostream& output, const std::filesystem::path& outName)
+void OUT::outMetadataFile(std::ostream& output, const std::filesystem::path& outName, const commonItems::ConverterVersion& converterVersion)
 {
 	// replace_paths only for folders we rewrite entirely. common/cultures and common/religions stay vanilla: we only add our own on top,
 	// and a HoI4 converter downstream may well reference vanilla cultures. The history folders all hold vanilla's per-tag 1836 setup.
 	output << "{\n";
 	output << "\t\"name\" : \"Converted - " << outName.string() << "\",\n";
 	output << "\t\"id\" : \"\",\n";
-	output << "\t\"version\" : \"\",\n";
+	output << "\t\"version\" : \"" << converterVersion.getVersion() << "\",\n";
 	output << "\t\"picture\" : \"thumbnail.png\",\n";
-	output << "\t\"supported_game_version\" : \"1.15.*\",\n";
+	output << "\t\"supported_game_version\" : \"" << converterVersion.getMaxTarget().toWildCard() << "\",\n"; // 1.15 -> 1.15.*
 	output << "\t\"short_description\" : \"Conversion from EU5: " << outName.string() << "\",\n";
 	output << "\t\"tags\" : [\"Alternative History\", \"Conversion\"],\n";
 	output << "\t\"relationships\" : [],\n";
@@ -48,10 +48,10 @@ void OUT::outMetadataFile(std::ostream& output, const std::filesystem::path& out
 	output << "}\n";
 }
 
-void OUT::exportMetadataFile(const std::filesystem::path& outputName)
+void OUT::exportMetadataFile(const std::filesystem::path& outputName, const commonItems::ConverterVersion& converterVersion)
 {
 	auto output = helpers::createModFile(outputName, ".metadata/metadata.json");
 	Log(LogLevel::Info) << "<< Writing to: output/" + outputName.string() + "/.metadata/metadata.json";
-	outMetadataFile(output, outputName);
+	outMetadataFile(output, outputName, converterVersion);
 	output.close();
 }
