@@ -518,6 +518,23 @@ TEST(V3World_PoliticalManagerTests, LiteracyAndWealthComeFromEU5PopsAndDevelopme
 	EXPECT_THAT(ddd.populationEffects, testing::UnorderedElementsAre("effect_literacy_low", "effect_wealth_low"));
 }
 
+TEST(V3World_PoliticalManagerTests, WealthComparesDevelopmentToTheWorlds)
+{
+	// The same 20 development is twice the average in a poor world, and nothing much in a rich one.
+	const mappers::CultureMapper cultureMapper;
+	for (const auto& [othersDevelopment, expectedEffect]: {std::pair{0.0, "effect_wealth_high"}, std::pair{60.0, "effect_wealth_low"}})
+	{
+		V3::PoliticalManager politicalManager;
+		politicalManager.loadPopulationSetupMapperRules("TestFiles/configurables/population_setup.txt");
+		politicalManager.addCountry({"AAA", prepTechCountry("AAA", 30, 6, "feudalism=yes", 55, 20)});
+		politicalManager.addCountry({"BBB", prepTechCountry("BBB", 30, 6, "feudalism=yes", 55, othersDevelopment)});
+
+		politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::VanillaImport);
+
+		EXPECT_TRUE(politicalManager.getCountry("AAA")->getProcessedData().populationEffects.contains(expectedEffect));
+	}
+}
+
 TEST(V3World_PoliticalManagerTests, TechIsHandedOutByRankScaledByTheAgeWeAreIn)
 {
 	auto politicalManager = prepTechWorld();

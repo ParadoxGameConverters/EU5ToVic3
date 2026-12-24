@@ -6,12 +6,12 @@
 leading_pack_share = 0.1
 
 # (0 <-> 1)
-# The literacy effects we write only seed the game's setup. Vic3 then works literacy out from education access, which comes from a
-# schools law and the level of its institution, and without schools its peasants and laborers end up under 10% literate, whatever we
-# wrote. Countries at least this literate get schools (see literate_fallback in law_map.txt), at full investment.
+# Pops start with the literacy we give them, as we set it when the game starts (population_setup.txt has the levels). From there on it's
+# Vic3's: literacy follows education access, which comes from a schools law and the level of its institution. So countries at least this
+# literate get schools to keep it up (see literate_fallback in law_map.txt), at full investment.
 literate_country = 0.15
 
-# The institution that makes literate pops: literate countries have it at full investment, everyone else's institutions start at 1,
+# The institution that keeps pops literate: literate countries have it at full investment, everyone else's institutions start at 1,
 # as investment costs money every week.
 schools_institution = institution_schools
 

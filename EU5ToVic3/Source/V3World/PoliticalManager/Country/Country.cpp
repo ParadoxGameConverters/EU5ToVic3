@@ -1048,7 +1048,8 @@ void V3::Country::determineWesternizationWealthAndLiteracy(const double topTech,
 	 const double topInstitutions,
 	 const mappers::CultureMapper& cultureMapper,
 	 const Configuration::EUROCENTRISM eurocentrism,
-	 const mappers::PopulationSetupMapper& populationSetupMapper)
+	 const mappers::PopulationSetupMapper& populationSetupMapper,
+	 const double worldDevelopment)
 {
 	if (!sourceCountry)
 		return; // don't do non-imports.
@@ -1056,7 +1057,7 @@ void V3::Country::determineWesternizationWealthAndLiteracy(const double topTech,
 	calculateBaseLiteracy();
 	calculateWesternization(topTech, topInstitutions, cultureMapper, eurocentrism);
 	adjustLiteracy(cultureMapper, eurocentrism);
-	applyLiteracyAndWealthEffects(populationSetupMapper);
+	applyLiteracyAndWealthEffects(populationSetupMapper, worldDevelopment);
 	determineCountryType();
 }
 
@@ -1146,7 +1147,7 @@ void V3::Country::adjustLiteracy(const mappers::CultureMapper& cultureMapper, co
 	processedData.literacy = std::clamp(processedData.literacy, 0.0, 1.0);
 }
 
-void V3::Country::applyLiteracyAndWealthEffects(const mappers::PopulationSetupMapper& populationSetupMapper)
+void V3::Country::applyLiteracyAndWealthEffects(const mappers::PopulationSetupMapper& populationSetupMapper, const double worldDevelopment)
 {
 	auto literacyEffect = populationSetupMapper.getLiteracyEffectForLiteracy(processedData.literacy);
 	if (literacyEffect.empty())
@@ -1154,8 +1155,9 @@ void V3::Country::applyLiteracyAndWealthEffects(const mappers::PopulationSetupMa
 	else
 		processedData.populationEffects.emplace(literacyEffect);
 
-	const auto& averageDev = sourceCountry->getAverageDevelopment();
-	auto wealthEffect = populationSetupMapper.getWealthEffectForDev(averageDev);
+	// Development grows over the centuries, so being rich means being ahead of the world, not reaching some number.
+	const auto relativeDevelopment = worldDevelopment > 0 ? sourceCountry->getAverageDevelopment() / worldDevelopment : 0.0;
+	auto wealthEffect = populationSetupMapper.getWealthEffectForDevelopment(relativeDevelopment);
 	if (wealthEffect.empty())
 		Log(LogLevel::Warning) << "Wealth effect for " << tag << " is empty! Something's wrong!";
 	else

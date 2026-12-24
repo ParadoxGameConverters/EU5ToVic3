@@ -13,11 +13,12 @@ class PopulationSetupMapper: commonItems::parser
 	void loadMappingRules(const std::filesystem::path& filePath);
 	void loadMappingRules(std::istream& theStream);
 
-	[[nodiscard]] std::string getWealthEffectForDev(double dev) const;
+	[[nodiscard]] std::string getWealthEffectForDevelopment(double relativeDevelopment) const; // 1 is the world average
 	[[nodiscard]] std::string getLiteracyEffectForLiteracy(double literacy) const;
 
   private:
 	void registerKeys();
+	[[nodiscard]] static std::string pickEffect(const std::map<double, std::string>& steps, double value);
 
 	std::map<double, std::string> literacySteps;
 	std::map<double, std::string> wealthSteps;

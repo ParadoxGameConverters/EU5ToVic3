@@ -1,7 +1,9 @@
 #include "PopulationSetupMapper.h"
+#include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
 #include "PopulationSetupMapping.h"
+#include <iterator>
 
 void mappers::PopulationSetupMapper::loadMappingRules(const std::filesystem::path& filePath)
 {
@@ -25,39 +27,30 @@ void mappers::PopulationSetupMapper::registerKeys()
 		const PopulationSetupMapping mapping(theStream);
 		if (mapping.getLiteracy())
 			literacySteps.emplace(*mapping.getLiteracy(), mapping.getEffect());
-		if (mapping.getAverageDev())
-			wealthSteps.emplace(*mapping.getAverageDev(), mapping.getEffect());
+		if (mapping.getRelativeDevelopment())
+			wealthSteps.emplace(*mapping.getRelativeDevelopment(), mapping.getEffect());
+	});
+	registerRegex(commonItems::catchallRegex, [](const std::string& key, std::istream& theStream) {
+		Log(LogLevel::Warning) << "Population setup: " << key << " is not something we know. Skipping.";
+		commonItems::ignoreItem(key, theStream);
 	});
 }
 
 std::string mappers::PopulationSetupMapper::getLiteracyEffectForLiteracy(const double literacy) const
 {
-	double delta = 999;
-	std::string bestEffect;
-	for (const auto& [literacyLevel, effect]: literacySteps)
-	{
-		const auto currentDelta = literacy - literacyLevel;
-		if (currentDelta >= 0 && currentDelta < delta)
-		{
-			delta = currentDelta;
-			bestEffect = effect;
-		}
-	}
-	return bestEffect;
+	return pickEffect(literacySteps, literacy);
 }
 
-std::string mappers::PopulationSetupMapper::getWealthEffectForDev(const double dev) const
+std::string mappers::PopulationSetupMapper::getWealthEffectForDevelopment(const double relativeDevelopment) const
 {
-	double delta = 999;
-	std::string bestEffect;
-	for (const auto& [devLevel, effect]: wealthSteps)
-	{
-		const auto currentDelta = dev - devLevel;
-		if (currentDelta >= 0 && currentDelta < delta)
-		{
-			delta = currentDelta;
-			bestEffect = effect;
-		}
-	}
-	return bestEffect;
+	return pickEffect(wealthSteps, relativeDevelopment);
+}
+
+std::string mappers::PopulationSetupMapper::pickEffect(const std::map<double, std::string>& steps, const double value)
+{
+	// The highest step we reach.
+	const auto nextStep = steps.upper_bound(value);
+	if (nextStep == steps.begin())
+		return {};
+	return std::prev(nextStep)->second;
 }

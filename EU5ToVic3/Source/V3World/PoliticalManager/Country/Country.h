@@ -181,7 +181,8 @@ class Country: commonItems::parser
 		 double topInstitutions,
 		 const mappers::CultureMapper& cultureMapper,
 		 Configuration::EUROCENTRISM eurocentrism,
-		 const mappers::PopulationSetupMapper& populationSetupMapper);
+		 const mappers::PopulationSetupMapper& populationSetupMapper,
+		 double worldDevelopment);
 	void setTechs(const mappers::TechSetupMapper& techSetupMapper, double productionScore, double militaryScore, double societyScore);
 	[[nodiscard]] double getTotalTechs() const;
 	void convertCharacters(const mappers::CharacterTraitMapper& characterTraitMapper,
@@ -330,7 +331,7 @@ class Country: commonItems::parser
 	void calculateBaseLiteracy();
 	void calculateWesternization(double topTech, double topInstitutions, const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
 	void adjustLiteracy(const mappers::CultureMapper& cultureMapper, Configuration::EUROCENTRISM eurocentrism);
-	void applyLiteracyAndWealthEffects(const mappers::PopulationSetupMapper& populationSetupMapper);
+	void applyLiteracyAndWealthEffects(const mappers::PopulationSetupMapper& populationSetupMapper, double worldDevelopment);
 	void determineCountryType();
 	[[nodiscard]] double calcSubStateBureaucracy(const std::map<std::string, Law>& lawsMap, const Vic3DefinesLoader& defines) const;
 	[[nodiscard]] double calcInstitutionBureaucracy(const Vic3DefinesLoader& defines) const;

@@ -42,7 +42,7 @@
 #										Asians) for lawgroup_caste_hegemony, edo_system (Japanese and Ryukyuan) for lawgroup_edo_social_system.
 #	literate_fallback = law				Countries at least literate_country literate (political_defines.txt) that would get no law
 #										of the group, or one without an institution, get this one. EU5 policies rarely speak of schools, so
-#										most literate countries would get none, and with them no literacy: they get the church's schools,
+#										most literate countries would get none, and lose their literacy: they get the church's schools,
 #										the cheapest ones, and what most of the literate world had in the early 1800s.
 # A citizenship law may say how it treats other cultures, which decides which states are incorporated:
 #	discrimination = ethnostate|national_supremacy|racial_segregation|cultural_exclusion|multicultural

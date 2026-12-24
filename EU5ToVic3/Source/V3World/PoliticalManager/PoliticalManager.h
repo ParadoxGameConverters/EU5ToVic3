@@ -211,6 +211,7 @@ class PoliticalManager
 		 const ClayManager& clayManager,
 		 const mappers::CultureMapper& cultureMapper,
 		 const LocalizationLoader& v3LocLoader);
+	[[nodiscard]] double calcWorldDevelopment() const;
 	[[nodiscard]] static double determineLeadingPackTech(std::vector<std::pair<double, double>> techsAndPopulations, double leadingPackShare);
 	void generateDecentralizedCountry(const std::string& culture, const std::vector<std::shared_ptr<SubState>>& subStates);
 	static CulturalSubStates sortSubStatesByCultures(const ClayManager& clayManager, const PopManager& popManager);

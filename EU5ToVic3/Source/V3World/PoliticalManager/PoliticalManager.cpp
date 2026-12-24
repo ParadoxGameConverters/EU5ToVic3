@@ -600,12 +600,15 @@ void V3::PoliticalManager::determineAndApplyWesternization(const mappers::Cultur
 	const auto topTech = determineLeadingPackTech(landedTechs, politicalDefines.getLeadingPackShare());
 	Log(LogLevel::Info) << "<> The leading pack stands at " << topTech << " techs, " << topInstitutions << " institutions.";
 
+	const auto worldDevelopment = calcWorldDevelopment();
+	Log(LogLevel::Info) << "<> An average EU5 location has " << worldDevelopment << " development.";
+
 	// and distribute tech level.
 	int civs = 0;
 	int uncivs = 0;
 	for (const auto& country: countries | std::views::values)
 	{
-		country->determineWesternizationWealthAndLiteracy(topTech, topInstitutions, cultureMapper, eurocentrism, populationSetupMapper);
+		country->determineWesternizationWealthAndLiteracy(topTech, topInstitutions, cultureMapper, eurocentrism, populationSetupMapper, worldDevelopment);
 
 		// Bookkeeping.
 		if (!country->getSubStates().empty() && country->getSourceCountry())
@@ -617,6 +620,21 @@ void V3::PoliticalManager::determineAndApplyWesternization(const mappers::Cultur
 		}
 	}
 	Log(LogLevel::Info) << "<> There are " << civs << " westernized and " << uncivs << " unwesternized landed nations.";
+}
+
+double V3::PoliticalManager::calcWorldDevelopment() const
+{
+	double development = 0;
+	double locations = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		if (!country->getSourceCountry())
+			continue;
+		const auto locationCount = static_cast<double>(country->getSourceCountry()->getLocations().size());
+		development += country->getSourceCountry()->getAverageDevelopment() * locationCount;
+		locations += locationCount;
+	}
+	return locations > 0 ? development / locations : 0.0;
 }
 
 void V3::PoliticalManager::seatLandlessCountries(const ClayManager& clayManager) const
@@ -951,8 +969,8 @@ void V3::PoliticalManager::setupInstitutions(const std::shared_ptr<Country>& cou
 			continue; // A law someone set without a definition. We warned about it when mapping.
 		if (const auto& institution = lawMapper.getLaws().at(law).institution; !institution.empty())
 		{
-			// Schools at full investment is what makes literate pops at game start. Everything else, and schools of the illiterate, start
-			// at 1, as investment costs money every week.
+			// Schools at full investment keep a literate country literate. Everything else, and schools of the illiterate, start at 1, as
+			// investment costs money every week.
 			if (institution == politicalDefines.getSchoolsInstitution() && country->getProcessedData().literacy >= politicalDefines.getLiterateCountry())
 				country->addInstitution(institution, 3);
 			else
