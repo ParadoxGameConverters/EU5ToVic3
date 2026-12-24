@@ -28,6 +28,12 @@ class MarketJobs
 		 const std::map<std::string, PopType>& popTypes,
 		 const std::shared_ptr<SubState>& subState);
 
+	// How many people one level of subsistence buildings employs, manor house and dependents included. By job.
+	[[nodiscard]] std::map<std::string, double> calcSubsistencePeople(const std::map<std::string, double>& subsistenceUnitEmployment,
+		 double defaultRatio,
+		 double womenJobRate,
+		 const std::map<std::string, PopType>& popTypes) const;
+
   private:
 	[[nodiscard]] static double calculateWorkerDependencyRatio(const PopType& popType, const double defaultRatio, const double womenJobRate);
 	[[nodiscard]] static double getWorkersPlusDependents(const double amountOfJobs,

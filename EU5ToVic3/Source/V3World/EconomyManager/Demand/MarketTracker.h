@@ -22,6 +22,15 @@ class MarketTracker
 		 const std::map<std::string, ProductionMethodGroup>& PMGroups,
 		 const std::map<std::string, ProductionMethod>& PMs);
 	void resetMarket();
+	// How many people the substate's arable land employs, dependents included, with nothing but subsistence buildings on it.
+	[[nodiscard]] double calcLandCapacity(const SubState& subState,
+		 double defaultRatio,
+		 double womenJobRate,
+		 const std::map<std::string, std::tuple<int, double>>& estimatedPMs,
+		 const std::map<std::string, ProductionMethod>& PMs,
+		 const std::map<std::string, ProductionMethodGroup>& PMGroups,
+		 const std::map<std::string, PopType>& popTypes,
+		 const std::map<std::string, Building>& buildings) const;
 	void loadPeasants(const Country& country,
 		 double defaultRatio,
 		 const std::map<std::string, Law>& lawsMap,

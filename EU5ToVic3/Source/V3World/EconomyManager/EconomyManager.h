@@ -75,6 +75,11 @@ class EconomyManager
 	void loadCentralizedStates(const std::map<std::string, std::shared_ptr<Country>>& countries);
 	void loadMappersAndConfigs(const commonItems::ModFilesystem& modFS, const std::filesystem::path& filePath = "");
 
+	// Finds people without land to work, and with resettle moves them to where their country has some left.
+	void settleLandless(const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 const std::map<std::string, Law>& lawsMap,
+		 const Vic3DefinesLoader& defines,
+		 bool resettle) const;
 	void assignCountryCPBudgets(const PoliticalManager& politicalManager, Configuration::ECONOMY economyType = Configuration::ECONOMY::CivLevel) const;
 	void assignSubStateCPBudgets(Configuration::ECONOMY economyType = Configuration::ECONOMY::CivLevel) const;
 	void balanceNationalBudgets() const;
@@ -100,6 +105,7 @@ class EconomyManager
 	static std::map<std::string, double> calcInvestorFractions(const std::map<std::string, OwnershipData>& buildingOwnershipMap, const Country& country);
 
 	[[nodiscard]] double getBaseSubStateWeight(const std::shared_ptr<SubState>& subState, Configuration::ECONOMY economyType) const;
+	[[nodiscard]] double calcIndustryFactor(const Country& country, double civFactor) const;
 	[[nodiscard]] double getDensityFactor(double perCapitaDev) const;
 	[[nodiscard]] std::string pickBureaucracyPM(const Country& country) const;
 	[[nodiscard]] double calculateTerrainMultiplier(const std::shared_ptr<SubState>& subState) const;
@@ -162,7 +168,9 @@ class EconomyManager
 		 const std::map<std::string, std::map<std::string, double>>& estimatedOwnershipFracs,
 		 const Vic3DefinesLoader& defines,
 		 MarketTracker& market) const;
-	[[nodiscard]] std::shared_ptr<Building> pickFavoriteBuilding(const SubState& subState, const Sector& biggestSector) const;
+	[[nodiscard]] std::shared_ptr<Building> pickFavoriteBuilding(const SubState& subState,
+		 const Sector& biggestSector,
+		 const std::map<std::string, std::shared_ptr<Sector>>& sectors) const;
 	[[nodiscard]] static std::shared_ptr<Sector> getSectorWithMostBudget(const std::map<std::string, std::shared_ptr<Sector>>& sectors);
 	void buildBuilding(const std::shared_ptr<Building>& building,
 		 const std::shared_ptr<SubState>& subState,

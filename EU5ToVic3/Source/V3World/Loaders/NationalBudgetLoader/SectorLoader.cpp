@@ -15,6 +15,7 @@ double V3::SectorLoader::calculateWeight(const Country& country) const
 	double theWeight = weight;
 	theWeight = mergeValidAdds(country) + theWeight;
 	theWeight = mergeValidMults(country) * theWeight;
+	theWeight *= 1 + landlessBonus * country.getProcessedData().landlessShare;
 
 	// Severely penalize unrecognized countries for these sectors
 	if (industrial) // TODO(Gawquon) Might want to create 2 stages of this? Circle back after seeing it in action.
@@ -30,6 +31,12 @@ void V3::SectorLoader::registerKeys()
 	registerKeyword("industrial", [this](std::istream& theStream) {
 		if (commonItems::getString(theStream) == "yes")
 			industrial = true;
+	});
+	registerKeyword("own_budget_only", [this](std::istream& theStream) {
+		ownBudgetOnly = commonItems::getString(theStream) == "yes";
+	});
+	registerKeyword("landless_bonus", [this](std::istream& theStream) {
+		landlessBonus = commonItems::getDouble(theStream);
 	});
 	registerKeyword("weight", [this](std::istream& theStream) {
 		weight = commonItems::getDouble(theStream);

@@ -4,6 +4,7 @@
 #include "EconomyManager/Building/BuildingGroup.h"
 #include <cmath>
 #include <iomanip>
+#include <ranges>
 
 V3::MarketTracker::MarketTracker(const std::map<std::string, Good>& possibleGoods,
 	 const std::set<std::string>& manorHousePMGroups,
@@ -31,6 +32,26 @@ void V3::MarketTracker::resetMarket()
 {
 	market.clearMarket();
 	marketCulture.clear();
+}
+
+double V3::MarketTracker::calcLandCapacity(const SubState& subState,
+	 const double defaultRatio,
+	 const double womenJobRate,
+	 const std::map<std::string, std::tuple<int, double>>& estimatedPMs,
+	 const std::map<std::string, ProductionMethod>& PMs,
+	 const std::map<std::string, ProductionMethodGroup>& PMGroups,
+	 const std::map<std::string, PopType>& popTypes,
+	 const std::map<std::string, Building>& buildings) const
+{
+	const auto& subsistenceBuilding = buildings.find(subState.getHomeState()->getSubsistenceBuilding());
+	if (subsistenceBuilding == buildings.end())
+		return 0;
+	BuildingResources subsistenceResources;
+	subsistenceResources.evaluateResources(subsistenceBuilding->second.getPMGroups(), estimatedPMs, PMs, PMGroups);
+	double people = 0;
+	for (const auto& amount: marketJobs.calcSubsistencePeople(subsistenceResources.getJobs(), defaultRatio, womenJobRate, popTypes) | std::views::values)
+		people += amount;
+	return people * subState.getResource("bg_agriculture");
 }
 
 void V3::MarketTracker::loadPeasants(const Country& country,

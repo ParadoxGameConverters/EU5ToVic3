@@ -2,8 +2,11 @@
 # They are calibrated based on Vanilla Vic3.
 
 # (0 <-> INTMAX)
-# Total # of Construction Points(CP) in the globe
-global_construction_points = 1500000
+# Construction Points (CP) reference_population people would get if all of them lived in fully civilized countries of low wealth that lead the
+# world in production tech. Nearly everyone gets less: the 1828 save spends about half of this per person, the 1337 one under a fifth.
+# Calibrated on vanilla 1836, which has 1705 CP per 1000000 people in centralized countries, counting neither what the converter doesn't
+# build (barracks, naval administrations, trade centers, monuments) nor what it builds outside this budget (administrations, ports).
+global_construction_points = 3600000
 
 # (0 <-> 1)
 # Expected % of population living in centralized countries
@@ -75,7 +78,8 @@ budget_margin = 0.1
 
 ## Universities (EconomyManager::foundUniversities). Founded before anything else, where EU5 kept its schools: universities, madrasas,
 ## confucian schools and the like, see buildings_map.txt. One Vic3 level per this many EU5 school levels in a state.
-schools_per_university = 2
+# 3 turns the 1828 save's schools into 68 levels.
+schools_per_university = 3
 # And no more than this many levels in one state. Vanilla 1836 has 74 levels in 42 states, five at most.
 max_universities_per_state = 3
 

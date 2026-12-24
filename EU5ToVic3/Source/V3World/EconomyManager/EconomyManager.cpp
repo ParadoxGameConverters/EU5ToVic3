@@ -19,6 +19,7 @@
 #include "Packet.h"
 #include "PoliticalManager/Country/Country.h"
 #include "PoliticalManager/PoliticalManager.h"
+#include "PopManager/LandSettler.h"
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
@@ -68,6 +69,51 @@ void V3::EconomyManager::loadMappersAndConfigs(const commonItems::ModFilesystem&
 	loadTechMap(modFS);
 	loadDemand(modFS);
 	loadPopTypes(modFS);
+}
+
+void V3::EconomyManager::settleLandless(const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const std::map<std::string, Law>& lawsMap,
+	 const Vic3DefinesLoader& defines,
+	 const bool resettle) const
+{
+	Log(LogLevel::Info) << "-> Finding land for the landless.";
+	if (!buildings.contains("building_manor_house"))
+		return; // buildBuildings complains about it.
+	const MarketTracker market(demand.getGoodsMap(), buildings.at("building_manor_house").getPMGroups(), PMGroups, PMs);
+
+	double moved = 0;
+	double landless = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		if (!country || country->getPopCount() <= 0)
+			continue;
+		const auto basicPMs = estimateBasicPMs(*country);
+		const auto womenJobRate = Market::calcAddedWorkingPopFraction(country->getProcessedData().laws, lawsMap);
+		std::vector<std::pair<std::shared_ptr<SubState>, double>> landCapacities;
+		for (const auto& subState: country->getSubStates())
+			landCapacities.emplace_back(subState,
+				 market.calcLandCapacity(*subState,
+					  defines.getWorkingAdultRatioBase(),
+					  womenJobRate,
+					  basicPMs,
+					  PMs,
+					  PMGroups,
+					  popTypeLoader.getPopTypes(),
+					  buildings));
+
+		LandSettler::Settlement settlement;
+		if (resettle)
+			settlement = LandSettler::settle(landCapacities);
+		else
+			settlement.landless = LandSettler::countLandless(landCapacities);
+		country->setLandlessShare(settlement.landless / country->getPopCount());
+		moved += settlement.moved;
+		landless += settlement.landless;
+		if (settlement.moved > 0 || settlement.landless > 0)
+			Log(LogLevel::Debug) << std::fixed << std::setprecision(0) << country->getTag() << " of " << country->getPopCount() << " people resettles "
+										<< settlement.moved << ", " << settlement.landless << " remain landless.";
+	}
+	Log(LogLevel::Info) << std::fixed << std::setprecision(0) << "<> " << moved << " people moved to free land, " << landless << " found none.";
 }
 
 void V3::EconomyManager::establishBureaucracy(const Country& country,
@@ -280,7 +326,6 @@ void V3::EconomyManager::assignCountryCPBudgets(const PoliticalManager& politica
 	std::vector<double> perCapitaDevs;
 	for (const auto& country: centralizedCountries)
 	{
-		const double techFactor = (std::min(0.5, country->getProcessedData().productionTechPercentile) + 0.2) / 0.7;
 		// How industrial a country is: its westernization, or how built-up it is for its people.
 		double civFactor = std::clamp(country->getProcessedData().civLevel / 100.0, 0.1, 1.0);
 		if (economyType != Configuration::ECONOMY::CivLevel)
@@ -292,12 +337,15 @@ void V3::EconomyManager::assignCountryCPBudgets(const PoliticalManager& politica
 			perCapitaDevs.emplace_back(country->getProcessedData().perCapitaDev);
 			civFactor = getDensityFactor(country->getProcessedData().perCapitaDev);
 		}
-		const double wealthFactor = 1 + econDefines.getWealthTaxStep() * getWealthTier(*country);
-		const double weight = country->getPopCount() * civFactor * techFactor * wealthFactor;
+		const double weight = country->getPopCount() * calcIndustryFactor(*country, civFactor);
 
 		country->setIndustryWeight(weight);
 		country->setCPBudget(static_cast<int>(std::round(cpPerCapita * weight)));
 		totalCP += country->getCPBudget();
+		// For tuning global_construction_points in econ_defines.txt.
+		Log(LogLevel::Debug) << std::fixed << std::setprecision(2) << country->getTag() << " gets " << country->getCPBudget() << " CP for "
+									<< country->getPopCount() << " people: civilization " << civFactor << ", production tech percentile "
+									<< country->getProcessedData().productionTechPercentile << ", wealth tier " << getWealthTier(*country) << ".";
 	}
 	if (!perCapitaDevs.empty())
 	{
@@ -307,6 +355,14 @@ void V3::EconomyManager::assignCountryCPBudgets(const PoliticalManager& politica
 								  << perCapitaDevs[perCapitaDevs.size() / 2] << " (median) to " << perCapitaDevs.back() << ".";
 	}
 	Log(LogLevel::Info) << std::fixed << std::setprecision(0) << "<> The world has " << totalCP << " CP to spend on industry.";
+}
+
+double V3::EconomyManager::calcIndustryFactor(const Country& country, const double civFactor) const
+{
+	// Percentiles run 0 to 100. Knowing nothing still leaves a sixth, people build with what they have.
+	const double techFactor = (std::clamp(country.getProcessedData().productionTechPercentile / 100.0, 0.0, 1.0) + 0.2) / 1.2;
+	const double wealthFactor = 1 + econDefines.getWealthTaxStep() * getWealthTier(country);
+	return civFactor * techFactor * wealthFactor;
 }
 
 void V3::EconomyManager::assignSubStateCPBudgets(const Configuration::ECONOMY economyType) const
@@ -1056,7 +1112,7 @@ bool V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subS
 	if (sectors.empty())
 		return false;
 	const auto& biggestSector = getSectorWithMostBudget(sectors);
-	if (const auto& favorite = pickFavoriteBuilding(*subState, *biggestSector); favorite)
+	if (const auto& favorite = pickFavoriteBuilding(*subState, *biggestSector, sectors); favorite)
 	{
 		buildBuilding(favorite, subState, biggestSector, lawsMap, subStates, estimatedPMs, estimatedOwnershipFracs, defaultRatio, market);
 		return true;
@@ -1066,20 +1122,26 @@ bool V3::EconomyManager::negotiateBuilding(const std::shared_ptr<SubState>& subS
 	return false;
 }
 
-std::shared_ptr<V3::Building> V3::EconomyManager::pickFavoriteBuilding(const SubState& subState, const Sector& biggestSector) const
+std::shared_ptr<V3::Building> V3::EconomyManager::pickFavoriteBuilding(const SubState& subState,
+	 const Sector& biggestSector,
+	 const std::map<std::string, std::shared_ptr<Sector>>& sectors) const
 {
 	std::shared_ptr<Building> favorite;
 	for (const auto& building: subState.getBuildings())
 	{
 		if (building->getWeight() < 0 || buildingGroups.isGovernmentFunded(building->getBuildingGroup()))
 			continue;
-		if (!favorite)
-			favorite = building;
-		if (nationalBudgets.getSectorName(building->getName()) == biggestSector.getName())
+		const auto& sectorName = nationalBudgets.getSectorName(building->getName());
+		if (sectorName == biggestSector.getName())
 		{
 			favorite = building;
 			break;
 		}
+		// Art academies and such are not what a country builds with money it had meant for something else.
+		if (sectorName && sectors.contains(*sectorName) && sectors.at(*sectorName)->isOwnBudgetOnly())
+			continue;
+		if (!favorite)
+			favorite = building;
 	}
 	return favorite;
 }
