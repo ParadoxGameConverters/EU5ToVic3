@@ -30,5 +30,4 @@ link = { eu5government = military_order_reform eu5government = crusade_sea_refor
 link = { eu5gov = republic ig_landowners = add:ideology_republican_paternalistic ig_landowners = remove:ideology_paternalistic }
 link = { eu5government = frisian_freedom_reform ig_rural_folk = add:ideology_agrarian_jeffersonian ig_rural_folk = remove:ideology_agrarian }
 
-# Every intelligentsia is constitutionalist by default. In republics they are republicans, as in vanilla's own start.
-link = { law = law_presidential_republic law = law_parliamentary_republic ig_intelligentsia = add:ideology_republican ig_intelligentsia = remove:ideology_constitutionalist }
+# Nothing for the intelligentsia: the game itself makes it republican in republics.
