@@ -56,6 +56,32 @@ TEST(Mappers_IGIdeologiesMapperTests, IdeologiesFollowEU5GovernmentsReligionsAnd
 	EXPECT_TRUE(veniceMods.contains("ig_landowners"));
 }
 
+TEST(Mappers_IGIdeologiesMapperTests, IdeologiesFollowVic3Laws)
+{
+	std::stringstream input;
+	input << "link = { law = law_presidential_republic law = law_parliamentary_republic ig_intelligentsia = add:ideology_republican "
+				"ig_intelligentsia = remove:ideology_constitutionalist }\n";
+	mappers::IGIdeologiesMapper mapper;
+	mapper.loadMappingRules(input);
+	const V3::ClayManager clayManager;
+	const mappers::CultureMapper cultureMapper;
+	const mappers::ReligionMapper religionMapper;
+
+	auto venice = prepCountry("government = { type = republic }", "catholic");
+	auto data = venice.getProcessedData();
+	data.laws = {"law_parliamentary_republic"};
+	venice.setProcessedData(data);
+	const auto veniceMods = mapper.getIGIdeologyMods(venice, cultureMapper, religionMapper, clayManager);
+	ASSERT_EQ(1, veniceMods.size());
+	EXPECT_THAT(veniceMods.at("ig_intelligentsia").addedIdeologies, testing::UnorderedElementsAre("ideology_republican"));
+	EXPECT_THAT(veniceMods.at("ig_intelligentsia").removedIdeologies, testing::UnorderedElementsAre("ideology_constitutionalist"));
+
+	// A union's junior partner may be a republic in EU5, but is a monarchy in Vic3.
+	data.laws = {"law_monarchy"};
+	venice.setProcessedData(data);
+	EXPECT_TRUE(mapper.getIGIdeologyMods(venice, cultureMapper, religionMapper, clayManager).empty());
+}
+
 TEST(Mappers_IGIdeologiesMapperTests, CountriesWithoutEU5SourceAreLeftAlone)
 {
 	std::stringstream input("link = { ig_landowners = add:ideology_scholar_paternalistic ig_devout = nonsense }");
