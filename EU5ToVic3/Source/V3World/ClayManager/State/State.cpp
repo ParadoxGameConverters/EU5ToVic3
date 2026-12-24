@@ -4,6 +4,7 @@
 #include "ParserHelpers.h"
 #include "Province.h"
 #include "SubState.h"
+#include <algorithm>
 #include <cmath>
 #include <numeric>
 #include <ranges>
@@ -21,7 +22,7 @@ namespace
 std::string normalizeProvinceName(const std::string& provinceName, const std::string& description)
 {
 	auto theProvinceName = provinceName;
-	std::transform(theProvinceName.begin(), theProvinceName.end(), theProvinceName.begin(), ::toupper);
+	std::ranges::transform(theProvinceName, theProvinceName.begin(), ::toupper);
 	if (theProvinceName.starts_with("X") && theProvinceName.size() == 7)
 		theProvinceName = "x" + theProvinceName.substr(1, theProvinceName.length() - 1); // from "x12345a" to x12345A
 	else
@@ -185,7 +186,7 @@ bool V3::State::isSea() const
 {
 	// We allow for a sea to be mismapped along regular provinces as vanilla has a few seas so mismapped (CHAD! KORDOFAN! Literally everywhere!).
 
-	return std::all_of(provinces.begin(), provinces.end(), [](const std::pair<std::string, std::shared_ptr<Province>>& province) {
+	return std::ranges::all_of(provinces, [](const auto& province) {
 		return province.second->isSea();
 	});
 }
@@ -194,7 +195,7 @@ bool V3::State::isLake() const
 {
 	// We allow for a lakes to be mismapped along regular provinces as vanilla has a few lakes so mismapped.
 
-	return std::all_of(provinces.begin(), provinces.end(), [](const std::pair<std::string, std::shared_ptr<Province>>& province) {
+	return std::ranges::all_of(provinces, [](const auto& province) {
 		return province.second->isLake();
 	});
 }

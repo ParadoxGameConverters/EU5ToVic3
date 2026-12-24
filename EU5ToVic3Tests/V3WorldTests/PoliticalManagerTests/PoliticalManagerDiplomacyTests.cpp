@@ -1,3 +1,5 @@
+#include "ClayManager/ClayManager.h"
+#include "ClayManager/State/Province.h"
 #include "ClayManager/State/State.h"
 #include "ClayManager/State/SubState.h"
 #include "CountryManager/EU5Country.h"
@@ -72,6 +74,7 @@ V3::PoliticalManager prepPoliticalManager(const std::map<std::string, std::share
 	treatyArticles << "defensive_pact = { kind = mutual mutual_exclusions = { alliance defensive_pact guarantee_independence establish_protectorate } }\n";
 	treatyArticles << "guarantee_independence = { kind = directed mutual_exclusions = { alliance defensive_pact establish_protectorate } }\n";
 	treatyArticles << "military_access = { kind = directed }\n";
+	treatyArticles << "treaty_port = { kind = directed }\n";
 	treatyArticles << "no_tariffs = { kind = directed possible = { OR = { has_dlc_feature = mp1_treaties } } }\n";
 	politicalManager.loadTreatyArticles(treatyArticles);
 	std::stringstream principles;
@@ -674,4 +677,85 @@ TEST(V3World_PoliticalManagerTests, RevoltsBecomeRevolutions)
 
 	ASSERT_EQ(1, politicalManager.getDiplomaticPlays().size());
 	EXPECT_EQ("dp_revolution", politicalManager.getDiplomaticPlays()[0].type);
+}
+
+namespace
+{
+std::shared_ptr<V3::SubState> settle(const V3::PoliticalManager& politicalManager,
+	 const std::shared_ptr<V3::State>& state,
+	 const std::string& tag,
+	 const std::vector<std::string>& provinceNames,
+	 const bool port = false)
+{
+	V3::ProvinceMap provinces;
+	for (const auto& name: provinceNames)
+	{
+		provinces.emplace(name, std::make_shared<V3::Province>());
+		if (port)
+			provinces.at(name)->setPort();
+	}
+	const auto subState = std::make_shared<V3::SubState>(state, provinces);
+	V3::SubStatePops pops;
+	pops.setPops({V3::Pop("culture", "religion", "", 1000)});
+	subState->setSubStatePops(pops);
+	subState->setOwner(politicalManager.getCountry(tag));
+	state->addSubState(subState);
+	politicalManager.getCountry(tag)->addSubState(subState);
+	return subState;
+}
+} // namespace
+
+TEST(V3World_PoliticalManagerTests, LonePortsAreCededByWhoeverHoldsTheLandAround)
+{
+	auto politicalManager = prepPoliticalManager({{"CHI", eu5Country("CHI", "")}, {"POR", eu5Country("POR", "")}, {"VIE", eu5Country("VIE", "")}});
+	const auto guangdong = std::make_shared<V3::State>();
+	guangdong->setStateName("STATE_GUANGDONG");
+	const auto china = settle(politicalManager, guangdong, "CHI", {"x000001", "x000002", "x000003"});
+	settle(politicalManager, guangdong, "VIE", {"x000004", "x000005"});
+	const auto macau = settle(politicalManager, guangdong, "POR", {"x000006"}, true);
+
+	politicalManager.designateTreatyPorts(V3::ClayManager(), conversionDate);
+
+	EXPECT_TRUE(macau->isTreatyPort());
+	EXPECT_FALSE(china->isTreatyPort());
+	EXPECT_EQ(200, macau->getSubStatePops().getPopCount());
+	ASSERT_EQ(1, politicalManager.getTreaties().size());
+	EXPECT_EQ(conversionDate, politicalManager.getTreaties()[0].start_date);
+	EXPECT_THAT(politicalManager.getTreaties()[0].articles, testing::ElementsAre(V3::TreatyArticle{"treaty_port", "CHI", "POR", "STATE_GUANGDONG"}));
+}
+
+TEST(V3World_PoliticalManagerTests, PortsWithNobodyToCedeThemAreNoTreatyPorts)
+{
+	auto politicalManager = prepPoliticalManager({{"POR", eu5Country("POR", "")}, {"SPA", eu5Country("SPA", "")}, {"CUB", eu5Country("CUB", "")}});
+	const auto island = std::make_shared<V3::State>();
+	const auto alone = settle(politicalManager, island, "POR", {"x000001"}, true);
+	const auto cuba = std::make_shared<V3::State>();
+	settle(politicalManager, cuba, "CUB", {"x000002", "x000003"});
+	const auto fromSubject = settle(politicalManager, cuba, "SPA", {"x000004"}, true);
+	politicalManager.convertDiplomacy({agreement("vassal", "SPA", "CUB")}, conversionDate); // subjects sign no treaties.
+
+	politicalManager.designateTreatyPorts(V3::ClayManager(), conversionDate);
+
+	EXPECT_FALSE(alone->isTreatyPort());
+	EXPECT_EQ(1000, alone->getSubStatePops().getPopCount());
+	EXPECT_FALSE(fromSubject->isTreatyPort());
+	EXPECT_TRUE(politicalManager.getTreaties().empty());
+}
+
+TEST(V3World_PoliticalManagerTests, PortsNextToTheHoldersOwnLandAreNoTreatyPorts)
+{
+	auto politicalManager = prepPoliticalManager({{"FRA", eu5Country("FRA", "")}, {"GBR", eu5Country("GBR", "")}});
+	const auto picardy = std::make_shared<V3::State>();
+	settle(politicalManager, picardy, "FRA", {"x000001", "x000002"});
+	const auto calais = settle(politicalManager, picardy, "GBR", {"x00004B"}, true);
+	const auto flanders = std::make_shared<V3::State>();
+	settle(politicalManager, flanders, "GBR", {"x005ED2"});
+	V3::ClayManager clayManager;
+	clayManager.loadAdjacencies("TestFiles/configurables/province_adjacencies.txt");
+
+	politicalManager.designateTreatyPorts(clayManager, conversionDate);
+
+	EXPECT_FALSE(calais->isTreatyPort());
+	EXPECT_EQ(1000, calais->getSubStatePops().getPopCount());
+	EXPECT_TRUE(politicalManager.getTreaties().empty());
 }

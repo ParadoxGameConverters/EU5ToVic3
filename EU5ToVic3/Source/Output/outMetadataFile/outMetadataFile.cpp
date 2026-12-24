@@ -1,7 +1,7 @@
 #include "outMetadataFile.h"
 #include "Log.h"
+#include "ModFile.h"
 #include <filesystem>
-#include <fstream>
 #include <ostream>
 #include <stdexcept>
 
@@ -50,10 +50,7 @@ void OUT::outMetadataFile(std::ostream& output, const std::filesystem::path& out
 
 void OUT::exportMetadataFile(const std::filesystem::path& outputName)
 {
-	std::filesystem::create_directories("output" / outputName / ".metadata");
-	std::ofstream output("output" / outputName / ".metadata/metadata.json");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/.metadata/metadata.json");
+	auto output = helpers::createModFile(outputName, ".metadata/metadata.json");
 	Log(LogLevel::Info) << "<< Writing to: output/" + outputName.string() + "/.metadata/metadata.json";
 	outMetadataFile(output, outputName);
 	output.close();

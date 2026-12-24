@@ -1,7 +1,6 @@
 #include "outCharacters.h"
-#include "CommonFunctions.h"
+#include "ModFile.h"
 #include "outLocalizations/outLocalizations.h"
-#include <fstream>
 #include <ranges>
 
 namespace
@@ -62,64 +61,21 @@ void OUT::outCharacter(std::ostream& output, const V3::Character& character)
 	output << "\t\t}\n";
 }
 
-void OUT::outCharacterLocs(std::ostream& output,
-	 const std::string& language,
-	 const std::map<std::string, std::shared_ptr<V3::Country>>& countries,
-	 const V3::LocalizationLoader& knownLocs)
-{
-	std::set<std::string> exportedKeys;
-	for (const auto& country: countries | std::views::values)
-		for (const auto& character: country->getProcessedData().characters)
-			for (const auto& [key, locs]: character.localizations)
-			{
-				if (knownLocs.getLocMapForKey(key) || exportedKeys.contains(key))
-					continue;
-				// Our language, or english should EU5 have no text in ours.
-				if (locs.contains(language))
-					output << " " << key << ": \"" << locs.at(language) << "\"\n";
-				else if (locs.contains("english"))
-					output << " " << key << ": \"" << locs.at("english") << "\"\n";
-				else
-					continue;
-				exportedKeys.emplace(key);
-			}
-}
-
 void OUT::exportCharacters(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
 {
-	std::filesystem::create_directories("output" / outputName / "common/history/characters");
 	for (const auto& [tag, country]: countries)
 	{
 		if (country->getSubStates().empty() || country->getProcessedData().characters.empty())
 			continue;
 
-		std::ofstream output("output" / outputName / "common/history/characters" / ("99_converted_" + tag + ".txt"));
-		if (!output.is_open())
-			throw std::runtime_error("Could not create " + outputName.string() + "/common/history/characters/99_converted_" + tag + ".txt");
+		auto output = helpers::createScriptFile(outputName, "common/history/characters/99_converted_" + tag + ".txt");
 
-		output << commonItems::utf8BOM << "CHARACTERS = {\n";
+		output << "CHARACTERS = {\n";
 		output << "\tc:" << tag << " ?= {\n";
 		for (const auto& character: country->getProcessedData().characters)
 			outCharacter(output, character);
 		output << "\t}\n";
 		output << "}\n";
-		output.close();
-	}
-}
-
-void OUT::exportCharacterLocs(const std::filesystem::path& outputName,
-	 const std::map<std::string, std::shared_ptr<V3::Country>>& countries,
-	 const V3::LocalizationLoader& knownLocs)
-{
-	for (const auto& language: knownVic3Localizations)
-	{
-		const auto folder = "output" / outputName / "localization" / language / "replace";
-		std::filesystem::create_directories(folder);
-		std::ofstream output(folder / ("99_converted_characters_l_" + language + ".yml"));
-		if (!output.is_open())
-			throw std::runtime_error("Could not create " + (folder / ("99_converted_characters_l_" + language + ".yml")).string());
-		output << commonItems::utf8BOM << "l_" << language << ":\n";
-		outCharacterLocs(output, language, countries, knownLocs);
 		output.close();
 	}
 }

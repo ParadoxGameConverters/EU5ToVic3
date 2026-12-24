@@ -522,7 +522,7 @@ std::string V3::PoliticalManager::getDominantDemographic(const std::vector<Demog
 			cultureScores.emplace(demo.culture, demo.lowerRatio);
 	}
 
-	const auto highest = std::max_element(std::begin(cultureScores), std::end(cultureScores), [](const auto& p1, const auto& p2) {
+	const auto highest = std::ranges::max_element(cultureScores, [](const auto& p1, const auto& p2) {
 		return p1.second < p2.second;
 	});
 
@@ -717,7 +717,7 @@ void V3::PoliticalManager::generateSecessionNations(const ClayManager& clayManag
 	}
 
 	const auto census = takeCultureCensus(clayManager);
-	const auto culturesWithNations = getCulturesWithNations();
+	const auto culturesWithNations = getCulturesWithNations(cultureMapper);
 	auto founded = 0;
 	auto named = 0;
 	for (const auto& [culture, homelandStates]: getHomelandStates(clayManager))
@@ -749,14 +749,27 @@ V3::PoliticalManager::CultureCensus V3::PoliticalManager::takeCultureCensus(cons
 	return census;
 }
 
-std::set<std::string> V3::PoliticalManager::getCulturesWithNations() const
+std::set<std::string> V3::PoliticalManager::getCulturesWithNations(const mappers::CultureMapper& cultureMapper) const
 {
-	// Landless ones count too: dead vanilla nations still stand for their cultures. Decentralized ones don't, Vic3 won't rally behind them.
+	// Decentralized nations don't count, Vic3 won't rally behind them. Landless ones do if they can be released: Icelanders want an Iceland,
+	// not a Scandinavia that can only be formed. Settlers have no old nation to bring back, so any landless one will do for a neoculture.
 	std::set<std::string> cultures;
 	for (const auto& country: countries | std::views::values)
-		if (country->getProcessedData().type != "decentralized")
-			cultures.insert(country->getProcessedData().cultures.begin(), country->getProcessedData().cultures.end());
+	{
+		if (country->getProcessedData().type == "decentralized")
+			continue;
+		const auto standsForAll = isLandedOrReleasable(*country);
+		for (const auto& culture: country->getProcessedData().cultures)
+			if (standsForAll || cultureMapper.isNeoCulture(culture))
+				cultures.emplace(culture);
+	}
 	return cultures;
+}
+
+bool V3::PoliticalManager::isLandedOrReleasable(const Country& country) const
+{
+	// We make a landless country releasable if it has cores somewhere (see expandReleasablesFootprint), the game has its own list.
+	return !country.getSubStates().empty() || !country.getUnownedCoreSubStates().empty() || releasablesLoader.getReleasables().contains(country.getTag());
 }
 
 std::map<std::string, std::vector<std::string>> V3::PoliticalManager::getHomelandStates(const ClayManager& clayManager)
@@ -1261,6 +1274,7 @@ bool V3::PoliticalManager::addTreatyArticle(const Agreement& agreement)
 	const auto& articleRules = treatyArticleLoader.getTreatyArticles().at(agreement.type);
 	TreatyArticle newArticle;
 	newArticle.article = agreement.type;
+	newArticle.state = agreement.state;
 	if (!articleRules.isMutual()) // directed
 	{
 		newArticle.source = agreement.first;
@@ -1927,7 +1941,49 @@ void V3::PoliticalManager::incorporateStates(const mappers::CultureMapper& cultu
 	Log(LogLevel::Info) << "<> Incorporated " << incorporated << " states, " << unIncorporated << " are unincorporated.";
 }
 
-void V3::PoliticalManager::designateTreatyPorts(const ClayManager& clayManager)
+bool V3::PoliticalManager::isTreatyPortSite(const SubState& subState)
+{
+	// A single-province state and a named port.
+	if (subState.getProvinces().size() != 1 || !subState.getHomeState())
+		return false;
+	const auto& theProvince = subState.getProvinces().begin()->second;
+	return theProvince && theProvince->isPort();
+}
+
+bool V3::PoliticalManager::bordersOwnLand(const Country& holder, const SubState& port, const ClayManager& clayManager)
+{
+	std::set<std::string> neighbors;
+	for (const auto& provinceID: port.getProvinces() | std::views::keys)
+		neighbors.merge(clayManager.getProvinceNeighbors(provinceID));
+
+	return std::ranges::any_of(holder.getSubStates(), [&](const auto& subState) {
+		return subState.get() != &port && std::ranges::any_of(subState->getProvinces() | std::views::keys, [&neighbors](const auto& provinceID) {
+			return neighbors.contains(provinceID);
+		});
+	});
+}
+
+std::optional<std::string> V3::PoliticalManager::pickPortCeder(const Country& holder, const SubState& port)
+{
+	// Whoever holds most of the state around the port. Treaty ports open that country's market.
+	std::shared_ptr<Country> ceder;
+	size_t mostProvinces = 0;
+	for (const auto& neighbor: port.getHomeState()->getSubStates())
+	{
+		const auto& owner = neighbor->getOwner();
+		if (!owner || owner->getTag() == holder.getTag() || owner->getProcessedData().type == "decentralized")
+			continue;
+		if (neighbor->getProvinces().size() <= mostProvinces)
+			continue;
+		ceder = owner;
+		mostProvinces = neighbor->getProvinces().size();
+	}
+	if (!ceder)
+		return std::nullopt;
+	return ceder->getTag();
+}
+
+void V3::PoliticalManager::designateTreatyPorts(const ClayManager& clayManager, const date& conversionDate)
 {
 	Log(LogLevel::Info) << "-> Designating Treaty Ports and Vacating Pops.";
 
@@ -1943,16 +1999,24 @@ void V3::PoliticalManager::designateTreatyPorts(const ClayManager& clayManager)
 			if (capitalRegionName && clayManager.getParentRegionName(subState->getHomeStateName()) == capitalRegionName)
 				continue;
 
-			// Otherwise check if it's a single-province state and a named port.
-			if (subState->getProvinces().size() != 1 || !subState->getHomeState())
+			if (!isTreatyPortSite(*subState))
+				continue;
+			// Vic3 kept the treaties of ports next to more of the holder's land, but didn't make those treaty ports.
+			if (bordersOwnLand(*country, *subState, clayManager))
+				continue;
+			const auto ceder = pickPortCeder(*country, *subState);
+			if (!ceder)
 				continue;
 
-			if (const auto& theProvince = subState->getProvinces().begin()->second; theProvince && theProvince->isPort())
-			{
-				subState->setTreatyPort();
-				subState->vacateTreatyPortPops();
-				++count;
-			}
+			// Since 1.15 it takes a treaty with whoever the port was ceded by. The game ignores state_type = treaty_port.
+			Agreement cession(*ceder, country->getTag(), "treaty_port", conversionDate);
+			cession.state = subState->getHomeStateName();
+			if (!treatyArticleLoader.isTreatyArticle(cession.type) || !addTreatyArticle(cession))
+				continue;
+			subState->setTreatyPort();
+			subState->vacateTreatyPortPops();
+			++count;
+			Log(LogLevel::Debug) << country->getTag() << " holds a treaty port in " << cession.state << ", ceded by " << *ceder << ".";
 		}
 	}
 

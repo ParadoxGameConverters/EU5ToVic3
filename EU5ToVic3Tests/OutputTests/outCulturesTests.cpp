@@ -11,6 +11,7 @@ TEST(Output_OutCulturesTests, CultureIsWrittenAsReplaceOrCreate)
 	culture.language = "language_french";
 	culture.heritage = "heritage_french";
 	culture.traditions = {"tradition_a", "tradition_b"};
+	culture.obsessions = {"tea", "wine"};
 	culture.maleCommonFirstNames = {"Jean"};
 	culture.nobleLastNames = {"de_Bourbon"};
 	culture.ethnicities = {"caucasian"};
@@ -26,6 +27,7 @@ TEST(Output_OutCulturesTests, CultureIsWrittenAsReplaceOrCreate)
 	expected << "\tlanguage = \"language_french\"\n";
 	expected << "\theritage = \"heritage_french\"\n";
 	expected << "\ttraditions = { tradition_a tradition_b }\n";
+	expected << "\tobsessions = { tea wine }\n";
 	expected << "\tmale_common_first_names = { Jean }\n";
 	expected << "\tnoble_last_names = { de_Bourbon }\n";
 	expected << "\tethnicities = {\n";

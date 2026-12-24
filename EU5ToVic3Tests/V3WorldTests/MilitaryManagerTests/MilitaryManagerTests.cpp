@@ -124,6 +124,47 @@ TEST(V3World_MilitaryManagerTests, ForcesAreScaledToVanillaAndStationedAtHome)
 	EXPECT_EQ(4, formations[2].ships.at("ship_type_frigate"));
 }
 
+TEST(V3World_MilitaryManagerTests, RegimentsCountByStrength)
+{
+	const auto clayManager = prepClay();
+	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1"}, {"line_infantry"});
+	const auto tribe = prepCountry(clayManager, "TRI", {"STATE_TEST_4"}, {});
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(10, 0);
+	// Two regiments each, but the tribe's are a quarter as strong.
+	for (auto i = 0; i < 2; ++i)
+	{
+		manager.addRegiments("GBR", "STATE_TEST_1", "army_light_infantry", false, 2.0);
+		manager.addRegiments("TRI", "STATE_TEST_4", "army_light_infantry", false, 0.5);
+	}
+	manager.raiseForces({{"GBR", gbr}, {"TRI", tribe}}, clayManager, prepMapper(), {});
+
+	EXPECT_THAT(manager.getFormations().at("GBR")[0].combatUnits,
+		 testing::ElementsAre(V3::CombatUnit{"combat_unit_type_line_infantry", "STATE_TEST_1", false, 8}));
+	EXPECT_THAT(manager.getFormations().at("TRI")[0].combatUnits,
+		 testing::ElementsAre(V3::CombatUnit{"combat_unit_type_irregular_infantry", "STATE_TEST_4", false, 2}));
+}
+
+TEST(V3World_MilitaryManagerTests, LandlessCountriesLeaveTheirShareToOthers)
+{
+	const auto clayManager = prepClay();
+	const auto gbr = prepCountry(clayManager, "GBR", {"STATE_TEST_1"}, {}, {"STATE_TEST_1"});
+	const auto exiles = prepCountry(clayManager, "EXI", {}, {});
+	V3::MilitaryManager manager;
+	manager.setVanillaForces(10, 4);
+	manager.addRegiments("GBR", "STATE_TEST_1", "army_light_infantry", false, 1);
+	manager.addRegiments("EXI", "STATE_TEST_1", "army_light_infantry", false, 3);
+	manager.addShips("GBR", "STATE_TEST_1", "navy_light_ship", 1);
+	manager.addShips("EXI", "STATE_TEST_1", "navy_light_ship", 1);
+	manager.raiseForces({{"GBR", gbr}, {"EXI", exiles}}, clayManager, prepMapper(), {});
+
+	EXPECT_FALSE(manager.getFormations().contains("EXI"));
+	const auto& formations = manager.getFormations().at("GBR");
+	ASSERT_EQ(2, formations.size());
+	EXPECT_THAT(formations[0].combatUnits, testing::ElementsAre(V3::CombatUnit{"combat_unit_type_irregular_infantry", "STATE_TEST_1", false, 10}));
+	EXPECT_EQ(4, formations[1].ships.at("ship_type_frigate"));
+}
+
 TEST(V3World_MilitaryManagerTests, TechPicksTheUnitType)
 {
 	const auto clayManager = prepClay();

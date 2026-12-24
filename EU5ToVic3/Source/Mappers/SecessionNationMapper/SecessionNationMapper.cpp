@@ -29,7 +29,7 @@ void mappers::SecessionNationMapper::registerKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-std::string mappers::SecessionNationMapper::getType(const V3::ClayManager& clayManager, const std::string& state) const
+std::string_view mappers::SecessionNationMapper::getType(const V3::ClayManager& clayManager, const std::string& state) const
 {
 	for (const auto& region: recognizedRegions)
 		if (clayManager.stateIsInRegion(state, region))

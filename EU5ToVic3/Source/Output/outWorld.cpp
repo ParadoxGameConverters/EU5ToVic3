@@ -2,8 +2,8 @@
 #include "CommonFunctions.h"
 #include "Configuration.h"
 #include "ConverterVersion.h"
-#include "DatingData.h"
 #include "Log.h"
+#include "ModFile.h"
 #include "OSCompatibilityLayer.h"
 #include "V3World/V3World.h"
 #include "outBuildings/outBuildings.h"
@@ -22,7 +22,6 @@
 #include "outStates/outCommonHistoryStates.h"
 #include "outStrategies/outStrategies.h"
 #include <filesystem>
-#include <fstream>
 #include <stdexcept>
 
 namespace
@@ -54,7 +53,6 @@ void createModFolder(const std::filesystem::path& outputName)
 void OUT::exportWorld(const Configuration& configuration, const V3::World& world, const commonItems::ConverterVersion& converterVersion)
 {
 	const auto& outputName = configuration.getOutputName();
-	const auto& knownLocs = world.getVanillaLocalizations();
 
 	Log(LogLevel::Info) << "---> Le Dump <---";
 	std::filesystem::create_directories("output");
@@ -74,7 +72,7 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 
 	// Update bookmark starting dates
 	Log(LogLevel::Info) << "<- Updating bookmarks";
-	exportBookmark(outputName, configuration, world.getDatingData());
+	exportBookmark(outputName, world.getStartDate());
 	Log(LogLevel::Progress) << "86 %";
 
 	Log(LogLevel::Info) << "<- Dumping common/history/states";
@@ -91,10 +89,7 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 	Log(LogLevel::Progress) << "90 %";
 
 	Log(LogLevel::Info) << "<- Writing Localizations";
-	exportCountryNamesAdjectivesAndFlavor(outputName, world.getPoliticalManager().getCountries(), knownLocs);
-	exportReligionLocs(outputName, world.getReligionMapper().getV3ReligionDefinitions(), knownLocs);
-	exportCultureLocs(outputName, world.getCultureMapper().getV3CultureDefinitions(), knownLocs);
-	exportCharacterLocs(outputName, world.getPoliticalManager().getCountries(), knownLocs);
+	exportLocs(outputName, world.getLocalizationManager());
 	exportPowerBlocLocs(outputName, world.getPoliticalManager().getPowerBlocs());
 	exportColonialRenameLocs(outputName, world.getPoliticalManager().getColonialRenames());
 	Log(LogLevel::Progress) << "91 %";
@@ -143,30 +138,19 @@ void OUT::exportWorld(const Configuration& configuration, const V3::World& world
 
 void OUT::exportVersion(const std::filesystem::path& outputName, const commonItems::ConverterVersion& converterVersion)
 {
-	std::ofstream output("output" / outputName / "eu5tovic3_version.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Error writing version file! Is the output folder writable?");
+	auto output = helpers::createModFile(outputName, "eu5tovic3_version.txt");
 	output << converterVersion;
 	output.close();
 }
 
-void OUT::outBookmark(std::ostream& output, const Configuration::STARTDATE startDate, const DatingData& datingData)
+void OUT::outBookmark(std::ostream& output, const date& startDate)
 {
-	// Vanilla keeps 1836.1.1. Dynamic starts the game the day the EU5 save ended.
-	output << commonItems::utf8BOM << "NGame = { START_DATE = \"";
-	if (startDate == Configuration::STARTDATE::Dynamic)
-		output << datingData.lastEU5Date;
-	else
-		output << datingData.hardEndingDate;
-	output << "\" }\n";
+	output << "NGame = { START_DATE = \"" << startDate << "\" }\n";
 }
 
-void OUT::exportBookmark(const std::filesystem::path& outputName, const Configuration& configuration, const DatingData& datingData)
+void OUT::exportBookmark(const std::filesystem::path& outputName, const date& startDate)
 {
-	std::filesystem::create_directories("output" / outputName / "common/defines");
-	std::ofstream output("output" / outputName / "common/defines/99_converter_defines.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Error writing defines file! Is the output folder writable?");
-	outBookmark(output, configuration.configBlock.startDate, datingData);
+	auto output = helpers::createScriptFile(outputName, "common/defines/99_converter_defines.txt");
+	outBookmark(output, startDate);
 	output.close();
 }

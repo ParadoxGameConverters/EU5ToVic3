@@ -893,3 +893,17 @@ TEST(V3World_SubStateTests, EU5BuildingsAndCitiesNudgeBuildingWeights)
 	// 2 brewery levels at 0.1 each, and 0.1 for a city.
 	EXPECT_DOUBLE_EQ(13, city->calcBuildingWeight(foodIndustry, buildingGroups, {}, buildingMapper, {}, {}, {}, 0.5));
 }
+
+TEST(V3World_SubStateTests, TreatyPortIsNoStateType)
+{
+	V3::SubState subState;
+	subState.setSubStateTypes({"unincorporated", "treaty_port"});
+
+	EXPECT_THAT(subState.getSubStateTypes(), testing::ElementsAre("unincorporated"));
+	EXPECT_FALSE(subState.isTreatyPort());
+
+	subState.setTreatyPort();
+
+	EXPECT_THAT(subState.getSubStateTypes(), testing::ElementsAre("unincorporated"));
+	EXPECT_TRUE(subState.isTreatyPort());
+}

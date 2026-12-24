@@ -38,7 +38,7 @@ std::optional<std::string> V3::SubState::getDominantToken(const std::map<std::st
 	if (census.empty())
 		return std::nullopt;
 
-	const auto highest = std::max_element(std::begin(census), std::end(census), [](const auto& p1, const auto& p2) {
+	const auto highest = std::ranges::max_element(census, [](const auto& p1, const auto& p2) {
 		return p1.second < p2.second;
 	});
 	return highest->first;
@@ -979,8 +979,22 @@ std::set<std::string> V3::SubState::getProvinceIDs() const
 	return IDs;
 }
 
+void V3::SubState::dropUnbuiltBuildings()
+{
+	std::erase_if(buildings, [](const auto& building) {
+		return building->getLevel() <= 0;
+	});
+}
+
+void V3::SubState::setSubStateTypes(const std::set<std::string>& theTypes)
+{
+	subStateTypes = theTypes;
+	subStateTypes.erase("treaty_port"); // Not a state type since 1.15: a treaty makes those.
+}
+
 void V3::SubState::setIncorporated(bool status)
 {
+	treatyPort = false;
 	subStateTypes.clear();
 	if (status)
 		subStateTypes.emplace("incorporated");
@@ -992,7 +1006,7 @@ void V3::SubState::setTreatyPort()
 {
 	subStateTypes.clear();
 	subStateTypes.emplace("unincorporated");
-	subStateTypes.emplace("treaty_port");
+	treatyPort = true;
 }
 
 void V3::SubState::vacateTreatyPortPops()

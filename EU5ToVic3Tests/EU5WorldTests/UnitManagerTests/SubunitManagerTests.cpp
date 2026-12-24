@@ -2,13 +2,13 @@
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
 
-TEST(EU5World_SubunitManagerTests, RegimentsAndShipsAreReadWithOwnerHomeAndType)
+TEST(EU5World_SubunitManagerTests, RegimentsAndShipsAreReadWithOwnerHomeTypeAndStrength)
 {
 	std::stringstream input;
 	input << "database = {\n";
 	input << "\t1 = { owner = 3 home = 15806 type = a_musketeers strength = 0.9 }\n";
 	input << "\t2 = { owner = 3 home = 15806 type = a_pikemen levies = { pop = 123 } }\n";
-	input << "\t3 = { owner = 7 home = 200 type = a_landsknechts mercenary = 44 }\n";
+	input << "\t3 = { owner = 7 home = 200 type = a_landsknechts }\n";
 	input << "\t4 = { owner = 7 home = 201 type = n_galleon }\n";
 	input << "}\n";
 	EU5::SubunitManager manager;
@@ -20,10 +20,10 @@ TEST(EU5World_SubunitManagerTests, RegimentsAndShipsAreReadWithOwnerHomeAndType)
 	EXPECT_EQ(15806, musketeers->getHomeID());
 	EXPECT_EQ("a_musketeers", musketeers->getType());
 	EXPECT_FALSE(musketeers->isLevy());
-	EXPECT_FALSE(musketeers->isMercenary());
+	EXPECT_DOUBLE_EQ(0.9, musketeers->getStrength());
 
 	EXPECT_TRUE(manager.getSubunits().at(2)->isLevy());
-	EXPECT_TRUE(manager.getSubunits().at(3)->isMercenary());
+	EXPECT_DOUBLE_EQ(1.0, manager.getSubunits().at(2)->getStrength()); // not written
 	EXPECT_EQ("n_galleon", manager.getSubunits().at(4)->getType());
 }
 

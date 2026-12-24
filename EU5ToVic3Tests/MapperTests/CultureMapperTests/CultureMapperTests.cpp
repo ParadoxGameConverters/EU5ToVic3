@@ -496,7 +496,7 @@ TEST(Mappers_CultureMapperTests, cultureDefsCanBeGenerated)
 	EXPECT_FALSE(culMapper.getV3CultureDefinitions().contains("vculture16"));
 
 	// culture5 maps via:
-	// link = { eu5group = culture_group heritage = testtrait2 ethnicity = testable2 graphics = gr2 }
+	// link = { eu5group = culture_group heritage = testtrait2 ethnicity = testable2 graphics = gr2 obsession = tea obsession = wine }
 	// link = { eu5group = culture_group name_pool = name_list_test2 }
 	const auto& def1 = culMapper.getV3CultureDefinitions().at("culture5");
 	EXPECT_EQ("culture5", def1.name);
@@ -505,6 +505,7 @@ TEST(Mappers_CultureMapperTests, cultureDefsCanBeGenerated)
 	EXPECT_EQ("testtrait2", def1.heritage);
 	EXPECT_EQ("test_lang8", def1.language); // test_language beats culture_group
 	EXPECT_THAT(def1.traditions, testing::UnorderedElementsAre("test_trad1", "test_trad2"));
+	EXPECT_THAT(def1.obsessions, testing::UnorderedElementsAre("tea", "wine"));
 	EXPECT_THAT(def1.maleCommonFirstNames, testing::UnorderedElementsAre("male3", "male4"));
 	EXPECT_THAT(def1.femaleCommonFirstNames, testing::UnorderedElementsAre("female3", "female4"));
 	EXPECT_THAT(def1.nobleLastNames, testing::UnorderedElementsAre("dyn3", "dyn4"));

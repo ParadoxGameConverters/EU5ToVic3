@@ -82,11 +82,11 @@ TEST(V3World_EconomyManagerTests, wealthTierFollowsStartingWealthEffect)
 	EXPECT_EQ(0, V3::EconomyManager::getWealthTier(country)); // nothing at all is as low as it gets.
 
 	V3::ProcessedData data;
-	data.populationEffects.emplace("effect_starting_pop_wealth_medium");
+	data.wealthEffect = "effect_starting_pop_wealth_medium";
 	country.setProcessedData(data);
 	EXPECT_EQ(1, V3::EconomyManager::getWealthTier(country));
 
-	data.populationEffects = {"effect_starting_pop_literacy_baseline", "effect_starting_pop_wealth_very_high"};
+	data.wealthEffect = "effect_starting_pop_wealth_very_high";
 	country.setProcessedData(data);
 	EXPECT_EQ(3, V3::EconomyManager::getWealthTier(country));
 }
@@ -99,7 +99,7 @@ TEST(V3World_EconomyManagerTests, constructionPointsFollowCivilizationTechAndWea
 		V3::ProcessedData data;
 		data.civLevel = civLevel;
 		data.productionTechPercentile = techPercentile;
-		data.populationEffects.emplace(wealth);
+		data.wealthEffect = wealth;
 		country->setProcessedData(data);
 		return country;
 	};
@@ -144,7 +144,7 @@ TEST(V3World_EconomyManagerTests, wealthyCountriesTaxAndPayMore)
 	const auto country = makeCountry("AAA", {home});
 	addBuilding(home, templates, "building_government_administration", 2);
 	V3::ProcessedData data;
-	data.populationEffects.emplace("effect_starting_pop_wealth_high"); // two steps of 25% above low.
+	data.wealthEffect = "effect_starting_pop_wealth_high"; // two steps of 25% above low.
 	country->setProcessedData(data);
 	const auto economyManager = prepEconomy({{"AAA", country}});
 
@@ -427,4 +427,17 @@ TEST(V3World_EconomyManagerTests, capitalInvestorsInTheCapitalAreOneInvestor)
 		 testing::UnorderedElementsAre(std::make_tuple("building_financial_district", "AAA", "STATE_PROVINCE", 1),
 			  std::make_tuple("building_financial_district", "AAA", "STATE_CAPITAL", 1),
 			  std::make_tuple("local", "AAA", "STATE_PROVINCE", 2)));
+}
+
+TEST(V3World_EconomyManagerTests, unbuiltBuildingsAreDropped)
+{
+	const auto templates = loadTestBuildings();
+	const auto home = makeSubState("STATE_HOME", 1000);
+	const auto factory = addBuilding(home, templates, "building_food_industry", 1);
+	addBuilding(home, templates, "building_government_administration", 0);
+	const auto economyManager = prepEconomy({{"AAA", makeCountry("AAA", {home})}});
+
+	economyManager.dropUnbuiltBuildings();
+
+	EXPECT_THAT(home->getBuildings(), testing::ElementsAre(factory));
 }

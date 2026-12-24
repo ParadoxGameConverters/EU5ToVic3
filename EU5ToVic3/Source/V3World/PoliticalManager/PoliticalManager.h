@@ -18,6 +18,7 @@
 #include "Loaders/DefinesLoader/PoliticalDefinesLoader.h"
 #include "Loaders/MajorFormablesLoader/MajorFormablesLoader.h"
 #include "Loaders/PowerBlocPrincipleLoader/PowerBlocPrincipleLoader.h"
+#include "Loaders/ReleasablesLoader/ReleasablesLoader.h"
 #include "Loaders/SubjectTypeLoader/SubjectTypeLoader.h"
 #include "Loaders/TreatyArticleLoader/TreatyArticleLoader.h"
 #include "Loaders/VanillaCharacterLoader/VanillaCharacterLoader.h"
@@ -119,6 +120,8 @@ class PoliticalManager
 	void loadPowerBlocPrinciples(std::istream& theStream);
 	void loadSecessionNationMapperRules(const std::filesystem::path& filePath);
 	void loadSecessionNationMapperRules(std::istream& theStream);
+	void loadReleasables(const commonItems::ModFilesystem& modFS) { releasablesLoader.loadReleasables(modFS); }
+	void loadReleasables(std::istream& theStream) { releasablesLoader.loadReleasables(theStream); }
 	void loadCountryMapper(const std::shared_ptr<mappers::CountryMapper>& theCountryMapper);
 	void importEU5Countries(const std::map<std::string, std::shared_ptr<EU5::Country>>& eu5Countries);
 	void generateDecentralizedCountries(const ClayManager& clayManager, const PopManager& popManager);
@@ -165,7 +168,7 @@ class PoliticalManager
 	[[nodiscard]] const auto& getColonialRenames() const { return colonialRenames; }
 
 	void incorporateStates(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
-	void designateTreatyPorts(const ClayManager& clayManager);
+	void designateTreatyPorts(const ClayManager& clayManager, const date& conversionDate);
 	void distributeColonialClaims(const ClayManager& clayManager);
 
 	void alterIGIdeologies(const mappers::CultureMapper& cultureMapper, const mappers::ReligionMapper& religionMapper, const ClayManager& clayManager);
@@ -197,7 +200,8 @@ class PoliticalManager
 		std::map<std::string, long long> stateTotals;							 // state -> people
 	};
 	[[nodiscard]] static CultureCensus takeCultureCensus(const ClayManager& clayManager);
-	[[nodiscard]] std::set<std::string> getCulturesWithNations() const;
+	[[nodiscard]] std::set<std::string> getCulturesWithNations(const mappers::CultureMapper& cultureMapper) const;
+	[[nodiscard]] bool isLandedOrReleasable(const Country& country) const;
 	[[nodiscard]] static std::map<std::string, std::vector<std::string>> getHomelandStates(const ClayManager& clayManager);
 	[[nodiscard]] static std::shared_ptr<EU5::Country> findDeadNation(const std::string& culture,
 		 const std::map<std::string, std::set<std::string>>& cultureRecord,
@@ -243,6 +247,9 @@ class PoliticalManager
 	[[nodiscard]] bool bindSubject(const EU5::Agreement& agreement, const AgreementParties& parties, Agreement& newAgreement) const;
 	void logDiplomacyTally(const DiplomacyTally& tally) const;
 	[[nodiscard]] bool addTreatyArticle(const Agreement& agreement);
+	[[nodiscard]] static bool isTreatyPortSite(const SubState& subState);
+	[[nodiscard]] static bool bordersOwnLand(const Country& holder, const SubState& port, const ClayManager& clayManager);
+	[[nodiscard]] static std::optional<std::string> pickPortCeder(const Country& holder, const SubState& port);
 	struct BlocChains
 	{
 		std::map<std::string, std::set<std::string>> ownerSubjects; // owner -> its own subjects
@@ -287,6 +294,7 @@ class PoliticalManager
 	std::shared_ptr<mappers::CountryMapper> countryMapper;
 	mappers::CountryTierMapper countryTierMapper;
 	MajorFormablesLoader majorFormablesLoader;
+	ReleasablesLoader releasablesLoader;
 	mappers::PopulationSetupMapper populationSetupMapper;
 	mappers::IdeaEffectsMapper ideaEffectMapper;
 	mappers::TechSetupMapper techSetupMapper;

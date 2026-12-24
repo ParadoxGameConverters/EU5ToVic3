@@ -1,5 +1,6 @@
 #include "LocalizationLoader.h"
 #include "Log.h"
+#include "Vic3Languages.h"
 #include <fstream>
 #include <ranges>
 
@@ -7,9 +8,7 @@ void V3::LocalizationLoader::scrapeLocalizations(const commonItems::ModFilesyste
 {
 	Log(LogLevel::Info) << "-> Loading Vic3 localizations.";
 
-	knownLanguages = {"braz_por", "english", "french", "german", "japanese", "korean", "polish", "russian", "simp_chinese", "spanish", "turkish"};
-
-	for (const auto& lang: knownLanguages)
+	for (const auto& lang: helpers::vic3Languages)
 		scrapeLanguage(lang, modFS);
 
 	Log(LogLevel::Info) << ">> " << localizations.size() << " words read.";

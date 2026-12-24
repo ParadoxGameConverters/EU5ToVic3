@@ -1,6 +1,5 @@
 #include "outSecretGoals.h"
-#include "CommonFunctions.h"
-#include <fstream>
+#include "ModFile.h"
 #include <ranges>
 
 void OUT::outSecretGoals(std::ostream& output, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
@@ -31,12 +30,8 @@ void OUT::outSecretGoals(std::ostream& output, const std::map<std::string, std::
 
 void OUT::exportSecretGoals(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
 {
-	std::filesystem::create_directories("output" / outputName / "common/history/ai");
-	std::ofstream output("output" / outputName / "common/history/ai/99_converter_secret_goals.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/history/ai/99_converter_secret_goals.txt");
+	auto output = helpers::createScriptFile(outputName, "common/history/ai/99_converter_secret_goals.txt");
 
-	output << commonItems::utf8BOM;
 	outSecretGoals(output, countries);
 	output.close();
 }

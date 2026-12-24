@@ -145,6 +145,9 @@
     <ClCompile Include="HelperTests\MurmurHashTests.cpp">
       <Filter>HelperTests</Filter>
     </ClCompile>
+    <ClCompile Include="HelperTests\ModFileTests.cpp">
+      <Filter>HelperTests</Filter>
+    </ClCompile>
     <ClCompile Include="HelperTests\SortMapTests.cpp">
       <Filter>HelperTests</Filter>
     </ClCompile>
@@ -253,6 +256,9 @@
     <ClCompile Include="MapperTests\UnitTypeMapperTests\UnitTypeMapperTests.cpp">
       <Filter>MapperTests\UnitTypeMapperTests</Filter>
     </ClCompile>
+    <ClCompile Include="V3WorldTests\LocalizationManagerTests\LocalizationManagerTests.cpp">
+      <Filter>V3WorldTests\LocalizationManagerTests</Filter>
+    </ClCompile>
     <ClCompile Include="V3WorldTests\MilitaryManagerTests\MilitaryManagerTests.cpp">
       <Filter>V3WorldTests\MilitaryManagerTests</Filter>
     </ClCompile>
@@ -315,6 +321,9 @@
     </ClCompile>
     <ClCompile Include="V3WorldTests\LoaderTests\MajorFormablesLoaderTests\MajorFormablesLoaderTests.cpp">
       <Filter>V3WorldTests\LoaderTests\MajorFormablesLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="V3WorldTests\LoaderTests\ReleasablesLoaderTests\ReleasablesLoaderTests.cpp">
+      <Filter>V3WorldTests\LoaderTests\ReleasablesLoaderTests</Filter>
     </ClCompile>
     <ClCompile Include="V3WorldTests\LoaderTests\PopLoaderTests\PopEntryTests.cpp">
       <Filter>V3WorldTests\LoaderTests\PopLoaderTests</Filter>
@@ -556,6 +565,9 @@
     <ClCompile Include="OutputTests\outCulturesTests.cpp">
       <Filter>OutputTests</Filter>
     </ClCompile>
+    <ClCompile Include="OutputTests\outBuildingsTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
     <ClCompile Include="OutputTests\outLocalizationsTests.cpp">
       <Filter>OutputTests</Filter>
     </ClCompile>
@@ -743,6 +755,9 @@
     </Filter>
     <Filter Include="MapperTests\UnitTypeMapperTests">
       <UniqueIdentifier>{260211a5-2682-4538-8ce9-f4de2d756526}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LocalizationManagerTests">
+      <UniqueIdentifier>{740ceb57-cde1-44e2-bc21-57b459e39f25}</UniqueIdentifier>
     </Filter>
     <Filter Include="V3WorldTests\MilitaryManagerTests">
       <UniqueIdentifier>{d08f16af-a439-4b07-99d5-a19491516447}</UniqueIdentifier>
@@ -981,6 +996,9 @@
     <Filter Include="TestFiles\vic3installation\game\common\technology\technologies">
       <UniqueIdentifier>{3e9a6b9e-d057-4e9b-8279-eed2b240fa8a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="TestFiles\vic3installation\game\common\country_creation">
+      <UniqueIdentifier>{63ecf4f3-f351-4aec-add6-d9f7c5468525}</UniqueIdentifier>
+    </Filter>
     <Filter Include="TestFiles\vic3installation\game\common\country_formation">
       <UniqueIdentifier>{37062f10-3781-4b51-8f35-db9a56c5f65e}</UniqueIdentifier>
     </Filter>
@@ -1217,6 +1235,9 @@
     </Filter>
     <Filter Include="V3WorldTests\LoaderTests\MajorFormablesLoaderTests">
       <UniqueIdentifier>{7dcdd744-0f8b-4922-b814-79a6ce5fdd75}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="V3WorldTests\LoaderTests\ReleasablesLoaderTests">
+      <UniqueIdentifier>{4db7e5f6-380c-486b-8eb6-6f755fecdddd}</UniqueIdentifier>
     </Filter>
     <Filter Include="V3WorldTests\LoaderTests\PopLoaderTests">
       <UniqueIdentifier>{21acbe62-6e4d-474f-bbf6-ebdac4f6a33c}</UniqueIdentifier>
@@ -1621,6 +1642,9 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\technology\technologies\test_tech.txt">
       <Filter>TestFiles\vic3installation\game\common\technology\technologies</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\vic3installation\game\common\country_creation\00_releasable_countries.txt">
+      <Filter>TestFiles\vic3installation\game\common\country_creation</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\vic3installation\game\common\country_formation\00_major_formables.txt">
       <Filter>TestFiles\vic3installation\game\common\country_formation</Filter>

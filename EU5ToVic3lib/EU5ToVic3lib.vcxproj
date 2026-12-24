@@ -159,6 +159,7 @@
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\LocLoader\LocalizationLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\MajorFormablesLoader\MajorFormablesEntry.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\MajorFormablesLoader\MajorFormablesLoader.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\ReleasablesLoader\ReleasablesLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopEntry.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopLoader.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopTypeLoader.cpp" />
@@ -228,6 +229,7 @@
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitType.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitCategory.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.cpp" />
+    <ClCompile Include="..\EU5ToVic3\Source\V3World\LocalizationManager\LocalizationManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\V3World\MilitaryManager\MilitaryManager.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outMilitary\outMilitary.cpp" />
     <ClCompile Include="..\EU5ToVic3\Source\Output\outSecretGoals\outSecretGoals.cpp" />
@@ -350,6 +352,8 @@
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\ScriptValue.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\LocKeyRegistry.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\MurmurHash.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Helpers\ModFile.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\Helpers\Vic3Languages.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\SortMap.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Helpers\DefinitionOperation.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\BuildingMapper\ProductionMethodMapper\PMRule.h" />
@@ -426,6 +430,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\LocLoader\LocalizationLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\MajorFormablesLoader\MajorFormablesEntry.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\MajorFormablesLoader\MajorFormablesLoader.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\ReleasablesLoader\ReleasablesLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopEntry.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopLoader.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\Loaders\PopLoader\PopTypeLoader.h" />
@@ -498,6 +503,7 @@
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitType.h" />
     <ClInclude Include="..\EU5ToVic3\Source\EU5World\Loaders\UnitTypeLoader\UnitCategory.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Mappers\UnitTypeMapper\UnitTypeMapper.h" />
+    <ClInclude Include="..\EU5ToVic3\Source\V3World\LocalizationManager\LocalizationManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\V3World\MilitaryManager\MilitaryManager.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outMilitary\outMilitary.h" />
     <ClInclude Include="..\EU5ToVic3\Source\Output\outSecretGoals\outSecretGoals.h" />

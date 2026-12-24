@@ -1,18 +1,17 @@
 #include "outCultures.h"
-#include "CommonFunctions.h"
 #include "Log.h"
-#include <fstream>
+#include "ModFile.h"
 #include <ranges>
 
 namespace
 {
-void outNames(std::ostream& output, const std::string& key, const std::set<std::string>& names)
+void outList(std::ostream& output, const std::string& key, const std::set<std::string>& entries)
 {
-	if (names.empty())
+	if (entries.empty())
 		return;
 	output << "\t" << key << " = { ";
-	for (const auto& name: names)
-		output << name << " ";
+	for (const auto& entry: entries)
+		output << entry << " ";
 	output << "}\n";
 }
 } // namespace
@@ -28,20 +27,15 @@ void OUT::outCulture(std::ostream& output, const mappers::CultureDef& culture)
 		output << "\tlanguage = \"" << *culture.language << "\"\n";
 	if (culture.heritage)
 		output << "\theritage = \"" << *culture.heritage << "\"\n";
-	if (!culture.traditions.empty())
-	{
-		output << "\ttraditions = { ";
-		for (const auto& tradition: culture.traditions)
-			output << tradition << " ";
-		output << "}\n";
-	}
-	outNames(output, "male_common_first_names", culture.maleCommonFirstNames);
-	outNames(output, "female_common_first_names", culture.femaleCommonFirstNames);
-	outNames(output, "noble_last_names", culture.nobleLastNames);
-	outNames(output, "common_last_names", culture.commonLastNames);
-	outNames(output, "male_regal_first_names", culture.maleRegalFirstNames);
-	outNames(output, "female_regal_first_names", culture.femaleRegalFirstNames);
-	outNames(output, "regal_last_names", culture.regalLastNames);
+	outList(output, "traditions", culture.traditions);
+	outList(output, "obsessions", culture.obsessions);
+	outList(output, "male_common_first_names", culture.maleCommonFirstNames);
+	outList(output, "female_common_first_names", culture.femaleCommonFirstNames);
+	outList(output, "noble_last_names", culture.nobleLastNames);
+	outList(output, "common_last_names", culture.commonLastNames);
+	outList(output, "male_regal_first_names", culture.maleRegalFirstNames);
+	outList(output, "female_regal_first_names", culture.femaleRegalFirstNames);
+	outList(output, "regal_last_names", culture.regalLastNames);
 	if (!culture.ethnicities.empty())
 	{
 		output << "\tethnicities = {\n";
@@ -114,22 +108,13 @@ void OUT::outCultureModifierTypeDefs(std::ostream& output, const mappers::Cultur
 
 void OUT::exportCultures(const std::filesystem::path& outputName, const std::map<std::string, mappers::CultureDef>& cultures)
 {
-	std::filesystem::create_directories("output" / outputName / "common/cultures");
-	std::filesystem::create_directories("output" / outputName / "common/static_modifiers");
-	std::filesystem::create_directories("output" / outputName / "common/modifier_type_definitions");
-	std::ofstream output("output" / outputName / "common/cultures/99_converted_cultures.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/cultures/99_converted_cultures.txt");
-	std::ofstream outputCultureStatics("output" / outputName / "common/static_modifiers/99_converted_cultures_static_modifiers.txt");
-	if (!outputCultureStatics.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/static_modifiers/99_converted_cultures_static_modifiers.txt");
-	std::ofstream outputCultureModifierTypes("output" / outputName / "common/modifier_type_definitions/99_converted_cultures_modifier_type_defs.txt");
-	if (!outputCultureModifierTypes.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/modifier_type_definitions/99_converted_cultures_modifier_type_defs.txt");
+	auto output = helpers::createScriptFile(outputName, "common/cultures/99_converted_cultures.txt");
+	auto outputCultureStatics = helpers::createScriptFile(outputName, "common/static_modifiers/99_converted_cultures_static_modifiers.txt");
+	auto outputCultureModifierTypes = helpers::createScriptFile(outputName, "common/modifier_type_definitions/99_converted_cultures_modifier_type_defs.txt");
 
-	output << commonItems::utf8BOM << "\n";
-	outputCultureStatics << commonItems::utf8BOM << "\n";
-	outputCultureModifierTypes << commonItems::utf8BOM << "\n";
+	output << "\n";
+	outputCultureStatics << "\n";
+	outputCultureModifierTypes << "\n";
 	auto counter = 0;
 	for (const auto& culture: cultures | std::views::values)
 	{

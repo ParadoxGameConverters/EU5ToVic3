@@ -5,7 +5,8 @@
 #include <filesystem>
 
 /* When we make a Vic3 culture out of an EU5 one, it needs Vic3 traits: a heritage, a language and possibly some traditions. They come
- * from three files, culture_trait_heritage_map.txt, culture_trait_language_map.txt and culture_trait_tradition_map.txt.
+ * from three files, culture_trait_heritage_map.txt (which also has the looks and obsessions), culture_trait_language_map.txt and
+ *culture_trait_tradition_map.txt.
  *
  * Each file is searched separately, by whatever we know about the EU5 culture. Take mizrahi, who speak levantine_dialect, a dialect of
  * arabic_language, and belong to arabic_group and jewish_group. We look for:

@@ -6,18 +6,21 @@
 # link = { heritage = X_heritage ethnicity = ethnicA graphics = graphicType eu5 = culture1 eu5dialect = dialect1 eu5language = language1 eu5group = culturegroup1 }
 # There can be as many cultures, dialects, languages and groups as needed. There must be a SINGLE heritage.
 #
+# obsession = good is optional and there can be several. Goods must exist in Vic3 common/goods. We give a dialect or a language the obsession of
+# the vanilla cultures culture_map.txt links it to, if they (or most of them) share one. Group fallbacks have none.
+#
 # Mapping Order: The converter first searches for EU5 cultures, then dialects, then languages, and only then culture groups, in the
 # order EU5 lists them for that culture. First match wins. Heritages must exist in Vic3 common/discrimination_traits.
 # Most entries mirror what culture_map.txt does with the same language, so a modded culture speaking german looks German in Vic3.
 
 # Generated cultures inside mapped languages
-link = { eu5 = pruthenian heritage = heritage_baltic ethnicity = slavic graphics = european }
-link = { eu5 = sudovian heritage = heritage_baltic ethnicity = caucasian graphics = european }
+link = { eu5 = pruthenian heritage = heritage_baltic ethnicity = slavic graphics = european obsession = liquor }
+link = { eu5 = sudovian heritage = heritage_baltic ethnicity = caucasian graphics = european obsession = liquor }
 
 # Cultures culture_map.txt links to a different Vic3 culture than the rest of their language. Their neocultures take after that one.
 link = { eu5 = ashenika_culture eu5 = awaete_culture eu5 = guayupe_culture eu5 = ikpeng_culture eu5 = kagwahiva_culture eu5 = kambeba_culture eu5 = kawaiwete_culture eu5 = makurap_culture eu5 = matsigenka_culture eu5 = nomatsigenga_culture eu5 = paiter_culture eu5 = panatahuas_culture eu5 = satere_mawe_culture eu5 = yanesha_culture eu5 = yuri_culture eu5 = zoe_culture heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas } # amazonian
 link = { eu5 = hende_culture eu5 = inde_culture eu5 = lepai_nde_culture eu5 = naadahende_culture eu5 = tinde_culture eu5 = toboso_culture eu5 = xumani_culture eu5 = yattinde_culture heritage = heritage_plains_indian ethnicity = native_american graphics = decentralised_americas } # apache
-link = { eu5 = karbi_culture heritage = heritage_assamese ethnicity = indian graphics = south_asian } # assamese
+link = { eu5 = karbi_culture heritage = heritage_assamese ethnicity = indian graphics = south_asian obsession = tea } # assamese
 link = { eu5 = adhari_culture eu5 = qashqai_culture heritage = heritage_anatolian ethnicity = arab graphics = arabic } # azerbaijani
 link = { eu5 = bagheli heritage = heritage_central ethnicity = indian graphics = south_asian } # bageli
 link = { eu5 = brahui_culture eu5 = dehwar_culture heritage = heritage_iranian ethnicity = indian graphics = south_asian } # baluchi
@@ -31,11 +34,11 @@ link = { eu5 = kaigwu_culture eu5 = kuhtsutuuka_culture eu5 = kusiutta_culture e
 link = { eu5 = crimean heritage = heritage_tatar ethnicity = central_asian graphics = arabic } # crimean_tatar
 link = { eu5 = bulu_culture eu5 = fang_culture eu5 = fang_gabun heritage = heritage_guinean ethnicity = african graphics = african } # fang
 link = { eu5 = fur_culture eu5 = maba_africa_culture eu5 = masalit_culture eu5 = runga_culture eu5 = tunjur_culture heritage = heritage_darfurian ethnicity = african graphics = african } # fur
-link = { eu5 = ache_culture eu5 = ava_culture eu5 = guarasugwe_culture eu5 = tapiiete_culture heritage = heritage_guarani ethnicity = native_american graphics = decentralised_americas } # guarani
+link = { eu5 = ache_culture eu5 = ava_culture eu5 = guarasugwe_culture eu5 = tapiiete_culture heritage = heritage_guarani ethnicity = native_american graphics = decentralised_americas obsession = fruit } # guarani
 link = { eu5 = gbari eu5 = nupe heritage = heritage_sahelian ethnicity = african graphics = african } # hausa
 link = { eu5 = hazara_culture heritage = heritage_hazaran ethnicity = central_asian graphics = east_asian } # hazara
 link = { eu5 = hupa_culture eu5 = mattole_culture eu5 = nongatl_culture eu5 = tolowa_culture eu5 = tsnungwe_culture eu5 = tututni_culture heritage = heritage_californian_indian ethnicity = native_american graphics = decentralised_americas } # hokan
-link = { eu5 = jasz_culture heritage = heritage_magyar ethnicity = slavic graphics = balkan } # hungarian
+link = { eu5 = jasz_culture heritage = heritage_magyar ethnicity = slavic graphics = balkan obsession = meat } # hungarian
 link = { eu5 = bjarmian eu5 = ingrian eu5 = karelian eu5 = vepsian eu5 = votian heritage = heritage_nordic ethnicity = circumpolar graphics = european } # karelian
 link = { eu5 = chitrali eu5 = nuristani_culture eu5 = pashayi_culture heritage = heritage_kashmiri ethnicity = arab graphics = arabic } # kho
 link = { eu5 = kyrgyz_culture heritage = heritage_kipchak ethnicity = central_asian graphics = east_asian } # kirgiz
@@ -43,7 +46,7 @@ link = { eu5 = curonian heritage = heritage_baltic ethnicity = slavic graphics =
 link = { eu5 = boruca_culture eu5 = botos_culture eu5 = cabecar_culture eu5 = chorotega_culture eu5 = cueva_culture eu5 = guna_culture eu5 = huetar_culture eu5 = maleku_culture eu5 = naso_culture eu5 = ngabe_culture eu5 = pech_culture eu5 = rama_culture eu5 = tolupan_culture heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas } # miskito
 link = { eu5 = alor_culture eu5 = bunak_culture eu5 = fataluku_culture eu5 = makasae_culture heritage = heritage_insulindian ethnicity = asian graphics = east_asian } # moluccan
 link = { eu5 = dine_culture heritage = heritage_southwest_indian ethnicity = native_american graphics = decentralised_americas } # navajo
-link = { eu5 = gurung_culture eu5 = kirati_culture eu5 = limbu_culture eu5 = magar_culture eu5 = newar_culture eu5 = sherpa_culture eu5 = tamang_culture heritage = heritage_himalayan ethnicity = asian graphics = east_asian } # nepali
+link = { eu5 = gurung_culture eu5 = kirati_culture eu5 = limbu_culture eu5 = magar_culture eu5 = newar_culture eu5 = sherpa_culture eu5 = tamang_culture heritage = heritage_himalayan ethnicity = asian graphics = east_asian obsession = tea } # nepali
 link = { eu5 = ewksikni_culture eu5 = koyoongkawi_culture eu5 = modokni_culture eu5 = nimiipuu_culture eu5 = palouse_culture eu5 = sahaptin_culture eu5 = willetpoos_culture eu5 = yakama_culture heritage = heritage_plateau_indian ethnicity = native_american graphics = decentralised_americas } # nez_perce
 link = { eu5 = gumuz_culture heritage = heritage_nilotic ethnicity = african graphics = african } # nilotic
 link = { eu5 = kadu_culture eu5 = nuba eu5 = nyimang_culture heritage = heritage_kordofanian ethnicity = african graphics = african } # nuba
@@ -53,7 +56,7 @@ link = { eu5 = timbisha_culture heritage = heritage_great_basin_indian ethnicity
 link = { eu5 = ancestral_pueblo_culture heritage = heritage_southwest_indian ethnicity = native_american graphics = decentralised_americas } # pueblo
 link = { eu5 = huancapampa_culture eu5 = palta_culture heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas } # quechua
 link = { eu5 = alsea_culture eu5 = chinook_culture eu5 = coos_culture eu5 = kalapuyan_culture eu5 = molalla_culture eu5 = takelma_culture eu5 = tlingit_culture heritage = heritage_northwest_coast_indian ethnicity = native_american graphics = decentralised_americas } # salish
-link = { eu5 = norn_culture heritage = heritage_british ethnicity = caucasian graphics = european } # scottish
+link = { eu5 = norn_culture heritage = heritage_british ethnicity = caucasian graphics = european obsession = liquor } # scottish
 link = { eu5 = sena_culture heritage = heritage_southern_bantu ethnicity = african graphics = african } # sena
 link = { eu5 = italki eu5 = kalimi eu5 = mizrahi eu5 = mustaarabi eu5 = romanyoti eu5 = teimani heritage = heritage_sephardic ethnicity = caucasian graphics = european } # sephardic
 link = { eu5 = harla_culture heritage = heritage_somali ethnicity = east_african graphics = african } # somali
@@ -63,131 +66,131 @@ link = { eu5 = pamiri_culture eu5 = tajik_culture heritage = heritage_iranian et
 link = { eu5 = kunama_culture heritage = heritage_abyssinian ethnicity = east_african graphics = african } # tigray
 link = { eu5 = tonga heritage = heritage_southern_bantu ethnicity = african graphics = african } # tonga
 link = { eu5 = tuareg heritage = heritage_berber ethnicity = african graphics = african } # tuareg
-link = { eu5 = turkoman_culture heritage = heritage_anatolian ethnicity = arab graphics = arabic } # turkish
+link = { eu5 = turkoman_culture heritage = heritage_anatolian ethnicity = arab graphics = arabic obsession = coffee } # turkish
 link = { eu5 = besermyan heritage = heritage_volga_uralic ethnicity = central_asian graphics = east_asian } # udmurt
 link = { eu5 = salar_culture eu5 = uyghur_culture heritage = heritage_uighur ethnicity = central_asian graphics = east_asian } # uighur
 link = { eu5 = uzbek_culture eu5 = yerle_qaliq_culture heritage = heritage_uzbek ethnicity = central_asian graphics = east_asian } # uzbek
-link = { eu5 = walloon heritage = heritage_netherlandish ethnicity = caucasian graphics = european } # wallonian
+link = { eu5 = walloon heritage = heritage_netherlandish ethnicity = caucasian graphics = european obsession = coffee } # wallonian
 link = { eu5 = cornish heritage = heritage_british ethnicity = caucasian graphics = european } # welsh
 link = { eu5 = sakha_culture heritage = heritage_siberian ethnicity = circumpolar graphics = east_asian } # yakut
 
 # Dialects
 link = { eu5dialect = achenese_dialect heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5dialect = afar_dialect heritage = heritage_abyssinian ethnicity = east_african graphics = african }
-link = { eu5dialect = alemannic_dialect heritage = heritage_germanic ethnicity = caucasian graphics = european }
-link = { eu5dialect = angevin_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french }
+link = { eu5dialect = alemannic_dialect heritage = heritage_germanic ethnicity = caucasian graphics = european obsession = meat }
+link = { eu5dialect = angevin_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french obsession = wine }
 link = { eu5dialect = aragonese_dialect heritage = heritage_iberian ethnicity = caucasian graphics = european }
-link = { eu5dialect = arpitan_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french }
+link = { eu5dialect = arpitan_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french obsession = sugar }
 link = { eu5dialect = azeri_dialect heritage = heritage_anatolian ethnicity = arab graphics = arabic }
 link = { eu5dialect = banjarese_dialect heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
-link = { eu5dialect = belarusian_dialect heritage = heritage_east_slavic ethnicity = slavic graphics = european }
+link = { eu5dialect = belarusian_dialect heritage = heritage_east_slavic ethnicity = slavic graphics = european obsession = liquor }
 link = { eu5dialect = breton_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french }
-link = { eu5dialect = burgundian_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french }
-link = { eu5dialect = castilian_dialect heritage = heritage_iberian ethnicity = caucasian graphics = european }
-link = { eu5dialect = catalan_dialect heritage = heritage_iberian ethnicity = caucasian graphics = european }
+link = { eu5dialect = burgundian_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french obsession = wine }
+link = { eu5dialect = castilian_dialect heritage = heritage_iberian ethnicity = caucasian graphics = european obsession = liquor }
+link = { eu5dialect = catalan_dialect heritage = heritage_iberian ethnicity = caucasian graphics = european obsession = wine }
 link = { eu5dialect = cebuano_dialect heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
-link = { eu5dialect = central_german_dialect heritage = heritage_germanic ethnicity = caucasian graphics = european }
+link = { eu5dialect = central_german_dialect heritage = heritage_germanic ethnicity = caucasian graphics = european obsession = meat }
 link = { eu5dialect = cham_dialect heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
 link = { eu5dialect = church_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
-link = { eu5dialect = classical_arabic_dialect heritage = heritage_arab ethnicity = arab graphics = arabic }
-link = { eu5dialect = croatian_dialect heritage = heritage_south_slavic ethnicity = slavic graphics = balkan }
-link = { eu5dialect = czech_dialect heritage = heritage_west_slavic ethnicity = slavic graphics = european }
+link = { eu5dialect = classical_arabic_dialect heritage = heritage_arab ethnicity = arab graphics = arabic obsession = coffee }
+link = { eu5dialect = croatian_dialect heritage = heritage_south_slavic ethnicity = slavic graphics = balkan obsession = tobacco }
+link = { eu5dialect = czech_dialect heritage = heritage_west_slavic ethnicity = slavic graphics = european obsession = liquor }
 link = { eu5dialect = daasanach_dialect heritage = heritage_abyssinian ethnicity = east_african graphics = african }
 link = { eu5dialect = dahalo_dialect heritage = heritage_somali ethnicity = east_african graphics = african }
 link = { eu5dialect = dai_dialect heritage = heritage_tai ethnicity = asian graphics = east_asian }
-link = { eu5dialect = dalmatian_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
+link = { eu5dialect = dalmatian_dialect heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
 link = { eu5dialect = danao_dialect heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
-link = { eu5dialect = danish_dialect heritage = heritage_nordic ethnicity = caucasian graphics = european }
-link = { eu5dialect = dutch_dialect heritage = heritage_netherlandish ethnicity = caucasian graphics = european }
-link = { eu5dialect = egyptian_dialect heritage = heritage_arab ethnicity = arab graphics = arabic }
-link = { eu5dialect = emilian_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
-link = { eu5dialect = english_dialect heritage = heritage_british ethnicity = caucasian graphics = european }
+link = { eu5dialect = danish_dialect heritage = heritage_nordic ethnicity = caucasian graphics = european obsession = tea }
+link = { eu5dialect = dutch_dialect heritage = heritage_netherlandish ethnicity = caucasian graphics = european obsession = coffee }
+link = { eu5dialect = egyptian_dialect heritage = heritage_arab ethnicity = arab graphics = arabic obsession = coffee }
+link = { eu5dialect = emilian_dialect heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
+link = { eu5dialect = english_dialect heritage = heritage_british ethnicity = caucasian graphics = european obsession = tea }
 link = { eu5dialect = estonian_dialect heritage = heritage_baltic ethnicity = slavic graphics = european }
 link = { eu5dialect = finnish_dialect heritage = heritage_nordic ethnicity = caucasian graphics = european }
-link = { eu5dialect = francique_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french }
+link = { eu5dialect = francique_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french obsession = wine }
 link = { eu5dialect = galician_dialect heritage = heritage_iberian ethnicity = caucasian graphics = european }
-link = { eu5dialect = gascon_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french }
-link = { eu5dialect = hiberno_english_dialect heritage = heritage_british ethnicity = caucasian graphics = european }
+link = { eu5dialect = gascon_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french obsession = wine }
+link = { eu5dialect = hiberno_english_dialect heritage = heritage_british ethnicity = caucasian graphics = european obsession = tea }
 link = { eu5dialect = highland_cushitic_dialect heritage = heritage_abyssinian ethnicity = east_african graphics = african }
 link = { eu5dialect = hiligaynon_dialect heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
 link = { eu5dialect = iban_dialect heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5dialect = icelandic_dialect heritage = heritage_nordic ethnicity = caucasian graphics = european }
-link = { eu5dialect = iraqi_dialect heritage = heritage_arab ethnicity = arab graphics = arabic }
-link = { eu5dialect = irish_dialect heritage = heritage_british ethnicity = caucasian graphics = european }
-link = { eu5dialect = kashubian_dialect heritage = heritage_west_slavic ethnicity = slavic graphics = european }
-link = { eu5dialect = koine_dialect heritage = heritage_greek ethnicity = slavic graphics = balkan }
+link = { eu5dialect = iraqi_dialect heritage = heritage_arab ethnicity = arab graphics = arabic obsession = coffee }
+link = { eu5dialect = irish_dialect heritage = heritage_british ethnicity = caucasian graphics = european obsession = liquor }
+link = { eu5dialect = kashubian_dialect heritage = heritage_west_slavic ethnicity = slavic graphics = european obsession = liquor }
+link = { eu5dialect = koine_dialect heritage = heritage_greek ethnicity = slavic graphics = balkan obsession = wine }
 link = { eu5dialect = kutai_dialect heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5dialect = ladino_dialect heritage = heritage_sephardic ethnicity = caucasian graphics = european }
-link = { eu5dialect = lao_dialect heritage = heritage_tai ethnicity = asian graphics = east_asian }
+link = { eu5dialect = lao_dialect heritage = heritage_tai ethnicity = asian graphics = east_asian obsession = liquor }
 link = { eu5dialect = latvian_dialect heritage = heritage_baltic ethnicity = slavic graphics = european }
 link = { eu5dialect = leonese_dialect heritage = heritage_iberian ethnicity = caucasian graphics = european }
-link = { eu5dialect = levantine_dialect heritage = heritage_arab ethnicity = arab graphics = arabic }
-link = { eu5dialect = ligurian_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
-link = { eu5dialect = lithuanian_dialect heritage = heritage_baltic ethnicity = slavic graphics = european }
-link = { eu5dialect = lombard_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
-link = { eu5dialect = low_german_dialect heritage = heritage_germanic ethnicity = caucasian graphics = european }
-link = { eu5dialect = maghrebi_dialect heritage = heritage_arab ethnicity = arab graphics = arabic }
+link = { eu5dialect = levantine_dialect heritage = heritage_arab ethnicity = arab graphics = arabic obsession = coffee }
+link = { eu5dialect = ligurian_dialect heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
+link = { eu5dialect = lithuanian_dialect heritage = heritage_baltic ethnicity = slavic graphics = european obsession = liquor }
+link = { eu5dialect = lombard_dialect heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
+link = { eu5dialect = low_german_dialect heritage = heritage_germanic ethnicity = caucasian graphics = european obsession = meat }
+link = { eu5dialect = maghrebi_dialect heritage = heritage_arab ethnicity = arab graphics = arabic obsession = tea }
 link = { eu5dialect = makhuwa_dialect heritage = heritage_eastern_bantu ethnicity = african graphics = african }
 link = { eu5dialect = malay_dialect heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5dialect = maltese_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
 link = { eu5dialect = manobo_dialect heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
-link = { eu5dialect = median_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
+link = { eu5dialect = median_dialect heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
 link = { eu5dialect = minangkabau_dialect heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
-link = { eu5dialect = neapolitan_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
+link = { eu5dialect = neapolitan_dialect heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
 link = { eu5dialect = nguni_dialect heritage = heritage_southern_bantu ethnicity = african graphics = african }
-link = { eu5dialect = norman_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french }
-link = { eu5dialect = northern_mandarin_dialect heritage = heritage_han ethnicity = asian_east graphics = east_asian }
-link = { eu5dialect = northumbrian_dialect heritage = heritage_british ethnicity = caucasian graphics = european }
-link = { eu5dialect = norwegian_dialect heritage = heritage_nordic ethnicity = caucasian graphics = european }
-link = { eu5dialect = novgorodian_dialect heritage = heritage_east_slavic ethnicity = slavic graphics = european }
-link = { eu5dialect = occitan_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french }
+link = { eu5dialect = norman_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french obsession = wine }
+link = { eu5dialect = northern_mandarin_dialect heritage = heritage_han ethnicity = asian_east graphics = east_asian obsession = opium }
+link = { eu5dialect = northumbrian_dialect heritage = heritage_british ethnicity = caucasian graphics = european obsession = tea }
+link = { eu5dialect = norwegian_dialect heritage = heritage_nordic ethnicity = caucasian graphics = european obsession = fish }
+link = { eu5dialect = novgorodian_dialect heritage = heritage_east_slavic ethnicity = slavic graphics = european obsession = liquor }
+link = { eu5dialect = occitan_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french obsession = wine }
 link = { eu5dialect = oromo_dialect heritage = heritage_abyssinian ethnicity = east_african graphics = african }
 link = { eu5dialect = palawanic_dialect heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
-link = { eu5dialect = peninsular_dialect heritage = heritage_arab ethnicity = arab graphics = arabic }
-link = { eu5dialect = piedmontese_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
-link = { eu5dialect = poitevin_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french }
-link = { eu5dialect = polabian_dialect heritage = heritage_west_slavic ethnicity = caucasian graphics = european }
-link = { eu5dialect = polish_dialect heritage = heritage_west_slavic ethnicity = slavic graphics = european }
-link = { eu5dialect = portuguese_dialect heritage = heritage_iberian ethnicity = caucasian graphics = european }
+link = { eu5dialect = peninsular_dialect heritage = heritage_arab ethnicity = arab graphics = arabic obsession = coffee }
+link = { eu5dialect = piedmontese_dialect heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
+link = { eu5dialect = poitevin_dialect heritage = heritage_gallic ethnicity = caucasian graphics = french obsession = wine }
+link = { eu5dialect = polabian_dialect heritage = heritage_west_slavic ethnicity = caucasian graphics = european obsession = liquor }
+link = { eu5dialect = polish_dialect heritage = heritage_west_slavic ethnicity = slavic graphics = european obsession = liquor }
+link = { eu5dialect = portuguese_dialect heritage = heritage_iberian ethnicity = caucasian graphics = european obsession = wine }
 link = { eu5dialect = rendille_dialect heritage = heritage_somali ethnicity = east_african graphics = african }
-link = { eu5dialect = rhaetian_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
-link = { eu5dialect = romagnol_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
+link = { eu5dialect = rhaetian_dialect heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
+link = { eu5dialect = romagnol_dialect heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
 link = { eu5dialect = roman_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
 link = { eu5dialect = romani_dialect heritage = heritage_gangetic ethnicity = indian graphics = european }
-link = { eu5dialect = russian_dialect heritage = heritage_east_slavic ethnicity = slavic graphics = european }
-link = { eu5dialect = sardinian_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
-link = { eu5dialect = scots_dialect heritage = heritage_british ethnicity = caucasian graphics = european }
+link = { eu5dialect = russian_dialect heritage = heritage_east_slavic ethnicity = slavic graphics = european obsession = liquor }
+link = { eu5dialect = sardinian_dialect heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
+link = { eu5dialect = scots_dialect heritage = heritage_british ethnicity = caucasian graphics = european obsession = liquor }
 link = { eu5dialect = scottish_gaelic_dialect heritage = heritage_british ethnicity = caucasian graphics = european }
 link = { eu5dialect = serbian_dialect heritage = heritage_south_slavic ethnicity = slavic graphics = balkan }
 link = { eu5dialect = shan_dialect heritage = heritage_tai ethnicity = asian graphics = east_asian }
 link = { eu5dialect = shona_dialect heritage = heritage_southern_bantu ethnicity = african graphics = african }
-link = { eu5dialect = sicilian_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
-link = { eu5dialect = silesian_dialect heritage = heritage_west_slavic ethnicity = slavic graphics = european }
-link = { eu5dialect = slovak_dialect heritage = heritage_west_slavic ethnicity = slavic graphics = european }
+link = { eu5dialect = sicilian_dialect heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
+link = { eu5dialect = silesian_dialect heritage = heritage_west_slavic ethnicity = slavic graphics = european obsession = liquor }
+link = { eu5dialect = slovak_dialect heritage = heritage_west_slavic ethnicity = slavic graphics = european obsession = liquor }
 link = { eu5dialect = slovene_dialect heritage = heritage_south_slavic ethnicity = slavic graphics = balkan }
 link = { eu5dialect = somali_dialect heritage = heritage_somali ethnicity = east_african graphics = african }
-link = { eu5dialect = sorbian_dialect heritage = heritage_west_slavic ethnicity = caucasian graphics = european }
+link = { eu5dialect = sorbian_dialect heritage = heritage_west_slavic ethnicity = caucasian graphics = european obsession = liquor }
 link = { eu5dialect = sotho_dialect heritage = heritage_southern_bantu ethnicity = african graphics = african }
-link = { eu5dialect = southern_mandarin_dialect heritage = heritage_han ethnicity = asian_east graphics = east_asian }
+link = { eu5dialect = southern_mandarin_dialect heritage = heritage_han ethnicity = asian_east graphics = east_asian obsession = opium }
 link = { eu5dialect = southern_visayan_dialect heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
 link = { eu5dialect = subanon_dialect heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
-link = { eu5dialect = swedish_dialect heritage = heritage_nordic ethnicity = caucasian graphics = european }
+link = { eu5dialect = swedish_dialect heritage = heritage_nordic ethnicity = caucasian graphics = european obsession = coffee }
 link = { eu5dialect = thai_dialect heritage = heritage_tai ethnicity = asian graphics = east_asian }
 link = { eu5dialect = tswa_ronga_dialect heritage = heritage_southern_bantu ethnicity = african graphics = african }
-link = { eu5dialect = turkish_dialect heritage = heritage_anatolian ethnicity = arab graphics = arabic }
+link = { eu5dialect = turkish_dialect heritage = heritage_anatolian ethnicity = arab graphics = arabic obsession = coffee }
 link = { eu5dialect = turkmen_dialect heritage = heritage_turkmen ethnicity = arab graphics = east_asian }
-link = { eu5dialect = tuscan_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
-link = { eu5dialect = ukrainian_dialect heritage = heritage_east_slavic ethnicity = slavic graphics = european }
-link = { eu5dialect = upper_german_dialect heritage = heritage_germanic ethnicity = caucasian graphics = european }
-link = { eu5dialect = venetian_dialect heritage = heritage_italic ethnicity = caucasian graphics = european }
+link = { eu5dialect = tuscan_dialect heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
+link = { eu5dialect = ukrainian_dialect heritage = heritage_east_slavic ethnicity = slavic graphics = european obsession = liquor }
+link = { eu5dialect = upper_german_dialect heritage = heritage_germanic ethnicity = caucasian graphics = european obsession = meat }
+link = { eu5dialect = venetian_dialect heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
 link = { eu5dialect = waray_dialect heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
 link = { eu5dialect = welsh_dialect heritage = heritage_british ethnicity = caucasian graphics = european }
 link = { eu5dialect = western_baltic_dialect heritage = heritage_baltic ethnicity = caucasian graphics = european }
 link = { eu5dialect = yiddish_dialect heritage = heritage_ashkenazi ethnicity = caucasian graphics = european }
 
 # Languages
-link = { eu5language = abenakian_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = abun_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = abenakian_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas obsession = tobacco }
+link = { eu5language = abun_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = adamawa_language heritage = heritage_sahelian ethnicity = african graphics = african }
 link = { eu5language = adharic_language heritage = heritage_iranian ethnicity = arab graphics = arabic }
 link = { eu5language = afghani_language heritage = heritage_iranian ethnicity = indian graphics = south_asian }
@@ -195,39 +198,39 @@ link = { eu5language = agaw_language heritage = heritage_abyssinian ethnicity = 
 link = { eu5language = aikana_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = aingae_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = ainu_language heritage = heritage_ainu ethnicity = asian graphics = east_asian }
-link = { eu5language = ajie_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = akei_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = ajie_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = akei_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = alanic_language heritage = heritage_north_caucasian ethnicity = north_caucasian graphics = european }
-link = { eu5language = albanian_language heritage = heritage_albanian ethnicity = slavic graphics = balkan }
+link = { eu5language = albanian_language heritage = heritage_albanian ethnicity = slavic graphics = balkan obsession = tobacco }
 link = { eu5language = algic_language heritage = heritage_californian_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = ambae_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = ambrym_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = ambae_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = ambrym_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = andamanese_language heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
-link = { eu5language = anejom_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = angan_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = anishinabe_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = apma_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = anejom_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = angan_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = anishinabe_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas obsession = tobacco }
+link = { eu5language = apma_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = apsaalooke_hiraaca_language heritage = heritage_plains_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = arabic_language heritage = heritage_arab ethnicity = arab graphics = arabic }
+link = { eu5language = arabic_language heritage = heritage_arab ethnicity = arab graphics = arabic obsession = coffee }
 link = { eu5language = aramaic_language heritage = heritage_syriac ethnicity = arab graphics = arabic }
-link = { eu5language = arandai_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = armenian_language heritage = heritage_armenian ethnicity = slavic graphics = european }
-link = { eu5language = arop_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = arosi_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = arandai_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = armenian_language heritage = heritage_armenian ethnicity = slavic graphics = european obsession = tobacco }
+link = { eu5language = arop_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = arosi_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = aru_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5language = aslian_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
-link = { eu5language = asmat_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = asmat_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = atacame_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = atakapa_language heritage = heritage_subarctic_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = atallan_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = awyu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = awyu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = aymara_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = bagua_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = baguirmi_language heritage = heritage_sahelian ethnicity = african graphics = african }
 link = { eu5language = bahnaric_language heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
 link = { eu5language = bai_language heritage = heritage_yi ethnicity = asian graphics = east_asian }
-link = { eu5language = baining_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = balinese_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
+link = { eu5language = baining_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = balinese_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian obsession = fruit }
 link = { eu5language = balochi_language heritage = heritage_iranian ethnicity = indian graphics = south_asian }
 link = { eu5language = baltic_language heritage = heritage_baltic ethnicity = slavic graphics = european }
 link = { eu5language = bangi_language heritage = heritage_congolese ethnicity = central_african graphics = african }
@@ -235,32 +238,32 @@ link = { eu5language = bantoid_language heritage = heritage_guinean ethnicity = 
 link = { eu5language = barbakoan_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = bare_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = barito_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
-link = { eu5language = basque_language heritage = heritage_iberian ethnicity = caucasian graphics = european }
+link = { eu5language = basque_language heritage = heritage_iberian ethnicity = caucasian graphics = european obsession = wine }
 link = { eu5language = bassa_language heritage = heritage_congolese ethnicity = central_african graphics = african }
 link = { eu5language = batak_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5language = baure_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = beja_language heritage = heritage_abyssinian ethnicity = east_african graphics = african }
-link = { eu5language = bel_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = bel_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = belauan_language heritage = heritage_micronesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = bengali_language heritage = heritage_gangetic ethnicity = indian graphics = south_asian }
+link = { eu5language = bengali_language heritage = heritage_gangetic ethnicity = indian graphics = south_asian obsession = fruit }
 link = { eu5language = besiro_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = bhili_language heritage = heritage_rajasthani ethnicity = indian graphics = south_asian }
-link = { eu5language = biak_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = bhili_language heritage = heritage_rajasthani ethnicity = indian graphics = south_asian obsession = tea }
+link = { eu5language = biak_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = bihari_language heritage = heritage_gangetic ethnicity = indian graphics = south_asian }
 link = { eu5language = bikol_language heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
-link = { eu5language = binanderean_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = bomberai_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = binanderean_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = bomberai_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = bora_huitoto_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = bornean_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
-link = { eu5language = bosavi_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = brahmaputran_language heritage = heritage_assamese ethnicity = indian graphics = south_asian }
+link = { eu5language = bosavi_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = brahmaputran_language heritage = heritage_assamese ethnicity = indian graphics = south_asian obsession = tea }
 link = { eu5language = brythonic_language heritage = heritage_british ethnicity = caucasian graphics = european }
 link = { eu5language = bua_language heritage = heritage_sahelian ethnicity = african graphics = african }
 link = { eu5language = buginese_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
-link = { eu5language = bukawa_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = bulgarian_language heritage = heritage_south_slavic ethnicity = slavic graphics = balkan }
+link = { eu5language = bukawa_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = bulgarian_language heritage = heritage_south_slavic ethnicity = slavic graphics = balkan obsession = tobacco }
 link = { eu5language = burmese_language heritage = heritage_burmese ethnicity = asian graphics = east_asian }
-link = { eu5language = bwaidoga_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = bwaidoga_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = cacan_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = caddoan_language heritage = heritage_plains_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = cahita_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
@@ -268,16 +271,16 @@ link = { eu5language = calima_language heritage = heritage_andean ethnicity = na
 link = { eu5language = cariban_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = cayubaba_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = celebic_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
-link = { eu5language = cemuhi_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = cemuhi_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = cham_language heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
 link = { eu5language = chamoru_language heritage = heritage_micronesian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = charrua_language heritage = heritage_patagonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = cheke_holo_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = cherokee_language heritage = heritage_subarctic_indian ethnicity = native_american graphics = decentralised_americas }
+link = { eu5language = cheke_holo_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = cherokee_language heritage = heritage_subarctic_indian ethnicity = native_american graphics = decentralised_americas obsession = tobacco }
 link = { eu5language = chibchan_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = chicham_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = chickasaw_choctaw_language heritage = heritage_subarctic_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = chimbu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = chimbu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = chitimacha_language heritage = heritage_subarctic_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = chiwere_language heritage = heritage_plains_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = choco_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
@@ -286,22 +289,22 @@ link = { eu5language = chono_language heritage = heritage_patagonian ethnicity =
 link = { eu5language = chontal_language heritage = heritage_mesoamerican ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = chukotko_kamchatkan_language heritage = heritage_siberian ethnicity = circumpolar graphics = east_asian }
 link = { eu5language = chumashan_language heritage = heritage_californian_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = church_slavonic_language heritage = heritage_east_slavic ethnicity = slavic graphics = european }
+link = { eu5language = church_slavonic_language heritage = heritage_east_slavic ethnicity = slavic graphics = european obsession = liquor }
 link = { eu5language = chuukese_language heritage = heritage_micronesian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = ciguayo_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = circassian_language heritage = heritage_north_caucasian ethnicity = north_caucasian graphics = european }
 link = { eu5language = ckunsa_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = classical_chinese_language heritage = heritage_han ethnicity = asian_east graphics = east_asian }
+link = { eu5language = classical_chinese_language heritage = heritage_han ethnicity = asian_east graphics = east_asian obsession = opium }
 link = { eu5language = coahuilteco_language heritage = heritage_plains_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = coptic_language heritage = heritage_arab ethnicity = arab graphics = arabic }
+link = { eu5language = coptic_language heritage = heritage_arab ethnicity = arab graphics = arabic obsession = coffee }
 link = { eu5language = corachol_language heritage = heritage_mesoamerican ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = cree_language heritage = heritage_subarctic_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = cuicas_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = cuitlatec_language heritage = heritage_mesoamerican ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = culli_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = cumanagoto_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = czechslovak_language heritage = heritage_west_slavic ethnicity = slavic graphics = european }
-link = { eu5language = dagan_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = czechslovak_language heritage = heritage_west_slavic ethnicity = slavic graphics = european obsession = liquor }
+link = { eu5language = dagan_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = dagestanian_language heritage = heritage_north_caucasian ethnicity = north_caucasian graphics = arabic }
 link = { eu5language = daju_language heritage = heritage_darfurian ethnicity = african graphics = african }
 link = { eu5language = dakhni_language heritage = heritage_deccani ethnicity = indian graphics = south_asian }
@@ -313,77 +316,77 @@ link = { eu5language = dhegiha_language heritage = heritage_plains_indian ethnic
 link = { eu5language = dinka_language heritage = heritage_nilotic ethnicity = african graphics = african }
 link = { eu5language = djeragan_language heritage = heritage_australian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = dogon_language heritage = heritage_sahelian ethnicity = african graphics = african }
-link = { eu5language = drehu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = duau_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = drehu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = duau_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = east_cushitic_language heritage = heritage_somali ethnicity = east_african graphics = african }
-link = { eu5language = east_slavic_language heritage = heritage_east_slavic ethnicity = slavic graphics = european }
+link = { eu5language = east_slavic_language heritage = heritage_east_slavic ethnicity = slavic graphics = european obsession = liquor }
 link = { eu5language = eastern_otomanguean_language heritage = heritage_mesoamerican ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = eastern_tasmanian_language heritage = heritage_australian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = eleman_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = eleman_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = enepas_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = english_language heritage = heritage_british ethnicity = caucasian graphics = european }
-link = { eu5language = eo_enana_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = english_language heritage = heritage_british ethnicity = caucasian graphics = european obsession = tea }
+link = { eu5language = eo_enana_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian obsession = fruit }
 link = { eu5language = ethiopic_language heritage = heritage_abyssinian ethnicity = east_african graphics = african }
 link = { eu5language = evenk_language heritage = heritage_siberian ethnicity = circumpolar graphics = east_asian }
-link = { eu5language = fas_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = fas_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = finnish_language heritage = heritage_nordic ethnicity = caucasian graphics = european }
 link = { eu5language = formosan_language heritage = heritage_formosan ethnicity = polynesian graphics = polynesian }
-link = { eu5language = french_language heritage = heritage_gallic ethnicity = caucasian graphics = french }
-link = { eu5language = frisian_language heritage = heritage_netherlandish ethnicity = caucasian graphics = european }
-link = { eu5language = futuna_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = fwai_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = french_language heritage = heritage_gallic ethnicity = caucasian graphics = french obsession = wine }
+link = { eu5language = frisian_language heritage = heritage_netherlandish ethnicity = caucasian graphics = european obsession = coffee }
+link = { eu5language = futuna_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian obsession = fruit }
+link = { eu5language = fwai_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = gaelic_language heritage = heritage_british ethnicity = caucasian graphics = european }
-link = { eu5language = gagana_faa_samoa_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = gan_language heritage = heritage_han ethnicity = asian_east graphics = east_asian }
+link = { eu5language = gagana_faa_samoa_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian obsession = fruit }
+link = { eu5language = gan_language heritage = heritage_han ethnicity = asian_east graphics = east_asian obsession = opium }
 link = { eu5language = garawa_language heritage = heritage_australian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = geez_language heritage = heritage_abyssinian ethnicity = east_african graphics = african }
-link = { eu5language = gela_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = georgian_language heritage = heritage_georgian ethnicity = slavic graphics = european }
-link = { eu5language = german_language heritage = heritage_germanic ethnicity = caucasian graphics = european }
-link = { eu5language = ghari_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = gela_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = georgian_language heritage = heritage_georgian ethnicity = slavic graphics = european obsession = wine }
+link = { eu5language = german_language heritage = heritage_germanic ethnicity = caucasian graphics = european obsession = meat }
+link = { eu5language = ghari_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = gimbiyu_language heritage = heritage_australian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = gogodala_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = gogodala_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = gondi_language heritage = heritage_central ethnicity = indian graphics = south_asian }
 link = { eu5language = gorontalo_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5language = gothic_language heritage = heritage_germanic ethnicity = caucasian graphics = european }
-link = { eu5language = greek_language heritage = heritage_greek ethnicity = slavic graphics = balkan }
+link = { eu5language = greek_language heritage = heritage_greek ethnicity = slavic graphics = balkan obsession = wine }
 link = { eu5language = guahibo_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = guhu_oro_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = gujarati_language heritage = heritage_gujarati ethnicity = indian graphics = south_asian }
+link = { eu5language = guhu_oro_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = gujarati_language heritage = heritage_gujarati ethnicity = indian graphics = south_asian obsession = tea }
 link = { eu5language = gunwinyguan_language heritage = heritage_australian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = gur_language heritage = heritage_guinean ethnicity = african graphics = african }
 link = { eu5language = haida_language heritage = heritage_northwest_coast_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = haliti_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = halmaheran_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
-link = { eu5language = hatam_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = hatam_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = haudenosaunee_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = hausa_language heritage = heritage_sahelian ethnicity = african graphics = african }
-link = { eu5language = hebrew_language heritage = heritage_arab ethnicity = arab graphics = arabic }
+link = { eu5language = hebrew_language heritage = heritage_arab ethnicity = arab graphics = arabic obsession = coffee }
 link = { eu5language = henia_kamiare_language heritage = heritage_patagonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = hindustani_language heritage = heritage_gangetic ethnicity = indian graphics = south_asian }
-link = { eu5language = hinonoeitiit_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
+link = { eu5language = hinonoeitiit_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas obsession = tobacco }
 link = { eu5language = hlai_language heritage = heritage_tai ethnicity = asian graphics = east_asian }
 link = { eu5language = hmong_language heritage = heritage_miao ethnicity = asian graphics = east_asian }
 link = { eu5language = hokan_language heritage = heritage_californian_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = hopi_language heritage = heritage_southwest_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = huizhou_language heritage = heritage_han ethnicity = asian_east graphics = east_asian }
-link = { eu5language = hungarian_language heritage = heritage_magyar ethnicity = slavic graphics = balkan }
+link = { eu5language = huizhou_language heritage = heritage_han ethnicity = asian_east graphics = east_asian obsession = opium }
+link = { eu5language = hungarian_language heritage = heritage_magyar ethnicity = slavic graphics = balkan obsession = meat }
 link = { eu5language = i_kiribati_language heritage = heritage_micronesian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = ijaw_language heritage = heritage_guinean ethnicity = african graphics = african }
 link = { eu5language = ilocano_language heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
-link = { eu5language = inuit_language heritage = heritage_circumpolar ethnicity = circumpolar graphics = east_asian }
-link = { eu5language = iresim_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = inuit_language heritage = heritage_circumpolar ethnicity = circumpolar graphics = east_asian obsession = tobacco }
+link = { eu5language = iresim_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = iroquoian_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = japanese_language heritage = heritage_japanese ethnicity = asian graphics = east_asian }
+link = { eu5language = japanese_language heritage = heritage_japanese ethnicity = asian graphics = east_asian obsession = tea }
 link = { eu5language = javanese_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
-link = { eu5language = jin_language heritage = heritage_han ethnicity = asian_east graphics = east_asian }
+link = { eu5language = jin_language heritage = heritage_han ethnicity = asian_east graphics = east_asian obsession = opium }
 link = { eu5language = jirajaran_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = jurchen_language heritage = heritage_manchu ethnicity = asian graphics = east_asian }
 link = { eu5language = kachinic_language heritage = heritage_burmese ethnicity = asian graphics = east_asian }
 link = { eu5language = kajin_majel_language heritage = heritage_micronesian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = kalenjin_language heritage = heritage_nilotic ethnicity = african graphics = african }
 link = { eu5language = kam_language heritage = heritage_tai ethnicity = asian graphics = east_asian }
-link = { eu5language = kamarupi_language heritage = heritage_assamese ethnicity = indian graphics = south_asian }
+link = { eu5language = kamarupi_language heritage = heritage_assamese ethnicity = indian graphics = south_asian obsession = tea }
 link = { eu5language = kambiwa_language heritage = heritage_atlantic ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = kanisian_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = kannada_language heritage = heritage_deccani ethnicity = indian graphics = south_asian }
@@ -392,153 +395,153 @@ link = { eu5language = karenic_language heritage = heritage_burmese ethnicity = 
 link = { eu5language = karluk_language heritage = heritage_uzbek ethnicity = central_asian graphics = east_asian }
 link = { eu5language = kashmiri_language heritage = heritage_kashmiri ethnicity = indian graphics = south_asian }
 link = { eu5language = katuic_language heritage = heritage_cambodian ethnicity = south_east_asian graphics = east_asian }
-link = { eu5language = kaulong_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = kaulong_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = kavango_language heritage = heritage_southwest_bantu ethnicity = african graphics = african }
-link = { eu5language = kavieng_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = kavieng_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = kawesqar_language heritage = heritage_patagonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = kayagar_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = kayagar_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = kayambi_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = kayanic_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5language = kei_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5language = kejia_language heritage = heritage_han ethnicity = asian graphics = east_asian }
 link = { eu5language = keres_language heritage = heritage_southwest_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = khasi_language heritage = heritage_assamese ethnicity = indian graphics = south_asian }
+link = { eu5language = khasi_language heritage = heritage_assamese ethnicity = indian graphics = south_asian obsession = tea }
 link = { eu5language = khmer_language heritage = heritage_cambodian ethnicity = south_east_asian graphics = east_asian }
 link = { eu5language = khmu_language heritage = heritage_khmu ethnicity = asian graphics = east_asian }
 link = { eu5language = khoe_language heritage = heritage_khoisan ethnicity = african graphics = african }
-link = { eu5language = kilivila_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = kilivila_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = kipchak_language heritage = heritage_tatar ethnicity = central_asian graphics = east_asian }
-link = { eu5language = kiwaian_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = koiari_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = kol_papua_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = kolopom_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = kiwaian_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = koiari_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = kol_papua_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = kolopom_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = kongo_language heritage = heritage_congolese ethnicity = central_african graphics = african }
 link = { eu5language = kordofan_language heritage = heritage_kordofanian ethnicity = african graphics = african }
-link = { eu5language = korean_language heritage = heritage_korean ethnicity = asian graphics = east_asian }
+link = { eu5language = korean_language heritage = heritage_korean ethnicity = asian graphics = east_asian obsession = liquor }
 link = { eu5language = kosrae_language heritage = heritage_micronesian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = kra_language heritage = heritage_tai ethnicity = asian graphics = east_asian }
 link = { eu5language = kru_language heritage = heritage_guinean ethnicity = african graphics = african }
 link = { eu5language = ktunaxa_language heritage = heritage_northwest_coast_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = kuikuro_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = kuot_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = kuot_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = kurdish_language heritage = heritage_iranian ethnicity = arab graphics = arabic }
-link = { eu5language = kutubuan_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = kutubuan_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = kwa_language heritage = heritage_guinean ethnicity = african graphics = african }
-link = { eu5language = kwaio_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = kwaraae_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = kwaio_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = kwaraae_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = kwaza_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = kwerbic_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = kwomtari_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = kwerbic_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = kwomtari_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = kxa_language heritage = heritage_khoisan ethnicity = african graphics = african }
-link = { eu5language = lamogai_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = lamogai_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = lampung_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5language = lamut_language heritage = heritage_siberian ethnicity = circumpolar graphics = east_asian }
 link = { eu5language = laragiya_language heritage = heritage_australian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = latin_language heritage = heritage_italic ethnicity = caucasian graphics = european }
-link = { eu5language = lavongai_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = lavongai_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = lega_language heritage = heritage_eastern_bantu ethnicity = african graphics = african }
-link = { eu5language = lenakel_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = lenape_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = lewo_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = lenakel_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = lenape_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas obsession = tobacco }
+link = { eu5language = lewo_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = limilngan_language heritage = heritage_australian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = lotuko_language heritage = heritage_nilotic ethnicity = african graphics = african }
 link = { eu5language = luba_language heritage = heritage_congolese ethnicity = central_african graphics = african }
-link = { eu5language = lule_language heritage = heritage_guarani ethnicity = native_american graphics = decentralised_americas }
+link = { eu5language = lule_language heritage = heritage_guarani ethnicity = native_american graphics = decentralised_americas obsession = fruit }
 link = { eu5language = luo_language heritage = heritage_nilotic ethnicity = african graphics = african }
 link = { eu5language = macro_je_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = madang_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = madang_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = madurese_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
-link = { eu5language = maewo_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = maewo_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = malagasy_language heritage = heritage_east_african ethnicity = polynesian graphics = polynesian }
-link = { eu5language = malakula_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = malakula_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = malay_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
-link = { eu5language = malayalam_language heritage = heritage_carnatic ethnicity = indian graphics = south_asian }
+link = { eu5language = malayalam_language heritage = heritage_carnatic ethnicity = indian graphics = south_asian obsession = fruit }
 link = { eu5language = malibu_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = maluku_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
-link = { eu5language = malvi_language heritage = heritage_rajasthani ethnicity = indian graphics = south_asian }
+link = { eu5language = malvi_language heritage = heritage_rajasthani ethnicity = indian graphics = south_asian obsession = tea }
 link = { eu5language = manaos_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = mandarin_language heritage = heritage_han ethnicity = asian_east graphics = east_asian }
+link = { eu5language = mandarin_language heritage = heritage_han ethnicity = asian_east graphics = east_asian obsession = opium }
 link = { eu5language = mande_language heritage = heritage_sahelian ethnicity = african graphics = african }
-link = { eu5language = mangareva_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = mangareva_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian obsession = fruit }
 link = { eu5language = manoki_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = mantion_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = manubara_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = manus_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = mantion_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = manubara_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = manus_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = maori_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = mapudungun_language heritage = heritage_patagonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = marathi_language heritage = heritage_deccani ethnicity = indian graphics = south_asian }
+link = { eu5language = marathi_language heritage = heritage_deccani ethnicity = indian graphics = south_asian obsession = tea }
 link = { eu5language = mari_language heritage = heritage_volga_uralic ethnicity = central_asian graphics = east_asian }
-link = { eu5language = marind_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = markham_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = marovo_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = maskoy_language heritage = heritage_guarani ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = massachusett_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = mataco_guaicuru_language heritage = heritage_guarani ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = maya_language heritage = heritage_mesoamerican ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = maybrat_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = marind_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = markham_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = marovo_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = maskoy_language heritage = heritage_guarani ethnicity = native_american graphics = decentralised_americas obsession = fruit }
+link = { eu5language = massachusett_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas obsession = tobacco }
+link = { eu5language = mataco_guaicuru_language heritage = heritage_guarani ethnicity = native_american graphics = decentralised_americas obsession = fruit }
+link = { eu5language = maya_language heritage = heritage_mesoamerican ethnicity = native_american graphics = decentralised_americas obsession = tobacco }
+link = { eu5language = maybrat_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = meitei_language heritage = heritage_eastern_highlands ethnicity = indian graphics = south_asian }
 link = { eu5language = mel_language heritage = heritage_guinean ethnicity = african graphics = african }
-link = { eu5language = mengen_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = mengen_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = min_language heritage = heritage_han ethnicity = asian_east graphics = east_asian }
-link = { eu5language = minanibai_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = minanibai_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = misumalpan_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = mon_language heritage = heritage_burmese ethnicity = asian graphics = east_asian }
-link = { eu5language = mongolian_language heritage = heritage_mongolian ethnicity = central_asian graphics = east_asian }
+link = { eu5language = mongolian_language heritage = heritage_mongolian ethnicity = central_asian graphics = east_asian obsession = meat }
 link = { eu5language = mordvinic_language heritage = heritage_volga_uralic ethnicity = central_asian graphics = east_asian }
 link = { eu5language = moru_madi_language heritage = heritage_nilotic ethnicity = african graphics = african }
 link = { eu5language = moseten_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = movima_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = mu_ngava_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = mu_ngava_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian obsession = fruit }
 link = { eu5language = muchik_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = mumeng_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = mumeng_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = munda_language heritage = heritage_central ethnicity = indian graphics = south_asian }
 link = { eu5language = mura_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = muskogee_language heritage = heritage_subarctic_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = mussau_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = mwotlap_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = myaamia_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = naasioi_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = nadene_language heritage = heritage_circumpolar ethnicity = native_american graphics = decentralised_americas }
+link = { eu5language = mussau_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = mwotlap_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = myaamia_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas obsession = tobacco }
+link = { eu5language = naasioi_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = nadene_language heritage = heritage_circumpolar ethnicity = native_american graphics = decentralised_americas obsession = tobacco }
 link = { eu5language = nahuatl_language heritage = heritage_mesoamerican ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = nakanamanga_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = nakanamanga_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = nambikwara_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = nanai_language heritage = heritage_siberian ethnicity = circumpolar graphics = east_asian }
 link = { eu5language = napuruna_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = natchez_language heritage = heritage_subarctic_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = natugu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = ndrumbea_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = nduke_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = nehan_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = natugu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = ndrumbea_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = nduke_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = nehan_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = nenets_language heritage = heritage_siberian ethnicity = circumpolar graphics = decentralised_americas }
-link = { eu5language = nengone_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = nepali_language heritage = heritage_himalayan ethnicity = asian graphics = east_asian }
+link = { eu5language = nengone_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = nepali_language heritage = heritage_himalayan ethnicity = asian graphics = east_asian obsession = tea }
 link = { eu5language = nicobarese_language heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
 link = { eu5language = nigerian_language heritage = heritage_guinean ethnicity = african graphics = african }
-link = { eu5language = nimboran_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = nimoa_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = nisa_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = nimboran_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = nimoa_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = nisa_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = nivkh_language heritage = heritage_siberian ethnicity = circumpolar graphics = east_asian }
 link = { eu5language = north_dravidian_language heritage = heritage_central ethnicity = indian graphics = south_asian }
 link = { eu5language = north_ethiopic_language heritage = heritage_abyssinian ethnicity = east_african graphics = african }
-link = { eu5language = north_italian_language heritage = heritage_italic ethnicity = caucasian graphics = european }
+link = { eu5language = north_italian_language heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
 link = { eu5language = nubian_language heritage = heritage_afro_arab ethnicity = african graphics = african }
-link = { eu5language = numee_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = numee_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = nuuchi_nuwu_language heritage = heritage_great_basin_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = nyamwezi_language heritage = heritage_eastern_bantu ethnicity = african graphics = african }
 link = { eu5language = nyasa_language heritage = heritage_eastern_bantu ethnicity = african graphics = african }
-link = { eu5language = nyelayu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = nyelayu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = nyulnyulan_language heritage = heritage_australian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = occitan_language heritage = heritage_gallic ethnicity = caucasian graphics = french }
+link = { eu5language = occitan_language heritage = heritage_gallic ethnicity = caucasian graphics = french obsession = wine }
 link = { eu5language = oghuric_language heritage = heritage_tatar ethnicity = central_asian graphics = east_asian }
 link = { eu5language = olelo_hawaii_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = omotic_language heritage = heritage_abyssinian ethnicity = east_african graphics = african }
 link = { eu5language = opata_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = oriomo_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = oriomo_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = oriya_language heritage = heritage_gangetic ethnicity = indian graphics = south_asian }
 link = { eu5language = otopamean_language heritage = heritage_mesoamerican ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = pahari_language heritage = heritage_himalayan ethnicity = indian graphics = south_asian }
-link = { eu5language = pahoturi_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = paici_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = pahoturi_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = paici_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = paiute_language heritage = heritage_great_basin_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = palaungic_language heritage = heritage_tai ethnicity = asian graphics = east_asian }
 link = { eu5language = pali_language heritage = heritage_gangetic ethnicity = indian graphics = south_asian }
@@ -546,7 +549,7 @@ link = { eu5language = pama_nyungan_language heritage = heritage_australian ethn
 link = { eu5language = panche_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = pano_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = panzaleo_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = paumotu_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = paumotu_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian obsession = fruit }
 link = { eu5language = pemon_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = penutian_language heritage = heritage_californian_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = permic_language heritage = heritage_volga_uralic ethnicity = central_asian graphics = east_asian }
@@ -554,69 +557,69 @@ link = { eu5language = persian_language heritage = heritage_iranian ethnicity = 
 link = { eu5language = pijao_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = ping_language heritage = heritage_han ethnicity = asian_east graphics = east_asian }
 link = { eu5language = pohnpeian_language heritage = heritage_micronesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = pondo_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = portuguese_language heritage = heritage_iberian ethnicity = caucasian graphics = european }
-link = { eu5language = powhatan_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
+link = { eu5language = pondo_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = portuguese_language heritage = heritage_iberian ethnicity = caucasian graphics = european obsession = wine }
+link = { eu5language = powhatan_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas obsession = tobacco }
 link = { eu5language = pukina_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = pume_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = punjabi_language heritage = heritage_indusine ethnicity = indian graphics = south_asian }
+link = { eu5language = punjabi_language heritage = heritage_indusine ethnicity = indian graphics = south_asian obsession = tea }
 link = { eu5language = purepecha_language heritage = heritage_mesoamerican ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = pyemmairrener_language heritage = heritage_australian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = qiangic_language heritage = heritage_tibetan ethnicity = asian graphics = east_asian }
+link = { eu5language = qiangic_language heritage = heritage_tibetan ethnicity = asian graphics = east_asian obsession = tea }
 link = { eu5language = quechuan_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = quingnam_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = rajasthani_language heritage = heritage_rajasthani ethnicity = indian graphics = south_asian }
-link = { eu5language = ramu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = rapa_nui_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = rawa_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = rajasthani_language heritage = heritage_rajasthani ethnicity = indian graphics = south_asian obsession = tea }
+link = { eu5language = ramu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = rapa_nui_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian obsession = fruit }
+link = { eu5language = rawa_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = refaluwasch_language heritage = heritage_micronesian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = rejang_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
-link = { eu5language = reo_maohi_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = romanian_language heritage = heritage_romanian ethnicity = slavic graphics = balkan }
-link = { eu5language = rotokas_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = rotuam_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = roviana_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = reo_maohi_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian obsession = fruit }
+link = { eu5language = romanian_language heritage = heritage_romanian ethnicity = slavic graphics = balkan obsession = wine }
+link = { eu5language = rotokas_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = rotuam_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian obsession = fruit }
+link = { eu5language = roviana_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = rufiji_ruvuma_language heritage = heritage_eastern_bantu ethnicity = african graphics = african }
 link = { eu5language = rukwa_language heritage = heritage_congolese ethnicity = central_african graphics = african }
-link = { eu5language = rumu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = ruthenian_language heritage = heritage_east_slavic ethnicity = slavic graphics = european }
+link = { eu5language = rumu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = ruthenian_language heritage = heritage_east_slavic ethnicity = slavic graphics = european obsession = liquor }
 link = { eu5language = rwanda_language heritage = heritage_eastern_bantu ethnicity = african graphics = african }
 link = { eu5language = ryukyu_language heritage = heritage_japanese ethnicity = asian graphics = east_asian }
-link = { eu5language = saa_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = saa_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = saharan_language heritage = heritage_sahelian ethnicity = african graphics = african }
-link = { eu5language = sakao_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = sakao_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = salishan_language heritage = heritage_northwest_coast_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = sama_language heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
 link = { eu5language = sami_language heritage = heritage_sami ethnicity = caucasian graphics = european }
 link = { eu5language = sanskrit_language heritage = heritage_gangetic ethnicity = indian graphics = south_asian }
 link = { eu5language = sao_language heritage = heritage_sahelian ethnicity = african graphics = african }
-link = { eu5language = scandinavian_language heritage = heritage_nordic ethnicity = caucasian graphics = european }
+link = { eu5language = scandinavian_language heritage = heritage_nordic ethnicity = caucasian graphics = european obsession = coffee }
 link = { eu5language = seeptsa_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = senegambian_language heritage = heritage_sahelian ethnicity = african graphics = african }
 link = { eu5language = senufo_language heritage = heritage_sahelian ethnicity = african graphics = african }
-link = { eu5language = sepik_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = sepik_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = serbo_croatian_language heritage = heritage_south_slavic ethnicity = slavic graphics = balkan }
-link = { eu5language = shawnee_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
+link = { eu5language = shawnee_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas obsession = tobacco }
 link = { eu5language = shoshoni_language heritage = heritage_great_basin_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = shu_language heritage = heritage_han ethnicity = asian_east graphics = east_asian }
-link = { eu5language = siar_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = sie_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = shu_language heritage = heritage_han ethnicity = asian_east graphics = east_asian obsession = opium }
+link = { eu5language = siar_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = sie_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = sihni_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = siksika_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = sinaugoro_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = siksika_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas obsession = tobacco }
+link = { eu5language = sinaugoro_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = sindhi_language heritage = heritage_indusine ethnicity = indian graphics = south_asian }
 link = { eu5language = sinhala_language heritage = heritage_insular ethnicity = indian graphics = south_asian }
 link = { eu5language = sintu_language heritage = heritage_southern_bantu ethnicity = african graphics = african }
 link = { eu5language = sinu_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = skarureh_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = songhai_language heritage = heritage_sahelian ethnicity = african graphics = african }
-link = { eu5language = south_arabic_language heritage = heritage_arab ethnicity = arab graphics = arabic }
+link = { eu5language = south_arabic_language heritage = heritage_arab ethnicity = arab graphics = arabic obsession = coffee }
 link = { eu5language = south_cushitic_language heritage = heritage_nilotic ethnicity = african graphics = african }
-link = { eu5language = south_italian_language heritage = heritage_italic ethnicity = caucasian graphics = european }
-link = { eu5language = spanish_language heritage = heritage_iberian ethnicity = caucasian graphics = european }
-link = { eu5language = suau_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = south_italian_language heritage = heritage_italic ethnicity = caucasian graphics = european obsession = wine }
+link = { eu5language = spanish_language heritage = heritage_iberian ethnicity = caucasian graphics = european obsession = liquor }
+link = { eu5language = suau_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = sumba_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
-link = { eu5language = sumuri_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = sumuri_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = sundanese_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5language = swahili_language heritage = heritage_eastern_bantu ethnicity = african graphics = african }
 link = { eu5language = ta_arawakan_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
@@ -625,35 +628,35 @@ link = { eu5language = tagalog_language heritage = heritage_insulindian ethnicit
 link = { eu5language = tai_language heritage = heritage_tai ethnicity = asian graphics = east_asian }
 link = { eu5language = taino_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = takic_language heritage = heritage_californian_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = tamambo_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = tamambo_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = tamazight_language heritage = heritage_berber ethnicity = arab graphics = arabic }
-link = { eu5language = tami_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = tamil_language heritage = heritage_carnatic ethnicity = indian graphics = south_asian }
+link = { eu5language = tami_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = tamil_language heritage = heritage_carnatic ethnicity = indian graphics = south_asian obsession = sugar }
 link = { eu5language = tanimbar_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5language = tanoan_language heritage = heritage_southwest_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = tarahumaran_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = tarairiu_language heritage = heritage_atlantic ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = tayrona_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = tehit_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = tehit_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = telugu_language heritage = heritage_deccani ethnicity = indian graphics = south_asian }
 link = { eu5language = tepiman_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = ternate_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5language = thin_nu_waab_language heritage = heritage_micronesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = tibetan_language heritage = heritage_tibetan ethnicity = asian graphics = east_asian }
+link = { eu5language = tibetan_language heritage = heritage_tibetan ethnicity = asian graphics = east_asian obsession = tea }
 link = { eu5language = timoric_language heritage = heritage_insulindian ethnicity = asian graphics = east_asian }
 link = { eu5language = timoto_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = timucua_language heritage = heritage_subarctic_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = tiri_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = tirio_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = tokelauan_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = tolomako_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = tongic_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = tiri_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = tirio_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = tokelauan_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian obsession = fruit }
+link = { eu5language = tolomako_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = tongic_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian obsession = fruit }
 link = { eu5language = tonkawa_language heritage = heritage_plains_indian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = tor_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = torricelli_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = tor_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = torricelli_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = totozoquean_language heritage = heritage_mesoamerican ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = truka_language heritage = heritage_atlantic ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = tsehesenestsestotse_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
+link = { eu5language = tsehesenestsestotse_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas obsession = tobacco }
 link = { eu5language = tshon_language heritage = heritage_patagonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = tsimshian_language heritage = heritage_northwest_coast_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = tsogo_language heritage = heritage_congolese ethnicity = central_african graphics = african }
@@ -661,24 +664,24 @@ link = { eu5language = tucanoan_language heritage = heritage_amazonian ethnicity
 link = { eu5language = tujia_language heritage = heritage_miao ethnicity = asian graphics = east_asian }
 link = { eu5language = tupi_language heritage = heritage_atlantic ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = turkic_language heritage = heritage_siberian ethnicity = asian graphics = east_asian }
-link = { eu5language = turkish_language heritage = heritage_anatolian ethnicity = arab graphics = arabic }
+link = { eu5language = turkish_language heritage = heritage_anatolian ethnicity = arab graphics = arabic obsession = coffee }
 link = { eu5language = tutelo_language heritage = heritage_plains_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = tuu_language heritage = heritage_khoisan ethnicity = african graphics = african }
-link = { eu5language = tuvaluan_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = tuvaluan_language heritage = heritage_polynesian ethnicity = polynesian graphics = polynesian obsession = fruit }
 link = { eu5language = txapakura_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = tyerrernotepanner_language heritage = heritage_australian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = ubangian_language heritage = heritage_congolese ethnicity = central_african graphics = african }
 link = { eu5language = udege_language heritage = heritage_siberian ethnicity = circumpolar graphics = east_asian }
-link = { eu5language = ughele_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = ughele_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = ugrian_language heritage = heritage_siberian ethnicity = circumpolar graphics = decentralised_americas }
 link = { eu5language = uru_language heritage = heritage_andean ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = vaghua_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = valpei_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = vangunu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = vaghua_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = valpei_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = vangunu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = vietnamese_language heritage = heritage_vietnamese ethnicity = asian graphics = east_asian }
 link = { eu5language = visayan_language heritage = heritage_insulindian ethnicity = south_east_asian graphics = east_asian }
-link = { eu5language = vosa_vaka_viti_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = waima_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = vosa_vaka_viti_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = waima_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = wakashan_language heritage = heritage_northwest_coast_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = waqha_language heritage = heritage_patagonian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = warao_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
@@ -686,32 +689,32 @@ link = { eu5language = warpe_language heritage = heritage_patagonian ethnicity =
 link = { eu5language = wendat_language heritage = heritage_eastern_woodlands_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = west_barkly_language heritage = heritage_australian ethnicity = polynesian graphics = polynesian }
 link = { eu5language = west_himalayic_language heritage = heritage_himalayan ethnicity = indian graphics = south_asian }
-link = { eu5language = west_slavic_language heritage = heritage_west_slavic ethnicity = slavic graphics = european }
+link = { eu5language = west_slavic_language heritage = heritage_west_slavic ethnicity = slavic graphics = european obsession = liquor }
 link = { eu5language = western_tasmanian_language heritage = heritage_australian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = willaumez_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = willaumez_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = wororan_language heritage = heritage_australian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = wu_language heritage = heritage_han ethnicity = asian_east graphics = east_asian }
-link = { eu5language = xaracuu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = xiang_language heritage = heritage_han ethnicity = asian_east graphics = east_asian }
-link = { eu5language = xinka_language heritage = heritage_mesoamerican ethnicity = native_american graphics = decentralised_americas }
+link = { eu5language = wu_language heritage = heritage_han ethnicity = asian_east graphics = east_asian obsession = opium }
+link = { eu5language = xaracuu_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = xiang_language heritage = heritage_han ethnicity = asian_east graphics = east_asian obsession = opium }
+link = { eu5language = xinka_language heritage = heritage_mesoamerican ethnicity = native_american graphics = decentralised_americas obsession = tobacco }
 link = { eu5language = yaghan_language heritage = heritage_patagonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = yam_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = yapen_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = yareba_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = yaur_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = yela_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = yelmek_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = yam_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = yapen_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = yareba_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = yaur_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = yela_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
+link = { eu5language = yelmek_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = yeniseian_language heritage = heritage_siberian ethnicity = circumpolar graphics = east_asian }
 link = { eu5language = yi_language heritage = heritage_yi ethnicity = asian graphics = east_asian }
 link = { eu5language = yiwaidjan_language heritage = heritage_australian ethnicity = polynesian graphics = polynesian }
-link = { eu5language = yuanga_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian }
+link = { eu5language = yuanga_language heritage = heritage_melanesian ethnicity = polynesian graphics = polynesian obsession = meat }
 link = { eu5language = yue_language heritage = heritage_han ethnicity = asian_east graphics = east_asian }
 link = { eu5language = yukaghir_language heritage = heritage_siberian ethnicity = circumpolar graphics = east_asian }
 link = { eu5language = yuki_language heritage = heritage_californian_indian ethnicity = native_american graphics = decentralised_americas }
 link = { eu5language = yukpa_language heritage = heritage_caribbean ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = yupik_language heritage = heritage_circumpolar ethnicity = circumpolar graphics = east_asian }
+link = { eu5language = yupik_language heritage = heritage_circumpolar ethnicity = circumpolar graphics = east_asian obsession = tobacco }
 link = { eu5language = yuracare_language heritage = heritage_amazonian ethnicity = native_american graphics = decentralised_americas }
-link = { eu5language = zamuco_language heritage = heritage_guarani ethnicity = native_american graphics = decentralised_americas }
+link = { eu5language = zamuco_language heritage = heritage_guarani ethnicity = native_american graphics = decentralised_americas obsession = fruit }
 link = { eu5language = zhuang_language heritage = heritage_tai ethnicity = asian graphics = east_asian }
 link = { eu5language = zuni_language heritage = heritage_southwest_indian ethnicity = native_american graphics = decentralised_americas }
 

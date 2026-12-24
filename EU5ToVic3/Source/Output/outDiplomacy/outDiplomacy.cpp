@@ -1,7 +1,6 @@
 #include "outDiplomacy.h"
-#include "CommonFunctions.h"
+#include "ModFile.h"
 #include "PoliticalManager/Country/Country.h"
-#include <fstream>
 #include <ranges>
 
 namespace
@@ -75,6 +74,8 @@ void outTreaty(std::ostream& output, const V3::Treaty& treaty, const std::string
 			output << indent << "\t\t\tsource_country = c:" << article.source << "\n";
 		if (!article.target.empty())
 			output << indent << "\t\t\ttarget_country = c:" << article.target << "\n";
+		if (!article.state.empty())
+			output << indent << "\t\t\tinputs = { { state = s:" << article.state << ".region_state:" << article.source << " } }\n";
 		output << indent << "\t\t}\n";
 	}
 	output << indent << "\t}\n";
@@ -138,16 +139,6 @@ void outDiplomaticPlay(std::ostream& output, const V3::DiplomaticPlay& play)
 	}
 	output << "\t}\n";
 }
-
-std::ofstream openHistoryFile(const std::filesystem::path& outputName, const std::string& folder, const std::string& fileName)
-{
-	std::filesystem::create_directories("output" / outputName / "common/history" / folder);
-	std::ofstream output("output" / outputName / "common/history" / folder / fileName);
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/history/" + folder + "/" + fileName);
-	output << commonItems::utf8BOM;
-	return output;
-}
 } // namespace
 
 void OUT::outSubjects(std::ostream& output, const std::vector<V3::Agreement>& agreements, const std::set<std::string>& subjectTypes)
@@ -200,8 +191,6 @@ void OUT::outTreaties(std::ostream& output, const std::vector<V3::Treaty>& treat
 	output << "TREATIES = {\n";
 	for (const auto& treaty: treaties)
 	{
-		if (treaty.articles.empty())
-			continue;
 		if (treaty.dlcFeatures.empty())
 		{
 			outTreaty(output, treaty, "\t");
@@ -239,35 +228,35 @@ void OUT::outDiplomaticPlays(std::ostream& output, const std::vector<V3::Diploma
 
 void OUT::exportDiplomacy(const std::filesystem::path& outputName, const V3::PoliticalManager& politicalManager)
 {
-	auto subjects = openHistoryFile(outputName, "diplomacy", "00_subject_relationships.txt");
+	auto subjects = helpers::createScriptFile(outputName, "common/history/diplomacy/00_subject_relationships.txt");
 	outSubjects(subjects, politicalManager.getAgreements(), politicalManager.getSubjectTypes());
 	subjects.close();
 
-	auto embargoes = openHistoryFile(outputName, "diplomacy", "00_embargos.txt");
+	auto embargoes = helpers::createScriptFile(outputName, "common/history/diplomacy/00_embargos.txt");
 	outEmbargoes(embargoes, politicalManager.getAgreements());
 	embargoes.close();
 
-	auto relations = openHistoryFile(outputName, "diplomacy", "00_relations.txt");
+	auto relations = helpers::createScriptFile(outputName, "common/history/diplomacy/00_relations.txt");
 	outRelations(relations, politicalManager.getCountries());
 	relations.close();
 
-	auto rivals = openHistoryFile(outputName, "diplomacy", "00_rivalries.txt");
+	auto rivals = helpers::createScriptFile(outputName, "common/history/diplomacy/00_rivalries.txt");
 	outRivals(rivals, politicalManager.getCountries());
 	rivals.close();
 
-	auto truces = openHistoryFile(outputName, "diplomacy", "00_truces.txt");
+	auto truces = helpers::createScriptFile(outputName, "common/history/diplomacy/00_truces.txt");
 	outTruces(truces, politicalManager.getCountries());
 	truces.close();
 
-	auto treaties = openHistoryFile(outputName, "treaties", "00_treaties.txt");
+	auto treaties = helpers::createScriptFile(outputName, "common/history/treaties/00_treaties.txt");
 	outTreaties(treaties, politicalManager.getTreaties());
 	treaties.close();
 
-	auto blocs = openHistoryFile(outputName, "power_blocs", "00_power_blocs.txt");
+	auto blocs = helpers::createScriptFile(outputName, "common/history/power_blocs/00_power_blocs.txt");
 	outPowerBlocs(blocs, politicalManager.getPowerBlocs());
 	blocs.close();
 
-	auto plays = openHistoryFile(outputName, "diplomatic_plays", "00_diplomatic_plays.txt");
+	auto plays = helpers::createScriptFile(outputName, "common/history/diplomatic_plays/00_diplomatic_plays.txt");
 	outDiplomaticPlays(plays, politicalManager.getDiplomaticPlays());
 	plays.close();
 }

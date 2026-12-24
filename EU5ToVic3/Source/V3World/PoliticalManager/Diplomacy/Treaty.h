@@ -23,6 +23,7 @@ struct TreatyArticle
 	std::string article;
 	std::string source; // directed articles only
 	std::string target;
+	std::string state; // the state region a treaty_port is in. The article names the source's part of it, as vanilla's do.
 
 	bool operator==(const TreatyArticle&) const = default;
 };

@@ -93,6 +93,7 @@ class EconomyManager
 		 const std::map<std::string, Building>& countryBuildings,
 		 const std::map<std::string, std::shared_ptr<Sector>>& sectors) const;
 	void investCapital(const std::map<std::string, std::shared_ptr<Country>>& countries) const;
+	void dropUnbuiltBuildings() const; // once nobody weighs them anymore
 	// EU5 gold and prestige, for every country that came from EU5. Gold as years of income, prestige as a fading bonus.
 	void inheritTreasuriesAndPrestige(const std::map<std::string, std::shared_ptr<Country>>& countries) const;
 

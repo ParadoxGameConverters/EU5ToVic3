@@ -9,6 +9,7 @@
 #include "FlagCrafter/FlagCrafter.h"
 #include "Loaders/DefinesLoader/Vic3DefinesLoader.h"
 #include "Loaders/LocLoader/LocalizationLoader.h"
+#include "LocalizationManager/LocalizationManager.h"
 #include "MilitaryManager/MilitaryManager.h"
 #include "NamedColors/NamedColors.h"
 #include "PoliticalManager/PoliticalManager.h"
@@ -33,8 +34,8 @@ class World
 	[[nodiscard]] const auto& getPoliticalManager() const { return politicalManager; }
 	[[nodiscard]] const auto& getCultureMapper() const { return cultureMapper; }
 	[[nodiscard]] const auto& getReligionMapper() const { return religionMapper; }
-	[[nodiscard]] const auto& getDatingData() const { return datingData; }
-	[[nodiscard]] const auto& getVanillaLocalizations() const { return vanillaLocalizationLoader; }
+	[[nodiscard]] const auto& getLocalizationManager() const { return localizationManager; }
+	[[nodiscard]] const auto& getStartDate() const { return datingData.getVic3StartDate(configBlock.startDate); }
 	[[nodiscard]] const auto& getFlagCrafter() const { return flagCrafter; }
 	[[nodiscard]] const auto& getMilitaryManager() const { return militaryManager; }
 
@@ -53,6 +54,7 @@ class World
 	void convertCharactersAndFlags(const EU5::World& sourceWorld, const commonItems::ModFilesystem& allFS);
 	void fitCountriesToTheWorld(const EU5::World& sourceWorld);
 	void buildEconomy();
+	void localize();
 	void primeLaFabricaDeColor(const commonItems::ModFilesystem& modFS);
 
 	std::filesystem::path V3Path;
@@ -65,6 +67,7 @@ class World
 	EconomyManager economyManager;
 	MilitaryManager militaryManager;
 	FlagCrafter flagCrafter;
+	LocalizationManager localizationManager;
 	LocalizationLoader localizationLoader;
 	LocalizationLoader vanillaLocalizationLoader;
 	std::shared_ptr<helpers::LocKeyRegistry> locKeyRegistry = std::make_shared<helpers::LocKeyRegistry>();

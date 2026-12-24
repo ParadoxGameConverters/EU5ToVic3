@@ -399,7 +399,7 @@ void V3::ClayManager::unDisputeChunkOwnership(const SourceOwners& sourceCountrie
 			continue;
 		}
 
-		const auto newOwner = std::max_element(ownerWeights.begin(), ownerWeights.end(), [](std::pair<std::string, double> a, std::pair<std::string, double> b) {
+		const auto newOwner = std::ranges::max_element(ownerWeights, [](const auto& a, const auto& b) {
 			return a.second < b.second;
 		});
 
@@ -1185,7 +1185,7 @@ std::vector<std::vector<std::shared_ptr<V3::SubState>>> V3::ClayManager::getLand
 			provinceToSubState.emplace(provinceID, index);
 
 	std::vector<size_t> parent(subStates.size());
-	std::iota(parent.begin(), parent.end(), 0);
+	std::ranges::iota(parent, 0);
 	auto findRoot = [&parent](size_t index) {
 		while (parent[index] != index)
 			index = parent[index] = parent[parent[index]];

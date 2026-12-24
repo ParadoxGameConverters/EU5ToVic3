@@ -1,6 +1,5 @@
 #include "outMilitary.h"
-#include "CommonFunctions.h"
-#include <fstream>
+#include "ModFile.h"
 
 void OUT::outMilitaryFormations(std::ostream& output, const std::map<std::string, std::vector<V3::MilitaryFormation>>& formations)
 {
@@ -40,12 +39,8 @@ void OUT::outMilitaryFormations(std::ostream& output, const std::map<std::string
 
 void OUT::exportMilitaryFormations(const std::filesystem::path& outputName, const std::map<std::string, std::vector<V3::MilitaryFormation>>& formations)
 {
-	std::filesystem::create_directories("output" / outputName / "common/history/military_formations");
-	std::ofstream output("output" / outputName / "common/history/military_formations/99_converted_military_formations.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/history/military_formations/99_converted_military_formations.txt");
+	auto output = helpers::createScriptFile(outputName, "common/history/military_formations/99_converted_military_formations.txt");
 
-	output << commonItems::utf8BOM;
 	outMilitaryFormations(output, formations);
 	output.close();
 }

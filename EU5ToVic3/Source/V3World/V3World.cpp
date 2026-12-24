@@ -35,6 +35,7 @@ V3::World::World(const Configuration& configuration, const EU5::World& sourceWor
 	convertCharactersAndFlags(sourceWorld, allFS);
 	fitCountriesToTheWorld(sourceWorld);
 	buildEconomy();
+	localize();
 
 	Log(LogLevel::Info) << "*** Goodbye, Vicky 3, and godspeed. ***";
 }
@@ -104,6 +105,7 @@ void V3::World::loadPoliticalRules(const commonItems::ModFilesystem& allFS)
 	politicalManager.loadPoliticalDefines("configurables/political_defines.txt");
 	politicalManager.loadDiplomaticRules(allFS);
 	politicalManager.loadMajorFormables(allFS);
+	politicalManager.loadReleasables(allFS);
 	politicalManager.loadCountryTierMapperRules("configurables/country_tiers.txt");
 	politicalManager.loadSecessionNationMapperRules("configurables/secession_nations.txt");
 }
@@ -273,7 +275,7 @@ void V3::World::fitCountriesToTheWorld(const EU5::World& sourceWorld)
 	popManager.liberateSlaves(politicalManager);
 	// EU5 slaves come with cultures of their own, so nobody's culture is altered here.
 	politicalManager.incorporateStates(cultureMapper, clayManager);
-	politicalManager.designateTreatyPorts(clayManager);
+	politicalManager.designateTreatyPorts(clayManager, datingData.lastEU5Date);
 	politicalManager.distributeColonialClaims(clayManager);
 	politicalManager.convertWars(sourceWorld.getWarManager().getWars()); // after the claims, as a claimed capital changes the play.
 	clayManager.shareHarbors(politicalManager.getCountries());
@@ -306,6 +308,15 @@ void V3::World::buildEconomy()
 	economyManager.balanceTreasuries(); // after PMs, they decide what a level costs; before investment, which needs final levels.
 	economyManager.investCapital(politicalManager.getCountries());
 	economyManager.inheritTreasuriesAndPrestige(politicalManager.getCountries());
+	economyManager.dropUnbuiltBuildings();
+}
+
+void V3::World::localize()
+{
+	localizationManager.localizeCountries(politicalManager.getCountries(), vanillaLocalizationLoader);
+	localizationManager.localizeReligions(religionMapper.getV3ReligionDefinitions(), vanillaLocalizationLoader);
+	localizationManager.localizeCultures(cultureMapper.getV3CultureDefinitions(), vanillaLocalizationLoader);
+	localizationManager.localizeCharacters(politicalManager.getCountries(), vanillaLocalizationLoader);
 }
 
 void V3::World::primeLaFabricaDeColor(const commonItems::ModFilesystem& modFS)

@@ -10,8 +10,8 @@
 #include <vector>
 
 /* Armies and fleets. EU5 keeps every regiment and ship with its owner and home location. We map each to a Vic3 combat unit or
- * ship type by its category and its owner's technology, put regiments in the state of their home, and scale it all down so the
- * world holds as many battalions and ships as vanilla's 1836 does. Levies come out as conscripts.
+ * ship type by its category and its owner's technology, put regiments in the state of their home, and scale it all so the
+ * world holds as many battalions and ships as vanilla's 1836 does. Regiments count by their strength. Levies come out as conscripts.
  * Vic3 raises the barracks for combat units by itself, so military formations are all we write. One army per strategic region a
  * country has troops in, one fleet per country.
  */
@@ -69,7 +69,8 @@ class MilitaryManager
 		 const std::map<std::string, Law>& lawsMap);
 
 	// The steps of convertForces. Regiments and ships are tallied by V3 tag and the state of their home, then scaled and raised.
-	void addRegiments(const std::string& tag, const std::string& stateName, const std::string& category, bool levy, int count);
+	// Countries without land raise nothing and don't count towards the world's forces.
+	void addRegiments(const std::string& tag, const std::string& stateName, const std::string& category, bool levy, double strength);
 	void addShips(const std::string& tag, const std::string& stateName, const std::string& category, int count);
 	void raiseForces(const std::map<std::string, std::shared_ptr<Country>>& countries,
 		 const ClayManager& clayManager,
@@ -82,12 +83,14 @@ class MilitaryManager
 
   private:
 	[[nodiscard]] static std::optional<int> getLawCap(const Country& country, const std::string& building, const std::map<std::string, Law>& lawsMap);
+	void sumForces(const std::map<std::string, std::shared_ptr<Country>>& countries);
+
 	int vanillaBattalions = 0;
 	int vanillaShips = 0;
-	int eu5Regiments = 0;
+	double eu5Strength = 0; // of all regiments
 	int eu5Ships = 0;
-	std::map<std::string, std::map<std::tuple<std::string, std::string, bool>, int>> regiments; // tag -> (state, category, levy) -> count
-	std::map<std::string, std::map<std::pair<std::string, std::string>, int>> ships;				  // tag -> (state, category) -> count
+	std::map<std::string, std::map<std::tuple<std::string, std::string, bool>, double>> regiments; // tag -> (state, category, levy) -> strength
+	std::map<std::string, std::map<std::pair<std::string, std::string>, int>> ships;					  // tag -> (state, category) -> count
 
 	std::map<std::string, std::vector<MilitaryFormation>> formations;
 };

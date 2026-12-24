@@ -811,7 +811,7 @@ void mappers::CultureMapper::injectReligionsIntoCultureDefs(const V3::ClayManage
 			continue;
 		if (religionPopSizeMap.empty())
 			continue;
-		const auto dominantReligion = std::max_element(std::begin(religionPopSizeMap), std::end(religionPopSizeMap), [](const auto& p1, const auto& p2) {
+		const auto dominantReligion = std::ranges::max_element(religionPopSizeMap, [](const auto& p1, const auto& p2) {
 			return p1.second < p2.second;
 		});
 		v3CultureDefinitions.at(culture).religion = dominantReligion->first;
@@ -912,6 +912,7 @@ mappers::CultureDef mappers::CultureMapper::generateCultureDefinition(const std:
 void mappers::CultureMapper::applyTraits(CultureDef& newDef, const CultureTraitMapping& traits, const std::string& eu5Language, DefinitionGaps& gaps)
 {
 	newDef.traditions.insert(traits.getTraditions().begin(), traits.getTraditions().end());
+	newDef.obsessions.insert(traits.getObsessions().begin(), traits.getObsessions().end());
 	if (!traits.getHeritage().empty())
 		newDef.heritage = traits.getHeritage();
 	if (!traits.getLanguage().empty())

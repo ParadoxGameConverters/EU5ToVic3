@@ -2,6 +2,7 @@
 #include "Output/outLocalizations/outLocalizations.h"
 #include "PoliticalManager/Country/Country.h"
 #include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
 
 TEST(Output_OutDiplomacyTests, SubjectsAreGuardedAndCarryTheirLibertyDesire)
 {
@@ -123,12 +124,9 @@ TEST(Output_OutDiplomacyTests, TreatiesListTheirArticlesAndWrapDLCOnes)
 	investment.bindingYears = 10;
 	investment.articles = {{"foreign_investment_rights", "POR", "GBR"}};
 	investment.dlcFeatures = {"foreign_investment", "mp1_treaties"};
-	V3::Treaty empty; // whatever was in it fell out.
-	empty.first = "AAA";
-	empty.second = "BBB";
 
 	std::stringstream output;
-	OUT::outTreaties(output, {alliance, investment, empty});
+	OUT::outTreaties(output, {alliance, investment});
 
 	std::stringstream expected;
 	expected << "TREATIES = {\n";
@@ -303,4 +301,17 @@ TEST(Output_OutDiplomacyTests, RevolutionsAreCivilWarsOverTheCapital)
 	expected << "\t}\n";
 	expected << "}\n";
 	EXPECT_EQ(expected.str(), output.str());
+}
+
+TEST(Output_OutDiplomacyTests, TreatyPortsNameTheCedersPartOfTheState)
+{
+	V3::Treaty macau;
+	macau.first = "CHI";
+	macau.second = "POR";
+	macau.articles = {{"treaty_port", "CHI", "POR", "STATE_GUANGDONG"}};
+
+	std::stringstream output;
+	OUT::outTreaties(output, {macau});
+
+	EXPECT_THAT(output.str(), testing::HasSubstr("\t\t\t\tinputs = { { state = s:STATE_GUANGDONG.region_state:CHI } }\n"));
 }

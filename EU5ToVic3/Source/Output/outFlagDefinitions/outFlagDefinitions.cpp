@@ -1,7 +1,6 @@
 #include "outFlagDefinitions.h"
-#include "CommonFunctions.h"
 #include "Log.h"
-#include <fstream>
+#include "ModFile.h"
 
 namespace
 {
@@ -62,11 +61,7 @@ void OUT::outFlagDefinitions(std::ostream& output, const std::map<std::string, s
 
 void OUT::exportFlagDefinitions(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::Country>>& countries)
 {
-	std::filesystem::create_directories("output" / outputName / "common/flag_definitions");
-	std::ofstream output("output" / outputName / "common/flag_definitions/99_converted_flag_definitions.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/flag_definitions/99_converted_flag_definitions.txt");
-	output << commonItems::utf8BOM;
+	auto output = helpers::createScriptFile(outputName, "common/flag_definitions/99_converted_flag_definitions.txt");
 	outFlagDefinitions(output, countries);
 	output.close();
 }

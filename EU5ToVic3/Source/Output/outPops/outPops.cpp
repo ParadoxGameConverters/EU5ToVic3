@@ -1,8 +1,7 @@
 #include "outPops.h"
 #include "ClayManager/State/SubState.h"
-#include "CommonFunctions.h"
+#include "ModFile.h"
 #include "PoliticalManager/Country/Country.h"
-#include <fstream>
 #include <ranges>
 
 namespace
@@ -59,12 +58,8 @@ void OUT::outPops(std::ostream& output, const std::map<std::string, std::shared_
 
 void OUT::exportPops(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<V3::State>>& states)
 {
-	std::filesystem::create_directories("output" / outputName / "common/history/pops");
-	std::ofstream output("output" / outputName / "common/history/pops/99_converted_pops.txt");
-	if (!output.is_open())
-		throw std::runtime_error("Could not create " + outputName.string() + "/common/history/pops/99_converted_pops.txt");
+	auto output = helpers::createScriptFile(outputName, "common/history/pops/99_converted_pops.txt");
 
-	output << commonItems::utf8BOM;
 	outPops(output, states);
 	output.close();
 }

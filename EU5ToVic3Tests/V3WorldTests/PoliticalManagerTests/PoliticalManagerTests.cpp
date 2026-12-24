@@ -139,6 +139,8 @@ std::tuple<V3::PoliticalManager, V3::ClayManager, std::shared_ptr<mappers::Count
 	politicalManager.loadCountryMapper(countryMapper);
 	std::stringstream input("recognized = { region_a }");
 	politicalManager.loadSecessionNationMapperRules(input);
+	std::stringstream releasables("GER = {} CAS = {} BOH = {}");
+	politicalManager.loadReleasables(releasables);
 	return std::tuple{politicalManager, clayManager, countryMapper};
 }
 
@@ -513,9 +515,11 @@ TEST(V3World_PoliticalManagerTests, LiteracyAndWealthComeFromEU5PopsAndDevelopme
 
 	const auto& aaa = politicalManager.getCountry("AAA")->getProcessedData();
 	EXPECT_DOUBLE_EQ(0.55, aaa.literacy);
-	EXPECT_THAT(aaa.populationEffects, testing::UnorderedElementsAre("effect_literacy_high", "effect_wealth_high"));
+	EXPECT_EQ("effect_literacy_high", aaa.literacyEffect);
+	EXPECT_EQ("effect_wealth_high", aaa.wealthEffect);
 	const auto& ddd = politicalManager.getCountry("DDD")->getProcessedData();
-	EXPECT_THAT(ddd.populationEffects, testing::UnorderedElementsAre("effect_literacy_low", "effect_wealth_low"));
+	EXPECT_EQ("effect_literacy_low", ddd.literacyEffect);
+	EXPECT_EQ("effect_wealth_low", ddd.wealthEffect);
 }
 
 TEST(V3World_PoliticalManagerTests, WealthComparesDevelopmentToTheWorlds)
@@ -531,7 +535,7 @@ TEST(V3World_PoliticalManagerTests, WealthComparesDevelopmentToTheWorlds)
 
 		politicalManager.determineAndApplyWesternization(cultureMapper, Configuration::EUROCENTRISM::VanillaImport);
 
-		EXPECT_TRUE(politicalManager.getCountry("AAA")->getProcessedData().populationEffects.contains(expectedEffect));
+		EXPECT_EQ(expectedEffect, politicalManager.getCountry("AAA")->getProcessedData().wealthEffect);
 	}
 }
 
@@ -836,6 +840,34 @@ TEST(V3World_PoliticalManagerTests, CulturesWithAHomelandAndNoNationGetALandless
 	EXPECT_THAT(tatar->getUnownedProvinces(), testing::UnorderedElementsAre("x123456", "x7890AB", "xCDEF12")); // not STATE_TEST_4.
 
 	EXPECT_THAT(log, testing::HasSubstr("[INFO] <> Founded 2 nations, 0 of them after a dead EU5 country."));
+}
+
+TEST(V3World_PoliticalManagerTests, LandlessNationsNobodyCanReleaseStandOnlyForNeoCultures)
+{
+	auto [politicalManager, clayManager, countryMapper] = prepSecessionWorld();
+	auto data = prepSourceData(clayManager);
+	data.cultureMapper.loadColonialRules("TestFiles/configurables/colonial_regions.txt");
+	const auto& neoCulture = data.cultureMapper.cultureMatch(clayManager, data.cultureLoader, data.religionLoader, "culture1", "", "STATE_TEST_LAND1", "", true);
+	ASSERT_TRUE(neoCulture);
+	ASSERT_TRUE(data.cultureMapper.isNeoCulture(*neoCulture));
+	settle(clayManager, "STATE_TEST_LAND1", {*neoCulture}, {V3::Pop(*neoCulture, "catholic", "peasants", 100)});
+	settle(clayManager, "STATE_TEST_LAND2", {"icelandic"}, {V3::Pop("icelandic", "protestant", "peasants", 100)});
+	settle(clayManager, "STATE_TEST_LAND3", {"danish"}, {V3::Pop("danish", "protestant", "peasants", 100)});
+	settle(clayManager, "STATE_TEST_LAND4", {"swedish"}, {V3::Pop("swedish", "protestant", "peasants", 100)});
+	addNation(politicalManager, "SCA", "icelandic", "recognized"); // no land, no cores, and not on the game's list.
+	addNation(politicalManager, "COL", *neoCulture, "colonial");
+	addNation(politicalManager, "DEN", "danish", "recognized");
+	politicalManager.getCountries().at("DEN")->addSubState(std::make_shared<V3::SubState>());
+	addNation(politicalManager, "SWE", "swedish", "recognized");
+	politicalManager.getCountries().at("SWE")->addUnownedCoreSubState(std::make_shared<V3::SubState>());
+
+	foundSecessionNations(politicalManager, clayManager, data.cultureMapper);
+
+	ASSERT_EQ(5, politicalManager.getCountries().size());
+	const auto& iceland = politicalManager.getCountries().at("X00");
+	EXPECT_THAT(iceland->getProcessedData().cultures, testing::ElementsAre("icelandic"));
+	EXPECT_EQ("STATE_TEST_LAND2", iceland->getProcessedData().capitalStateName);
+	EXPECT_THAT(politicalManager.getCountries().at("SCA")->getProcessedData().cultures, testing::ElementsAre("icelandic")); // stays as it was.
 }
 
 TEST(V3World_PoliticalManagerTests, SecessionNationsOutsideRecognizedRegionsAreUnrecognizedEvenIfSettlers)

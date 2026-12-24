@@ -72,19 +72,19 @@ std::string stripComments(const std::string& text)
 	return stripped;
 }
 
-// Scales counts by ratio and rounds them so they still add up to the rounded scaled total. Largest remainders get the leftovers.
-template <typename Key> std::map<Key, int> scale(const std::map<Key, int>& counts, const double ratio)
+// Scales amounts by ratio and rounds them so they still add up to the rounded scaled total. Largest remainders get the leftovers.
+template <typename Key, typename Amount> std::map<Key, int> scale(const std::map<Key, Amount>& amounts, const double ratio)
 {
-	auto total = 0;
-	for (const auto count: counts | std::views::values)
-		total += count;
+	auto total = 0.0;
+	for (const auto amount: amounts | std::views::values)
+		total += amount;
 	auto target = static_cast<int>(std::lround(total * ratio));
 
 	std::map<Key, int> scaled;
 	std::vector<std::pair<double, Key>> remainders;
-	for (const auto& [key, count]: counts)
+	for (const auto& [key, amount]: amounts)
 	{
-		const auto exact = count * ratio;
+		const auto exact = amount * ratio;
 		const auto whole = static_cast<int>(std::floor(exact));
 		if (whole > 0)
 			scaled[key] = whole;
@@ -372,8 +372,6 @@ void V3::MilitaryManager::convertForces(const EU5::World& sourceWorld,
 	Log(LogLevel::Info) << "-> Raising Armies and Fleets.";
 	regiments.clear();
 	ships.clear();
-	eu5Regiments = 0;
-	eu5Ships = 0;
 
 	std::map<std::string, std::shared_ptr<Country>> countriesBySource;
 	for (const auto& country: countries | std::views::values)
@@ -394,21 +392,40 @@ void V3::MilitaryManager::convertForces(const EU5::World& sourceWorld,
 		if (sourceWorld.getUnitTypeLoader().isNavalCategory(*category))
 			addShips(tag, stateName, *category, 1);
 		else
-			addRegiments(tag, stateName, *category, subunit->isLevy(), 1);
+			addRegiments(tag, stateName, *category, subunit->isLevy(), subunit->getStrength());
 	}
 	raiseForces(countries, clayManager, unitTypeMapper, lawsMap);
 }
 
-void V3::MilitaryManager::addRegiments(const std::string& tag, const std::string& stateName, const std::string& category, const bool levy, const int count)
+void V3::MilitaryManager::addRegiments(const std::string& tag,
+	 const std::string& stateName,
+	 const std::string& category,
+	 const bool levy,
+	 const double strength)
 {
-	regiments[tag][{stateName, category, levy}] += count;
-	eu5Regiments += count;
+	regiments[tag][{stateName, category, levy}] += strength;
 }
 
 void V3::MilitaryManager::addShips(const std::string& tag, const std::string& stateName, const std::string& category, const int count)
 {
 	ships[tag][{stateName, category}] += count;
-	eu5Ships += count;
+}
+
+void V3::MilitaryManager::sumForces(const std::map<std::string, std::shared_ptr<Country>>& countries)
+{
+	eu5Strength = 0;
+	eu5Ships = 0;
+	for (const auto& [tag, country]: countries)
+	{
+		if (country->getSubStates().empty())
+			continue;
+		if (const auto& itr = regiments.find(tag); itr != regiments.end())
+			for (const auto strength: itr->second | std::views::values)
+				eu5Strength += strength;
+		if (const auto& itr = ships.find(tag); itr != ships.end())
+			for (const auto count: itr->second | std::views::values)
+				eu5Ships += count;
+	}
 }
 
 void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_ptr<Country>>& countries,
@@ -417,15 +434,16 @@ void V3::MilitaryManager::raiseForces(const std::map<std::string, std::shared_pt
 	 const std::map<std::string, Law>& lawsMap)
 {
 	formations.clear();
-	const auto armyRatio = eu5Regiments > 0 ? static_cast<double>(vanillaBattalions) / eu5Regiments : 0.0;
+	sumForces(countries);
+	const auto armyRatio = eu5Strength > 0 ? vanillaBattalions / eu5Strength : 0.0;
 	const auto navyRatio = eu5Ships > 0 ? static_cast<double>(vanillaShips) / eu5Ships : 0.0;
-	Log(LogLevel::Info) << "<> EU5 fields " << eu5Regiments << " regiments and " << eu5Ships << " ships, for " << armyRatio << " battalions per regiment and "
-							  << navyRatio << " ships per ship.";
+	Log(LogLevel::Info) << "<> EU5 fields regiments of total strength " << eu5Strength << " and " << eu5Ships << " ships, for " << armyRatio
+							  << " battalions per strength and " << navyRatio << " ships per ship.";
 
 	ForceCounters counters;
 	for (const auto& [tag, country]: countries)
 	{
-		if (!regiments.contains(tag) && !ships.contains(tag))
+		if (country->getSubStates().empty() || (!regiments.contains(tag) && !ships.contains(tag)))
 			continue;
 		const auto barrackCap = getLawCap(*country, "building_barrack", lawsMap);
 		const auto conscriptCap = getLawCap(*country, "building_conscription_center", lawsMap);

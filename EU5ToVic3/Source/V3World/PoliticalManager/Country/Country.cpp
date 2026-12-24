@@ -101,7 +101,7 @@ std::vector<std::shared_ptr<V3::SubState>> V3::Country::topPercentileStatesByPop
 		return lhs->getSubStatePops().getPopCount() > rhs->getSubStatePops().getPopCount();
 	};
 
-	std::sort(incorporatedStates.begin(), incorporatedStates.end(), popComparison);
+	std::ranges::sort(incorporatedStates, popComparison);
 
 	const int numTopSubStates = std::max(static_cast<int>(static_cast<double>(incorporatedStates.size()) * percentile), 1);
 
@@ -325,10 +325,9 @@ void V3::Country::setDecentralizedEffects()
 	processedData.effects.emplace("effect_starting_politics_traditional");	 // politics
 	processedData.effects.emplace("effect_native_conscription_3");				 // conscription
 	processedData.laws.clear();
-	processedData.laws.emplace("law_debt_slavery"); // slavery
-	processedData.populationEffects.clear();
-	processedData.populationEffects.emplace("effect_starting_pop_literacy_baseline"); // no literacy
-	processedData.populationEffects.emplace("effect_starting_pop_wealth_low");			 // no wealth
+	processedData.laws.emplace("law_debt_slavery");									// slavery
+	processedData.literacyEffect = "effect_starting_pop_literacy_baseline"; // no literacy
+	processedData.wealthEffect = "effect_starting_pop_wealth_low";				// no wealth
 }
 
 void V3::Country::generateDecentralizedLocs(const LocalizationLoader& v3LocLoader, const EU5::EU5LocalizationLoader& eu5LocLoader)
@@ -1153,7 +1152,7 @@ void V3::Country::applyLiteracyAndWealthEffects(const mappers::PopulationSetupMa
 	if (literacyEffect.empty())
 		Log(LogLevel::Warning) << "Literacy effect for " << tag << " is empty! Something's wrong!";
 	else
-		processedData.populationEffects.emplace(literacyEffect);
+		processedData.literacyEffect = literacyEffect;
 
 	// Development grows over the centuries, so being rich means being ahead of the world, not reaching some number.
 	const auto relativeDevelopment = worldDevelopment > 0 ? sourceCountry->getAverageDevelopment() / worldDevelopment : 0.0;
@@ -1161,7 +1160,7 @@ void V3::Country::applyLiteracyAndWealthEffects(const mappers::PopulationSetupMa
 	if (wealthEffect.empty())
 		Log(LogLevel::Warning) << "Wealth effect for " << tag << " is empty! Something's wrong!";
 	else
-		processedData.populationEffects.emplace(wealthEffect);
+		processedData.wealthEffect = wealthEffect;
 }
 
 void V3::Country::setTechs(const mappers::TechSetupMapper& techSetupMapper, const double productionScore, const double militaryScore, const double societyScore)
