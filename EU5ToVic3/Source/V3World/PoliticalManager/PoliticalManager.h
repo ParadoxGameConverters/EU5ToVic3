@@ -165,7 +165,7 @@ class PoliticalManager
 	[[nodiscard]] const auto& getColonialRenames() const { return colonialRenames; }
 
 	void incorporateStates(const mappers::CultureMapper& cultureMapper, const ClayManager& clayManager);
-	void designateTreatyPorts(const ClayManager& clayManager);
+	void designateTreatyPorts(const ClayManager& clayManager, const date& conversionDate);
 	void distributeColonialClaims(const ClayManager& clayManager);
 
 	void alterIGIdeologies(const mappers::CultureMapper& cultureMapper, const mappers::ReligionMapper& religionMapper, const ClayManager& clayManager);
@@ -243,6 +243,9 @@ class PoliticalManager
 	[[nodiscard]] bool bindSubject(const EU5::Agreement& agreement, const AgreementParties& parties, Agreement& newAgreement) const;
 	void logDiplomacyTally(const DiplomacyTally& tally) const;
 	[[nodiscard]] bool addTreatyArticle(const Agreement& agreement);
+	[[nodiscard]] static bool isTreatyPortSite(const SubState& subState);
+	[[nodiscard]] static bool bordersOwnLand(const Country& holder, const SubState& port, const ClayManager& clayManager);
+	[[nodiscard]] static std::optional<std::string> pickPortCeder(const Country& holder, const SubState& port);
 	struct BlocChains
 	{
 		std::map<std::string, std::set<std::string>> ownerSubjects; // owner -> its own subjects

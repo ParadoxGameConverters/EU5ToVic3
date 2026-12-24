@@ -273,7 +273,7 @@ void V3::World::fitCountriesToTheWorld(const EU5::World& sourceWorld)
 	popManager.liberateSlaves(politicalManager);
 	// EU5 slaves come with cultures of their own, so nobody's culture is altered here.
 	politicalManager.incorporateStates(cultureMapper, clayManager);
-	politicalManager.designateTreatyPorts(clayManager);
+	politicalManager.designateTreatyPorts(clayManager, datingData.lastEU5Date);
 	politicalManager.distributeColonialClaims(clayManager);
 	politicalManager.convertWars(sourceWorld.getWarManager().getWars()); // after the claims, as a claimed capital changes the play.
 	clayManager.shareHarbors(politicalManager.getCountries());

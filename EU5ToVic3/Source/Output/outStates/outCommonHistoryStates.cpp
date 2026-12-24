@@ -21,7 +21,8 @@ void outSubState(std::ostream& output, const V3::SubState& substate)
 		output << provinceID << " ";
 	output << "}\n";
 	for (const auto& stateType: substate.getSubStateTypes())
-		output << "\t\t\tstate_type = " << stateType << "\n";
+		if (stateType != "treaty_port") // Not a state type since 1.15: a treaty makes those.
+			output << "\t\t\tstate_type = " << stateType << "\n";
 
 	output << "\t\t}\n";
 }

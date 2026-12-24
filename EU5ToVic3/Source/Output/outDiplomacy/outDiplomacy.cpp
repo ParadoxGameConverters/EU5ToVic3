@@ -75,6 +75,8 @@ void outTreaty(std::ostream& output, const V3::Treaty& treaty, const std::string
 			output << indent << "\t\t\tsource_country = c:" << article.source << "\n";
 		if (!article.target.empty())
 			output << indent << "\t\t\ttarget_country = c:" << article.target << "\n";
+		if (!article.state.empty())
+			output << indent << "\t\t\tinputs = { { state = s:" << article.state << ".region_state:" << article.source << " } }\n";
 		output << indent << "\t\t}\n";
 	}
 	output << indent << "\t}\n";
