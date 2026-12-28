@@ -50,7 +50,9 @@ void EU5::CountryName::registerKeys()
 	keyParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	basesParser.registerKeyword("Base", [this](std::istream& theStream) {
-		base = commonItems::getString(theStream);
+		// A base that goes by a block of its own is a country name like any other. If it too has a base, that's whose adjective we want.
+		const CountryName baseName(theStream);
+		base = baseName.getBase().empty() ? baseName.getNameKey() : baseName.getBase();
 	});
 	basesParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

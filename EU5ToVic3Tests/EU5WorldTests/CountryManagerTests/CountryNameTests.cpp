@@ -52,3 +52,22 @@ TEST(EU5World_CountryNameTests, dynastyNameStructuresAreNotOverrides)
 	EXPECT_EQ("JAP", name.getNameKey());
 	EXPECT_TRUE(name.getAdjectiveKey().empty());
 }
+
+TEST(EU5World_CountryNameTests, basesAreNamesOrNameBlocks)
+{
+	std::stringstream input;
+	input << "= { name=\"rebels\" bases={ Base=\"DGH\" } }";
+	const EU5::CountryName name(input);
+	EXPECT_EQ("DGH", name.getBase());
+
+	std::stringstream input2;
+	input2 << "= { name=\"rebels\" bases={ Base={ name=\"POM\" key={ Adjective=\"POM_ADJ\" } } } }";
+	const EU5::CountryName name2(input2);
+	EXPECT_EQ("rebels", name2.getNameKey());
+	EXPECT_EQ("POM", name2.getBase());
+
+	std::stringstream input3;
+	input3 << "= { name=\"rebels\" bases={ Base={ name=\"other_rebels\" bases={ Base=\"DGH\" } } } }";
+	const EU5::CountryName name3(input3);
+	EXPECT_EQ("DGH", name3.getBase());
+}
