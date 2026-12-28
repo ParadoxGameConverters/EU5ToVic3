@@ -5,7 +5,7 @@
 /* country_name in a country's save block. Most countries are plainly named: country_name=SWE. Formed and renamed ones get a block:
  *		country_name={ name="nomlaki_province" override_name="POL" override_adj="POL_ADJ" key={ Adjective="..." Custom_Name="Polish California" } }
  * Rebels name themselves after whom they rose against: name="CIVILWAR_FACTION_nobles_estate_NAME" ("$ADJ$ Nobles") with
- * bases={ Base="DGH" }, a tag, or a location (Base="oronckota").
+ * bases={ Base="DGH" }, a tag, or a location (Base="oronckota"). A base may be a block too: Base={ name="POM" key={ Adjective="POM_ADJ" } }.
  * Names and adjectives are localization keys, and an override beats what it overrides. Custom_Name is what the player typed in when
  * renaming the country, as plain text.
  */
